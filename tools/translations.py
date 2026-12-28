@@ -124,6 +124,11 @@ DE = {
     "SolidWorks mouse navigation (needs a middle mouse button)":
         "SolidWorks-Mausnavigation (braucht eine mittlere Maustaste)",
     "Switch tabs automatically": "Register automatisch wechseln",
+    "Structure": "Struktur",
+    "Hide FreeCAD's toolbars that the command bar replaces":
+        "FreeCAD-Leisten ausblenden, die die Befehlsleiste ersetzt",
+    "Show the task panel on the left at full height":
+        "Aufgaben links in voller Höhe anzeigen",
     "Show text below icons": "Text unter Symbolen anzeigen",
     "These settings apply only while FeatureFlow is active.":
         "Diese Einstellungen gelten nur, solange FeatureFlow aktiv ist.",

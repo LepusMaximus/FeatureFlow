@@ -1,10 +1,11 @@
 # SPDX-License-Identifier: LGPL-2.1-or-later
-"""The addon's own settings. FreeCAD's preferences are never written."""
+"""The addon's own settings, apart from FreeCAD's preferences."""
 import FreeCAD as App
 
 _GROUP = App.ParamGet("User parameter:BaseApp/Preferences/Mod/FeatureFlow")
 DEFAULTS = {"Keys": True, "Mouse": False, "AutoTab": True, "Labels": True,
-            "Relations": True, "Corner": True, "Dimension": True, "Icons": True}
+            "Relations": True, "Corner": True, "Dimension": True, "Icons": True,
+            "Toolbars": True, "Tasks": True}
 
 
 def get(name):

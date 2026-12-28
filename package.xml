@@ -2,8 +2,8 @@
 <package format="1" xmlns="https://wiki.freecad.org/Package_Metadata">
   <name>FeatureFlow</name>
   <description>Workbench for users coming from SolidWorks: a command bar with context-sensitive tabs, the sketch-and-feature order, S-key shortcut bar and familiar view keys. Not affiliated with Dassault Systèmes.</description>
-  <version>0.5.0</version>
-  <date>2026-12-27</date>
+  <version>0.6.0</version>
+  <date>2026-12-28</date>
   <maintainer email="70664898+LepusMaximus@users.noreply.github.com">LepusMaximus</maintainer>
   <license file="LICENSE">LGPL-2.1-or-later</license>
   <url type="repository" branch="main">https://github.com/LepusMaximus/FeatureFlow</url>

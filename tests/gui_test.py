@@ -1183,6 +1183,107 @@ def corner_steps():
     check("no question without changes", not asked and workflow.edited_sketch() is None)
 
 
+
+def layout_steps():
+    """FreeCAD's window is tidy during a session and as before afterwards."""
+    from freecad.FeatureFlow import controller, layout, settings, workflow
+
+    mw = Gui.getMainWindow()
+    mw.resize(1500, 900)
+    shown = App.ParamGet("User parameter:BaseApp/MainWindow/Toolbars")
+    floating = App.ParamGet("User parameter:BaseApp/MainWindow/DockWindows/OverlayRight")
+    dock = lambda name: mw.findChild(QtWidgets.QDockWidget, name)
+
+    def bars():
+        return {b.objectName(): b.geometry().getRect() for b in mw.findChildren(QtWidgets.QToolBar)
+                if b.isVisible() and b.height() > 5 and b.width() > 5}
+
+    def doubles():
+        return sorted(set(bars()) & layout.DOUBLES)
+
+    def stored():
+        return {n: shown.GetBool(n) for n in shown.GetBools()}
+
+    # Visit the workbenches once, so that FreeCAD has stored its own defaults.
+    for name in ("SketcherWorkbench", "AssemblyWorkbench", "PartDesignWorkbench"):
+        Gui.activateWorkbench(name)
+        yield 400
+    before, saved, list_before = bars(), stored(), floating.GetString("Widgets")
+    corner = mw.corner(Qt.BottomLeftCorner)
+    was_floating = "Tasks" in list_before
+    # A tab behind another keeps an old size, so ask the one in front.
+    left = lambda: [dock(n).width() for n in ("Model", "Tasks")
+                    if not dock(n).visibleRegion().isEmpty()][0]
+    width = left()
+    area = mw.dockWidgetArea(dock("Tasks"))
+    Gui.activateWorkbench("FeatureFlowWorkbench")
+    yield 1000
+    check("only one bar above", not doubles(), bars())
+    check("file, edit and workbench stay", {"File", "Edit", "Workbench"} <= set(bars()))
+    if was_floating:
+        check("tasks beside the model", dock("Tasks") in mw.tabifiedDockWidgets(dock("Model")))
+        check("model tree in front", not dock("Model").visibleRegion().isEmpty())
+    doc, pad, hole = theme_scene()
+    yield 600
+    Gui.ActiveDocument.setEdit(pad)
+    yield 1000
+    check("no doubles in a feature", not doubles(), doubles())
+    if was_floating:
+        check("tasks in front", not dock("Tasks").visibleRegion().isEmpty())
+        check("tasks at full height", dock("Tasks").height() > 600, dock("Tasks").height())
+    bars_there = [b for b in mw.findChildren(QtWidgets.QTabBar, options=Qt.FindDirectChildrenOnly)
+                  if b.isVisible() and b.geometry().intersects(mw.rect())]
+    check("no empty tab bar", all(b.count() for b in bars_there), [b.count() for b in bars_there])
+    full_shot("layout_feature")
+    Gui.Control.closeDialog()
+    Gui.ActiveDocument.resetEdit()
+    yield 700
+    if was_floating:
+        check("model tree returns", not dock("Model").visibleRegion().isEmpty())
+    Gui.ActiveDocument.setEdit(hole)
+    yield 1000
+    check("no doubles in a sketch", not doubles(), doubles())
+    yield 900
+    scroll = [a.verticalScrollBar().maximum() for a in dock("Tasks").findChildren(QtWidgets.QScrollArea)]
+    check("sketch panel fits without scrolling", not any(scroll) or not was_floating, scroll)
+    full_shot("layout_sketch")
+    Gui.ActiveDocument.resetEdit()
+    yield 800
+    check("stored toolbars unchanged", all(stored().get(k) == v for k, v in saved.items()),
+          {k: v for k, v in saved.items() if stored().get(k) != v})
+
+    c = controller.instance()
+    for name in ("Toolbars", "Tasks"):
+        settings.put(name, False)
+    c.apply_settings()
+    yield 700
+    check("options bring the toolbars back", "View" in bars())
+    check("options bring the panel back", floating.GetString("Widgets") == list_before)
+    for name in ("Toolbars", "Tasks"):
+        settings.put(name, True)
+    c.apply_settings()
+    yield 700
+    check("options hide them again", not doubles(), doubles())
+
+    Gui.activateWorkbench("PartDesignWorkbench")
+    yield 1000
+    check("toolbars as before", bars() == before, bars())
+    check("panel list as before", floating.GetString("Widgets") == list_before)
+    check("panel place as before", mw.dockWidgetArea(dock("Tasks")) == area)
+    check("width as before", abs(left() - width) < 3, (width, left()))
+    check("corner as before", mw.corner(Qt.BottomLeftCorner) == corner)
+    check("stored toolbars as before", all(stored().get(k) == v for k, v in saved.items()))
+
+    # Closing FreeCAD during a session: everything is back before it saves.
+    Gui.activateWorkbench("FeatureFlowWorkbench")
+    yield 1000
+    for name in list(App.listDocuments()):
+        App.closeDocument(name)
+    mw.mainWindowClosed.emit()
+    check("back before closing", floating.GetString("Widgets") == list_before and "View" in bars()
+          or not mw.isVisible(), bars())
+
+
 def drive(gen):
     try:
         delay = next(gen)
@@ -1203,6 +1304,6 @@ def finish():
 
 QtCore.QTimer.singleShot(2500, lambda: drive(
     {"relations": relation_steps, "mates": mate_steps, "mates2": mate2_steps,
-     "dimension": dimension_steps, "theme": theme_steps,
+     "dimension": dimension_steps, "layout": layout_steps, "theme": theme_steps,
      "theme_restart": theme_restart_steps, "corner": corner_steps}.get(
         os.environ.get("FEATUREFLOW_TEST"), steps)()))

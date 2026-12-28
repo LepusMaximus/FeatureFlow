@@ -134,6 +134,7 @@
 <message><source>Show the relations that fit the selected sketch entities, and the existing ones</source><translation>Zur Auswahl passende und vorhandene Beziehungen anzeigen</translation></message>
 <message><source>Show the mates that fit the two selected parts, and the existing ones</source><translation>Zu den zwei gewählten Teilen passende und vorhandene Verknüpfungen anzeigen</translation></message>
 <message><source>Select faces, edges or points of two parts (hold Ctrl or Cmd).</source><translation>Flächen, Kanten oder Punkte zweier Teile wählen (Strg oder Cmd halten).</translation></message>
+<message><source>Structure</source><translation>Struktur</translation></message>
 <message><source>Double-click the assembly to work on first.</source><translation>Bitte zuerst die gewünschte Baugruppe doppelklicken.</translation></message>
 <message><source>Choose theme (FeatureFlow Dark or Light)</source><translation>Theme wählen (FeatureFlow Dark oder Light)</translation></message>
 <message><source>These settings apply only while FeatureFlow is active.</source><translation>Diese Einstellungen gelten nur, solange FeatureFlow aktiv ist.</translation></message>
@@ -143,6 +144,8 @@
 <message><source>Show fitting relations and mates beside the pointer</source><translation>Passende Beziehungen und Verknüpfungen neben der Maus anzeigen</translation></message>
 <message><source>Dimension circles from their centers, enter values beside the pointer</source><translation>Kreise vom Mittelpunkt aus bemaßen, Werte neben dem Mauszeiger eingeben</translation></message>
 <message><source>Show accept and cancel at the top right of the 3D view</source><translation>Bestätigen und Abbrechen oben rechts in der 3D-Ansicht anzeigen</translation></message>
+<message><source>Hide FreeCAD's toolbars that the command bar replaces</source><translation>FreeCAD-Leisten ausblenden, die die Befehlsleiste ersetzt</translation></message>
+<message><source>Show the task panel on the left at full height</source><translation>Aufgaben links in voller Höhe anzeigen</translation></message>
 <message><source>Show text below icons</source><translation>Text unter Symbolen anzeigen</translation></message>
 <message><source>Modern icons (with a FeatureFlow theme in all of FreeCAD, after a restart)</source><translation>Moderne Symbole (mit einem FeatureFlow-Theme in ganz FreeCAD, nach einem Neustart)</translation></message>
 <message><source>Discard sketch changes</source><translation>Skizzenänderungen verwerfen</translation></message>

@@ -68,6 +68,9 @@ For the matching look, choose *FeatureFlow Dark* or *FeatureFlow Light* under
 - **Modern icons:** drawn anew for the tools above, always used in FeatureFlow's own bars.
   With a FeatureFlow theme, all of FreeCAD uses them after a restart, and its remaining
   icons get matching flat colors. Can be turned off in the options.
+- **One tidy window:** FreeCAD's toolbars that the command bar replaces are out of the way,
+  also while editing. Tasks open on the left at full height, beside the model tree. Both can
+  be turned off in the options, and everything returns to its place when you leave FeatureFlow.
 - **Confirmation corner** at the top right of the 3D view: exit the sketch or discard
   its changes, accept or cancel a feature or joint.
 - **Mouse:** FreeCAD's SolidWorks navigation, off by default because it needs a
@@ -76,7 +79,8 @@ For the matching look, choose *FeatureFlow Dark* or *FeatureFlow Light* under
 
 All of this applies only while FeatureFlow is active, including while FreeCAD
 edits a sketch or feature opened from it. Your shortcuts and preferences are not
-changed, except by a theme you choose yourself. The addon makes no network connections.
+changed, except by a theme you choose yourself. If your task panel floats over the 3D view,
+its place in FreeCAD's window layout is changed for that time and then put back. The addon makes no network connections.
 
 ### In pictures
 
@@ -89,8 +93,10 @@ changed, except by a theme you choose yourself. The addon makes no network conne
 ## Limits
 
 - It does not change the modelling kernel and does not read SolidWorks files.
-- Dialogs are FreeCAD's own. During sketch or feature editing FreeCAD also shows
-  its own toolbars for that step.
+- Dialogs are FreeCAD's own.
+- Rarely used sketch tools, such as B-spline tools, are in FreeCAD's *Sketch* menu, and
+  *Part*, *Group*, *Link* and *Variable Set* under *FeatureFlow > Structure*. To get all of
+  FreeCAD's toolbars back, use the tool icon at the right of the bar.
 - Mates are stored as FreeCAD joints: Coincident, Tangent and Distance as *Distance*,
   Concentric as *Cylindrical* or *Ball*, Lock as *Fixed*. Width and Path measure the
   parts; after a size change they follow at the next rebuild (`Ctrl+B`) or when the
@@ -108,7 +114,7 @@ Remove private details, such as file paths, before you post.
 ## Development
 
 `tests/run.sh` (also with `FEATUREFLOW_TEST=relations`, `mates`, `mates2`,
-`dimension`, `theme` or `corner`) drives a real FreeCAD window with a throwaway profile (macOS paths by
+`dimension`, `layout`, `theme` or `corner`) drives a real FreeCAD window with a throwaway profile (macOS paths by
 default, set `FREECAD` for others). `python3 tools/translations.py <lrelease>`
 rebuilds the German texts,
 `python3 tools/build_theme.py <share/Gui>` the themes.

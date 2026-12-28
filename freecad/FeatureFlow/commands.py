@@ -171,4 +171,7 @@ def setup(workbench):
                     if catalog.command(name) and name not in names:
                         names.append(name)
         workbench.appendMenu(["FeatureFlow", tr(title)], names)
+    workbench.appendMenu(  # FreeCAD has these only in a toolbar that FeatureFlow hides
+        ["FeatureFlow", tr("Structure")],
+        ["Std_Part", "Std_Group", "Std_LinkActions", "Std_VarSet"])
     workbench.appendMenu("FeatureFlow", ["Separator", "FeatureFlow_NormalTo", "FeatureFlow_Options"])

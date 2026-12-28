@@ -8,7 +8,7 @@ import FreeCAD as App
 import FreeCADGui as Gui
 from PySide import QtCore, QtWidgets
 
-from . import corner, dimension, icons, mates, relationbar, ribbon, settings, workflow
+from . import corner, dimension, icons, layout, mates, relationbar, ribbon, settings, workflow
 from .catalog import tr
 from .keys import KeyFilter
 
@@ -37,6 +37,7 @@ class Controller:
         self.relation_bar = relationbar.RelationBar(self.window)
         self.dimension = dimension.DimensionHelper(self.window)
         self.corner = corner.ConfirmationCorner(self.window)
+        self.layout = layout.Layout(self.window)
         self._page = None
         self._observer = _EditObserver(self)
         ctrl, none = Qt.ControlModifier, Qt.NoModifier
@@ -73,6 +74,7 @@ class Controller:
             if settings.get("Dimension"):
                 self.dimension.start()
         self._show_ribbon()
+        self.layout.start()
 
     def deactivate(self):
         self.workbench_active = False
@@ -99,6 +101,7 @@ class Controller:
         self.timer.stop()
         self.keys.stop()
         self._restore_mouse()
+        self.layout.stop()
         if self.ribbon:
             self.ribbon.hide()
 
@@ -152,7 +155,10 @@ class Controller:
 
     def _tick(self):
         self._stop_if_left()
-        if not self.running or not self.window.isActiveWindow():
+        if not self.running:
+            return
+        self.layout.refresh()
+        if not self.window.isActiveWindow():
             return
         if not Gui.Control.activeDialog() and not workflow.edited_sketch():
             workflow.cancel_pending()  # the plane selection was cancelled
@@ -215,6 +221,8 @@ class Controller:
             ("Relations", tr("Show fitting relations and mates beside the pointer")),
             ("Dimension", tr("Dimension circles from their centers, enter values beside the pointer")),
             ("Corner", tr("Show accept and cancel at the top right of the 3D view")),
+            ("Toolbars", tr("Hide FreeCAD's toolbars that the command bar replaces")),
+            ("Tasks", tr("Show the task panel on the left at full height")),
             ("Labels", tr("Show text below icons")),
             ("Icons", tr("Modern icons (with a FeatureFlow theme in all of FreeCAD, after a restart)")),
         ):
@@ -245,6 +253,7 @@ class Controller:
         self.dimension.start() if settings.get("Dimension") else self.dimension.stop()
         if not settings.get("Mouse"):
             self._restore_mouse()
+        self.layout.apply()
         self._renew_ribbon()
 
     def _renew_ribbon(self):

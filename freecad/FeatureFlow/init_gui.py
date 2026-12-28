@@ -4,6 +4,7 @@ import os
 import FreeCADGui
 
 from freecad.FeatureFlow.icons import install as install_icons
+from freecad.FeatureFlow.layout import put_back
 
 _ICON = os.path.join(os.path.dirname(__file__), "resources", "icons", "FeatureFlow.svg")
 
@@ -33,4 +34,5 @@ class FeatureFlowWorkbench(FreeCADGui.Workbench):
 
 
 install_icons()
+put_back()  # only after a crash; FreeCAD arranges its window later
 FreeCADGui.addWorkbench(FeatureFlowWorkbench())

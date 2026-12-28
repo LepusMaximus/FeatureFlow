@@ -199,7 +199,11 @@ class RelationBar(QtWidgets.QFrame):
 
     def _keep_inside(self):
         area = self.parentWidget().rect()
-        x = max(0, min(self.x(), area.width() - self.width()))
+        view = Gui.ActiveDocument.ActiveView if Gui.ActiveDocument else None
+        left = 0  # not over the panels when something is picked in a list there
+        if hasattr(view, "graphicsView"):
+            left = view.graphicsView().mapTo(self.parentWidget(), QtCore.QPoint(8, 0)).x()
+        x = max(left, min(self.x(), area.width() - self.width()))
         y = max(0, min(self.y(), area.height() - self.height()))
         self.move(x, y)
 
