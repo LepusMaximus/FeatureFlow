@@ -690,7 +690,7 @@ def _undoable(assembly, title, action):
     return good
 
 
-def apply(assembly, key, entities, value=None):
+def apply(assembly, key, entities, value=None, title=None):
     """Add the mate as one undo step. Returns a message or ''."""
     if key not in applicable(assembly, entities):
         return tr("This mate does not fit the selection.")
@@ -717,7 +717,7 @@ def apply(assembly, key, entities, value=None):
         fixed.append(label)
         return good
 
-    if not _undoable(assembly, tr(TABLE[key][0]), add):
+    if not _undoable(assembly, title or tr(TABLE[key][0]), add):
         return tr("Not added: it conflicts with the existing mates.")
     label = "".join(fixed)
     return tr("Fixed as the first part:") + " " + label if label else ""

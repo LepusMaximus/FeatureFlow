@@ -123,6 +123,19 @@
 <message><source>Circular Pattern</source><translation>Kreismuster</translation></message>
 <message><source>Combined Pattern</source><translation>Kombiniertes Muster</translation></message>
 <message><source>Sketch Chamfer</source><translation>Skizze fasen</translation></message>
+<message><source>Connect Claude</source><translation>Claude verbinden</translation></message>
+<message><source>Let the Claude app see and change your open FreeCAD models?</source><translation>Darf die Claude-App deine offenen FreeCAD-Modelle sehen und ändern?</translation></message>
+<message><source>What Claude looks at, such as object names, sizes and pictures of the model, goes to Anthropic as part of your chat. Each change can be undone in FreeCAD. The connection ends when you switch it off, leave FeatureFlow or close FreeCAD.
+
+The Claude app opens next and asks to install the FeatureFlow extension. This is needed once.</source><translation>Was Claude sich ansieht, etwa Objektnamen, Maße und Bilder des Modells, geht als Teil deines Chats an Anthropic. Jede Änderung lässt sich in FreeCAD rückgängig machen. Die Verbindung endet, wenn du sie ausschaltest, FeatureFlow verlässt oder FreeCAD schließt.
+
+Gleich öffnet sich die Claude-App und fragt, ob sie die FeatureFlow-Erweiterung installieren soll. Das ist nur einmal nötig.</translation></message>
+<message><source>Connect and install</source><translation>Verbinden und installieren</translation></message>
+<message><source>Allow Python code</source><translation>Python-Code erlauben</translation></message>
+<message><source>With Python, Claude can use all of FreeCAD, but also reach your files and the internet like any program you start. Read the code in the Claude app before you approve it. Allow it until FreeCAD closes?</source><translation>Mit Python kann Claude ganz FreeCAD nutzen, aber auch auf deine Dateien und das Internet zugreifen wie jedes Programm, das du startest. Lies den Code in der Claude-App, bevor du ihn bestätigst. Bis zum Schließen von FreeCAD erlauben?</translation></message>
+<message><source>The Claude app was not found. You can get it from claude.com/download.</source><translation>Die Claude-App wurde nicht gefunden. Du bekommst sie auf claude.com/download.</translation></message>
+<message><source>The connection could not be opened.</source><translation>Die Verbindung konnte nicht geöffnet werden.</translation></message>
+<message><source>No app opened the extension. Install the Claude app from claude.com/download, then open this file with it:</source><translation>Keine App hat die Erweiterung geöffnet. Installiere die Claude-App von claude.com/download und öffne dann diese Datei damit:</translation></message>
 <message><source>Start a sketch on the selected plane or face, edit the selected sketch, or leave the open sketch</source><translation>Skizze auf der gewählten Ebene oder Fläche beginnen, die gewählte Skizze bearbeiten oder die offene Skizze verlassen</translation></message>
 <message><source>Add material by extruding a sketch. Starts a sketch if there is none</source><translation>Material durch Extrudieren einer Skizze hinzufügen. Beginnt eine Skizze, wenn keine da ist</translation></message>
 <message><source>Add material by revolving a sketch. Starts a sketch if there is none</source><translation>Material durch Rotieren einer Skizze hinzufügen. Beginnt eine Skizze, wenn keine da ist</translation></message>
@@ -170,9 +183,14 @@
 <message><source>Delete relation</source><translation>Beziehung löschen</translation></message>
 <message><source>Not added: the sketch would be over-defined.</source><translation>Nicht hinzugefügt: Die Skizze wäre überdefiniert.</translation></message>
 <message><source>View Orientation (Space)</source><translation>Ansichtsausrichtung (Leertaste)</translation></message>
+<message><source>Claude connected</source><translation>Claude verbunden</translation></message>
+<message><source>Claude can see and change your open models. Click to disconnect.</source><translation>Claude kann deine offenen Modelle sehen und ändern. Zum Trennen klicken.</translation></message>
+<message><source>Build with the Claude app in this FreeCAD window</source><translation>Mit der Claude-App in diesem FreeCAD-Fenster bauen</translation></message>
 <message><source>Zoom to Fit</source><translation>In Fenster zoomen</translation></message>
 <message><source>Display Style</source><translation>Anzeigeart</translation></message>
 <message><source>Rebuild</source><translation>Modellneuaufbau</translation></message>
+<message><source>Open the Claude app</source><translation>Claude-App öffnen</translation></message>
+<message><source>Install the extension again</source><translation>Erweiterung erneut installieren</translation></message>
 <message><source>Several bodies exist. Double-click the one to work on.</source><translation>Es gibt mehrere Körper. Bitte den gewünschten doppelklicken.</translation></message>
 </context>
 </TS>

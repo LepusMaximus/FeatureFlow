@@ -71,6 +71,7 @@ For the matching look, choose *FeatureFlow Dark* or *FeatureFlow Light* under
 - **One tidy window:** FreeCAD's toolbars that the command bar replaces are out of the way,
   also while editing. Tasks open on the left at full height, beside the model tree. Both can
   be turned off in the options, and everything returns to its place when you leave FeatureFlow.
+- **Claude builds with you:** connect the Claude app and write what you need, see below.
 - **Confirmation corner** at the top right of the 3D view: exit the sketch or discard
   its changes, accept or cancel a feature or joint.
 - **Mouse:** FreeCAD's SolidWorks navigation, off by default because it needs a
@@ -80,7 +81,38 @@ For the matching look, choose *FeatureFlow Dark* or *FeatureFlow Light* under
 All of this applies only while FeatureFlow is active, including while FreeCAD
 edits a sketch or feature opened from it. Your shortcuts and preferences are not
 changed, except by a theme you choose yourself. If your task panel floats over the 3D view,
-its place in FreeCAD's window layout is changed for that time and then put back. The addon makes no network connections.
+its place in FreeCAD's window layout is changed for that time and then put back. The addon makes no network
+connections. Only the Claude connection, off until you switch it on, opens a port that other
+computers cannot reach.
+
+## Build with Claude
+
+![A plate that Claude built through the connection](docs/claude.png)
+
+Write "make a plate 80 x 50 with two holes" in the [Claude app](https://claude.com/download) and
+watch it appear in your open FreeCAD, as normal sketches, features and mates that you can edit.
+You use your own Claude account, no API key is needed.
+
+1. Click **Claude** at the right of the command bar and agree to the connection.
+2. The first time, the Claude app opens and asks to install the FeatureFlow extension.
+3. Start a new chat and say what to build. The Claude app asks before it uses a tool, unless you
+   allow it there for good.
+
+Claude can read the model, measure it, look at the 3D view, draw sketches with relations and
+dimensions, extrude, cut, revolve, round, chamfer, shell, pattern and mirror, change values,
+create assemblies and add mates. It cannot save or open files.
+
+**What to know**
+
+- The connection is off until you click the button. It ends when you click it again, leave
+  FeatureFlow or close FreeCAD.
+- What Claude looks at (names, sizes, pictures of the model) goes to Anthropic as part of your chat.
+- Each change is one undo step. While you edit something yourself, Claude has to wait.
+- The port is open to this computer only, and each request needs a secret that only your user
+  account can read.
+- Python code is off. You can allow it in the menu of the button until FreeCAD closes. It can then do
+  what any program of yours can, so read the code before you approve it.
+- Claude makes mistakes. Check measurements before you make a part.
 
 ### In pictures
 
@@ -114,7 +146,7 @@ Remove private details, such as file paths, before you post.
 ## Development
 
 `tests/run.sh` (also with `FEATUREFLOW_TEST=relations`, `mates`, `mates2`,
-`dimension`, `layout`, `theme` or `corner`) drives a real FreeCAD window with a throwaway profile (macOS paths by
+`dimension`, `layout`, `theme`, `corner` or `claude`) drives a real FreeCAD window with a throwaway profile (macOS paths by
 default, set `FREECAD` for others). `python3 tools/translations.py <lrelease>`
 rebuilds the German texts,
 `python3 tools/build_theme.py <share/Gui>` the themes.
@@ -129,4 +161,5 @@ are recolored versions of [FreeCAD](https://github.com/FreeCAD/FreeCAD)'s icons
 (LGPL-2.0-or-later), and the themes build on FreeCAD's own themes (LGPL).
 
 FeatureFlow is an independent project. It is not affiliated with or endorsed by Dassault
-Systèmes. SolidWorks is their trademark.
+Systèmes. SolidWorks is their trademark. It is not affiliated with or endorsed by Anthropic
+either. Claude is their trademark.

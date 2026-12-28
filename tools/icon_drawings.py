@@ -370,6 +370,8 @@ icon("FeatureFlow_Rel_midpoint", p("M8 44L56 20"), p("M17 32l5 10M42 20l5 10", "
 icon("FeatureFlow_Mate_width", rect(4, 10, 10, 44, "N2", 2, "N2"), rect(50, 10, 10, 44, "N2", 2, "N2"),
      rect(24, 18, 16, 28, "B2", 2, "B2"), p("M17 32h4M43 32h4", "G", 5))
 icon("FeatureFlow_Mate_path", p("M8 50C10 16 30 16 32 32s20 14 24-18", "N", 4, "8 6"), dot(32, 33, "G", 9))
+icon("FeatureFlow_Claude", p("M14 10h36a6 6 0 0 1 6 6v24a6 6 0 0 1-6 6H32L18 57V46h-4a6 6 0 0 1-6-6V16a6 6 0 0 1 6-6z"),
+     dots([(20, 28), (32, 28), (44, 28)], "B", 4))
 icon("Inspection_VisualInspection", rect(8, 10, 30, 44, "B2", 2, "B2"), fill("M18 10h20v44H28c-12-14 4-26-10-44z", "G2"),
      fill("M30 10h8v44h-2c-8-18 0-28-6-44z", "C2"), p("M50 10v44M46 10h8M46 32h8M46 54h8", "N", 3.5))
 

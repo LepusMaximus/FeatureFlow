@@ -129,6 +129,40 @@ DE = {
         "FreeCAD-Leisten ausblenden, die die Befehlsleiste ersetzt",
     "Show the task panel on the left at full height":
         "Aufgaben links in voller Höhe anzeigen",
+    "Open the Claude app": "Claude-App öffnen",
+    "Install the extension again": "Erweiterung erneut installieren",
+    "Allow Python code": "Python-Code erlauben",
+    "Claude connected": "Claude verbunden",
+    "Claude can see and change your open models. Click to disconnect.":
+        "Claude kann deine offenen Modelle sehen und ändern. Zum Trennen klicken.",
+    "Build with the Claude app in this FreeCAD window":
+        "Mit der Claude-App in diesem FreeCAD-Fenster bauen",
+    "The connection could not be opened.": "Die Verbindung konnte nicht geöffnet werden.",
+    "Connect Claude": "Claude verbinden",
+    "Connect and install": "Verbinden und installieren",
+    "Let the Claude app see and change your open FreeCAD models?":
+        "Darf die Claude-App deine offenen FreeCAD-Modelle sehen und ändern?",
+    "What Claude looks at, such as object names, sizes and pictures of the model, goes to "
+    "Anthropic as part of your chat. Each change can be undone in FreeCAD. The "
+    "connection ends when you switch it off, leave FeatureFlow or close FreeCAD.\n\nThe Claude app opens "
+    "next and asks to install the FeatureFlow extension. This is needed once.":
+        "Was Claude sich ansieht, etwa Objektnamen, Maße und Bilder des Modells, geht als Teil "
+        "deines Chats an Anthropic. Jede Änderung lässt sich in FreeCAD rückgängig machen. Die "
+        "Verbindung endet, wenn du sie ausschaltest, FeatureFlow verlässt oder FreeCAD "
+        "schließt.\n\nGleich öffnet sich die Claude-App und fragt, ob sie die "
+        "FeatureFlow-Erweiterung installieren soll. Das ist nur einmal nötig.",
+    "With Python, Claude can use all of FreeCAD, but also reach your files and the "
+    "internet like any program you start. Read the code in the Claude app before you "
+    "approve it. Allow it until FreeCAD closes?":
+        "Mit Python kann Claude ganz FreeCAD nutzen, aber auch auf deine Dateien und das "
+        "Internet zugreifen wie jedes Programm, das du startest. Lies den Code in der "
+        "Claude-App, bevor du ihn bestätigst. Bis zum Schließen von FreeCAD erlauben?",
+    "No app opened the extension. Install the Claude app from claude.com/download, "
+    "then open this file with it:":
+        "Keine App hat die Erweiterung geöffnet. Installiere die Claude-App von "
+        "claude.com/download und öffne dann diese Datei damit:",
+    "The Claude app was not found. You can get it from claude.com/download.":
+        "Die Claude-App wurde nicht gefunden. Du bekommst sie auf claude.com/download.",
     "Show text below icons": "Text unter Symbolen anzeigen",
     "These settings apply only while FeatureFlow is active.":
         "Diese Einstellungen gelten nur, solange FeatureFlow aktiv ist.",

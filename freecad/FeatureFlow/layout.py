@@ -102,14 +102,28 @@ class Layout(QtCore.QObject):
         """The model tree returns when a task ends, as FreeCAD does not always do itself."""
         busy = bool(Gui.Control.activeDialog())
         if self._busy and not busy:
-            tasks, model = self._dock("Tasks"), self._model()
-            if tasks and model and model in self._window.tabifiedDockWidgets(tasks):
-                model.raise_()
+            self.show_model()
         if busy != self._busy:
             self._widened = False
         self._busy = busy
         if busy and settings.get("Tasks"):
             self._fit()
+
+    def _to_front(self, dock):
+        dock.raise_()
+        # Qt ignores that while a macOS focus ring lies on top, so choose the tab as well.
+        names = {d.windowTitle() for d in [dock, *self._window.tabifiedDockWidgets(dock)]}
+        for bar in self._window.findChildren(QtWidgets.QTabBar, options=Qt.FindDirectChildrenOnly):
+            tabs = [bar.tabText(i) for i in range(bar.count())]
+            if dock.windowTitle() in tabs and names.issuperset(tabs):
+                bar.setCurrentIndex(tabs.index(dock.windowTitle()))
+
+    def show_model(self):
+        """Bring the model tree in front of an empty task panel."""
+        tasks, model = self._dock("Tasks"), self._model()
+        if (tasks and model and not Gui.Control.activeDialog()
+                and model in self._window.tabifiedDockWidgets(tasks)):
+            self._to_front(model)
 
     def _fit(self):
         """Show the whole task without scrolling, if shorter lists make that possible."""
@@ -185,4 +199,4 @@ class Layout(QtCore.QObject):
                 QtCore.QTimer.singleShot(100, lambda: self._place(tries - 1))
             return
         self._window.tabifyDockWidget(model, tasks)
-        (tasks if Gui.Control.activeDialog() else model).raise_()
+        self._to_front(tasks if Gui.Control.activeDialog() else model)

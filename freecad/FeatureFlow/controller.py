@@ -8,7 +8,8 @@ import FreeCAD as App
 import FreeCADGui as Gui
 from PySide import QtCore, QtWidgets
 
-from . import corner, dimension, icons, layout, mates, relationbar, ribbon, settings, workflow
+from . import (claude_link, corner, dimension, icons, layout, mates, relationbar, ribbon, settings,
+               workflow)
 from .catalog import tr
 from .keys import KeyFilter
 
@@ -38,6 +39,7 @@ class Controller:
         self.dimension = dimension.DimensionHelper(self.window)
         self.corner = corner.ConfirmationCorner(self.window)
         self.layout = layout.Layout(self.window)
+        self.claude = claude_link.Link(self.window)
         self._page = None
         self._observer = _EditObserver(self)
         ctrl, none = Qt.ControlModifier, Qt.NoModifier
@@ -91,6 +93,7 @@ class Controller:
         return bool(Gui.Control.activeDialog() or (gui_doc and gui_doc.getInEdit()))
 
     def _stop(self):
+        self.claude.stop()
         self.running = False
         workflow.cancel_pending()
         Gui.removeDocumentObserver(self._observer)

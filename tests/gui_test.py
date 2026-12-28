@@ -853,6 +853,10 @@ def dimension_steps():
         got = [(c.Type, round(c.Value, 4)) for c in s.Constraints]
         check(name, len(got) == 1 and got[0][0] == want[0] and abs(got[0][1] - want[1]) < 1e-3, got)
         gap = seen[0][0].topLeft() - at[0] if seen else None
+        if seen and gap.x() < 0:  # moved left only as far as the edge of the screen demands
+            edge = QtGui.QGuiApplication.screenAt(at[0]).availableGeometry().right()
+            if abs(seen[0][0].right() - edge) <= 2:
+                gap.setX(16)
         check("  value beside the pointer", gap is not None and len(seen) == 1
               and abs(gap.x()) < 40 and not seen[0][0].contains(at[0])
               and min(abs(gap.y()), abs(seen[0][0].bottom() - at[0].y())) < 50, (gap, at[0], seen))
@@ -1284,6 +1288,364 @@ def layout_steps():
           or not mw.isVisible(), bars())
 
 
+def claude_steps():
+    """The way of the Claude app: its server script, the port, and the tools."""
+    import json
+    import socket
+    import subprocess
+    import threading
+
+    from freecad.FeatureFlow import claude_link, claude_tools, controller, settings
+
+    Gui.getMainWindow().resize(1500, 900)
+    Gui.activateWorkbench("FeatureFlowWorkbench")
+    yield 800
+    c = controller.instance()
+    link, button = c.claude, c.ribbon.claude
+    opened, asked = [], []
+    claude_link.open_app = lambda: opened.append("app")
+    claude_link.install = lambda: opened.append("install")
+    file = claude_link.connection_file()
+    check("off at first", not link.is_on() and not button.isChecked() and not os.path.exists(file))
+    welcome = claude_link.welcome
+
+    def decline():
+        box = QtWidgets.QApplication.activeModalWidget()
+        box.grab().save(os.path.join(OUT, "claude_welcome.png"))
+        box.reject()
+
+    QtCore.QTimer.singleShot(700, decline)
+    check("closing the question means no", not welcome())
+    claude_link.welcome = lambda: asked.append(1)
+    button.click()
+    check("no without consent", asked and not link.is_on() and not button.isChecked())
+    claude_link.welcome = lambda: True
+    button.click()
+    check("on after consent", link.is_on() and button.isChecked() and opened == ["install"], opened)
+    check("only this user reads the secret", os.stat(file).st_mode & 0o777 == 0o600)
+    check("only this computer", link._server.serverAddress().toString() == "127.0.0.1")
+    c.ribbon.grab().save(os.path.join(OUT, "claude_on.png"))
+
+    folder = os.path.join(OUT, "extension")
+    os.makedirs(folder, exist_ok=True)
+    for name, data in claude_link._contents().items():
+        with open(os.path.join(folder, name), "wb") as target:
+            target.write(data)
+    with open(os.path.join(folder, "manifest.json")) as source:
+        how = json.load(source)["server"]["mcp_config"]
+    check("Python for the Claude app exists", os.path.exists(how["command"]), how["command"])
+    server = subprocess.Popen(
+        [how["command"], *(a.replace("${__dirname}", folder) for a in how["args"])],
+        stdin=subprocess.PIPE, stdout=subprocess.PIPE, env={}, cwd="/")
+    inbox = []
+    threading.Thread(target=lambda: [inbox.append(json.loads(l)) for l in server.stdout],
+                     daemon=True).start()
+    number = [0]
+
+    def send(method, **params):
+        number[0] += 1
+        server.stdin.write(json.dumps({"jsonrpc": "2.0", "id": number[0], "method": method,
+                                       "params": params}).encode() + b"\n")
+        server.stdin.flush()
+
+    def wait():  # FreeCAD answers in its event loop, so the test must not block it
+        for _i in range(400):
+            if inbox and inbox[-1]["id"] == number[0]:
+                return
+            yield 25
+
+    result = lambda: inbox[-1].get("result", inbox[-1])
+    text = lambda: result()["content"][0].get("text", "")
+    good = lambda: not result().get("isError") and "error" not in inbox[-1]
+    data = lambda: json.loads(text()) if good() else {}
+
+    def tool(called, /, **arguments):
+        send("tools/call", name=called, arguments=arguments)
+        yield from wait()
+
+    send("initialize", protocolVersion="2025-06-18", capabilities={})
+    yield from wait()
+    check("server introduces itself", result().get("protocolVersion") == "2025-06-18", result())
+    send("tools/list")
+    yield from wait()
+    listed = {t["name"]: t for t in result()["tools"]}
+    check("each tool is described", set(listed) == set(claude_tools.TOOLS),
+          set(listed) ^ set(claude_tools.TOOLS))
+    import inspect
+    for name, function in claude_tools.TOOLS.items():
+        given = set(inspect.signature(function).parameters)
+        check(f"inputs of {name}", given == set(listed[name]["inputSchema"]["properties"]), given)
+    send("nonsense")
+    yield from wait()
+    check("unknown method", inbox[-1].get("error", {}).get("code") == -32601)
+
+    yield from tool("get_model")
+    check("no document", good() and data()["document"] is None, text())
+    yield from tool("create_sketch", on="XY", geometry=[])
+    check("explains the missing document", not good() and "new_document" in text(), text())
+    yield from tool("new_document", name="Bracket")
+    check("document", good() and App.ActiveDocument.Label == "Bracket", text())
+    doc = App.ActiveDocument
+    # The request "a plate 80 x 50 with two holes"
+    yield from tool("create_sketch", on="XY", label="Plate sketch", geometry=[
+        {"type": "rectangle", "id": "plate", "corner": [-38, -22], "width": 70, "height": 40},
+        {"type": "line", "id": "d", "from": [-38, -22], "to": [32, 18], "construction": True}],
+        relations=[{"type": "coincident", "entities": ["d.start", "plate.bottom.start"]},
+                   {"type": "coincident", "entities": ["d.end", "plate.top.start"]},
+                   {"type": "midpoint", "entities": ["origin", "d"]}],
+        dimensions=[{"type": "distance", "entities": ["plate.bottom"], "value": 80, "name": "width"},
+                    {"type": "distance", "entities": ["plate.right"], "value": 50}])
+    check("sketch fully defined", good() and data()["sketch"].get("degrees_of_freedom") == 0, text())
+    sketch = data().get("name")
+    yield from tool("create_feature", type="extrude_boss", sketch=sketch, length=8, label="Plate")
+    pad = data().get("name")
+    check("plate", good() and abs(data()["size"]["volume"] - 32000) < 1, text())
+    yield from tool("inspect_object", name="Plate")
+    top = [n for n, f in data().get("faces", {}).items() if f.get("normal") == [0, 0, 1]]
+    check("top face found", len(top) == 1, text()[:600])
+    yield from tool("create_sketch", on={"object": pad, "face": top[0]}, geometry=[
+        {"type": "circle", "id": "a", "center": [-25, 0], "radius": 3},
+        {"type": "circle", "id": "b", "center": [25, 0], "radius": 4}],
+        relations=[{"type": "equal", "entities": ["a", "b"]},
+                   {"type": "horizontal", "entities": ["a.center", "b.center"]}],
+        dimensions=[{"type": "diameter", "entities": ["a"], "value": 6.6}])
+    check("hole sketch", good() and data()["sketch"]["origin"][2] == 8, text())
+    holes = data().get("name")
+    yield from tool("create_feature", type="extrude_cut", sketch=holes, through_all=True)
+    cut = data().get("name")
+    check("two holes", good() and abs(data()["size"]["volume"] - (32000 - 2 * 3.3 ** 2 * 3.14159265 * 8)) < 1,
+          text())
+    yield from tool("inspect_object", name=cut)
+    upright = [n for n, e in data().get("edges", {}).items() if e["kind"] == "line"
+               and abs(e["length"] - 8) < 1e-6 and abs(e["from"][0]) > 39]
+    check("four corners", len(upright) == 4, upright)
+    yield from tool("create_feature", type="fillet", edges=upright, size=5)
+    check("rounded", good(), text())
+    fillet = data().get("name")
+    yield from tool("edit_sketch", sketch=sketch, set_dimensions={"width": 100})
+    check("wider", good() and abs(doc.getObject(fillet).Shape.BoundBox.XLength - 100) < 1e-6, text())
+    yield from tool("set_values", object=pad, values={"Length": 10})
+    check("thicker", good() and abs(doc.getObject(fillet).Shape.BoundBox.ZLength - 10) < 1e-6, text())
+    count = len(doc.Objects)
+
+    # What must fail, and leave nothing behind
+    bad = {
+        "unknown object": ("inspect_object", {"name": "Nothing"}),
+        "unknown tool": ("format_disk", {}),
+        "wrong argument": ("undo", {"foo": 1}),
+        "wrong type": ("create_feature", {"type": "extrude_boss", "sketch": sketch, "length": "long"}),
+        "too large a radius": ("create_feature", {"type": "fillet", "edges": ["Edge1"], "size": 500}),
+        "no such edge": ("create_feature", {"type": "fillet", "edges": ["Edge999"], "size": 1}),
+        "round face": ("create_sketch", {"on": {"object": "Body", "face": "Face99"}, "geometry": []}),
+        "contradiction": ("edit_sketch", {"sketch": sketch, "dimensions": [
+            {"type": "distance", "entities": ["g0"], "value": 55}]}),
+        "relation that does not fit": ("edit_sketch", {"sketch": holes, "relations": [
+            {"type": "parallel", "entities": ["g0", "g1"]}]}),
+        "unknown entity": ("edit_sketch", {"sketch": holes, "relations": [
+            {"type": "equal", "entities": ["g0", "g77"]}]}),
+        "unknown property": ("set_values", {"object": pad, "values": {"Foo": 1}}),
+        "impossible value": ("set_values", {"object": pad, "values": {"Length": 0}}),
+        "needed object": ("delete_objects", {"names": [sketch]}),
+        "Python without leave": ("run_python", {"code": "import os; os.x = 1"}),
+    }
+    volume = doc.getObject(fillet).Shape.Volume
+    inside = [o.Name for o in doc.getObject("Body").Group]
+    for title, (name, arguments) in bad.items():
+        yield from tool(name, **arguments)
+        same = (len(doc.Objects) == count
+                and [o.Name for o in doc.getObject("Body").Group] == inside and all(o.isValid() for o in doc.Objects)
+                and abs(doc.getObject(fillet).Shape.Volume - volume) < 1e-6)
+        check(f"refused: {title}", not good() and same, text())
+    check("no code ran", not hasattr(os, "x"))
+
+    yield from tool("take_picture", view="isometric")
+    check("picture", good() and result()["content"][0]["type"] == "image", str(result())[:200])
+    if good():
+        import base64
+        with open(os.path.join(OUT, "claude_view.png"), "wb") as target:
+            target.write(base64.b64decode(result()["content"][0]["data"]))
+    view = Gui.ActiveDocument.ActiveView
+    middle = view.getPointOnViewport(V(0, 0, 5))
+    check("the user sees the part", all(0 < a < b for a, b in zip(middle, view.getSize())), middle)
+    model = Gui.getMainWindow().findChild(QtWidgets.QDockWidget, "Model")
+    check("model tree in front", not model.visibleRegion().isEmpty())
+    full_shot("claude_part")
+
+    yield from tool("undo", steps=2)
+    check("undo", good() and abs(doc.getObject(fillet).Shape.BoundBox.XLength - 80) < 1e-6, text())
+    doc.openTransaction("By hand")
+    doc.addObject("App::DocumentObjectGroup", "Mine")
+    doc.commitTransaction()
+    yield from tool("undo")
+    check("user's steps stay", not good() and doc.getObject("Mine") is not None, text())
+    doc.undo()
+
+    Gui.ActiveDocument.setEdit(doc.getObject(pad))
+    yield 500
+    yield from tool("set_values", object=pad, values={"Length": 12})
+    check("waits while the user edits", not good() and "editing" in text(), text())
+    yield from tool("get_model")
+    check("sees that the user edits", good() and data()["user_is_editing"] == pad, text())
+    Gui.Control.closeDialog()
+    Gui.ActiveDocument.resetEdit()
+    yield 400
+
+    yield from tool("delete_objects", names=[fillet])
+    check("last feature deleted", good() and doc.getObject(fillet) is None
+          and doc.getObject("Body").Tip.Name == cut, text())
+    yield from tool("undo")
+    check("and back", good() and doc.getObject("Body").Tip.Name == fillet
+          and [o.Name for o in doc.getObject("Body").Group] == inside, text())
+
+    # The other features, on a turned and hollowed part
+    yield from tool("create_body", label="Pin")
+    pin = data().get("name")
+    yield from tool("create_sketch", on="XZ", body=pin, geometry=[
+        {"type": "polygon", "id": "p", "points": [[0, 0], [3.3, 0], [3.3, 20], [0, 20]]}])
+    check("polygon", good(), text())
+    yield from tool("create_feature", type="revolve_boss", sketch=data().get("name"), axis="sketch_y")
+    check("turned pin", good() and abs(data()["size"]["volume"] - 3.3 ** 2 * 3.14159265 * 20) < 1, text())
+    yield from tool("create_body", label="Box")
+    box = data().get("name")
+    yield from tool("create_sketch", on="XY", body=box, geometry=[
+        {"type": "rectangle", "id": "r", "corner": [0, 0], "width": 60, "height": 40}])
+    yield from tool("create_feature", type="extrude_boss", sketch=data().get("name"), length=20)
+    solid = data().get("name")
+    yield from tool("create_sketch", on={"object": solid, "face": "Face6"}, body=box, geometry=[
+        {"type": "circle", "id": "h", "center": [8, 8], "radius": 2}])
+    yield from tool("create_feature", type="extrude_cut", sketch=data().get("name"), length=5, body=box)
+    one = data().get("name")
+    removed = lambda: 48000 - data()["size"]["volume"]
+    single = 3.14159265 * 4 * 5
+    check("one hole", good() and abs(removed() - single) < .1, text())
+    yield from tool("create_feature", type="linear_pattern", features=[one], axis="x", spacing=12,
+                    count=4, body=box)
+    check("row of holes", good() and abs(removed() - 4 * single) < .1, text())
+    yield from tool("create_feature", type="chamfer", edges=["Edge1"], size=1, body=box)
+    check("chamfer", good(), text())
+    yield from tool("create_body", label="Hollow")
+    hollow = data().get("name")
+    yield from tool("create_sketch", on="XY", body=hollow, geometry=[
+        {"type": "rectangle", "id": "r", "corner": [0, 0], "width": 30, "height": 30}])
+    yield from tool("create_feature", type="extrude_boss", sketch=data().get("name"), length=10)
+    yield from tool("create_feature", type="shell", faces=["Face6"], size=2, body=hollow)
+    check("shell keeps the outer size", good() and abs(data()["size"]["volume"] - (9000 - 26 * 26 * 8)) < 1,
+          text())
+    yield from tool("create_sketch", on="XY", body=box, geometry=[
+        {"type": "circle", "id": "h", "center": [40, 20], "radius": 1}])
+    yield from tool("create_feature", type="extrude_cut", sketch=data().get("name"), through_all=True)
+    check("cut from below", good() or "reversed" in text(), text())
+    if not good():
+        yield from tool("create_feature", type="extrude_cut", sketch=[
+            o.Name for o in doc.Objects if o.isDerivedFrom("Sketcher::SketchObject")][-1],
+            through_all=True, reversed=True)
+        check("cut the other way", good(), text())
+    drilled = data().get("name")
+    volume = data()["size"]["volume"]
+    yield from tool("create_feature", type="mirror", features=[drilled], plane="XZ", body=box)
+    check("mirror outside is refused", not good(), text())
+    yield from tool("create_feature", type="circular_pattern", features=[drilled], axis="z",
+                    count=3, angle=20, body=box)
+    check("circular pattern", good() and abs(volume - data()["size"]["volume"] - 2 * 3.14159265 * 20)
+          < .1, text())
+
+    # Assembly: the pin into the hole of the plate
+    yield from tool("create_assembly", parts=["Body", pin])
+    check("assembly", good() and len(data()["components"]) == 2, text())
+    assembly, (plate, bolt) = data().get("name"), list(data().get("components", {"": 0, " ": 0}))
+    yield from tool("inspect_object", name=plate)
+    bores = [n for n, f in data().get("faces", {}).items() if f["kind"] == "cylinder"
+             and abs(f["radius"] - 3.3) < 1e-6]
+    top = [n for n, f in data().get("faces", {}).items() if f.get("normal") == [0, 0, 1]]
+    yield from tool("inspect_object", name=bolt)
+    shaft = [n for n, f in data().get("faces", {}).items() if f["kind"] == "cylinder"]
+    ends = [n for n, f in data().get("faces", {}).items() if f["kind"] == "plane"]
+    check("elements found", len(bores) == 2 and len(shaft) == 1 and len(ends) == 2, (bores, shaft, ends))
+    yield from tool("add_mate", assembly=assembly, type="concentric", entities=[
+        {"component": plate, "element": bores[0]}, {"component": bolt, "element": shaft[0]}])
+    check("concentric mate", good(), text())
+    axis = doc.getObject(plate).Shape.getElement(bores[0]).Surface
+    turned = doc.getObject(bolt).Shape.getElement(shaft[0]).Surface
+    gap = (turned.Center - axis.Center).cross(axis.Axis).Length
+    check("pin sits in the hole", gap < 1e-4, gap)
+    yield from tool("add_mate", assembly=assembly, type="angle", value=5, entities=[
+        {"component": plate, "element": bores[0]}, {"component": bolt, "element": shaft[0]}])
+    check("mate that does not fit", not good(), text())
+    yield from tool("add_mate", assembly=assembly, type="distance", entities=[
+        {"component": plate, "element": top[0]}, {"component": bolt, "element": ends[0]}])
+    check("distance needs a value", not good() and "value" in text(), text())
+    before = doc.getObject(bolt).Placement.copy()
+    yield from tool("add_mate", assembly=assembly, type="coincident", entities=[
+        {"component": plate, "element": top[0]}, {"component": bolt, "element": ends[0]}])
+    check("coincident mate", good(), text())
+    yield from tool("undo")
+    check("mate undone", good() and doc.getObject(bolt).Placement.isSame(before, 1e-4), text())
+    full_shot("claude_assembly")
+    Gui.ActiveDocument.resetEdit()
+    yield 400
+
+    claude_link.confirm_python = lambda: True
+    button._allow_python(True)
+    yield from tool("run_python", code="print(len(doc.Objects) > 5)")
+    check("Python with leave", good() and text().strip() == "True", text())
+    count = len(doc.Objects)
+    yield from tool("run_python", code="doc.addObject('Part::Box', 'X'); 1 / 0")
+    check("failed Python leaves nothing", not good() and "ZeroDivision" in text()
+          and len(doc.Objects) == count, text())
+    button._allow_python(False)
+    yield from tool("run_python", code="print(1)")
+    check("Python off again", not good(), text())
+
+    # A stranger on this computer without the secret
+    with open(file) as source:
+        port = json.load(source)["port"]
+
+    def knock(message):
+        answer = []
+
+        def talk():
+            with socket.create_connection(("127.0.0.1", port), timeout=5) as s:
+                try:
+                    s.sendall(message)
+                    answer.append(s.recv(1000))
+                except OSError:
+                    answer.append(b"")
+
+        threading.Thread(target=talk, daemon=True).start()
+        for _i in range(100):
+            if answer:
+                break
+            yield 25
+        return answer[0] if answer else None
+
+    objects = len(doc.Objects)
+    for title, message in {
+        "wrong secret": json.dumps({"token": "x", "tool": "undo", "arguments": {}}).encode() + b"\n",
+        "no secret": b'{"tool": "undo", "arguments": {}}\n',
+        "web page": b"POST / HTTP/1.1\r\nHost: localhost\r\n\r\n{}\n",
+        "garbage": b"\xff\x00[]\n",
+    }.items():
+        answer = yield from knock(message)
+        check(f"stranger gets nothing: {title}", answer == b"", answer)
+    check("nothing happened", len(doc.Objects) == objects)
+
+    button.click()
+    check("off again", not link.is_on() and not button.isChecked() and not os.path.exists(file))
+    yield from tool("get_model")
+    check("clear message when off", not good() and "Claude button" in text(), text())
+    settings.put("ClaudeReady", True)
+    button.click()
+    check("on again", link.is_on())
+    yield from tool("get_model")
+    check("same server works again", good(), text())
+    Gui.activateWorkbench("PartDesignWorkbench")
+    yield 1000
+    check("off after leaving FeatureFlow", not link.is_on() and not os.path.exists(file))
+    server.stdin.close()
+    server.wait(5)
+    check("server ends with the app", server.returncode == 0, server.returncode)
+
+
 def drive(gen):
     try:
         delay = next(gen)
@@ -1305,5 +1667,5 @@ def finish():
 QtCore.QTimer.singleShot(2500, lambda: drive(
     {"relations": relation_steps, "mates": mate_steps, "mates2": mate2_steps,
      "dimension": dimension_steps, "layout": layout_steps, "theme": theme_steps,
-     "theme_restart": theme_restart_steps, "corner": corner_steps}.get(
+     "theme_restart": theme_restart_steps, "corner": corner_steps, "claude": claude_steps}.get(
         os.environ.get("FEATUREFLOW_TEST"), steps)()))

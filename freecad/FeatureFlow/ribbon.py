@@ -3,7 +3,7 @@
 import FreeCADGui as Gui
 from PySide import QtCore, QtGui, QtWidgets
 
-from . import catalog, icons, settings
+from . import catalog, claude_link, claude_tools, icons, settings
 from .catalog import tr
 
 Qt = QtCore.Qt
@@ -86,6 +86,51 @@ def _buttons(items, labels):
     return [CommandButton(i, labels) for i in items if catalog.command(i[0])]
 
 
+class ClaudeButton(QtWidgets.QToolButton):
+    """Switches the connection to the Claude app on and off."""
+
+    def __init__(self, link):
+        super().__init__()
+        self._link = link
+        self.setCheckable(True)
+        self.setAutoRaise(True)
+        self.setFocusPolicy(Qt.NoFocus)
+        self.setIcon(icons.icon("FeatureFlow_Claude"))
+        self.setIconSize(QtCore.QSize(18, 18))
+        self.setToolButtonStyle(Qt.ToolButtonTextBesideIcon)
+        self.setPopupMode(QtWidgets.QToolButton.MenuButtonPopup)
+        menu = QtWidgets.QMenu(self)
+        menu.addAction(tr("Open the Claude app")).triggered.connect(claude_link.open_app)
+        menu.addAction(tr("Install the extension again")).triggered.connect(claude_link.install)
+        self._python = menu.addAction(tr("Allow Python code"))
+        self._python.setCheckable(True)
+        self._python.triggered.connect(self._allow_python)
+        menu.aboutToShow.connect(lambda: self._python.setChecked(claude_tools.python_allowed))
+        self.setMenu(menu)
+        self.clicked.connect(self._switch)
+        link.changed.connect(self.refresh)
+        self.refresh()
+
+    def _switch(self):
+        if self._link.is_on():
+            self._link.stop()
+        else:
+            claude_link.connect(self._link)
+        self.refresh()
+
+    def _allow_python(self, wanted):
+        claude_tools.python_allowed = wanted and claude_link.confirm_python()
+
+    def refresh(self):
+        on = self._link.is_on()
+        self.setChecked(on)
+        self.setText(tr("Claude connected") if on else "Claude")
+        self.setMinimumWidth(0)
+        self.setMinimumWidth(self.sizeHint().width() + 14)  # the arrow must not cover the text
+        self.setToolTip(tr("Claude can see and change your open models. Click to disconnect.")
+                        if on else tr("Build with the Claude app in this FreeCAD window"))
+
+
 class Ribbon(QtWidgets.QDockWidget):
     def __init__(self, main_window, controller):
         super().__init__("FeatureFlow", main_window)
@@ -124,6 +169,8 @@ class Ribbon(QtWidgets.QDockWidget):
                 button.setIconSize(QtCore.QSize(18, 18))
                 head.addWidget(button)
                 self._head_buttons.append(button)
+        self.claude = ClaudeButton(controller.claude)
+        head.addWidget(self.claude)
         views = QtWidgets.QToolButton()
         views.setAutoRaise(True)
         views.setFocusPolicy(Qt.NoFocus)
