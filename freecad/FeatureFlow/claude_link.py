@@ -144,11 +144,13 @@ class Link(QtCore.QObject):
 def python():
     """A Python that the Claude app can start."""
     name = "python.exe" if sys.platform == "win32" else "python"
-    if "APPIMAGE" not in os.environ:  # its folder is gone once FreeCAD closes
-        for folder in (os.path.join(App.getHomePath(), "bin"), os.path.dirname(sys.executable)):
-            path = os.path.join(folder, name)
-            if os.path.exists(path):
-                return os.path.realpath(path) if sys.platform == "win32" else path
+    if (os.environ.get("APPIMAGE") or os.environ.get("SNAP")
+            or os.path.exists("/.flatpak-info")):
+        return "python3"  # the system's own: other apps cannot start the one inside the package
+    for folder in (os.path.join(App.getHomePath(), "bin"), os.path.dirname(sys.executable)):
+        path = os.path.join(folder, name)
+        if os.path.exists(path):
+            return os.path.realpath(path) if sys.platform == "win32" else path
     return shutil.which("python3") or shutil.which("python") or "python3"
 
 

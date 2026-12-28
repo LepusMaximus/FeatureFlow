@@ -1334,6 +1334,9 @@ def claude_steps():
     with open(os.path.join(folder, "manifest.json")) as source:
         how = json.load(source)["server"]["mcp_config"]
     check("Python for the Claude app exists", os.path.exists(how["command"]), how["command"])
+    os.environ["APPIMAGE"] = "x"
+    check("Linux packages use the system's Python", claude_link.python() == "python3")
+    del os.environ["APPIMAGE"]
     server = subprocess.Popen(
         [how["command"], *(a.replace("${__dirname}", folder) for a in how["args"])],
         stdin=subprocess.PIPE, stdout=subprocess.PIPE, env={}, cwd="/")

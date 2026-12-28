@@ -13,7 +13,9 @@ normal FreeCAD files and open without the addon.
 
 ## Install
 
-**With the Addon Manager**
+You need [FreeCAD 1.1](https://www.freecad.org/downloads.php) or later.
+
+**With the Addon Manager (the same on Mac, Windows and Linux)**
 
 1. In FreeCAD, open *Preferences > Addon Manager* and add this custom repository:
    `https://github.com/LepusMaximus/FeatureFlow`, branch `main`.
@@ -22,9 +24,25 @@ normal FreeCAD files and open without the addon.
 
 **By hand**
 
-Download this repository (*Code > Download ZIP*) and put the unpacked folder into FreeCAD's
-`Mod` folder, named `FeatureFlow`. To find that folder, enter `App.getUserAppDataDir()` in
-FreeCAD's Python console and open `Mod` there. Then restart FreeCAD.
+1. [Download the ZIP](https://github.com/LepusMaximus/FeatureFlow/archive/refs/heads/main.zip) and
+   unpack it.
+2. Rename the folder that contains `package.xml` from `FeatureFlow-main` to `FeatureFlow`.
+3. Open FreeCAD's `Mod` folder. Create it if it is missing.
+
+   | System | Folder | How to open it |
+   | --- | --- | --- |
+   | Mac | `~/Library/Application Support/FreeCAD/v1-1/Mod` | Finder: *Go > Go to Folder*, paste the path |
+   | Windows | `%APPDATA%\FreeCAD\v1-1\Mod` | Press `Win+R`, paste the path |
+   | Linux | `~/.local/share/FreeCAD/v1-1/Mod` | File manager: press `Ctrl+L`, paste the path |
+
+4. Move the `FeatureFlow` folder into it, restart FreeCAD and choose *FeatureFlow* in the
+   workbench selector.
+
+If there is no `v1-1` folder, or if FreeCAD came as a Flatpak or Snap, your folder is a different one.
+Enter `App.getUserAppDataDir()` in FreeCAD's Python console (*View > Panels > Python console*) to
+see where it is, and use `Mod` in there.
+
+**Start and look**
 
 To start with FeatureFlow every time: *Preferences > Workbenches > Start up workbench*.
 For the matching look, choose *FeatureFlow Dark* or *FeatureFlow Light* under
@@ -88,6 +106,14 @@ computers cannot reach.
 ## Build with Claude
 
 ![A plate that Claude built through the connection](docs/claude.png)
+
+| System | Claude app | Connection |
+| --- | --- | --- |
+| Mac | macOS 13 or later | Tested up to the Claude app itself |
+| Windows | Windows 10 or later | Should work, not tested yet |
+| Linux | Beta, for Ubuntu 22.04 or Debian 12 and later | Should work, not tested yet. Needs `python3` if FreeCAD is an AppImage, Flatpak or Snap |
+
+The rest of FeatureFlow does not need the Claude app.
 
 Write "make a plate 80 x 50 with two holes" in the [Claude app](https://claude.com/download) and
 watch it appear in your open FreeCAD, as normal sketches, features and mates that you can edit.
