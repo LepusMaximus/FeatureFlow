@@ -6,15 +6,7 @@ the sketch-and-feature order. Your files stay normal FreeCAD files and open with
 
 ![FreeCAD 1.1](https://img.shields.io/badge/FreeCAD-1.1-blue) ![License](https://img.shields.io/badge/license-LGPL--2.1--or--later-green)
 
-[![Watch the video (57 seconds)](docs/video.png)](https://cdn.jsdelivr.net/gh/LepusMaximus/FeatureFlow@media/FeatureFlow-Promo.mp4)
-
-*Click the picture to watch the video (57 seconds, with music).*
-
-
-
 https://github.com/user-attachments/assets/26332044-8e34-4790-b82e-b82bbdd16fca
-
-
 
 ![Editing an extruded boss with the dark theme](docs/feature-dark.png)
 
