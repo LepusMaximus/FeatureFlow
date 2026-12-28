@@ -1,16 +1,17 @@
 # SPDX-License-Identifier: LGPL-2.1-or-later
-"""The small bar beside the pointer: sketch relations, or mates in an assembly."""
+"""The small bar beside the pointer: sketch relations, mates, or drawing dimensions."""
 import FreeCADGui as Gui
 from PySide import QtCore, QtGui, QtWidgets
 
-from . import icons, mates, relations, settings, workflow
+from . import drawdims, drawing, icons, mates, relations, settings, workflow
 from .catalog import tr
 
 Qt = QtCore.Qt
 
 
 def _drawing(rules, key):
-    return f"FeatureFlow_{'Mate' if rules is mates else 'Rel'}_{key}"
+    prefix = {relations: "FeatureFlow_Rel_", mates: "FeatureFlow_Mate_"}.get(rules)
+    return prefix + key if prefix else rules.TABLE[key][1]
 
 
 class RelationBar(QtWidgets.QFrame):
@@ -56,7 +57,9 @@ class RelationBar(QtWidgets.QFrame):
     def tool_running():
         """A sketch tool shows its own pointer; a joint has its dialog open."""
         if workflow.edited_sketch() is None:
-            return bool(Gui.Control.activeDialog())
+            page = drawing.page_widget()
+            return bool(Gui.Control.activeDialog()) or (
+                page is not None and page.viewport().cursor().shape() == Qt.BitmapCursor)
         view = Gui.ActiveDocument.ActiveView
         if not hasattr(view, "graphicsView"):
             return False
@@ -68,6 +71,9 @@ class RelationBar(QtWidgets.QFrame):
         sketch = workflow.edited_sketch()
         if sketch is not None:
             return relations, sketch
+        page = drawing.active_page()
+        if page is not None:
+            return drawdims, page
         return mates, mates.active_assembly()
 
     def ask(self):
@@ -146,8 +152,7 @@ class RelationBar(QtWidgets.QFrame):
             button.clicked.connect(self._dimension)
             column.addWidget(button)
         if present:
-            title = QtWidgets.QLabel(
-                tr("Existing mates") if rules is mates else tr("Existing relations"))
+            title = QtWidgets.QLabel(tr(rules.TITLE))
             column.addWidget(title)
             for index, key in present[:8]:
                 label, icon = rules.TABLE[key]
@@ -201,8 +206,10 @@ class RelationBar(QtWidgets.QFrame):
         area = self.parentWidget().rect()
         view = Gui.ActiveDocument.ActiveView if Gui.ActiveDocument else None
         left = 0  # not over the panels when something is picked in a list there
-        if hasattr(view, "graphicsView"):
-            left = view.graphicsView().mapTo(self.parentWidget(), QtCore.QPoint(8, 0)).x()
+        canvas = (view.graphicsView() if hasattr(view, "graphicsView")
+                  else drawing.page_widget())
+        if canvas is not None:
+            left = canvas.mapTo(self.parentWidget(), QtCore.QPoint(8, 0)).x()
         x = max(left, min(self.x(), area.width() - self.width()))
         y = max(0, min(self.y(), area.height() - self.height()))
         self.move(x, y)

@@ -37,6 +37,7 @@ TABLE = {  # key: (label, icon)
     "slider": (N("Slider"), "Assembly_CreateJointSlider"),
     "other": (N("Mechanical Mate"), "Assembly_CreateJointScrew"),
 }
+TITLE = N("Existing mates")
 _FITS = {
     ("plane", "plane"): "coincident parallel perpendicular distance angle",
     ("line", "line"): "coincident parallel perpendicular distance angle",

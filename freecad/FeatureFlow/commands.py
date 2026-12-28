@@ -4,7 +4,7 @@ import os
 import FreeCAD as App
 import FreeCADGui as Gui
 
-from . import catalog, mates, relations, workflow
+from . import catalog, centers, drawdims, drawing, mates, relations, workflow
 from .catalog import N, tr
 
 
@@ -29,6 +29,10 @@ def _feature(name):
 
 def _has_view():
     return Gui.ActiveDocument is not None
+
+
+def _on_page():
+    return drawing.active_page() is not None
 
 
 def _show_options():
@@ -140,6 +144,24 @@ COMMANDS = {
         N("Add Relation"),
         N("Show the relations that fit the selected sketch entities, and the existing ones"),
         "Constraint_PointOnPoint", _show_relations, lambda: bool(_entities()[1])),
+    "FeatureFlow_Drawing": _Command(
+        N("Drawing from Model"),
+        N("Sheet with front, top, side and isometric view of the selected part or assembly"),
+        "TechDraw_TreePage", drawing.create, lambda: App.ActiveDocument is not None),
+    "FeatureFlow_ModelItems": _Command(
+        N("Model Dimensions"),
+        N("Bring the dimensions of the model's sketches and features onto the sheet"),
+        "TechDraw_LandmarkDimension", drawdims.model_items, _on_page),
+    "FeatureFlow_CenterLines": _Command(
+        N("Center Lines"),
+        N("Center marks and center lines for all holes and round parts, in the selected "
+          "views or in all. Click again to remove them"),
+        "TechDraw_ExtensionCircleCenterLines", centers.toggle, _on_page),
+    "FeatureFlow_PartsList": _Command(
+        N("Parts List"),
+        N("Parts list with a numbered balloon for each part of the assembly. "
+          "Click again after a change to add new parts"),
+        "Assembly_BillOfMaterials", drawing.parts_list, _on_page),
     "FeatureFlow_Mate": _Command(
         N("Mate"),
         N("Show the mates that fit the two selected parts, and the existing ones"),

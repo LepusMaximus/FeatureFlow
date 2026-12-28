@@ -28,6 +28,43 @@ PLANE = (
         ("PartDesign_Point", N("Point")),
     ],
 )
+CENTERS = (
+    "FeatureFlow_CenterLines",
+    N("Center Lines"),
+    [
+        ("FeatureFlow_CenterLines", N("All Holes")),
+        ("TechDraw_ExtensionCircleCenterLines", N("Selected Circles")),
+        ("TechDraw_2LineCenterLine", N("Between Two Lines")),
+        ("TechDraw_2PointCenterLine", N("Between Two Points")),
+        ("TechDraw_FaceCenterLine", N("Of a Face")),
+    ],
+)
+PARTS_LIST = (
+    "FeatureFlow_PartsList",
+    N("Parts List"),
+    [
+        ("FeatureFlow_PartsList", N("Parts List")),
+        ("TechDraw_Balloon", N("Balloon")),
+    ],
+)
+NOTE = (
+    "TechDraw_RichTextAnnotation",
+    N("Note"),
+    [
+        ("TechDraw_RichTextAnnotation", N("Note")),
+        ("TechDraw_SurfaceFinishSymbols", N("Surface Finish")),
+        ("TechDraw_WeldSymbol", N("Weld Symbol")),
+    ],
+)
+DRAWING = (
+    "FeatureFlow_Drawing",
+    N("Drawing from Model"),
+    [
+        ("FeatureFlow_Drawing", N("Drawing from Model")),
+        ("TechDraw_PageDefault", N("Empty Sheet")),
+        ("TechDraw_PageTemplate", N("Empty Sheet from Template")),
+    ],
+)
 LINE = (
     "Sketcher_CreatePolyline",
     N("Line"),
@@ -251,7 +288,7 @@ TABS = [
         N("Drawing"),
         [
             [
-                ("TechDraw_PageDefault", N("New Drawing")),
+                DRAWING,
                 ("TechDraw_View", N("Model View")),
                 ("TechDraw_ProjectionGroup", N("Projected Views")),
                 ("TechDraw_SectionView", N("Section View")),
@@ -260,12 +297,13 @@ TABS = [
             ],
             [
                 ("TechDraw_Dimension", N("Smart Dimension")),
-                ("TechDraw_RichTextAnnotation", N("Note")),
-                ("TechDraw_Balloon", N("Balloon")),
-                ("TechDraw_SurfaceFinishSymbols", N("Surface Finish")),
-                ("TechDraw_WeldSymbol", N("Weld Symbol")),
+                ("FeatureFlow_ModelItems", N("Model Dimensions")),
+                CENTERS,
+                PARTS_LIST,
+            ],
+            [
+                NOTE,
                 ("TechDraw_Hatch", N("Hatch")),
-                ("TechDraw_FaceCenterLine", N("Centerline")),
             ],
             [("TechDraw_ExportPageDXF", N("Export DXF"))],
         ],
@@ -289,6 +327,8 @@ SHORTCUT_BAR = {
         ("TechDraw_ProjectionGroup", N("Projected Views")),
         ("TechDraw_SectionView", N("Section View")),
         ("TechDraw_Dimension", N("Smart Dimension")),
+        ("FeatureFlow_ModelItems", N("Model Dimensions")),
+        ("FeatureFlow_CenterLines", N("Center Lines")),
         ("TechDraw_RichTextAnnotation", N("Note")),
     ],
 }

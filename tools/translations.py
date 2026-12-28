@@ -14,6 +14,45 @@ SOURCE = ROOT / "freecad" / "FeatureFlow"
 TARGET = SOURCE / "resources" / "translations"
 
 DE = {
+    "Center Lines": "Mittellinien", "All Holes": "Alle Bohrungen",
+    "Selected Circles": "Ausgewählte Kreise", "Between Two Lines": "Zwischen zwei Linien",
+    "Between Two Points": "Zwischen zwei Punkten", "Of a Face": "Einer Fläche",
+    "Center marks and center lines for all holes and round parts, in the selected "
+    "views or in all. Click again to remove them":
+        "Mittelkreuze und Mittellinien für alle Bohrungen und runden Teile, in den "
+        "ausgewählten Ansichten oder in allen. Noch einmal klicken entfernt sie",
+    "There are no holes or round parts in these views.":
+        "In diesen Ansichten gibt es keine Bohrungen oder runden Teile.",
+    "Drawing from Model": "Zeichnung aus Modell", "Empty Sheet": "Leeres Blatt",
+    "Empty Sheet from Template": "Leeres Blatt aus Vorlage",
+    "Model Dimensions": "Modellmaße", "Parts List": "Stückliste",
+    "Sheet with front, top, side and isometric view of the selected part or assembly":
+        "Blatt mit Vorder-, Drauf-, Seiten- und 3D-Ansicht des ausgewählten Teils oder der Baugruppe",
+    "Bring the dimensions of the model's sketches and features onto the sheet":
+        "Maße aus den Skizzen und Features des Modells auf das Blatt übernehmen",
+    "Parts list with a numbered balloon for each part of the assembly. "
+    "Click again after a change to add new parts":
+        "Stückliste mit einer Positionsnummer für jedes Teil der Baugruppe. "
+        "Nach einer Änderung noch einmal klicken, um neue Teile aufzunehmen",
+    "Existing dimensions": "Vorhandene Maße", "Length": "Länge",
+    "Diameter": "Durchmesser", "Radius": "Radius",
+    "This dimension does not fit the selection.": "Dieses Maß passt nicht zur Auswahl.",
+    "FreeCAD offers no point to measure from here.":
+        "FreeCAD bietet hier keinen Punkt zum Messen an.",
+    "Open a drawing first.": "Öffne zuerst eine Zeichnung.",
+    "FreeCAD is still computing the views. Try again in a moment.":
+        "FreeCAD berechnet die Ansichten noch. Versuche es gleich noch einmal.",
+    "This needs a drawing of a part with sketches.":
+        "Dafür braucht es die Zeichnung eines Teils mit Skizzen.",
+    "Dimensions added: {}.": "Maße hinzugefügt: {}.",
+    "Already there: {}.": "Schon vorhanden: {}.",
+    "Not visible in any view: {}.": "In keiner Ansicht sichtbar: {}.",
+    "Item": "Pos.", "Part": "Teil", "Quantity": "Menge",
+    "Select the part or assembly to draw first.":
+        "Wähle zuerst das Teil oder die Baugruppe für die Zeichnung aus.",
+    "Open a drawing of an assembly first.": "Öffne zuerst die Zeichnung einer Baugruppe.",
+    "Not visible in this view, so without a balloon:":
+        "In dieser Ansicht nicht sichtbar, deshalb ohne Positionsnummer:",
     "Modern icons (with a FeatureFlow theme in all of FreeCAD, after a restart)":
         "Moderne Symbole (mit einem FeatureFlow-Theme in ganz FreeCAD, nach einem Neustart)",
     "Choose theme (FeatureFlow Dark or Light)": "Theme wählen (FeatureFlow Dark oder Light)",
@@ -37,8 +76,8 @@ DE = {
     "This relation does not fit the selection.": "Diese Beziehung passt nicht zur Auswahl.",
     "Show the relations that fit the selected sketch entities, and the existing ones":
         "Zur Auswahl passende und vorhandene Beziehungen anzeigen",
-    "Show fitting relations and mates beside the pointer":
-        "Passende Beziehungen und Verknüpfungen neben der Maus anzeigen",
+    "Show fitting relations, mates and dimensions beside the pointer":
+        "Passende Beziehungen, Verknüpfungen und Maße neben der Maus anzeigen",
     "Sketch": "Skizze", "Reference Geometry": "Referenzgeometrie", "Plane": "Ebene",
     "Axis": "Achse", "Coordinate System": "Koordinatensystem", "Point": "Punkt",
     "Smart Dimension": "Intelligente Bemaßung", "Line": "Linie", "Single Line": "Einzelne Linie",
@@ -92,11 +131,11 @@ DE = {
         "Zu den zwei gewählten Teilen passende und vorhandene Verknüpfungen anzeigen",
     "Fix / Float": "Fixieren / Lösen", "Exploded View": "Explosionsansicht",
     "Motion Study": "Bewegungsstudie", "Bill of Materials": "Stückliste",
-    "Solve Mates": "Verknüpfungen lösen", "Drawing": "Zeichnung", "New Drawing": "Neue Zeichnung",
+    "Solve Mates": "Verknüpfungen lösen", "Drawing": "Zeichnung",
     "Model View": "Modellansicht", "Projected Views": "Projizierte Ansichten",
     "Detail View": "Detailansicht", "Break View": "Bruchkantenansicht", "Note": "Bezugshinweis",
     "Balloon": "Stücklistensymbol", "Surface Finish": "Oberflächenangabe",
-    "Weld Symbol": "Schweißsymbol", "Hatch": "Schraffur", "Centerline": "Mittellinie",
+    "Weld Symbol": "Schweißsymbol", "Hatch": "Schraffur",
     "Export DXF": "DXF exportieren", "Front": "Vorderseite", "Back": "Rückseite", "Left": "Links",
     "Right": "Rechts", "Top": "Oben", "Bottom": "Unten", "Isometric": "Isometrisch",
     "Normal To": "Normal auf", "Zoom to Fit": "In Fenster zoomen",

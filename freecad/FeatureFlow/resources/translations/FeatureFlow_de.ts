@@ -5,6 +5,10 @@
 <message><source>Sketch</source><translation>Skizze</translation></message>
 <message><source>Smart Dimension</source><translation>Intelligente Bemaßung</translation></message>
 <message><source>Reference Geometry</source><translation>Referenzgeometrie</translation></message>
+<message><source>Center Lines</source><translation>Mittellinien</translation></message>
+<message><source>Parts List</source><translation>Stückliste</translation></message>
+<message><source>Note</source><translation>Bezugshinweis</translation></message>
+<message><source>Drawing from Model</source><translation>Zeichnung aus Modell</translation></message>
 <message><source>Line</source><translation>Linie</translation></message>
 <message><source>Rectangle</source><translation>Rechteck</translation></message>
 <message><source>Circle</source><translation>Kreis</translation></message>
@@ -33,6 +37,16 @@
 <message><source>Axis</source><translation>Achse</translation></message>
 <message><source>Coordinate System</source><translation>Koordinatensystem</translation></message>
 <message><source>Point</source><translation>Punkt</translation></message>
+<message><source>All Holes</source><translation>Alle Bohrungen</translation></message>
+<message><source>Selected Circles</source><translation>Ausgewählte Kreise</translation></message>
+<message><source>Between Two Lines</source><translation>Zwischen zwei Linien</translation></message>
+<message><source>Between Two Points</source><translation>Zwischen zwei Punkten</translation></message>
+<message><source>Of a Face</source><translation>Einer Fläche</translation></message>
+<message><source>Balloon</source><translation>Stücklistensymbol</translation></message>
+<message><source>Surface Finish</source><translation>Oberflächenangabe</translation></message>
+<message><source>Weld Symbol</source><translation>Schweißsymbol</translation></message>
+<message><source>Empty Sheet</source><translation>Leeres Blatt</translation></message>
+<message><source>Empty Sheet from Template</source><translation>Leeres Blatt aus Vorlage</translation></message>
 <message><source>Single Line</source><translation>Einzelne Linie</translation></message>
 <message><source>Corner Rectangle</source><translation>Rechteck über Ecken</translation></message>
 <message><source>Center Rectangle</source><translation>Rechteck mit Mittelpunkt</translation></message>
@@ -72,7 +86,7 @@
 <message><source>Model View</source><translation>Modellansicht</translation></message>
 <message><source>Projected Views</source><translation>Projizierte Ansichten</translation></message>
 <message><source>Section View</source><translation>Schnittansicht</translation></message>
-<message><source>Note</source><translation>Bezugshinweis</translation></message>
+<message><source>Model Dimensions</source><translation>Modellmaße</translation></message>
 <message><source>Revolved Boss</source><translation>Rotiert ausgetragen</translation></message>
 <message><source>Swept Boss</source><translation>Ausgetragen</translation></message>
 <message><source>Lofted Boss</source><translation>Ausgeformt</translation></message>
@@ -111,18 +125,16 @@
 <message><source>Motion Study</source><translation>Bewegungsstudie</translation></message>
 <message><source>Bill of Materials</source><translation>Stückliste</translation></message>
 <message><source>Solve Mates</source><translation>Verknüpfungen lösen</translation></message>
-<message><source>New Drawing</source><translation>Neue Zeichnung</translation></message>
 <message><source>Detail View</source><translation>Detailansicht</translation></message>
 <message><source>Break View</source><translation>Bruchkantenansicht</translation></message>
-<message><source>Balloon</source><translation>Stücklistensymbol</translation></message>
-<message><source>Surface Finish</source><translation>Oberflächenangabe</translation></message>
-<message><source>Weld Symbol</source><translation>Schweißsymbol</translation></message>
 <message><source>Hatch</source><translation>Schraffur</translation></message>
-<message><source>Centerline</source><translation>Mittellinie</translation></message>
 <message><source>Export DXF</source><translation>DXF exportieren</translation></message>
 <message><source>Circular Pattern</source><translation>Kreismuster</translation></message>
 <message><source>Combined Pattern</source><translation>Kombiniertes Muster</translation></message>
 <message><source>Sketch Chamfer</source><translation>Skizze fasen</translation></message>
+<message><source>Open a drawing first.</source><translation>Öffne zuerst eine Zeichnung.</translation></message>
+<message><source>FreeCAD is still computing the views. Try again in a moment.</source><translation>FreeCAD berechnet die Ansichten noch. Versuche es gleich noch einmal.</translation></message>
+<message><source>There are no holes or round parts in these views.</source><translation>In diesen Ansichten gibt es keine Bohrungen oder runden Teile.</translation></message>
 <message><source>Connect Claude</source><translation>Claude verbinden</translation></message>
 <message><source>Let the Claude app see and change your open FreeCAD models?</source><translation>Darf die Claude-App deine offenen FreeCAD-Modelle sehen und ändern?</translation></message>
 <message><source>What Claude looks at, such as object names, sizes and pictures of the model, goes to Anthropic as part of your chat. Each change can be undone in FreeCAD. The connection ends when you switch it off, leave FeatureFlow or close FreeCAD.
@@ -145,6 +157,10 @@ Gleich öffnet sich die Claude-App und fragt, ob sie die FeatureFlow-Erweiterung
 <message><source>FeatureFlow Options</source><translation>FeatureFlow-Optionen</translation></message>
 <message><source>Mouse, keys and command bar settings</source><translation>Einstellungen für Maus, Tasten und Befehlsleiste</translation></message>
 <message><source>Show the relations that fit the selected sketch entities, and the existing ones</source><translation>Zur Auswahl passende und vorhandene Beziehungen anzeigen</translation></message>
+<message><source>Sheet with front, top, side and isometric view of the selected part or assembly</source><translation>Blatt mit Vorder-, Drauf-, Seiten- und 3D-Ansicht des ausgewählten Teils oder der Baugruppe</translation></message>
+<message><source>Bring the dimensions of the model's sketches and features onto the sheet</source><translation>Maße aus den Skizzen und Features des Modells auf das Blatt übernehmen</translation></message>
+<message><source>Center marks and center lines for all holes and round parts, in the selected views or in all. Click again to remove them</source><translation>Mittelkreuze und Mittellinien für alle Bohrungen und runden Teile, in den ausgewählten Ansichten oder in allen. Noch einmal klicken entfernt sie</translation></message>
+<message><source>Parts list with a numbered balloon for each part of the assembly. Click again after a change to add new parts</source><translation>Stückliste mit einer Positionsnummer für jedes Teil der Baugruppe. Nach einer Änderung noch einmal klicken, um neue Teile aufzunehmen</translation></message>
 <message><source>Show the mates that fit the two selected parts, and the existing ones</source><translation>Zu den zwei gewählten Teilen passende und vorhandene Verknüpfungen anzeigen</translation></message>
 <message><source>Select faces, edges or points of two parts (hold Ctrl or Cmd).</source><translation>Flächen, Kanten oder Punkte zweier Teile wählen (Strg oder Cmd halten).</translation></message>
 <message><source>Structure</source><translation>Struktur</translation></message>
@@ -154,7 +170,7 @@ Gleich öffnet sich die Claude-App und fragt, ob sie die FeatureFlow-Erweiterung
 <message><source>Familiar CAD keys (S, F, Space, Ctrl+1 to Ctrl+8, Ctrl+B)</source><translation>Gewohnte CAD-Tasten (S, F, Leertaste, Strg/Cmd+1 bis 8, Strg/Cmd+B)</translation></message>
 <message><source>Rotate, move and zoom with the middle mouse button</source><translation>Mit der mittleren Maustaste drehen, verschieben und zoomen</translation></message>
 <message><source>Switch tabs automatically</source><translation>Register automatisch wechseln</translation></message>
-<message><source>Show fitting relations and mates beside the pointer</source><translation>Passende Beziehungen und Verknüpfungen neben der Maus anzeigen</translation></message>
+<message><source>Show fitting relations, mates and dimensions beside the pointer</source><translation>Passende Beziehungen, Verknüpfungen und Maße neben der Maus anzeigen</translation></message>
 <message><source>Dimension circles from their centers, enter values beside the pointer</source><translation>Kreise vom Mittelpunkt aus bemaßen, Werte neben dem Mauszeiger eingeben</translation></message>
 <message><source>Show accept and cancel at the top right of the 3D view</source><translation>Bestätigen und Abbrechen oben rechts in der 3D-Ansicht anzeigen</translation></message>
 <message><source>Hide FreeCAD's toolbars that the command bar replaces</source><translation>FreeCAD-Leisten ausblenden, die die Befehlsleiste ersetzt</translation></message>
@@ -167,6 +183,23 @@ Gleich öffnet sich die Claude-App und fragt, ob sie die FeatureFlow-Erweiterung
 <message><source>Accept</source><translation>OK</translation></message>
 <message><source>Cancel</source><translation>Abbrechen</translation></message>
 <message><source>The sketch is already defined here, so this is a driven dimension.</source><translation>Die Skizze ist hier schon bestimmt, deshalb wird es ein gesteuertes Maß.</translation></message>
+<message><source>Existing dimensions</source><translation>Vorhandene Maße</translation></message>
+<message><source>Length</source><translation>Länge</translation></message>
+<message><source>Diameter</source><translation>Durchmesser</translation></message>
+<message><source>Radius</source><translation>Radius</translation></message>
+<message><source>This dimension does not fit the selection.</source><translation>Dieses Maß passt nicht zur Auswahl.</translation></message>
+<message><source>This needs a drawing of a part with sketches.</source><translation>Dafür braucht es die Zeichnung eines Teils mit Skizzen.</translation></message>
+<message><source>Dimensions added: {}.</source><translation>Maße hinzugefügt: {}.</translation></message>
+<message><source>FreeCAD offers no point to measure from here.</source><translation>FreeCAD bietet hier keinen Punkt zum Messen an.</translation></message>
+<message><source>Already there: {}.</source><translation>Schon vorhanden: {}.</translation></message>
+<message><source>Not visible in any view: {}.</source><translation>In keiner Ansicht sichtbar: {}.</translation></message>
+<message><source>Item</source><translation>Pos.</translation></message>
+<message><source>Part</source><translation>Teil</translation></message>
+<message><source>Quantity</source><translation>Menge</translation></message>
+<message><source>Select the part or assembly to draw first.</source><translation>Wähle zuerst das Teil oder die Baugruppe für die Zeichnung aus.</translation></message>
+<message><source>Open a drawing of an assembly first.</source><translation>Öffne zuerst die Zeichnung einer Baugruppe.</translation></message>
+<message><source>Not visible in this view, so without a balloon:</source><translation>In dieser Ansicht nicht sichtbar, deshalb ohne Positionsnummer:</translation></message>
+<message><source>Existing mates</source><translation>Vorhandene Verknüpfungen</translation></message>
 <message><source>Mechanical Mate</source><translation>Mechanische Verknüpfung</translation></message>
 <message><source>This mate does not fit the selection.</source><translation>Diese Verknüpfung passt nicht zur Auswahl.</translation></message>
 <message><source>Not added: it conflicts with the existing mates.</source><translation>Nicht hinzugefügt: Widerspruch zu vorhandenen Verknüpfungen.</translation></message>
@@ -175,10 +208,9 @@ Gleich öffnet sich die Claude-App und fragt, ob sie die FeatureFlow-Erweiterung
 <message><source>Delete mate</source><translation>Verknüpfung löschen</translation></message>
 <message><source>Flip alignment</source><translation>Ausrichtung umkehren</translation></message>
 <message><source>Fixed as the first part:</source><translation>Als erstes Teil fixiert:</translation></message>
-<message><source>Existing mates</source><translation>Vorhandene Verknüpfungen</translation></message>
-<message><source>Existing relations</source><translation>Vorhandene Beziehungen</translation></message>
 <message><source>Delete</source><translation>Löschen</translation></message>
 <message><source>Change value</source><translation>Wert ändern</translation></message>
+<message><source>Existing relations</source><translation>Vorhandene Beziehungen</translation></message>
 <message><source>This relation does not fit the selection.</source><translation>Diese Beziehung passt nicht zur Auswahl.</translation></message>
 <message><source>Delete relation</source><translation>Beziehung löschen</translation></message>
 <message><source>Not added: the sketch would be over-defined.</source><translation>Nicht hinzugefügt: Die Skizze wäre überdefiniert.</translation></message>

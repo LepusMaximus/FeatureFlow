@@ -17,6 +17,7 @@ OUT = os.environ["FEATUREFLOW_TEST_OUT"]
 LOG = open(os.path.join(OUT, "result.txt"), "w")
 failed = []
 V = App.Vector
+HIDDEN = QtWidgets.QApplication.platformName() == "offscreen"
 
 
 def check(name, ok, info=""):
@@ -924,6 +925,8 @@ THEME = os.environ.get("FEATUREFLOW_THEME", "FeatureFlow Dark")
 
 def full_shot(name):
     """Like shot(), with the 3D view, which a plain grab leaves empty."""
+    if HIDDEN:
+        return shot(name)
     mw = Gui.getMainWindow()
     picture = mw.grab()
     area = Gui.ActiveDocument.ActiveView.graphicsView()
@@ -1649,6 +1652,493 @@ def claude_steps():
     check("server ends with the app", server.returncode == 0, server.returncode)
 
 
+def drawing_steps():
+    """Sheet, dimensions by selection and from the model, parts list."""
+    from freecad.FeatureFlow import centers, controller, drawdims, drawing
+
+    mw = Gui.getMainWindow()
+    mw.resize(1500, 900)
+    Gui.activateWorkbench("FeatureFlowWorkbench")
+    yield 800
+    c = controller.instance()
+    bar = c.relation_bar
+    said = []
+    drawing.message = lambda text, *_a: said.append(text)
+    C = Sketcher.Constraint
+
+    def page():
+        return drawing.active_page()
+
+    def dims():
+        return {d.Name: d for d in drawdims.dimensions(page())}
+
+    def values(kind):
+        return sorted(round(d.getRawValue(), 3) for d in dims().values() if d.Type == kind)
+
+    def settle():
+        for _i in range(6):
+            yield 400
+            c.keeper.tick(False)
+
+    def item(direction):
+        return next(v for v in drawing.all_views(page())
+                    if (v.Direction - V(*direction)).Length < 1e-6)
+
+    Gui.runCommand("FeatureFlow_Drawing")
+    check("no document, no error", App.ActiveDocument is None)
+    doc = App.newDocument("Part")
+    Gui.runCommand("FeatureFlow_Drawing")
+    check("nothing to draw is said", len(said) == 1 and page() is None, said)
+    Gui.runCommand("FeatureFlow_ModelItems")
+    Gui.runCommand("FeatureFlow_PartsList")
+    check("commands need a sheet", len(said) == 1, said)
+
+    # an unsymmetrical bracket: slanted corner, two holes, one fillet
+    body = doc.addObject("PartDesign::Body", "Body")
+    body.Label = "Bracket"
+    planes = {o.Name[:2]: o for o in body.Origin.OriginFeatures if "Plane" in o.Name}
+
+    def sketch_on(support, name):
+        sketch = body.newObject("Sketcher::SketchObject", name)
+        sketch.AttachmentSupport = [support]
+        sketch.MapMode = "FlatFace"
+        return sketch
+
+    base = sketch_on((planes["XY"], ""), "Base")
+    points = [V(0, 0), V(80, 0), V(80, 30), V(60, 50), V(0, 50)]
+    for i in range(5):
+        base.addGeometry(Part.LineSegment(points[i], points[(i + 1) % 5]))
+    for i in range(5):
+        base.addConstraint(C("Coincident", i, 2, (i + 1) % 5, 1))
+    for constraint in (C("Coincident", 0, 1, -1, 1), C("Horizontal", 0), C("Vertical", 1),
+                       C("Horizontal", 3), C("Vertical", 4), C("DistanceX", 0, 1, 0, 2, 80),
+                       C("DistanceY", 1, 1, 1, 2, 30), C("DistanceY", 4, 2, 4, 1, 50),
+                       C("Angle", 1, 2, 2, 1, -2.356194490192345)):
+        base.addConstraint(constraint)
+    pad = body.newObject("PartDesign::Pad", "Pad")
+    pad.Profile, pad.Length = base, 12
+    doc.recompute()
+    top = max(range(len(pad.Shape.Faces)), key=lambda i: pad.Shape.Faces[i].CenterOfMass.z) + 1
+    holes = sketch_on((pad, f"Face{top}"), "Holes")
+    for i, (x, y, d) in enumerate(((20, 20, 12), (50, 35, 8))):
+        holes.addGeometry(Part.Circle(V(x, y, 0), V(0, 0, 1), d / 2))
+        holes.addConstraint(C("DistanceX", -1, 1, i, 3, x))
+        holes.addConstraint(C("DistanceY", -1, 1, i, 3, y))
+        holes.addConstraint(C("Diameter", i, d))
+    pocket = body.newObject("PartDesign::Pocket", "Pocket")
+    pocket.Profile, pocket.Type = holes, 1
+    doc.recompute()
+    edge = next(i for i, e in enumerate(pocket.Shape.Edges, 1)
+                if all(abs(v.X) < 1e-6 and abs(v.Y - 50) < 1e-6 for v in e.Vertexes))
+    fillet = body.newObject("PartDesign::Fillet", "Fillet")
+    fillet.Base, fillet.Radius = (pocket, [f"Edge{edge}"]), 5
+    pocket.Visibility = base.Visibility = holes.Visibility = False
+    doc.recompute()
+    check("bracket is valid", body.Shape.isValid() and fillet.isValid()
+          and abs(body.Shape.BoundBox.XMax - 80) < 1e-6, body.Shape.BoundBox)
+
+    undo = doc.UndoCount
+    Gui.runCommand("FeatureFlow_Drawing")
+    yield 2500
+    check("sheet opens", page() is not None and "Bracket" in page().Label)
+    check("one undo step", doc.UndoCount == undo + 1, doc.UndoCount - undo)
+    views = drawing.all_views(page())
+    check("four views", len(views) == 4 and all(v.getVisibleEdges() for v in views))
+    texts = page().Template.EditableTexts
+    check("title and scale filled", "Bracket" in texts.values()
+          and drawing.scale_text(page().Scale) in texts.values(), texts)
+    check("no sample names", not {"A. Nemesis", "B. Hecate"} & set(texts.values()))
+
+    def boxes():
+        found = []
+        for v in drawing.all_views(page()):
+            parent = next((p for p in v.InList if p.isDerivedFrom("TechDraw::DrawProjGroup")), None)
+            x = v.X.Value + (parent.X.Value if parent else 0)
+            y = v.Y.Value + (parent.Y.Value if parent else 0)
+            corners = v.getVisibleVertexes()
+            half = [max(abs(p[i]) for p in corners) for i in (0, 1)]
+            found.append((x - half[0], y - half[1], x + half[0], y + half[1]))
+        return found
+
+    def apart(found):
+        free = all(a[2] < b[0] or b[2] < a[0] or a[3] < b[1] or b[3] < a[1]
+                   for i, a in enumerate(found) for b in found[:i])
+        title = all(b[2] < page().PageWidth - drawing.TITLE[0] or b[1] > drawing.TITLE[1]
+                    for b in found)
+        inside = all(b[0] > 20 and b[1] > 10 and b[2] < page().PageWidth - 10
+                     and b[3] < page().PageHeight - 10 for b in found)
+        return free and title and inside
+
+    check("views do not overlap", apart(boxes()), boxes())
+    front, plan = item((0, -1, 0)), item((0, 0, 1))
+    check("first angle: plan below", plan.Y.Value < front.Y.Value, page().ProjectionType)
+    yield from settle()
+
+    # dimensions from the model
+    said.clear()
+    Gui.runCommand("FeatureFlow_ModelItems")
+    yield 600
+    shot("drawing_items")
+    check("lengths across", values("DistanceX") == [20, 50, 50, 80], values("DistanceX"))
+    check("lengths up", values("DistanceY") == [12, 20, 30, 35], values("DistanceY"))
+    check("holes", values("Diameter") == [8, 12], values("Diameter"))
+    check("fillet", values("Radius") == [5], values("Radius"))
+    check("angle", values("Angle") == [135], values("Angle"))
+    check("all of them", said and said[-1].count(":") == 1, said)
+    count = len(dims())
+    Gui.runCommand("FeatureFlow_ModelItems")
+    check("not twice", len(dims()) == count, said[-1])
+    spots = [(_v.Name, round(d.X.Value), round(d.Y.Value)) for d in dims().values()
+             for _v in [drawdims._references(d)[0]]]
+    check("no two at one place", len(set(spots)) == len(spots), spots)
+
+    # they follow the model, although FreeCAD numbers the edges anew
+    def where():
+        return {n: (round(d.X.Value, 1), round(d.Y.Value, 1)) for n, d in dims().items()}
+
+    places = where()
+    fixed = {n: (d.Type, drawdims._data(d)["refs"]) for n, d in dims().items()}
+    names = {i: holes.Constraints[i].Type for i in range(holes.ConstraintCount)}
+    doc.openTransaction("Change the model")
+    body.removeObject(fillet)  # FreeCAD loses the edge of a fillet made by a script
+    doc.removeObject("Fillet")
+    body.Tip = pocket
+    holes.setDatum(0, App.Units.Quantity("65 mm"))
+    holes.setDatum(1, App.Units.Quantity("12 mm"))
+    holes.setDatum(5, App.Units.Quantity("14 mm"))
+    base.setDatum(next(i for i, x in enumerate(base.Constraints) if x.Type == "DistanceX"),
+                  App.Units.Quantity("100 mm"))
+    pad.Length = 25
+    doc.recompute()
+    doc.commitTransaction()
+    yield from settle()
+    shot("drawing_changed")
+    check("across follows", values("DistanceX") == [50, 50, 65, 100], (values("DistanceX"), names))
+    check("up follows", values("DistanceY") == [12, 25, 30, 35], values("DistanceY"))
+    check("holes follow", values("Diameter") == [12, 14], values("Diameter"))
+    check("same meaning as before",
+          fixed == {n: (d.Type, drawdims._data(d)["refs"]) for n, d in dims().items()})
+    for d in dims().values():
+        if d.Type == "Diameter":
+            anchor = drawdims._data(d)["refs"][0][1]
+            want = holes.Geometry[anchor[1]].Radius * 2
+            check(f"diameter at its hole {want:g}", abs(d.getRawValue() - want) < 1e-6)
+    red = [d.Type for d in dims().values() if "color" in drawdims._data(d)]
+    check("only the fillet's is red", red == ["Radius"], red)
+    doc.undo()
+    yield from settle()
+
+    fillet = doc.Fillet
+    check("dimensions are back in place", where() == places, (places, where()))
+    check("undo brings all back", values("DistanceX") == [20, 50, 50, 80]
+          and values("Radius") == [5]
+          and not any("color" in drawdims._data(d) for d in dims().values()),
+          values("DistanceX"))
+
+    # center marks and center lines
+    def marks():
+        return {v.Name: centers.own_lines(v) for v in drawing.all_views(page())}
+
+    before = {n: (d.Type, round(d.getRawValue(), 4)) for n, d in dims().items()}
+    Gui.runCommand("FeatureFlow_CenterLines")
+    yield 1200
+    shot("drawing_centers")
+    counts = [len(marks()[item(d).Name]) for d in ((0, -1, 0), (0, 0, 1), (-1, 0, 0))]
+    check("crosses and axes", counts == [2, 4, 2], marks())
+    check("none in the isometric view", sum(len(m) for m in marks().values()) == 8)
+    cross = marks()[item((0, 0, 1)).Name]
+    spots = {(round((a + c_) / 2, 2), round((b + d) / 2, 2)) for a, b, c_, d in cross}
+    check("crosses sit on the holes", spots == {(-20, -5), (10, 10)}, spots)
+    yield from settle()
+    check("dimensions stay", before
+          == {n: (d.Type, round(d.getRawValue(), 4)) for n, d in dims().items()})
+    holes.setDatum(1, App.Units.Quantity("15 mm"))
+    doc.recompute()
+    yield from settle()
+    yield 800
+    spots = {round((b + d) / 2, 2) for _a, b, _c, d in marks()[item((0, 0, 1)).Name]}
+    check("crosses follow", spots == {-10, 10}, spots)
+    edges = item((0, 0, 1)).CosmeticEdges
+    check("old crosses are gone", len(edges) == 4, len(edges))
+    holes.setDatum(1, App.Units.Quantity("20 mm"))
+    doc.recompute()
+    yield from settle()
+    Gui.runCommand("FeatureFlow_CenterLines")
+    yield 800
+    check("second click removes them", not any(marks().values())
+          and not any(v.CosmeticEdges for v in drawing.all_views(page())), marks())
+    yield from settle()
+
+    # geometry that is gone, and back
+    colors = {d.ViewObject.Color for d in dims().values()}
+    pocket.Suppressed = fillet.Suppressed = True
+    doc.recompute()
+    yield from settle()
+    red = [d for d in dims().values() if "color" in drawdims._data(d)]
+    check("lost ones are red", len(red) == 7
+          and all(d.ViewObject.Color[0] > .8 for d in red), len(red))
+    pocket.Suppressed = fillet.Suppressed = False
+    doc.recompute()
+    yield from settle()
+    check("usual color again", not any("color" in drawdims._data(d) for d in dims().values())
+          and {d.ViewObject.Color for d in dims().values()} == colors,
+          ({d.ViewObject.Color for d in dims().values()}, colors))
+
+    # by selection
+    for d in list(dims()):
+        page().removeView(doc.getObject(d))
+        doc.removeObject(d)
+    doc.recompute()
+    yield from settle()
+    plan = item((0, 0, 1))
+
+    def sight():
+        return drawdims.Sight(plan)
+
+    def line(slanted=False, level=False):
+        for name, e in sight().edges:
+            if e.Curve.TypeId == "Part::GeomLine":
+                (ax, ay), (bx, by) = sight().ends(name)
+                dx, dy = abs(ax - bx), abs(ay - by)
+                if (slanted and dx > .1 and dy > .1) or (level and dy < 1e-6):
+                    return name
+        return None
+
+    def pick(*names):
+        Gui.Selection.clearSelection()
+        for name in names:
+            Gui.Selection.addSelection(doc.Name, plan.Name, name)
+        bar.update_now()
+        return list(bar.add_buttons) if bar.isVisible() else []
+
+    rounds = {round(r, 3): (n, center) for n, center, r in sight().rounds()}
+    big = max(r for r in rounds if r > 5)
+    hole, hole2 = rounds[big][0], rounds[min(r for r in rounds if r != big and r != 3)][0]
+    arc = next(n for n, e in sight().edges
+               if e.Curve.TypeId == "Part::GeomCircle" and len(e.Vertexes) == 2)
+    level = [n for n, e in sight().edges if e.Curve.TypeId == "Part::GeomLine"
+             and abs(sight().ends(n)[0][1] - sight().ends(n)[1][1]) < 1e-6]
+    upright = [n for n, e in sight().edges if e.Curve.TypeId == "Part::GeomLine"
+               and abs(sight().ends(n)[0][0] - sight().ends(n)[1][0]) < 1e-6]
+    cases = {
+        "line": ([level[0]], ["length"], "Distance"),
+        "slanted line": ([line(slanted=True)], ["length", "horizontal", "vertical"], "Distance"),
+        "circle": ([hole], ["diameter", "radius"], "Diameter"),
+        "arc": ([arc], ["radius", "diameter"], "Radius"),
+        "two holes": ([hole, hole2], ["distance", "horizontal", "vertical"], "Distance"),
+        "parallel lines": (level[:2], ["distance"], "Distance"),
+        "crossing lines": ([level[0], upright[0]], ["angle"], "Angle"),
+        "line and hole": ([upright[0], hole], ["distance"], "Distance"),
+        "three points": (["Vertex0", "Vertex1", "Vertex2"], ["angle3"], "Angle3Pt"),
+    }
+    for title, (names, keys, kind) in cases.items():
+        shown = pick(*names)
+        check(f"bar for {title}", shown == keys, (names, shown))
+        if not shown:
+            continue
+        before = set(dims())
+        bar.add_buttons[keys[0]].click()
+        yield 300
+        new = set(dims()) - before
+        d = doc.getObject(new.pop()) if new else None
+        check(f"dimension for {title}", d is not None and d.Type == kind
+              and d.getRawValue() > .1, (d and d.getRawValue(), bar.message))
+        check(f"listed for {title}", d is not None and len(bar.delete_buttons) >= 1)
+    shot("drawing_bar")
+    pick(hole)
+    before = len(dims())
+    bar.delete_buttons[0].click()
+    yield 300
+    check("delete in the bar", len(dims()) == before - 1)
+    doc.undo()
+    yield 300
+    check("delete can be undone", len(dims()) == before)
+    Gui.Selection.clearSelection()
+    bar.update_now()
+    check("bar hides", not bar.isVisible())
+
+    # with the mouse, and FreeCAD's own tool
+    view = drawing.page_widget()
+
+    def spot(name):
+        center = next(p for n, p, _r in sight().rounds() if n == name)
+        radius = next(r for n, _p, r in sight().rounds() if n == name)
+        scale = plan.getScale()
+        parent = next(p for p in plan.InList if p.isDerivedFrom("TechDraw::DrawProjGroup"))
+        x = parent.X.Value + plan.X.Value + (center[0] + radius * .7071) * scale
+        y = parent.Y.Value + plan.Y.Value + (center[1] + radius * .7071) * scale
+        return view.mapFromScene(QtCore.QPointF(x * 10, -y * 10))
+
+    QtTest.QTest.mouseMove(view.viewport(), spot(hole))
+    yield 100
+    QtTest.QTest.mouseClick(view.viewport(), Qt.LeftButton, Qt.NoModifier, spot(hole))
+    yield 500
+    check("click on a circle opens the bar", bar.isVisible()
+          and list(bar.add_buttons) == ["diameter", "radius"], Gui.Selection.getSelectionEx("", 0))
+    shot("drawing_click")
+    before = set(dims())
+    bar.dismiss()
+    Gui.Selection.clearSelection()
+    Gui.Selection.addSelection(doc.Name, plan.Name, hole2)
+    Gui.runCommand("TechDraw_DiameterDimension")
+    yield 500
+    if Gui.Control.activeDialog():
+        Gui.Control.closeDialog()
+    yield from settle()
+    new = [dims()[n] for n in set(dims()) - before]
+    check("FreeCAD's own dimension is kept too",
+          len(new) == 1 and drawdims._data(new[0]) is not None, new)
+
+    kept = len(dims())
+    # Saved and opened again. FreeCAD itself crashes at closing while a dimension is
+    # selected or the pointer is over a view.
+    bar.dismiss()
+    Gui.Selection.clearSelection()
+    QtTest.QTest.mouseMove(view.viewport(), QtCore.QPoint(3, 3))
+    yield 200
+    QtCore.QCoreApplication.sendEvent(view.viewport(), QtCore.QEvent(QtCore.QEvent.Leave))
+    yield 200
+    path = os.path.join(OUT, "bracket.FCStd")
+    doc.saveAs(path)
+    App.closeDocument(doc.Name)
+    yield 300
+    doc = App.openDocument(path)
+    sheet = next(o for o in doc.Objects if o.TypeId == "TechDraw::DrawPage")
+    sheet.ViewObject.show()
+    yield 2000
+    yield from settle()
+    check("same after opening", len(dims()) == kept
+          and not any("color" in (drawdims._data(d) or {}) for d in dims().values()))
+    diameters = values("Diameter")
+    doc.Holes.setDatum(5, App.Units.Quantity("16 mm"))
+    doc.recompute()
+    yield from settle()
+    check("follows after opening", 16 in values("Diameter"), (diameters, values("Diameter")))
+
+    # third angle, large and long parts
+    prefs = App.ParamGet("User parameter:BaseApp/Preferences/Mod/TechDraw/General")
+    for title, size, third in (("third angle", (80, 50, 12), True), ("house", (9000, 7000, 5000), False),
+                               ("rod", (900, 10, 10), False), ("tower", (30, 30, 700), True),
+                               ("bead", (3, 2, 2), False)):
+        prefs.SetInt("ProjectionAngle", int(third))
+        other = App.newDocument("Box")
+        solid = other.addObject("Part::Box", "Box")
+        solid.Length, solid.Width, solid.Height = size
+        other.recompute()
+        Gui.runCommand("FeatureFlow_Drawing")
+        yield 2000
+        check(f"{title} fits", apart(boxes()), (page().Scale, boxes()))
+        check(f"{title}: plan on its side", (item((0, 0, 1)).Y.Value > 0) == third)
+        said.clear()
+        Gui.runCommand("FeatureFlow_ModelItems")
+        check(f"{title}: no sketches is said", len(said) == 1, said)
+        App.closeDocument(other.Name)
+        yield 200
+    prefs.RemInt("ProjectionAngle")
+
+    # parts list
+    doc = App.newDocument("Asm")
+    sources = []
+    for name, shape in (("Plate", Part.makeBox(80, 50, 12)), ("Pin", Part.makeCylinder(6, 40)),
+                        ("Core", Part.makeBox(2, 2, 2))):
+        feature = doc.addObject("Part::Feature", name)
+        feature.Shape = shape
+        feature.Visibility = False
+        sources.append(feature)
+    assembly = doc.addObject("Assembly::AssemblyObject", "Assembly")
+    assembly.newObject("Assembly::JointGroup", "Joints")
+
+    def place(source, *at):
+        link = assembly.newObject("App::Link", source.Name + "Link")
+        link.LinkedObject = source
+        link.Label = source.Label
+        link.Placement.Base = V(*at)
+        return link
+
+    place(sources[0], 0, 0, 0)
+    place(sources[1], 20, 25, 12)
+    place(sources[1], 60, 25, 12)
+    place(sources[2], 40, 25, 5)  # hidden inside the plate
+    doc.recompute()
+    Gui.Selection.clearSelection()
+    Gui.runCommand("FeatureFlow_Drawing")
+    yield 2500
+    check("assembly found by itself", page() is not None and apart(boxes()))
+    undo = doc.UndoCount
+    said.clear()
+    Gui.runCommand("FeatureFlow_PartsList")
+    yield 1000
+    shot("drawing_parts")
+
+    def balloons():
+        return {getattr(v, drawing.PART_PROPERTY): v for v in page().Views
+                if drawing.PART_PROPERTY in v.PropertiesList}
+
+    def rows():
+        sheet = drawing._table_view(page())[0].Source
+        found, row = {}, 2
+        while sheet.getContents(f"B{row}"):
+            found[str(sheet.get(f"B{row}"))] = (str(sheet.get(f"A{row}")), str(sheet.get(f"C{row}")))
+            row += 1
+        return found
+
+    check("parts list", {k: v[1] for k, v in rows().items()}
+          == {"Plate": "1", "Pin": "2", "Core": "1"}, rows())
+    check("balloons carry the item numbers", set(balloons()) == {"Plate", "Pin"}
+          and all(b.Text == rows()[n][0] for n, b in balloons().items()),
+          {n: b.Text for n, b in balloons().items()})
+    check("the hidden part is named", said and "Core" in said[-1], said)
+    check("parts list is one undo step", doc.UndoCount == undo + 1, doc.UndoCount - undo)
+    clip = doc.addObject("Part::Feature", "Clip")
+    clip.Shape = Part.makeBox(10, 10, 10)
+    clip.Visibility = False
+    place(clip, 35, 5, 12)
+    place(sources[1], 75, 45, 12)
+    doc.recompute()
+    yield 800
+    objects = len(page().Views)
+    spots = {n: (b.X.Value, b.Y.Value) for n, b in balloons().items()}
+    Gui.runCommand("FeatureFlow_PartsList")
+    yield 1000
+    shot("drawing_parts2")
+    check("second click adds the new part", len(page().Views) == objects + 1
+          and set(balloons()) == {"Plate", "Pin", "Clip"}, set(balloons()))
+    check("quantities are new", rows()["Pin"][1] == "3" and rows()["Clip"][1] == "1", rows())
+    check("old balloons stay in place", spots == {
+        n: (b.X.Value, b.Y.Value) for n, b in balloons().items() if n in spots})
+    sources[1].Label = "Bolt"
+    for link in assembly.Group:
+        if link.Label.startswith("Pin"):
+            link.Label = link.Label.replace("Pin", "Bolt")
+    doc.recompute()
+    yield from settle()
+    check("numbers stay until the next click", balloons()["Pin"].Text == rows()["Pin"][0],
+          balloons()["Pin"].Text)
+    Gui.runCommand("FeatureFlow_PartsList")
+    yield 500
+    check("a new name arrives", "Bolt" in rows() and balloons()["Pin"].Text == rows()["Bolt"][0],
+          (rows(), {n: b.Text for n, b in balloons().items()}))
+    c.keeper.stop()
+    App.closeDocument(doc.Name)
+    yield 300
+    c.keeper.start()
+
+
+class NoPaint(QtCore.QObject):
+    """Without a window there is no OpenGL, and the 3D view crashes when it paints."""
+
+    def eventFilter(self, obj, event):
+        if event.type() == QtCore.QEvent.Paint and obj.isWidgetType():
+            parent = obj.parentWidget()
+            return parent is not None and "View3DInventor" in parent.metaObject().className()
+        return False
+
+
+if HIDDEN:
+    no_paint = NoPaint()
+    QtWidgets.QApplication.instance().installEventFilter(no_paint)
+
+
 def drive(gen):
     try:
         delay = next(gen)
@@ -1670,5 +2160,5 @@ def finish():
 QtCore.QTimer.singleShot(2500, lambda: drive(
     {"relations": relation_steps, "mates": mate_steps, "mates2": mate2_steps,
      "dimension": dimension_steps, "layout": layout_steps, "theme": theme_steps,
-     "theme_restart": theme_restart_steps, "corner": corner_steps, "claude": claude_steps}.get(
+     "theme_restart": theme_restart_steps, "drawing": drawing_steps, "corner": corner_steps, "claude": claude_steps}.get(
         os.environ.get("FEATUREFLOW_TEST"), steps)()))

@@ -361,6 +361,10 @@ icon("actions/TechDraw_ExportPageDXF", SHEET, FOLD, arrow(24, 40, 56, 40, "B", 5
 
 # --- FeatureFlow's own commands ---------------------------------------------
 icon("FeatureFlow_Mate", p("M44 18L24 38a6 6 0 0 0 9 9l19-19A13 13 0 0 0 33 10L13 30a19 19 0 0 0 27 27l12-12", "B", 5))
+icon("FeatureFlow_Drawing", PAGE, box(-8, -8, -7, 16, 16, 13, "B", ox=26, oy=30), p("M36 54V42h22", "N", 3.5))
+icon("FeatureFlow_ModelItems", box(-10, -10, -8, 20, 20, 14, "N", ox=32, oy=24), p("M8 44v14M56 44v14", "N", 3.5), arrow(32, 51, 10, 51, "B", 4.5, 9), arrow(32, 51, 54, 51, "B", 4.5, 9))
+icon("FeatureFlow_CenterLines", c(32, 32, 15, "N"), p("M32 6v15M32 26v12M32 43v15M6 32h15M26 32h12M43 32h15", "B", 3.5))
+icon("FeatureFlow_PartsList", rect(6, 26, 34, 32), p("M6 37h34M6 48h34M17 26v32", "N", 3), c(48, 16, 11, "B"), p("M40 24L28 32", "B", 3.5), p("M45.500 12l3-1.500v11", "N", 3))
 icon("FeatureFlow_NormalTo", rect(8, 22, 36, 34), p("M16 46l9-14 11 10", "B"), arrow(58, 6, 40, 24, "B", 5, 11))
 icon("FeatureFlow_Relations", p("M20 10v36M8 46h24", "G", 6), plus(48, 44, "G"))
 icon("FeatureFlow_Rel_collinear", p("M6 50l20-14M38 28l20-14", "G", 6), p("M28 34.6l8-5.6", "M", 3.5, "3 6"))

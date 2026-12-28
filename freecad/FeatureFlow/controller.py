@@ -8,8 +8,8 @@ import FreeCAD as App
 import FreeCADGui as Gui
 from PySide import QtCore, QtWidgets
 
-from . import (claude_link, corner, dimension, icons, layout, mates, relationbar, ribbon, settings,
-               workflow)
+from . import (claude_link, corner, dimension, drawdims, drawing, icons, layout, mates, relationbar,
+               ribbon, settings, workflow)
 from .catalog import tr
 from .keys import KeyFilter
 
@@ -40,6 +40,7 @@ class Controller:
         self.corner = corner.ConfirmationCorner(self.window)
         self.layout = layout.Layout(self.window)
         self.claude = claude_link.Link(self.window)
+        self.keeper = drawdims.Keeper()
         self._page = None
         self._observer = _EditObserver(self)
         ctrl, none = Qt.ControlModifier, Qt.NoModifier
@@ -69,6 +70,7 @@ class Controller:
         if not self.running:
             self.running = True
             Gui.addDocumentObserver(self._observer)
+            self.keeper.start()
             Gui.Selection.addObserver(self.relation_bar)
             self.timer.start()
             if settings.get("Keys"):
@@ -97,6 +99,7 @@ class Controller:
         self.running = False
         workflow.cancel_pending()
         Gui.removeDocumentObserver(self._observer)
+        self.keeper.stop()
         Gui.Selection.removeObserver(self.relation_bar)
         self.relation_bar.dismiss()
         self.corner.hide()
@@ -141,10 +144,7 @@ class Controller:
             workflow.sketch_left(obj)
 
     def _on_page(self):
-        area = self.window.findChild(QtWidgets.QMdiArea)
-        sub = area.activeSubWindow() if area else None
-        widget = sub.widget() if sub else None
-        return widget is not None and "MDIViewPage" in widget.metaObject().className()
+        return drawing.page_widget() is not None
 
     def context(self):
         if workflow.edited_sketch():
@@ -171,9 +171,12 @@ class Controller:
         if page != self._page:
             if page:
                 self._auto_tab("drawing")
+                self.keeper.page_shown()
             elif self._page and self.ribbon.current() == "drawing":
                 self._auto_tab("features")
             self._page = page
+        if page:
+            self.keeper.tick(self.relation_bar.tool_running())
         if self.ribbon.icon_variant != icons.variant():  # another theme was chosen
             self._renew_ribbon()
         self.ribbon.refresh()
@@ -221,7 +224,7 @@ class Controller:
             ("Keys", tr("Familiar CAD keys (S, F, Space, Ctrl+1 to Ctrl+8, Ctrl+B)")),
             ("Mouse", tr("Rotate, move and zoom with the middle mouse button")),
             ("AutoTab", tr("Switch tabs automatically")),
-            ("Relations", tr("Show fitting relations and mates beside the pointer")),
+            ("Relations", tr("Show fitting relations, mates and dimensions beside the pointer")),
             ("Dimension", tr("Dimension circles from their centers, enter values beside the pointer")),
             ("Corner", tr("Show accept and cancel at the top right of the 3D view")),
             ("Toolbars", tr("Hide FreeCAD's toolbars that the command bar replaces")),

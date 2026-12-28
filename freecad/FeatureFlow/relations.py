@@ -29,6 +29,7 @@ TABLE = {  # key: (label, icon)
     "symmetric": (N("Symmetric"), "Constraint_Symmetric"),
     "fix": (N("Fix"), "Constraint_Block"),
 }
+TITLE = N("Existing relations")
 ROUND = ("circle", "arc")
 _TYPE_NAMES = {
     "Horizontal": "horizontal", "Vertical": "vertical", "Parallel": "parallel",

@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: LGPL-2.1-or-later
 # Runs the GUI test with a throwaway FreeCAD profile; your own is not touched.
 # Usage: tests/run.sh [output folder]
+# No window opens. Tests that need the 3D view on the screen: VISIBLE=1 tests/run.sh
 here=$(cd "$(dirname "$0")/.." && pwd)
 freecad=${FREECAD:-/Applications/FreeCAD.app/Contents/Resources/bin/freecad}
 out=${1:-$(mktemp -d)}
@@ -9,6 +10,10 @@ profile=$(mktemp -d)
 mkdir -p "$out" "$profile/Mod"
 ln -s "$here" "$profile/Mod/FeatureFlow"
 [ -n "$PROFILE_CFG" ] && cp "$PROFILE_CFG" "$profile/user.cfg"
+if [ -z "$VISIBLE" ]; then
+  # FreeCAD hangs when Qt's warnings about missing windows reach its notification area.
+  export QT_QPA_PLATFORM=offscreen QT_LOGGING_RULES="default.warning=false"
+fi
 FEATUREFLOW_TEST_OUT=$out FREECAD_USER_HOME=$profile PYTHONDONTWRITEBYTECODE=1 \
   "$freecad" "$here/tests/gui_test.py" >"$out/freecad.log" 2>&1 &
 pid=$!

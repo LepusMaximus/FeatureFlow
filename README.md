@@ -82,6 +82,15 @@ For the matching look, choose *FeatureFlow Dark* or *FeatureFlow Light* under
 - **Smart Dimension:** FreeCAD's dimension tool, but circles and arcs are measured from
   their centers (hold `Shift` for the edges), the value is entered beside the pointer,
   and a dimension that would over-define the sketch becomes a driven one.
+- **Drawing from Model:** one click makes a sheet with front, top, side and isometric view of
+  the part or assembly, at a fitting scale and with the title filled in.
+- **Dimensions on a drawing:** select an edge, a circle, two holes and so on, and the bar
+  beside the pointer offers the dimensions that fit. *Model Dimensions* brings those of your
+  sketches and features onto the sheet. When the part changes, they find their edges again.
+  One whose edge is gone turns red.
+- **Center Lines:** center marks and center lines for all holes and round parts at once. They
+  follow the model, and a second click removes them.
+- **Parts List:** the list and a numbered balloon for each part of an assembly, together.
 - **Themes:** *FeatureFlow Dark* and *FeatureFlow Light* for all of FreeCAD, chosen under
   Preferences > General > Theme. Under-defined sketches are blue, defined ones black
   (white in the dark theme).
@@ -151,6 +160,8 @@ create assemblies and add mates. It cannot save or open files.
 
 ![Editing a sketch with the light theme](docs/sketch-light.png)
 
+![Drawing with dimensions from the model and center lines](docs/drawing.png)
+
 ## Limits
 
 - It does not change the modelling kernel and does not read other CAD programs'
@@ -165,7 +176,12 @@ create assemblies and add mates. It cannot save or open files.
   assembly is opened. Path keeps a point at a set percentage and does not follow a drag.
 - A few pictures keep FreeCAD's look, such as mouse pointers and some tree icons.
 - Mouse gestures (right-drag) are not included.
-- The Surfaces and Drawing tabs only regroup FreeCAD's commands.
+- The Surfaces tab only regroups FreeCAD's commands.
+- *Model Dimensions* knows sketches, pads, pockets, holes and fillets of a part. Dimensions in
+  assembly drawings, and in section, detail or rotated views, are FreeCAD's own: they can jump
+  to another edge after a change, so check them.
+- The parts list takes in new or renamed parts when you click it again.
+- FreeCAD 1.1 can crash when a drawing is closed while a dimension is selected. Save first.
 
 ## Problems and ideas
 
@@ -175,9 +191,10 @@ Remove private details, such as file paths, before you post.
 
 ## Development
 
-`tests/run.sh` (also with `FEATUREFLOW_TEST=relations`, `mates`, `mates2`,
-`dimension`, `layout`, `theme`, `corner` or `claude`) drives a real FreeCAD window with a throwaway profile (macOS paths by
-default, set `FREECAD` for others). `python3 tools/translations.py <lrelease>`
+`tests/run.sh` (also with `FEATUREFLOW_TEST=relations`, `mates`, `mates2`, `drawing`,
+`dimension`, `layout`, `theme`, `corner` or `claude`) drives a real FreeCAD with a throwaway profile
+(macOS paths by default, set `FREECAD` for others). No window opens, but the plain run,
+`dimension`, `theme` and `claude` need one: `VISIBLE=1 tests/run.sh`. `python3 tools/translations.py <lrelease>`
 rebuilds the German texts,
 `python3 tools/build_theme.py <share/Gui>` the themes.
 
