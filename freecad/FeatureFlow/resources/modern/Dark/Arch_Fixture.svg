@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64px" height="64px" id="svg2985" version="1.1">
+  <g id="layer1">
+    <g id="g3048" transform="matrix(0.523,0,0,0.543,77.848,7.105)">
+      <path style="fill:#4c9aff;fill-opacity:1;stroke:#d3dae3;stroke-width:3.751;stroke-linecap:butt;stroke-linejoin:round;stroke-miterlimit:4;stroke-opacity:1;stroke-dasharray:none" d="m -142.988,47.680 0,36.827 30.565,14.730 34.386,0 0,-22.096 z" id="path3839" />
+      <path style="fill:#4c9aff;fill-opacity:1;stroke:#d3dae3;stroke-width:3.751;stroke-linecap:butt;stroke-linejoin:round;stroke-miterlimit:4;stroke-opacity:1;stroke-dasharray:none" d="m -78.036,77.142 45.848,-33.144 0,29.461 -30.565,25.779 -15.282,0 z" id="path3841" />
+      <path style="fill:#4c9aff;stroke:#d3dae3;stroke-width:3.751;stroke-linecap:butt;stroke-linejoin:round;stroke-miterlimit:4;stroke-opacity:1;stroke-dasharray:none" d="m -89.498,21.901 57.311,22.096 -45.848,33.144 -64.952,-29.461 z" id="path3843" />
+      <g id="g3835" transform="translate(-91.697,0)">
+        <path style="font-size:59.901px;font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;text-align:start;text-anchor:start;fill:#4c9aff;stroke:#d3dae3;stroke-width:3.751;stroke-linecap:butt;stroke-linejoin:round;stroke-opacity:1;font-family:Bitstream Vera Sans" d="m 40.406,43.998 0,-18.413 19.103,0 0,-14.730 -19.103,0 0,-18.413 -15.282,0 0,18.413 -19.103,0 0,14.730 19.103,0 0,18.413 z" id="text1314" />
+        <path style="font-size:59.901px;font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;text-align:start;text-anchor:start;fill:none;stroke:#4c9aff;stroke-width:3.751;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1;font-family:Bitstream Vera Sans" d="m 36.585,40.315 0,-18.413 19.103,0 0,-7.365 -19.103,0 0,-18.413 -7.641,0 0,18.413 -19.103,0 0,7.365 19.103,0 0,18.413 z" id="text1314-3" />
+      </g>
+    </g>
+    <path style="fill:none;stroke:#4c9aff;stroke-width:2;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-opacity:1;stroke-dasharray:none" d="M 5.012,36.141 4.987,51.760 19.472,58.987 35,59 35,50 z" id="path3845" />
+    <path style="fill:none;stroke:#4c9aff;stroke-width:2;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-opacity:1;stroke-dasharray:none" d="m 38.965,50.002 -0.012,9.009 5.288,0 14.769,-12.906 0.018,-11.153 z" id="path3847" />
+  </g>
+</svg>

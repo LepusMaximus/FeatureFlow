@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 16.933 16.933" version="1.1" id="svg1876" style="">
+  <defs id="defs1870">
+    <filter style="" id="filter1958" x="-0.071" y="-0.093" width="1.142" height="1.186">
+      <feBlend mode="exclusion" in2="BackgroundImage" id="feBlend1960" />
+    </filter>
+  </defs>
+  <g id="layer1" style="" transform="matrix(0,1,1,0,1.091e-5,-1.09e-5)">
+    <g id="g1">
+      <path style="display:inline;fill:none;stroke:#3c4857;stroke-width:1.587;stroke-linecap:round;stroke-dasharray:none" d="M 14.116,4.102 H 8.296" id="path12" transform="matrix(0,0.999,0.999,0,-0.662,-4.856)" />
+      <path style="display:inline;fill:none;stroke:#eeb033;stroke-width:0.529;stroke-linecap:round;stroke-dasharray:none" d="M 14.116,4.102 H 8.296" id="path13" transform="matrix(0,0.999,0.999,0,-0.662,-4.856)" />
+    </g>
+    <g id="g5-5" transform="matrix(0,0.999,0.999,0,-0.662,-4.856)" style="display:inline">
+      <path style="fill:none;stroke:#3c4857;stroke-width:1.587;stroke-linecap:round;stroke-dasharray:none" d="M 5.707,1.985 5.707,13.098" id="path10" transform="translate(2.588)" />
+      <path style="fill:none;stroke:#eeb033;stroke-width:0.529;stroke-linecap:round;stroke-dasharray:none" d="M 5.707,1.985 5.707,13.098" id="path11" transform="translate(2.588)" />
+      <g id="g7-1" style="display:inline" transform="translate(-5.949,-9.416)">
+        <circle style="fill:#eeb033;stroke:#3c4857;stroke-width:0.529;stroke-dasharray:none" id="path3-4" cx="14.245" cy="13.518" r="1.058" />
+        <path style="fill:#b87a0c;stroke:#eeb033;stroke-width:0.529;stroke-dasharray:none" id="circle3-1" d="m 14.218,12.990 h 0.027 c 0.289,0 0.529,0.239 0.529,0.529 0,0.289 -0.238,0.527 -0.529,0.527 -0.290,0 -0.529,-0.237 -0.529,-0.527 0,-0.280 0.228,-0.515 0.501,-0.529 z" />
+      </g>
+    </g>
+    <g id="g6-1" transform="matrix(0,0.999,0.999,0,-0.662,-2.267)" style="">
+      <path style="fill:none;stroke:#3c4857;stroke-width:1.587;stroke-linecap:round;stroke-dasharray:none" d="M 6.614,9.260 H 1.322" id="path7" transform="matrix(0,1,1,0,2.267,0.662)" />
+      <path style="fill:none;stroke:#eeb033;stroke-width:0.529;stroke-linecap:round;stroke-dasharray:none" d="M 6.614,9.260 H 1.322" id="path9" transform="matrix(0,1,1,0,2.267,0.662)" />
+      <g id="g4-9" style="" transform="translate(-2.717,-9.416)">
+        <circle style="fill:#eeb033;stroke:#3c4857;stroke-width:0.529;stroke-dasharray:none" id="circle2-5" cx="14.245" cy="13.518" r="1.058" />
+        <path style="fill:#b87a0c;stroke:#eeb033;stroke-width:0.529;stroke-dasharray:none" id="path4-8" d="m 14.218,12.990 h 0.027 c 0.289,0 0.529,0.239 0.529,0.529 0,0.289 -0.238,0.527 -0.529,0.527 -0.290,0 -0.529,-0.237 -0.529,-0.527 0,-0.280 0.228,-0.515 0.501,-0.529 z" />
+      </g>
+    </g>
+    <g id="g2-5" style="display:inline" transform="matrix(0,1.000,1.000,0,-0.612,-0.736)">
+      <path style="display:inline;fill:none;stroke:#77869a;stroke-width:1.587;stroke-linecap:square;stroke-dasharray:none" d="M 6.614,14.022 6.614,9.260 12.435,3.439 15.610,3.439" id="path5" transform="matrix(0,0.999,0.999,0,0.736,0.612)" />
+      <path style="display:inline;fill:none;stroke:#d2dae3;stroke-width:0.529;stroke-linecap:square;stroke-dasharray:none" d="M 6.614,14.552 6.614,9.260 12.435,3.439 16.139,3.439" id="path6" transform="matrix(0,0.999,0.999,0,0.736,0.612)" />
+    </g>
+    <g id="g15-5" transform="matrix(0,0.999,0.999,0,-6.904,-4.985)" style="display:inline;stroke-width:0.529;stroke-dasharray:none">
+      <circle style="fill:#d2dae3;stroke:#77869a;stroke-width:0.529;stroke-dasharray:none" id="circle15-2" cx="14.245" cy="13.518" r="1.058" />
+      <path style="fill:#a3b0be;stroke:#d2dae3;stroke-width:0.529;stroke-dasharray:none" id="path15-6" d="m 14.218,12.990 h 0.027 c 0.289,0 0.529,0.239 0.529,0.529 0,0.289 -0.238,0.527 -0.529,0.527 -0.290,0 -0.529,-0.237 -0.529,-0.527 0,-0.280 0.228,-0.515 0.501,-0.529 z" />
+    </g>
+    <g id="g8-4" transform="matrix(0,0.999,0.999,0,-1.083,-10.806)" style="display:inline;stroke-width:0.529;stroke-dasharray:none">
+      <circle style="fill:#d2dae3;stroke:#77869a;stroke-width:0.529;stroke-dasharray:none" id="circle8-8" cx="14.245" cy="13.518" r="1.058" />
+      <path style="fill:#a3b0be;stroke:#d2dae3;stroke-width:0.529;stroke-dasharray:none" id="path8-1" d="m 14.218,12.990 h 0.027 c 0.289,0 0.529,0.239 0.529,0.529 0,0.289 -0.238,0.527 -0.529,0.527 -0.290,0 -0.529,-0.237 -0.529,-0.527 0,-0.280 0.228,-0.515 0.501,-0.529 z" />
+    </g>
+  </g>
+</svg>

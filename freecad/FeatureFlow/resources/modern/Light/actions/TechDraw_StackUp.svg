@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" version="1.1" width="64" height="64" id="svg4024">
+  <g id="g3" style="display:inline" transform="matrix(1,0,0,-1,0,63.999)">
+    <path style="display:inline;fill:#3b8ce8;stroke:#3c4857;stroke-width:2;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1" id="path3" d="m 57.999,29 h -16 l 8,10 z" />
+    <g id="g15" transform="translate(0,-10)">
+      <path style="fill:none;stroke:#3c4857;stroke-width:8;stroke-linecap:round;stroke-linejoin:miter;stroke-dasharray:none" d="M 9,55 H 55.000" id="path2" />
+      <path style="fill:none;stroke:#3b8ce8;stroke-width:4;stroke-linecap:round;stroke-linejoin:miter;stroke-dasharray:none" d="M 9,55 H 55.000" id="path4" />
+    </g>
+    <g id="g2">
+      <g id="g11" transform="translate(0,15)">
+        <path style="fill:none;stroke:#3c4857;stroke-width:5.999;stroke-linecap:round;stroke-linejoin:miter;stroke-dasharray:none" d="M 7.999,40.999 H 38.000" id="path8" />
+        <path style="fill:none;stroke:#3b8ce8;stroke-width:2;stroke-linecap:round;stroke-linejoin:miter;stroke-dasharray:none" d="M 7.999,40.999 H 38.000" id="path11" />
+      </g>
+      <g id="g12">
+        <path style="fill:none;stroke:#3c4857;stroke-width:5.999;stroke-linecap:round;stroke-linejoin:miter;stroke-dasharray:none" d="M 7.999,29.999 H 38.000" id="path6" />
+        <path style="fill:none;stroke:#3b8ce8;stroke-width:2;stroke-linecap:round;stroke-linejoin:miter;stroke-dasharray:none" d="M 7.999,29.999 H 38.000" id="path10" />
+      </g>
+      <g id="g13">
+        <path style="fill:none;stroke:#3c4857;stroke-width:5.999;stroke-linecap:round;stroke-linejoin:miter;stroke-dasharray:none" d="M 7.999,18.999 H 48" id="path5" />
+        <path style="fill:none;stroke:#3b8ce8;stroke-width:2;stroke-linecap:round;stroke-linejoin:miter;stroke-dasharray:none" d="M 7.999,18.999 H 48" id="path9" />
+      </g>
+      <g id="g14">
+        <path style="fill:none;stroke:#3c4857;stroke-width:5.999;stroke-linecap:round;stroke-linejoin:miter;stroke-dasharray:none" d="M 7.999,7.999 H 38.000" id="path1" />
+        <path style="fill:none;stroke:#3b8ce8;stroke-width:2;stroke-linecap:round;stroke-linejoin:miter;stroke-dasharray:none" d="M 7.999,7.999 H 38.000" id="path7" />
+      </g>
+    </g>
+  </g>
+</svg>

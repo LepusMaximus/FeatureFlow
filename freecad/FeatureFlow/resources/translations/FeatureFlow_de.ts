@@ -1,0 +1,175 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE TS>
+<TS version="2.1" language="de_DE" sourcelanguage="en_US">
+<context><name>FeatureFlow</name>
+<message><source>Sketch</source><translation>Skizze</translation></message>
+<message><source>Smart Dimension</source><translation>Intelligente Bemaßung</translation></message>
+<message><source>Reference Geometry</source><translation>Referenzgeometrie</translation></message>
+<message><source>Line</source><translation>Linie</translation></message>
+<message><source>Rectangle</source><translation>Rechteck</translation></message>
+<message><source>Circle</source><translation>Kreis</translation></message>
+<message><source>Arc</source><translation>Kreisbogen</translation></message>
+<message><source>Trim Entities</source><translation>Elemente trimmen</translation></message>
+<message><source>Extruded Boss</source><translation>Linear ausgetragen</translation></message>
+<message><source>Extruded Cut</source><translation>Linearer Schnitt</translation></message>
+<message><source>Fillet</source><translation>Verrundung</translation></message>
+<message><source>Add Relation</source><translation>Beziehung hinzufügen</translation></message>
+<message><source>Measure</source><translation>Messen</translation></message>
+<message><source>Mate</source><translation>Verknüpfung</translation></message>
+<message><source>Features</source><translation>Features</translation></message>
+<message><source>Surfaces</source><translation>Oberflächen</translation></message>
+<message><source>Evaluate</source><translation>Evaluieren</translation></message>
+<message><source>Assembly</source><translation>Baugruppe</translation></message>
+<message><source>Drawing</source><translation>Zeichnung</translation></message>
+<message><source>Front</source><translation>Vorderseite</translation></message>
+<message><source>Back</source><translation>Rückseite</translation></message>
+<message><source>Left</source><translation>Links</translation></message>
+<message><source>Right</source><translation>Rechts</translation></message>
+<message><source>Top</source><translation>Oben</translation></message>
+<message><source>Bottom</source><translation>Unten</translation></message>
+<message><source>Isometric</source><translation>Isometrisch</translation></message>
+<message><source>Normal To</source><translation>Normal auf</translation></message>
+<message><source>Plane</source><translation>Ebene</translation></message>
+<message><source>Axis</source><translation>Achse</translation></message>
+<message><source>Coordinate System</source><translation>Koordinatensystem</translation></message>
+<message><source>Point</source><translation>Punkt</translation></message>
+<message><source>Single Line</source><translation>Einzelne Linie</translation></message>
+<message><source>Corner Rectangle</source><translation>Rechteck über Ecken</translation></message>
+<message><source>Center Rectangle</source><translation>Rechteck mit Mittelpunkt</translation></message>
+<message><source>Perimeter Circle</source><translation>Umkreis</translation></message>
+<message><source>Centerpoint Arc</source><translation>Kreisbogen mit Mittelpunkt</translation></message>
+<message><source>3 Point Arc</source><translation>3-Punkt-Kreisbogen</translation></message>
+<message><source>Extend Entities</source><translation>Elemente verlängern</translation></message>
+<message><source>Split Entities</source><translation>Elemente aufteilen</translation></message>
+<message><source>Chamfer</source><translation>Fase</translation></message>
+<message><source>Horizontal</source><translation>Horizontal</translation></message>
+<message><source>Vertical</source><translation>Vertikal</translation></message>
+<message><source>Collinear</source><translation>Kollinear</translation></message>
+<message><source>Parallel</source><translation>Parallel</translation></message>
+<message><source>Perpendicular</source><translation>Senkrecht</translation></message>
+<message><source>Tangent</source><translation>Tangential</translation></message>
+<message><source>Concentric</source><translation>Konzentrisch</translation></message>
+<message><source>Coradial</source><translation>Coradial</translation></message>
+<message><source>Midpoint</source><translation>Mittelpunkt</translation></message>
+<message><source>Coincident</source><translation>Deckungsgleich</translation></message>
+<message><source>Equal</source><translation>Gleich</translation></message>
+<message><source>Symmetric</source><translation>Symmetrisch</translation></message>
+<message><source>Fix</source><translation>Fixieren</translation></message>
+<message><source>Lock</source><translation>Sperren</translation></message>
+<message><source>Distance</source><translation>Abstand</translation></message>
+<message><source>Angle</source><translation>Winkel</translation></message>
+<message><source>Width</source><translation>Breite</translation></message>
+<message><source>Path</source><translation>Pfad</translation></message>
+<message><source>Hinge</source><translation>Scharnier</translation></message>
+<message><source>Slider</source><translation>Schieber</translation></message>
+<message><source>Ball</source><translation>Kugelgelenk</translation></message>
+<message><source>Rack and Pinion</source><translation>Zahnstange und Ritzel</translation></message>
+<message><source>Screw</source><translation>Schraube</translation></message>
+<message><source>Gear / Belt</source><translation>Zahnrad / Riemen</translation></message>
+<message><source>Construction Geometry</source><translation>Hilfsgeometrie</translation></message>
+<message><source>Insert Components</source><translation>Komponenten einfügen</translation></message>
+<message><source>Fix / Float</source><translation>Fixieren / Lösen</translation></message>
+<message><source>Model View</source><translation>Modellansicht</translation></message>
+<message><source>Projected Views</source><translation>Projizierte Ansichten</translation></message>
+<message><source>Section View</source><translation>Schnittansicht</translation></message>
+<message><source>Note</source><translation>Bezugshinweis</translation></message>
+<message><source>Revolved Boss</source><translation>Rotiert ausgetragen</translation></message>
+<message><source>Swept Boss</source><translation>Ausgetragen</translation></message>
+<message><source>Lofted Boss</source><translation>Ausgeformt</translation></message>
+<message><source>Hole Wizard</source><translation>Bohrungsassistent</translation></message>
+<message><source>Revolved Cut</source><translation>Rotierter Schnitt</translation></message>
+<message><source>Swept Cut</source><translation>Ausgetragener Schnitt</translation></message>
+<message><source>Lofted Cut</source><translation>Ausgeformter Schnitt</translation></message>
+<message><source>Linear Pattern</source><translation>Lineares Muster</translation></message>
+<message><source>Draft</source><translation>Formschräge</translation></message>
+<message><source>Shell</source><translation>Wandung</translation></message>
+<message><source>Mirror</source><translation>Spiegeln</translation></message>
+<message><source>Combine</source><translation>Kombinieren</translation></message>
+<message><source>Slot</source><translation>Langloch</translation></message>
+<message><source>Spline</source><translation>Spline</translation></message>
+<message><source>Polygon</source><translation>Polygon</translation></message>
+<message><source>Sketch Fillet</source><translation>Skizze verrunden</translation></message>
+<message><source>Convert Entities</source><translation>Elemente übernehmen</translation></message>
+<message><source>Offset Entities</source><translation>Elemente offset</translation></message>
+<message><source>Mirror Entities</source><translation>Elemente spiegeln</translation></message>
+<message><source>Extruded Surface</source><translation>Linear ausgetragene Oberfläche</translation></message>
+<message><source>Revolved Surface</source><translation>Rotierte Oberfläche</translation></message>
+<message><source>Swept Surface</source><translation>Ausgetragene Oberfläche</translation></message>
+<message><source>Lofted Surface</source><translation>Ausgeformte Oberfläche</translation></message>
+<message><source>Boundary Surface</source><translation>Begrenzungsfläche</translation></message>
+<message><source>Filled Surface</source><translation>Gefüllte Oberfläche</translation></message>
+<message><source>Extend Surface</source><translation>Oberfläche verlängern</translation></message>
+<message><source>Offset Surface</source><translation>Offset-Oberfläche</translation></message>
+<message><source>Knit Surface</source><translation>Oberfläche zusammenfügen</translation></message>
+<message><source>Check</source><translation>Prüfen</translation></message>
+<message><source>Deviation Analysis</source><translation>Abweichungsanalyse</translation></message>
+<message><source>Dependencies</source><translation>Abhängigkeiten</translation></message>
+<message><source>Design Table</source><translation>Tabelle</translation></message>
+<message><source>New Assembly</source><translation>Neue Baugruppe</translation></message>
+<message><source>New Part</source><translation>Neues Teil</translation></message>
+<message><source>Exploded View</source><translation>Explosionsansicht</translation></message>
+<message><source>Motion Study</source><translation>Bewegungsstudie</translation></message>
+<message><source>Bill of Materials</source><translation>Stückliste</translation></message>
+<message><source>Solve Mates</source><translation>Verknüpfungen lösen</translation></message>
+<message><source>New Drawing</source><translation>Neue Zeichnung</translation></message>
+<message><source>Detail View</source><translation>Detailansicht</translation></message>
+<message><source>Break View</source><translation>Bruchkantenansicht</translation></message>
+<message><source>Balloon</source><translation>Stücklistensymbol</translation></message>
+<message><source>Surface Finish</source><translation>Oberflächenangabe</translation></message>
+<message><source>Weld Symbol</source><translation>Schweißsymbol</translation></message>
+<message><source>Hatch</source><translation>Schraffur</translation></message>
+<message><source>Centerline</source><translation>Mittellinie</translation></message>
+<message><source>Export DXF</source><translation>DXF exportieren</translation></message>
+<message><source>Circular Pattern</source><translation>Kreismuster</translation></message>
+<message><source>Combined Pattern</source><translation>Kombiniertes Muster</translation></message>
+<message><source>Sketch Chamfer</source><translation>Skizze fasen</translation></message>
+<message><source>Start a sketch on the selected plane or face, edit the selected sketch, or leave the open sketch</source><translation>Skizze auf der gewählten Ebene oder Fläche beginnen, die gewählte Skizze bearbeiten oder die offene Skizze verlassen</translation></message>
+<message><source>Add material by extruding a sketch. Starts a sketch if there is none</source><translation>Material durch Extrudieren einer Skizze hinzufügen. Beginnt eine Skizze, wenn keine da ist</translation></message>
+<message><source>Add material by revolving a sketch. Starts a sketch if there is none</source><translation>Material durch Rotieren einer Skizze hinzufügen. Beginnt eine Skizze, wenn keine da ist</translation></message>
+<message><source>Remove material by extruding a sketch. Starts a sketch if there is none</source><translation>Material durch Extrudieren einer Skizze entfernen. Beginnt eine Skizze, wenn keine da ist</translation></message>
+<message><source>Remove material by revolving a sketch. Starts a sketch if there is none</source><translation>Material durch Rotieren einer Skizze entfernen. Beginnt eine Skizze, wenn keine da ist</translation></message>
+<message><source>Look straight at the open sketch or the selected face</source><translation>Senkrecht auf die offene Skizze oder die gewählte Fläche blicken</translation></message>
+<message><source>FeatureFlow Options</source><translation>FeatureFlow-Optionen</translation></message>
+<message><source>Mouse, keys and command bar settings</source><translation>Einstellungen für Maus, Tasten und Befehlsleiste</translation></message>
+<message><source>Show the relations that fit the selected sketch entities, and the existing ones</source><translation>Zur Auswahl passende und vorhandene Beziehungen anzeigen</translation></message>
+<message><source>Show the mates that fit the two selected parts, and the existing ones</source><translation>Zu den zwei gewählten Teilen passende und vorhandene Verknüpfungen anzeigen</translation></message>
+<message><source>Select faces, edges or points of two parts (hold Ctrl or Cmd).</source><translation>Flächen, Kanten oder Punkte zweier Teile wählen (Strg oder Cmd halten).</translation></message>
+<message><source>Double-click the assembly to work on first.</source><translation>Bitte zuerst die gewünschte Baugruppe doppelklicken.</translation></message>
+<message><source>Choose theme (FeatureFlow Dark or Light)</source><translation>Theme wählen (FeatureFlow Dark oder Light)</translation></message>
+<message><source>These settings apply only while FeatureFlow is active.</source><translation>Diese Einstellungen gelten nur, solange FeatureFlow aktiv ist.</translation></message>
+<message><source>SolidWorks keys (S, F, Space, Ctrl+1 to Ctrl+8, Ctrl+B)</source><translation>SolidWorks-Tasten (S, F, Leertaste, Strg/Cmd+1 bis 8, Strg/Cmd+B)</translation></message>
+<message><source>SolidWorks mouse navigation (needs a middle mouse button)</source><translation>SolidWorks-Mausnavigation (braucht eine mittlere Maustaste)</translation></message>
+<message><source>Switch tabs automatically</source><translation>Register automatisch wechseln</translation></message>
+<message><source>Show fitting relations and mates beside the pointer</source><translation>Passende Beziehungen und Verknüpfungen neben der Maus anzeigen</translation></message>
+<message><source>Dimension circles from their centers, enter values beside the pointer</source><translation>Kreise vom Mittelpunkt aus bemaßen, Werte neben dem Mauszeiger eingeben</translation></message>
+<message><source>Show accept and cancel at the top right of the 3D view</source><translation>Bestätigen und Abbrechen oben rechts in der 3D-Ansicht anzeigen</translation></message>
+<message><source>Show text below icons</source><translation>Text unter Symbolen anzeigen</translation></message>
+<message><source>Modern icons (with a FeatureFlow theme in all of FreeCAD, after a restart)</source><translation>Moderne Symbole (mit einem FeatureFlow-Theme in ganz FreeCAD, nach einem Neustart)</translation></message>
+<message><source>Discard sketch changes</source><translation>Skizzenänderungen verwerfen</translation></message>
+<message><source>Leave the sketch and discard all changes made since it was opened?</source><translation>Skizze verlassen und alle Änderungen seit dem Öffnen verwerfen?</translation></message>
+<message><source>Exit Sketch</source><translation>Skizze schließen</translation></message>
+<message><source>Accept</source><translation>OK</translation></message>
+<message><source>Cancel</source><translation>Abbrechen</translation></message>
+<message><source>The sketch is already defined here, so this is a driven dimension.</source><translation>Die Skizze ist hier schon bestimmt, deshalb wird es ein gesteuertes Maß.</translation></message>
+<message><source>Mechanical Mate</source><translation>Mechanische Verknüpfung</translation></message>
+<message><source>This mate does not fit the selection.</source><translation>Diese Verknüpfung passt nicht zur Auswahl.</translation></message>
+<message><source>Not added: it conflicts with the existing mates.</source><translation>Nicht hinzugefügt: Widerspruch zu vorhandenen Verknüpfungen.</translation></message>
+<message><source>Not changed: it conflicts with the other mates.</source><translation>Nicht geändert: Widerspruch zu anderen Verknüpfungen.</translation></message>
+<message><source>Other mates prevent flipping.</source><translation>Andere Verknüpfungen verhindern das Umkehren.</translation></message>
+<message><source>Delete mate</source><translation>Verknüpfung löschen</translation></message>
+<message><source>Flip alignment</source><translation>Ausrichtung umkehren</translation></message>
+<message><source>Fixed as the first part:</source><translation>Als erstes Teil fixiert:</translation></message>
+<message><source>Existing mates</source><translation>Vorhandene Verknüpfungen</translation></message>
+<message><source>Existing relations</source><translation>Vorhandene Beziehungen</translation></message>
+<message><source>Delete</source><translation>Löschen</translation></message>
+<message><source>Change value</source><translation>Wert ändern</translation></message>
+<message><source>This relation does not fit the selection.</source><translation>Diese Beziehung passt nicht zur Auswahl.</translation></message>
+<message><source>Delete relation</source><translation>Beziehung löschen</translation></message>
+<message><source>Not added: the sketch would be over-defined.</source><translation>Nicht hinzugefügt: Die Skizze wäre überdefiniert.</translation></message>
+<message><source>View Orientation (Space)</source><translation>Ansichtsausrichtung (Leertaste)</translation></message>
+<message><source>Zoom to Fit</source><translation>In Fenster zoomen</translation></message>
+<message><source>Display Style</source><translation>Anzeigeart</translation></message>
+<message><source>Rebuild</source><translation>Modellneuaufbau</translation></message>
+<message><source>Several bodies exist. Double-click the one to work on.</source><translation>Es gibt mehrere Körper. Bitte den gewünschten doppelklicken.</translation></message>
+</context>
+</TS>

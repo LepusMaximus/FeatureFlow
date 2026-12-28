@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" version="1.1" id="svg3612" height="64px" width="64px">
+  <g id="layer1">
+    <g id="g5199" transform="translate(-127.444,-128.220)">
+      <path id="rect3558" d="m 154.444,131.220 0,10 -10,0 0,10 10,0 0,10 10,0 0,-10 10,0 0,-10 -10,0 0,-10 z" style="fill:#4c9aff;fill-opacity:1;fill-rule:evenodd;stroke:#d3dae3;stroke-width:2;stroke-linecap:butt;stroke-linejoin:round;stroke-miterlimit:4;stroke-opacity:1;stroke-dasharray:none;stroke-dashoffset:0;visibility:visible;display:inline" />
+      <g transform="translate(0,-21)" id="g3912">
+        <g id="g3856" transform="translate(0,31)">
+          <rect transform="translate(127.444,128.220)" y="37" x="3" height="6" width="58" id="rect3852" style="fill:#c3ccd7;fill-opacity:1;stroke:#677384;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-opacity:1;stroke-dasharray:none" />
+          <path transform="translate(127.444,128.220)" id="path3854" d="M 59,41 5,41" style="fill:none;stroke:#c3ccd7;stroke-width:2;stroke-linecap:square;stroke-linejoin:miter;stroke-opacity:1" />
+        </g>
+        <g transform="matrix(1.234,0.018,-0.018,1.234,-7.188,-111.344)" id="g4312" style="stroke:#4c9aff;stroke-width:0.809">
+          <g id="g4248" transform="matrix(-0.115,-0.095,0.095,-0.115,98.667,319.836)" style="stroke:#4c9aff;stroke-width:0.809">
+            <g style="stroke-width:0.809" id="g3906" transform="translate(-3.731,-3.281)">
+              <path d="m 147.074,535.894 a 48.571,48.571 0 1 1 -97.142,0 48.571,48.571 0 1 1 97.142,0 z" id="path4250" style="fill:#4c9aff;fill-opacity:1;stroke:#d3dae3;stroke-width:10.801;stroke-miterlimit:4;stroke-opacity:1;stroke-dasharray:none" />
+              <path d="m 136.223,535.865 a 37.805,37.803 49.467 1 1 -75.608,-0.002 37.805,37.803 49.467 0 1 75.608,0.002 z" id="path4250-7" style="fill:#4c9aff;fill-opacity:1;stroke:#4c9aff;stroke-width:10.801;stroke-miterlimit:4;stroke-opacity:1;stroke-dasharray:none" />
+            </g>
+          </g>
+        </g>
+      </g>
+      <path transform="translate(127.444,128.220)" id="path3826" d="m 19,15 10,0 0,-10 6,0 0,10 10,0 0,6 -10,0 0,10 -6,0 0,-10 -10,0 z" style="fill:none;stroke:#4c9aff;stroke-width:2;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1" />
+    </g>
+  </g>
+  </svg>

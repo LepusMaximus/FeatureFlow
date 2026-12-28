@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" id="svg2869" version="1.1" viewBox="0 0 64 64">
+  <g id="layer3" style="display:inline;stroke-width:0.935" transform="matrix(1.068,0,0,1.068,-2.205,-2.205)">
+    <path style="display:inline;fill:#35ad6e;stroke:#1a7a47;stroke-width:2.806;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:1" id="ellipse294" d="M 32,3.466 C 47.747,3.466 60.533,16.252 60.533,32 60.533,47.747 47.747,60.533 32,60.533 16.252,60.533 3.466,47.747 3.466,32 3.466,16.252 16.252,3.466 32,3.466 Z" />
+    <g style="display:inline;stroke-width:0.855" id="layer1-3-3" transform="matrix(0,0.720,0.661,0,9.020,7.817)">
+      <path id="path3343-6" d="M 33.483,-4.202 V 25.020 H 0.758 l 1e-7,19.464 H 33.483 v 29.222 l 37.072,-38.955 z" style="fill:#d2dae3;fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:4.065;stroke-linecap:butt;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1" />
+    </g>
+    <g style="display:inline;fill:#d2dae3;fill-opacity:1;stroke:#d2dae3;stroke-width:2.710;stroke-dasharray:none;stroke-opacity:1" id="g294" transform="matrix(0,0.720,0.661,0,9.020,7.817)" />
+  </g>
+</svg>

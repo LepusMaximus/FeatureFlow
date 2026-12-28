@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" version="1.1" width="64" height="64" id="svg4024">
+  <g id="layer1">
+    <g id="layer3-3" style="display:inline;stroke-width:0.955" transform="matrix(0,1.093,-1.001,0,64.047,-2.979)">
+      <path style="fill:#c3ccd7;fill-opacity:1;stroke:#677384;stroke-width:1.911;stroke-linecap:butt;stroke-linejoin:round;stroke-opacity:1" d="m 11,3 v 58.000 h 42 v -48 L 43,3 Z" id="path2991" />
+      <path style="fill:none;stroke:#c3ccd7;stroke-width:1.911;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1" d="M 13,5 V 59.000 H 51 V 13.813 L 41.997,5 Z" id="path3763" />
+      <path style="fill:#677384;fill-opacity:0.392;stroke:#677384;stroke-width:1.911;stroke-linecap:butt;stroke-linejoin:round;stroke-opacity:1" d="M 43,3 V 13.000 H 53 Z" id="path2993" />
+    </g>
+    <g style="fill:#c3ccd7;stroke:#677384" id="layer1-7" transform="matrix(0.611,0,0,0.611,6.743,10.593)">
+      <rect style="display:inline;visibility:visible;fill:#c3ccd7;stroke:#677384;stroke-width:4;stroke-linecap:butt;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1" id="rect3002-9" y="5.934" x="2.419" height="52.329" width="65.411" />
+      <path style="fill:#c3ccd7;stroke:#677384;stroke-width:4;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1" id="path3790" d="M 2.419,19.017 H 67.831" />
+      <path style="fill:#c3ccd7;stroke:#677384;stroke-width:4;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1" id="path3792" d="M 25.313,5.934 V 58.264" />
+      <path style="fill:#c3ccd7;stroke:#677384;stroke-width:4;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1" id="path3794" d="M 2.419,32.099 H 67.831" />
+      <path style="fill:#c3ccd7;stroke:#677384;stroke-width:4;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1" id="path3796" d="M 2.419,45.181 H 67.831" />
+    </g>
+  </g>
+</svg>

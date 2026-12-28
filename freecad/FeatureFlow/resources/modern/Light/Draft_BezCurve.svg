@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" version="1.1" id="svg3612" height="64px" width="64px">
+  <g id="layer1">
+    <g id="g4117">
+      <path style="fill:none;stroke:#77869a;stroke-width:6;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1" d="M 55,50 53,15" id="path4034-3" />
+      <path style="fill:none;stroke:#77869a;stroke-width:6;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1" d="M 9,50 11,15" id="path4030-9" />
+      <path style="fill:none;stroke:#d2dae3;stroke-width:2;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1" d="M 9,49 11,15" id="path4030" />
+      <rect style="fill:#eeb033;fill-opacity:1;fill-rule:nonzero;stroke:#3c4857;stroke-width:2;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-opacity:1;stroke-dasharray:none;stroke-dashoffset:0;visibility:visible;display:inline" id="rect3190" width="10" height="10" x="7" y="5" />
+      <path style="fill:none;stroke:#d2dae3;stroke-width:2;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1" d="M 55,49 53,15" id="path4034" />
+      <g style="stroke:#77869a;stroke-width:2;fill:#d2dae3" transform="translate(41.740,4.312)" id="g3166-4">
+        <g style="stroke:#77869a;stroke-width:2;fill:#d2dae3" id="g4040">
+          <path transform="translate(-41.740,-4.312)" style="font-size:medium;font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;text-indent:0;text-align:start;text-decoration:none;text-transform:none;text-anchor:start;fill:#d2dae3;fill-opacity:1;stroke:#77869a;stroke-width:2;stroke-miterlimit:4;stroke-opacity:1;stroke-dasharray:none;visibility:visible;display:inline;font-family:Bitstream Vera Sans" id="path3714" d="m 9,49 6,0 c 0,-30 34,-30 34,0 l 6,0 C 55,11 9,11 9,49 z" />
+        </g>
+      </g>
+      <rect style="fill:#eeb033;fill-opacity:1;fill-rule:nonzero;stroke:#eeb033;stroke-width:2;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-opacity:1;stroke-dasharray:none;stroke-dashoffset:0;visibility:visible;display:inline" id="rect3190-2-2" width="6" height="6" x="9" y="7" />
+      <rect style="fill:#eeb033;fill-opacity:1;fill-rule:nonzero;stroke:#3c4857;stroke-width:2;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-opacity:1;stroke-dasharray:none;stroke-dashoffset:0;visibility:visible;display:inline" id="rect3190-7" width="10" height="10" x="47" y="5" />
+      <rect style="fill:#eeb033;fill-opacity:1;fill-rule:nonzero;stroke:#eeb033;stroke-width:2;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-opacity:1;stroke-dasharray:none;stroke-dashoffset:0;visibility:visible;display:inline" id="rect3190-2-2-0" width="6" height="6" x="49" y="7" />
+      <path id="path3915" d="M 11,49 C 11,14 53,14 53,49" style="fill:none;stroke:#d2dae3;stroke-width:2;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1" />
+    </g>
+    <g transform="translate(33.327,-1.429)" id="g3057">
+      <g transform="translate(-33.322,1.429)" id="g3827-1">
+        <g transform="translate(31.322,40.570)" id="g3797-9">
+          <path style="fill:none;stroke:#3c4857;stroke-width:1.999;stroke-miterlimit:4;stroke-opacity:1;stroke-dasharray:none" id="path4250-71" d="M -26.156,5.582 A 8.993,8.993 0.020 1 1 -12.493,17.282 8.993,8.993 0.020 1 1 -26.156,5.582 z" />
+          <path style="fill:#eeb033;fill-opacity:1;stroke:#eeb033;stroke-width:1.999;stroke-miterlimit:4;stroke-opacity:1;stroke-dasharray:none" id="path4250-7-3" d="M -24.633,6.893 A 6.999,7.000 0 1 1 -14,16 6.999,7.000 0 0 1 -24.633,6.893 z" />
+        </g>
+      </g>
+    </g>
+    <g id="g3057-3" transform="translate(73.327,-1.429)">
+      <g transform="translate(-33.322,1.429)" id="g3827-1-5">
+        <g transform="translate(31.322,40.570)" id="g3797-9-6">
+          <path style="fill:none;stroke:#3c4857;stroke-width:1.999;stroke-miterlimit:4;stroke-opacity:1;stroke-dasharray:none" id="path4250-71-2" d="M -26.156,5.582 A 8.993,8.993 0.020 1 1 -12.493,17.282 8.993,8.993 0.020 1 1 -26.156,5.582 z" />
+          <path style="fill:#eeb033;fill-opacity:1;stroke:#eeb033;stroke-width:1.999;stroke-miterlimit:4;stroke-opacity:1;stroke-dasharray:none" id="path4250-7-3-9" d="M -24.633,6.893 A 6.999,7.000 0 1 1 -14,16 6.999,7.000 0 0 1 -24.633,6.893 z" />
+        </g>
+      </g>
+    </g>
+  </g>
+  </svg>

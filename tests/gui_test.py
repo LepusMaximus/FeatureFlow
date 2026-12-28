@@ -1,0 +1,1208 @@
+# SPDX-License-Identifier: LGPL-2.1-or-later
+"""Drives FeatureFlow in a real FreeCAD window. Start it with tests/run.sh."""
+import os
+import re
+import sys
+import traceback
+
+import FreeCAD as App
+import FreeCADGui as Gui
+import Part
+import Sketcher
+from PySide import QtCore, QtGui, QtWidgets
+from PySide6 import QtTest  # no FreeCAD wrapper for this one
+
+Qt = QtCore.Qt
+OUT = os.environ["FEATUREFLOW_TEST_OUT"]
+LOG = open(os.path.join(OUT, "result.txt"), "w")
+failed = []
+V = App.Vector
+
+
+def check(name, ok, info=""):
+    print(("ok   " if ok else "FAIL ") + name, info, file=LOG, flush=True)
+    if not ok:
+        failed.append(name)
+
+
+def shot(name):
+    Gui.getMainWindow().grab().save(os.path.join(OUT, name + ".png"))
+
+
+def rectangle(sketch, x, y, w, h):
+    p = [V(x, y), V(x + w, y), V(x + w, y + h), V(x, y + h)]
+    first = sketch.GeometryCount
+    for i in range(4):
+        sketch.addGeometry(Part.LineSegment(p[i], p[(i + 1) % 4]))
+    for i in range(4):
+        sketch.addConstraint(
+            Sketcher.Constraint("Coincident", first + i, 2, first + (i + 1) % 4, 1))
+
+
+def key(code, mods=Qt.NoModifier):
+    widget = QtWidgets.QApplication.focusWidget()
+    QtTest.QTest.keyClick(widget, code, mods)
+
+
+def popup():
+    return QtWidgets.QApplication.activePopupWidget()
+
+
+def steps():
+    from freecad.FeatureFlow import catalog, controller, settings, workflow
+
+    mw = Gui.getMainWindow()
+    mw.resize(1500, 900)
+    prefs = App.ParamGet("User parameter:BaseApp/Preferences/View")
+    style_before = prefs.GetString("NavigationStyle")
+    Gui.activateWorkbench("PartDesignWorkbench")
+    yield 300
+    Gui.activateWorkbench("FeatureFlowWorkbench")
+    yield 800
+    c = controller.instance()
+    check("ribbon visible", c.ribbon and c.ribbon.isVisible())
+    missing = []
+    for _k, _t, groups in catalog.TABS:
+        for group in groups:
+            for item in group:
+                for name in [item[0]] + [i[0] for i in (item[2] if len(item) > 2 else [])]:
+                    if catalog.command(name) is None:
+                        missing.append(name)
+    for bar in catalog.SHORTCUT_BAR.values():
+        missing += [i[0] for i in bar if catalog.command(i[0]) is None]
+    check("all commands exist", not missing, sorted(set(missing)))
+    for tab in ("sketch", "surfaces", "evaluate", "assembly", "drawing", "features"):
+        c.ribbon.show_tab(tab)
+        yield 150
+        shot("tab_" + tab)
+        noicon = [b.command for b in c.ribbon.stack.currentWidget().findChildren(QtWidgets.QToolButton)
+                  if hasattr(b, "command") and b.icon().isNull()]
+        check("icons " + tab, not noicon, noicon)
+
+    # plane selected + Sketch, with no document at all
+    Gui.runCommand("FeatureFlow_Sketch")
+    yield 800
+    doc = App.ActiveDocument
+    check("document and body created", doc and doc.getObject("Body") is not None)
+    check("asks for a plane", Gui.Control.activeDialog())
+    # The same question for a boss, then cancelled: nothing may stay pending.
+    workflow._pending = "PartDesign_Pad"
+    cancel = [b.button(QtWidgets.QDialogButtonBox.Cancel)
+              for b in mw.findChildren(QtWidgets.QDialogButtonBox)
+              if b.isVisible() and b.button(QtWidgets.QDialogButtonBox.Cancel)]
+    check("has cancel", cancel)
+    if cancel:
+        cancel[0].click()
+    mw.activateWindow()
+    QtWidgets.QApplication.setActiveWindow(mw)  # macOS may keep another app in front
+    yield 1200
+    check("cancel clears pending", workflow._pending is None, mw.isActiveWindow())
+    check("cancel leaves no sketch", not [o for o in doc.Objects if workflow.is_sketch(o)])
+    body = workflow.ensure_body()
+    yield 200
+    plane = [o for o in body.Origin.OriginFeatures if o.Name.startswith("XY")][0]
+
+    # boss with only a plane selected: sketch first, then the feature by itself
+    Gui.Selection.clearSelection()
+    Gui.Selection.addSelection(plane)
+    Gui.runCommand("FeatureFlow_ExtrudeBoss")
+    yield 1200
+    sketch = workflow.edited_sketch()
+    check("boss starts a sketch", sketch is not None)
+    check("sketch tab", c.ribbon.current() == "sketch")
+    check("ribbon stays in sketch", c.ribbon.isVisible(), Gui.activeWorkbench().name())
+    rectangle(sketch, 0, 0, 40, 30)
+    doc.recompute()
+    yield 500
+    shot("in_sketch")
+    Gui.runCommand("FeatureFlow_Sketch")
+    yield 1500
+    pads = [o for o in doc.Objects if o.TypeId == "PartDesign::Pad"]
+    check("boss follows the sketch", len(pads) == 1)
+    check("features tab", c.ribbon.current() == "features")
+    check("ribbon stays in feature dialog", c.running and c.ribbon.isVisible())
+    shot("boss_dialog")
+    ok = [b.button(QtWidgets.QDialogButtonBox.Ok)
+          for b in mw.findChildren(QtWidgets.QDialogButtonBox)
+          if b.isVisible() and b.button(QtWidgets.QDialogButtonBox.Ok)]
+    ok[0].click()
+    yield 900
+    check("back in FeatureFlow", Gui.activeWorkbench().name() == "FeatureFlowWorkbench",
+          Gui.activeWorkbench().name())
+    check("solid", body.Shape.Volume > 1000, body.Shape.Volume)
+    before = body.Shape.Volume
+
+    # cut from inside a sketch on the top face
+    top = max(range(len(pads[0].Shape.Faces)),
+              key=lambda i: pads[0].Shape.Faces[i].CenterOfMass.z) + 1
+    Gui.Selection.clearSelection()
+    Gui.Selection.addSelection(pads[0], f"Face{top}")
+    Gui.runCommand("FeatureFlow_Sketch")
+    yield 1200
+    sketch = workflow.edited_sketch()
+    check("sketch on face", sketch is not None and sketch.AttachmentSupport)
+    if sketch:
+        rectangle(sketch, 5, 5, 10, 10)
+        doc.recompute()
+        Gui.runCommand("FeatureFlow_ExtrudeCut")
+        yield 1500
+        cuts = [o for o in doc.Objects if o.TypeId == "PartDesign::Pocket"]
+        check("cut closes sketch and starts", len(cuts) == 1)
+        Gui.ActiveDocument.resetEdit()
+        Gui.Control.closeDialog()
+        doc.recompute()
+        yield 400
+        check("cut removes material", body.Shape.Volume < before, body.Shape.Volume)
+
+    # keys
+    mw.activateWindow()
+    QtWidgets.QApplication.setActiveWindow(mw)
+    view = Gui.ActiveDocument.ActiveView
+    view.graphicsView().setFocus()
+    yield 400
+    check("test window is in front (click it if not)", mw.isActiveWindow())
+    check("3D view has focus", c.keys._widget is not None,
+          str(QtWidgets.QApplication.focusWidget()))
+    if QtWidgets.QApplication.focusWidget():
+        Gui.runCommand("Std_ViewIsometric")
+        yield 900
+        key(Qt.Key_5, Qt.ControlModifier)
+        yield 1200
+        d = view.getViewDirection()
+        check("Ctrl+5 is top", d.z < -0.99, d)
+        key(Qt.Key_S)
+        yield 400
+        check("S opens bar", popup() is not None)
+        if popup():
+            popup().grab().save(os.path.join(OUT, "s_bar.png"))
+            popup().close()
+        yield 200
+        visible = body.ViewObject.Visibility
+        Gui.Selection.clearSelection()
+        Gui.Selection.addSelection(body)
+        key(Qt.Key_Space)
+        yield 400
+        check("Space opens views", popup() is not None)
+        if popup():
+            popup().grab().save(os.path.join(OUT, "views.png"))
+            popup().close()
+        check("Space keeps visibility", body.ViewObject.Visibility == visible)
+        yield 200
+        key(Qt.Key_G)
+        key(Qt.Key_S)
+        yield 400
+        check("G, S stays FreeCAD's", popup() is None)
+        if popup():
+            popup().close()
+
+    # mouse, per view and reversible
+    original = view.getNavigationType()
+    settings.put("Mouse", True)
+    c._apply_mouse()
+    check("mouse on", view.getNavigationType() == controller.MOUSE_STYLE)
+    shot("final")
+    c.show_options  # opened by hand; modal
+
+    # leaving restores everything
+    Gui.activateWorkbench("PartWorkbench")
+    yield 600
+    check("ribbon hidden outside", not c.ribbon.isVisible())
+    check("mouse restored", view.getNavigationType() == original)
+    check("keys released", c.keys._widget is None)
+    check("preference untouched", prefs.GetString("NavigationStyle") == style_before)
+    Gui.activateWorkbench("FeatureFlowWorkbench")
+    yield 500
+    check("ribbon returns", c.ribbon.isVisible())
+    settings.put("Mouse", False)
+    settings.put("Labels", False)
+    c.apply_settings()
+    yield 300
+    check("settings rebuild", c.ribbon.isVisible())
+    settings.put("Labels", True)
+    c.apply_settings()
+    yield 200
+
+
+def relation_steps():
+    from freecad.FeatureFlow import controller, relations as R, workflow
+
+    mw = Gui.getMainWindow()
+    mw.resize(1500, 900)
+    Gui.activateWorkbench("FeatureFlowWorkbench")
+    yield 500
+    c = controller.instance()
+    bar = c.relation_bar
+    doc = App.newDocument()
+    sk = doc.addObject("Sketcher::SketchObject", "Sketch")
+    doc.recompute()
+    Gui.ActiveDocument.setEdit(sk)
+    yield 900
+
+    def line(x1, y1, x2, y2, construction=False):
+        return sk.addGeometry(Part.LineSegment(V(x1, y1), V(x2, y2)), construction)
+
+    def circle(x, y, r):
+        return sk.addGeometry(Part.Circle(V(x, y), V(0, 0, 1), r))
+
+    def E(geo, pos=0):
+        return R.Entity(geo, pos, "point" if pos else R._kind(sk, geo))
+
+    def clean():
+        sk.deleteAllGeometry()
+        sk.solve()
+
+    G = lambda i: sk.Geometry[i]
+    near = lambda a, b: abs(a - b) < 1e-5
+
+    def case(name, key, entities, holds, expect=1):
+        fits = key in R.applicable(sk, entities)
+        error = R.apply(sk, key, entities)
+        try:
+            good = holds()
+        except Exception as err:
+            good, error = False, error or str(err)
+        check("relation " + name, fits and not error and good and sk.solve() == 0,
+              (fits, error, [x.Type for x in sk.Constraints]))
+        found = [k for _i, k in R.existing(sk, entities)]
+        check("  listed as", len(found) == expect, found)
+        clean()
+
+    par = lambda a, b: (G(a).EndPoint - G(a).StartPoint).cross(
+        G(b).EndPoint - G(b).StartPoint).Length < 1e-4
+    a = line(0, 0, 10, 1)
+    case("horizontal", "horizontal", [E(a)], lambda: near(G(0).StartPoint.y, G(0).EndPoint.y))
+    a, b = line(0, 0, 10, 1), line(0, 5, 10, 7)
+    case("points vertical", "vertical", [E(a, 1), E(b, 2)],
+         lambda: near(G(0).StartPoint.x, G(1).EndPoint.x))
+    a, b = line(0, 0, 10, 1), line(15, 5, 25, 7)
+    case("collinear", "collinear", [E(a), E(b)], lambda: par(0, 1) and
+         (G(1).StartPoint - G(0).StartPoint).cross(G(0).EndPoint - G(0).StartPoint).Length < 1e-4)
+    a, b, d = line(0, 0, 10, 1), line(0, 5, 10, 7), line(0, 9, 10, 8)
+    case("parallel, three lines", "parallel", [E(a), E(b), E(d)],
+         lambda: par(0, 1) and par(0, 2), 2)
+    a, b = line(0, 0, 10, 1), line(0, 5, 1, 15)
+    case("perpendicular", "perpendicular", [E(a), E(b)], lambda: abs(
+        (G(0).EndPoint - G(0).StartPoint).dot(G(1).EndPoint - G(1).StartPoint)) < 1e-4)
+    a, b = line(0, 0, 10, 1), circle(5, 8, 4)
+    case("tangent", "tangent", [E(a), E(b)], lambda: near(
+        G(1).Center.distanceToLine(G(0).StartPoint, G(0).EndPoint - G(0).StartPoint), G(1).Radius))
+    a, b = circle(0, 0, 3), circle(1, 8, 4)
+    case("concentric", "concentric", [E(a), E(b)],
+         lambda: (G(0).Center - G(1).Center).Length < 1e-5 and not near(G(0).Radius, G(1).Radius))
+    a, b = circle(0, 0, 3), circle(1, 8, 4)
+    case("coradial", "coradial", [E(a), E(b)], lambda: (
+        G(0).Center - G(1).Center).Length < 1e-5 and near(G(0).Radius, G(1).Radius), 2)
+    a, b = line(0, 0, 10, 0), line(4, 5, 9, 9)
+    case("midpoint", "midpoint", [E(a), E(b, 1)], lambda: (
+        (G(0).StartPoint + G(0).EndPoint) * 0.5 - G(1).StartPoint).Length < 1e-5)
+    a, b = line(0, 0, 10, 0), line(4, 5, 9, 9)
+    case("coincident on line", "coincident", [E(a), E(b, 1)], lambda: G(1).StartPoint
+         .distanceToLine(G(0).StartPoint, G(0).EndPoint - G(0).StartPoint) < 1e-5)
+    a, b = line(0, 0, 10, 0), line(4, 5, 9, 9)
+    case("equal", "equal", [E(a), E(b)], lambda: near(G(0).length(), G(1).length()))
+    m, a, b = line(0, -9, 0, 9, True), line(3, 0, 8, 4), line(-9, 5, -3, 1)
+    case("symmetric lines", "symmetric", [E(m), E(a), E(b)], lambda: par(0, 0), 2)
+    m, a, b = line(0, -9, 0, 9, True), circle(5, 0, 2), circle(-6, 1, 3)
+    case("symmetric circles", "symmetric", [E(m), E(a), E(b)],
+         lambda: near(G(1).Radius, G(2).Radius), 2)
+    a = line(0, 0, 10, 1)
+    case("collinear with axis", "collinear", [E(a), E(-1)],
+         lambda: near(G(0).StartPoint.y, 0) and near(G(0).EndPoint.y, 0))
+    a = line(0, 0, 10, 1)
+    case("fix", "fix", [E(a)], lambda: True)
+    # tangent at a shared end point
+    a = line(-10, 0, 0, 0)
+    b = sk.addGeometry(Part.ArcOfCircle(Part.Circle(V(1, 5), V(0, 0, 1), 5), -1.7, 1.0))
+    sk.addConstraint(Sketcher.Constraint("Coincident", a, 2, b, 1))
+    case("tangent at end", "tangent", [E(a), E(b)],
+         lambda: (G(0).EndPoint - G(1).StartPoint).Length < 1e-5)
+
+    # only fitting relations are offered
+    a, b = line(0, 0, 10, 1), circle(5, 8, 4)
+    check("line and circle offer", R.applicable(sk, [E(a), E(b)]) == ["tangent", "fix"],
+          R.applicable(sk, [E(a), E(b)]))
+    check("axis alone offers nothing", R.applicable(sk, [E(-1)]) == [])
+    # over-defining is refused without a trace
+    R.apply(sk, "horizontal", [E(a)])
+    count = len(sk.Constraints)
+    error = R.apply(sk, "vertical", [E(a)])
+    check("over-defined refused", error and len(sk.Constraints) == count and sk.solve() == 0,
+          error)
+    clean()
+
+    # the bar, through FreeCAD's real selection
+    a, b = line(0, 0, 40, 4), line(0, 20, 40, 28)
+    doc.recompute()
+    yield 300
+    Gui.Selection.clearSelection()
+    Gui.Selection.addSelection(doc.Name, "Sketch", "Edge1")
+    yield 400
+    check("bar appears", bar.isVisible() and "horizontal" in bar.add_buttons,
+          list(bar.add_buttons))
+    Gui.Selection.addSelection(doc.Name, "Sketch", "Edge2")
+    yield 400
+    check("bar follows selection", "parallel" in bar.add_buttons, list(bar.add_buttons))
+    menu = Gui.Command.get("FeatureFlow_Rel_parallel")
+    check("menu entries follow", menu.isActive()
+          and not Gui.Command.get("FeatureFlow_Rel_tangent").isActive())
+    if "parallel" in bar.add_buttons:
+        bar.add_buttons["parallel"].click()
+        yield 500
+        check("click adds", [x.Type for x in sk.Constraints] == ["Parallel"] and par(0, 1))
+        check("listed with delete", len(bar.delete_buttons) == 1)
+        shown = list(bar.add_buttons.values()) + bar.delete_buttons
+        check("bar shows its buttons", all(
+            b.isVisible() and b.width() >= b.sizeHint().width()
+            and bar.rect().contains(b.mapTo(bar, b.rect().bottomRight())) for b in shown),
+            (bar.width(), bar.height()))
+        bar.grab().save(os.path.join(OUT, "relation_bar.png"))
+        shot("relations")
+        if bar.isVisible() and "perpendicular" in bar.add_buttons:
+            bar.add_buttons["perpendicular"].click()
+            yield 500
+            check("bar explains refusal", bar.message and len(sk.Constraints) == 1, bar.message)
+        if bar.delete_buttons:
+            bar.delete_buttons[0].click()
+            yield 500
+            check("click deletes", len(sk.Constraints) == 0)
+        doc.undo()
+        yield 200
+        check("undo restores", len(sk.Constraints) == 1, [x.Type for x in sk.Constraints])
+    Gui.Selection.clearSelection()
+    yield 400
+    check("bar goes with selection", not bar.isVisible())
+    Gui.runCommand("Sketcher_Dimension")
+    yield 300
+    check("detects running tool", bar.tool_running())
+    Gui.Selection.addSelection(doc.Name, "Sketch", "Edge1")
+    yield 400
+    check("stays away from tools", not bar.isVisible())
+    if bar.tool_running():
+        Gui.runCommand("Sketcher_StopOperation")
+    yield 300
+    Gui.Selection.clearSelection()
+    Gui.Selection.addSelection(doc.Name, "Sketch", "Edge1")
+    yield 400
+    check("bar returns after tool", bar.isVisible())
+    workflow.leave_sketch()
+    yield 700
+    check("bar closes with sketch", not bar.isVisible())
+
+
+def mate_steps():
+    from freecad.FeatureFlow import controller, mates as M
+
+    Gui.getMainWindow().resize(1500, 900)
+    Gui.activateWorkbench("FeatureFlowWorkbench")
+    yield 500
+    c = controller.instance()
+    bar = c.relation_bar
+    state = {}
+
+    def build(kind="Part::Box"):
+        """Two parts in a fresh assembly; the second lies askew."""
+        doc = App.newDocument()
+        asm = doc.addObject("Assembly::AssemblyObject", "Assembly")
+        asm.newObject("Assembly::JointGroup", "Joints")
+        a = asm.newObject(kind, "A")
+        b = asm.newObject(kind, "B")
+        b.Placement = App.Placement(V(30, 7, 12), App.Rotation(V(1, 2, 3), 25))
+        doc.recompute()
+        Gui.ActiveDocument.setEdit(asm)
+        state.update(doc=doc, asm=asm, a=a, b=b)
+
+    def pick(*names):
+        doc, asm = state["doc"], state["asm"]
+        Gui.Selection.clearSelection()
+        for name in names:
+            Gui.Selection.addSelection(doc.Name, asm.Name, name)
+        return M.selected(asm) or []
+
+    def face(name, element):  # shapes inside the assembly are already placed
+        return state[name].Shape.getElement(element)
+
+    def normal(name, element):
+        return face(name, element).normalAt(0, 0)
+
+    def gap(e1, e2):
+        return abs((face("b", e2).CenterOfMass - face("a", e1).CenterOfMass).dot(normal("a", e1)))
+
+    def run(title, key, names, holds, value=None):
+        ents = pick(*names)
+        fits = key in M.applicable(state["asm"], ents)
+        message = M.apply(state["asm"], key, ents, value)
+        joints = [j for j in M._joint_list(state["asm"]) if hasattr(j, "JointType")]
+        try:
+            good = holds()
+        except Exception as err:
+            good = repr(err)
+        check("mate " + title, fits and joints and good is True,
+              (fits, message, good, [j.JointType for j in joints]))
+        listed = [k for _i, k in M.existing(state["asm"], ents)]
+        check("  listed as " + key, key in listed, listed)
+        check("  first part fixed", state["a"].Placement.isSame(App.Placement(), 1e-6))
+
+    flat = lambda x, y: abs(abs(normal("a", x).dot(normal("b", y))) - 1) < 1e-5
+    build()
+    yield 900
+    check("assembly tab", c.ribbon.current() == "assembly", c.ribbon.current())
+    run("coincident", "coincident", ["A.Face6", "B.Face5"],
+                 lambda: flat("Face6", "Face5") and gap("Face6", "Face5") < 1e-4)
+    # coincident must leave sliding free, so a second one can be added
+    run("second coincident", "coincident", ["A.Face1", "B.Face1"],
+        lambda: gap("Face1", "Face1") < 1e-4 and gap("Face6", "Face5") < 1e-4)
+    run("third coincident", "coincident", ["A.Face3", "B.Face3"],
+        lambda: gap("Face3", "Face3") < 1e-4 and gap("Face1", "Face1") < 1e-4)
+    count = len(M._joint_list(state["asm"]))
+    placed = state["b"].Placement.copy()
+    message = M.apply(state["asm"], "distance", pick("A.Face6", "B.Face5"), 5.0)
+    check("conflict refused", message and len(M._joint_list(state["asm"])) == count
+          and state["b"].Placement.isSame(placed, 1e-5), message)
+    build()
+    yield 600
+    run("distance", "distance", ["A.Face6", "B.Face5"],
+        lambda: flat("Face6", "Face5") and abs(gap("Face6", "Face5") - 7) < 1e-4, 7.0)
+    build()
+    state["b"].Placement = App.Placement(V(3, 2, -40), App.Rotation(V(1, 2, 3), 25))
+    yield 600
+    run("distance on the other side", "distance", ["A.Face5", "B.Face6"],
+        lambda: abs(gap("Face5", "Face6") - 7) < 1e-4, 7.0)
+    build()
+    yield 600
+    run("point on face", "coincident", ["A.Face6", "B.Vertex1"], lambda: abs(
+        state["b"].Shape.Vertex1.Point.z - 10) < 1e-4)
+    build()
+    yield 600
+    run("edge on edge", "coincident", ["A.Edge1", "B.Edge1"], lambda: max(
+        v.Point.distanceToLine(state["a"].Shape.Edge1.Curve.Location,
+                               state["a"].Shape.Edge1.Curve.Direction)
+        for v in state["b"].Shape.Edge1.Vertexes) < 1e-4)
+    build()
+    yield 600
+    run("edge parallel to face", "parallel", ["A.Face6", "B.Edge1"], lambda: abs(
+        state["b"].Shape.Edge1.tangentAt(0).z) < 1e-5)
+    build()
+    yield 600
+    run("parallel", "parallel", ["A.Face6", "B.Face5"], lambda: flat("Face6", "Face5"))
+    build()
+    yield 600
+    run("perpendicular", "perpendicular", ["A.Face6", "B.Face5"],
+        lambda: abs(normal("a", "Face6").dot(normal("b", "Face5"))) < 1e-4)
+    build()
+    yield 600
+    run("angle", "angle", ["A.Face6", "B.Face5"], lambda: abs(
+        abs(normal("a", "Face6").dot(normal("b", "Face5"))) - 0.5) < 1e-4, 60.0)
+    build()
+    yield 600
+    old = state["b"].Placement.copy()
+    run("lock", "lock", ["A.Face6", "B.Face5"],
+        lambda: state["b"].Placement.isSame(old, 1e-5))
+    build("Part::Cylinder")
+    yield 600
+
+    def coaxial():
+        s1, s2 = face("a", "Face1").Surface, face("b", "Face1").Surface
+        return (s1.Axis.cross(s2.Axis).Length < 1e-5
+                and (s2.Center - s1.Center).cross(s1.Axis).Length < 1e-4)
+
+    height = lambda: face("b", "Face1").CenterOfMass.z
+    start = height()
+    run("concentric", "concentric", ["A.Face1", "B.Face1"], coaxial)
+    check("concentric keeps axial position", abs(height() - start) < 1e-3, (start, height()))
+    build("Part::Cylinder")
+    yield 600
+    run("tangent cylinders", "tangent", ["A.Face1", "B.Face1"], lambda: abs(
+        (face("b", "Face1").Surface.Center - face("a", "Face1").Surface.Center).cross(
+            face("a", "Face1").Surface.Axis).Length - 4) < 1e-3)
+    build("Part::Cylinder")
+    yield 600
+    run("tangent to plane", "tangent", ["A.Face2", "B.Face1"], lambda: abs(
+        face("b", "Face1").Surface.Axis.z) < 1e-5 and abs(
+        abs(face("b", "Face1").Surface.Center.z - face("a", "Face2").CenterOfMass.z) - 2) < 1e-4)
+
+    # the everyday case: two links to one PartDesign body
+    doc = App.newDocument()
+    body = doc.addObject("PartDesign::Body", "Body")
+    box = body.newObject("PartDesign::AdditiveBox", "Box")
+    asm = doc.addObject("Assembly::AssemblyObject", "Assembly")
+    asm.newObject("Assembly::JointGroup", "Joints")
+    links = [asm.newObject("App::Link", n) for n in ("LinkA", "LinkB")]
+    for link in links:
+        link.LinkedObject = body
+    links[1].Placement = App.Placement(V(30, 7, 12), App.Rotation(V(1, 2, 3), 25))
+    doc.recompute()
+    Gui.ActiveDocument.setEdit(asm)
+    state.update(doc=doc, asm=asm, a=links[0], b=links[1])
+    yield 700
+    top = [i + 1 for i, f in enumerate(box.Shape.Faces) if f.CenterOfMass.z > 9.99][0]
+    low = [i + 1 for i, f in enumerate(box.Shape.Faces) if f.CenterOfMass.z < 0.01][0]
+
+    def link_gap():
+        faces = [Part.getShape(asm, f"{n}.Box.Face{i}", needSubElement=True)
+                 for n, i in (("LinkA", top), ("LinkB", low))]
+        n = faces[0].normalAt(0, 0)
+        return (abs((faces[1].CenterOfMass - faces[0].CenterOfMass).dot(n)) < 1e-4
+                and abs(abs(faces[1].normalAt(0, 0).dot(n)) - 1) < 1e-5)
+
+    run("linked bodies", "coincident", [f"LinkA.Box.Face{top}", f"LinkB.Box.Face{low}"], link_gap)
+
+    # offers, bar, flip, delete, undo through the real selection
+    build()
+    yield 700
+    check("same part offers nothing",
+          M.applicable(state["asm"], pick("A.Face6", "A.Face1")) == [])
+    pick("A.Face6")
+    yield 350
+    check("one face stays quiet", not bar.isVisible())
+    pick("A.Face6", "B.Face5")
+    yield 400
+    check("bar offers mates", bar.isVisible() and "coincident" in bar.add_buttons
+          and "concentric" not in bar.add_buttons, list(bar.add_buttons))
+    if "coincident" in bar.add_buttons:
+        bar.add_buttons["coincident"].click()
+        yield 700
+        check("click mates", gap("Face6", "Face5") < 1e-4, bar.message)
+        check("selection survives", bar.isVisible() and len(bar.delete_buttons) == 1)
+        shown = list(bar.add_buttons.values()) + bar.delete_buttons
+        check("bar shows its buttons", all(
+            b.isVisible() and b.width() >= b.sizeHint().width()
+            and bar.rect().contains(b.mapTo(bar, b.rect().bottomRight())) for b in shown),
+            (bar.width(), bar.height()))
+        bar.grab().save(os.path.join(OUT, "mate_bar.png"))
+        shot("mates")
+        side = normal("a", "Face6").dot(normal("b", "Face5"))
+        if bar.flip_buttons:
+            bar.flip_buttons[0].click()
+            yield 700
+            check("flip turns the part",
+                  side * normal("a", "Face6").dot(normal("b", "Face5")) < -0.99
+                  and gap("Face6", "Face5") < 1e-4, bar.message)
+        if bar.delete_buttons:
+            bar.delete_buttons[0].click()
+            yield 600
+            check("click deletes mate", not [
+                j for j in M._joint_list(state["asm"]) if hasattr(j, "JointType")])
+    Gui.ActiveDocument.resetEdit()
+    yield 400
+    check("bar closes with assembly", not bar.isVisible())
+    Gui.Selection.clearSelection()
+    Gui.runCommand("FeatureFlow_Mate")
+    yield 500
+    check("Mate opens the assembly", M.active_assembly() is state["asm"]
+          or M.active_assembly() == state["asm"])
+
+
+def mate2_steps():
+    """Reference planes, width, symmetric and path on linked PartDesign bodies."""
+    from freecad.FeatureFlow import mates as M
+
+    Gui.getMainWindow().resize(1500, 900)
+    Gui.activateWorkbench("FeatureFlowWorkbench")
+    yield 500
+    s = {}
+    skew = App.Rotation(V(1, 2, 3), 25)
+
+    def build(count=2):
+        doc = App.newDocument()
+        s.update(doc=doc, links=[])
+        bodies = []
+        for name, size in (("Wide", 20), ("Slim", 10)):
+            body = doc.addObject("PartDesign::Body", name)
+            box = body.newObject("PartDesign::AdditiveBox", name + "Box")
+            box.Length = size
+            bodies.append(body)
+        asm = doc.addObject("Assembly::AssemblyObject", "Assembly")
+        asm.newObject("Assembly::JointGroup", "Joints")
+        for i in range(count):
+            link = asm.newObject("App::Link", f"L{i}")
+            link.LinkedObject = bodies[min(i, 1)]
+            link.Placement = App.Placement(V(35 * i, 7 * i, 12 * i), skew if i else App.Rotation())
+            s["links"].append(link)
+        doc.recompute()
+        Gui.ActiveDocument.setEdit(asm)
+        s.update(asm=asm, bodies=bodies)
+
+    def side(link, axis, sign):
+        """Selection name of the box side whose normal is sign * axis."""
+        box = s["bodies"][min(link, 1)].Group[0]
+        for i, f in enumerate(box.Shape.Faces):
+            if f.normalAt(0, 0).dot(axis) * sign > 0.9:
+                return f"L{link}.{box.Name}.Face{i + 1}"
+
+    def plane(link, role):
+        body = s["bodies"][min(link, 1)]
+        found = [o for o in body.Origin.OriginFeatures if o.Name.startswith(role)][0]
+        return f"L{link}.{body.Origin.Name}.{found.Name}."
+
+    def pick(*names):
+        Gui.Selection.clearSelection()
+        for name in names:
+            Gui.Selection.addSelection(s["doc"].Name, "Assembly", name)
+        return M.selected(s["asm"]) or []
+
+    def at(link, x, y, z):
+        return s["links"][link].Placement.multVec(V(x, y, z))
+
+    def turn(link, axis):
+        return s["links"][link].Placement.Rotation.multVec(axis)
+
+    X, Y, Z = V(1, 0, 0), V(0, 1, 0), V(0, 0, 1)
+
+    def run(title, key, names, holds, value=None):
+        ents = pick(*names)
+        keys = M.applicable(s["asm"], ents)
+        message = M.apply(s["asm"], key, ents, value)
+        try:
+            good = holds()
+        except Exception as err:
+            good = repr(err)
+        check(title, key in keys and good is True, (keys, message, good,
+              [e.kind for e in ents], str(s["links"][1].Placement)))
+        listed = [k for _i, k in M.existing(s["asm"], ents)]
+        check("  listed once as " + key, listed == [key], listed)
+
+    def mate():
+        return [i for i, _k in M.existing(s["asm"], pick("L0.WideBox.Face1", "L1.SlimBox.Face1"))]
+
+    build()
+    yield 500
+    run("reference planes coincident", "coincident", [plane(0, "XY"), plane(1, "XY")],
+        lambda: abs(at(1, 0, 0, 0).z) < 1e-4 and abs(abs(turn(1, Z).z) - 1) < 1e-6)
+    build()
+    yield 500
+    run("reference plane to face", "distance", [plane(0, "XZ"), side(1, Y, 1)],
+        lambda: abs(abs(at(1, 5, 10, 5).y) - 6) < 1e-4, 6.0)
+    build()
+    yield 500
+    origin = s["asm"].Origin
+    top = [o for o in origin.OriginFeatures if o.Name.startswith("XY")][0]
+    s["links"][0].Placement = App.Placement(V(4, 5, 6), skew)
+    run("first part to the assembly's plane", "coincident",
+        [f"{origin.Name}.{top.Name}.", plane(0, "XY")],
+        lambda: abs(at(0, 0, 0, 0).z) < 1e-4 and abs(abs(turn(0, Z).z) - 1) < 1e-6)
+    check("assembly plane stays", origin.Placement.isSame(App.Placement(), 1e-9)
+          if hasattr(origin, "Placement") else True)
+
+    build()
+    yield 500
+    faces = [side(0, X, 1), side(0, X, -1), side(1, X, 1), side(1, X, -1)]
+    middle = lambda: abs(at(1, s["bodies"][1].Group[0].Length.Value / 2, 5, 5).x
+                         - s["bodies"][0].Group[0].Length.Value / 2) < 1e-4
+    run("width centers", "width", faces, lambda: middle() and abs(abs(turn(1, X).x) - 1) < 1e-6)
+    was = turn(1, X)
+    message = M.flip(s["asm"], mate()[0])
+    check("width flips", not message and middle() and turn(1, X).dot(was) < -0.99, message)
+    s["bodies"][0].Group[0].Length = 26
+    s["bodies"][1].Group[0].Length = 7
+    s["doc"].recompute()
+    changed = M.refresh(s["asm"])
+    check("width follows new sizes", changed == 1 and middle(), (changed, at(1, 3.5, 5, 5)))
+    check("three faces are no width", "width" not in M.applicable(s["asm"], pick(*faces[:3])))
+    M.remove(s["asm"], mate()[0])
+    check("width deleted", not mate())
+
+    build(3)
+    yield 500
+    s["links"][1].Placement = App.Placement(V(30, 3, 2), skew)
+    s["links"][2].Placement = App.Placement(V(45, -4, 8), App.Rotation(V(3, 1, 1), 20))
+    run("symmetric about a reference plane", "symmetric",
+        [plane(0, "YZ"), side(1, X, -1), side(2, X, -1)],
+        lambda: abs(at(1, 0, 5, 5).x + at(2, 0, 5, 5).x) < 1e-4 and at(1, 0, 5, 5).x > 1)
+    names = [i for i, _k in M.existing(s["asm"], pick("L1.SlimBox.Face1", "L2.SlimBox.Face1"))]
+    message = M.edit(s["asm"], names[0], 12.0)
+    check("symmetric value moves both", not message and abs(at(1, 0, 5, 5).x - 12) < 1e-4
+          and abs(at(2, 0, 5, 5).x + 12) < 1e-4, (message, at(1, 0, 5, 5), at(2, 0, 5, 5)))
+    M.remove(s["asm"], names[0])
+    check("symmetric deleted as one", not list(M._real_joints(s["asm"])))
+    build(3)
+    yield 500
+    s["links"][2].Placement = App.Placement(V(-45, -4, 8), App.Rotation(V(3, 1, 1), 20))
+    corners = lambda: [min(range(8), key=lambda i: s["bodies"][1].Group[0].Shape.Vertexes[i]
+                           .Point.Length) + 1] * 2
+    run("symmetric points", "symmetric", [plane(0, "YZ")] + [
+        f"L{i + 1}.SlimBox.Vertex{n}" for i, n in enumerate(corners())],
+        lambda: abs(at(1, 0, 0, 0).x + at(2, 0, 0, 0).x) < 1e-4)
+
+    # path: spline and a chain of straight edges
+    build()
+    yield 500
+    curve = Part.BSplineCurve()
+    curve.interpolate([V(0, 0, 0), V(10, 8, 3), V(20, 0, 9), V(35, 5, 0)])
+    rail = s["asm"].newObject("Part::Feature", "Rail")
+    rail.Shape = curve.toShape()
+    s["doc"].recompute()
+    vertex = f"L1.SlimBox.Vertex{corners()[0]}"
+    edge = rail.Shape.Edge1
+    spot = lambda p: edge.valueAt(edge.getParameterByLength(edge.Length * p / 100))
+    pick("Rail.Edge1", vertex)
+    run("path on a spline", "path", ["Rail.Edge1", vertex],
+        lambda: (at(1, 0, 0, 0) - spot(30)).Length < 1e-4, 30.0)
+    name = [i for i, _k in M.existing(s["asm"], pick("Rail.Edge1", vertex))][0]
+    message = M.edit(s["asm"], name, 80.0)
+    check("path moves along", not message and (at(1, 0, 0, 0) - spot(80)).Length < 1e-4,
+          (message, at(1, 0, 0, 0), spot(80)))
+    near = M._nearest_percent([edge], spot(62.5))
+    check("path starts at the nearest point", abs(near - 62.5) < 1e-3, near)
+    build()
+    yield 500
+    rail = s["asm"].newObject("Part::Feature", "Rail")
+    rail.Shape = Part.makePolygon([V(0, 0, 0), V(10, 0, 0), V(10, 30, 0), V(10, 30, 20)])
+    s["doc"].recompute()
+    run("path over several edges", "path", ["Rail.Edge2", "Rail.Edge3", "Rail.Edge1", vertex],
+        lambda: min((at(1, 0, 0, 0) - V(10, 20, 0)).Length,
+                    (at(1, 0, 0, 0) - V(10, 30, 0)).Length) < 1e-4, 50.0)
+    check("separate edges are no path", "path" not in M.applicable(
+        s["asm"], pick("Rail.Edge1", "Rail.Edge3", vertex)))
+
+
+def dimension_steps():
+    """Smart Dimension with mouse events sent to the 3D view."""
+    import Part
+    from PySide import QtGui
+    from freecad.FeatureFlow import controller, dimension as K, workflow
+
+    app, Qt, E = QtWidgets.QApplication, QtCore.Qt, QtCore.QEvent
+    mw = Gui.getMainWindow()
+    mw.resize(1500, 900)
+    Gui.activateWorkbench("FeatureFlowWorkbench")
+    yield 500
+    bar = controller.instance().relation_bar
+    at = [QtCore.QPoint(0, 0)]
+    K._pointer = lambda: at[0]  # the real pointer is left alone
+    seen, typed = [], [None]
+
+    def answer():
+        box = app.activeModalWidget()
+        if box is None or box.objectName() != K.VALUE_DIALOG:
+            return
+        edit = box.findChild(QtWidgets.QAbstractSpinBox, "labelEdit")
+        seen.append((box.frameGeometry(), box.findChild(QtWidgets.QCheckBox).isChecked()))
+        if len(seen) == 1:
+            shot("dimension_value")
+            box.grab().save(os.path.join(OUT, "dimension_box.png"))
+        if typed[0]:
+            edit.findChild(QtWidgets.QLineEdit).setText(typed[0])
+        box.findChild(QtWidgets.QDialogButtonBox).button(
+            QtWidgets.QDialogButtonBox.Ok).click()
+
+    timer = QtCore.QTimer(mw)
+    timer.timeout.connect(answer)
+    timer.start(150)
+
+    def mouse(kind, p, mods=Qt.NoModifier):
+        view = Gui.ActiveDocument.ActiveView
+        port = view.graphicsView().viewport()
+        ratio = port.devicePixelRatio()
+        x, y = view.getPointOnViewport(V(p[0], p[1], 0))
+        pos = QtCore.QPointF(x / ratio, port.height() - y / ratio)
+        at[0] = port.mapToGlobal(pos.toPoint())
+        button = Qt.NoButton if kind == E.MouseMove else Qt.LeftButton
+        app.sendEvent(port, QtGui.QMouseEvent(
+            kind, pos, QtCore.QPointF(at[0]), button,
+            Qt.LeftButton if kind == E.MouseButtonPress else Qt.NoButton, mods))
+
+    def click(p):
+        mouse(E.MouseMove, (p[0] + 0.4, p[1] + 0.4))
+        yield 60
+        mouse(E.MouseMove, p)
+        yield 90
+        mouse(E.MouseButtonPress, p)
+        mouse(E.MouseButtonRelease, p)
+        yield 200
+
+    doc = App.newDocument()
+    body = doc.addObject("PartDesign::Body", "Body")
+
+    def fresh():
+        if Gui.ActiveDocument.getInEdit():
+            Gui.runCommand("Sketcher_StopOperation")
+            workflow.leave_sketch()
+            yield 200
+        s = body.newObject("Sketcher::SketchObject", "S")
+        s.addGeometry([
+            Part.LineSegment(V(-40, -20, 0), V(10, 5, 0)),
+            Part.LineSegment(V(-40, 30, 0), V(20, 30, 0)),
+            Part.Circle(V(40, -15, 0), V(0, 0, 1), 9),
+            Part.ArcOfCircle(Part.Circle(V(35, 25, 0), V(0, 0, 1), 8), 0, 2),
+            Part.Circle(V(-20, -35, 0), V(0, 0, 1), 5)], False)
+        doc.recompute()
+        Gui.ActiveDocument.setEdit(s)
+        Gui.ActiveDocument.ActiveView.viewTop()
+        Gui.SendMsgToActiveView("ViewFit")
+        seen.clear()
+        yield 400
+        return s
+
+    # the last spot in each list is on empty space and places the dimension
+    cases = [
+        ("two circles, pointer left", [(49, -15), (-20, -30), (-45, -25)], ("DistanceY", 20)),
+        ("two circles, pointer below", [(49, -15), (-20, -30), (10, -45)], ("DistanceX", 60)),
+        ("circle and line", [(49, -15), (0, 30), (55, 5)], ("Distance", 45)),
+        ("point and arc", [(10, 5), (35 + 8 * 0.8776, 25 + 8 * 0.4794), (20, 42)],
+         ("DistanceX", 25)),
+        ("one circle", [(49, -15), (58, -5)], ("Diameter", 18)),
+        ("two lines", [(-15, -7.5), (0, 30), (15, 18)], ("Angle", 0.4636)),
+    ]
+    for name, spots, want in cases:
+        s = yield from fresh()
+        Gui.runCommand("Sketcher_Dimension")
+        yield 150
+        for spot in spots:
+            yield from click(spot)
+        yield 200
+        got = [(c.Type, round(c.Value, 4)) for c in s.Constraints]
+        check(name, len(got) == 1 and got[0][0] == want[0] and abs(got[0][1] - want[1]) < 1e-3, got)
+        gap = seen[0][0].topLeft() - at[0] if seen else None
+        check("  value beside the pointer", gap is not None and len(seen) == 1
+              and abs(gap.x()) < 40 and not seen[0][0].contains(at[0])
+              and min(abs(gap.y()), abs(seen[0][0].bottom() - at[0].y())) < 50, (gap, at[0], seen))
+
+    s = yield from fresh()
+    app_mods, K.QtWidgets = K.QtWidgets, type("Q", (), {
+        "QApplication": type("A", (), {"keyboardModifiers": staticmethod(lambda: Qt.ShiftModifier)}),
+        "QCheckBox": QtWidgets.QCheckBox, "QLabel": QtWidgets.QLabel})
+    Gui.runCommand("Sketcher_Dimension")
+    yield 150
+    for spot in [(49, -15), (-20, -30), (10, -45)]:
+        yield from click(spot)
+    K.QtWidgets = app_mods
+    yield 200
+    check("Shift measures the gap", [round(c.Value, 2) for c in s.Constraints] == [49.25],
+          [(c.Type, c.Value) for c in s.Constraints])
+
+    s = yield from fresh()
+    typed[0] = "72 mm"
+    Gui.runCommand("Sketcher_Dimension")
+    yield 150
+    for spot in [(0, 30), (4, 42)]:
+        yield from click(spot)
+    yield 200
+    line = s.Geometry[1]
+    check("typed value drives the line", abs(line.length() - 72) < 1e-6
+          or len(s.Constraints) == 1 and abs(s.Constraints[0].Value - 72) < 1e-6,
+          (line.length(), [(c.Type, c.Value) for c in s.Constraints]))
+    typed[0] = None
+
+    # over-defined: becomes driven
+    s = yield from fresh()
+    s.addConstraint([Sketcher.Constraint("Horizontal", 1), Sketcher.Constraint("Distance", 1, 60)])
+    yield 400
+    Gui.runCommand("Sketcher_Dimension")
+    yield 150
+    for spot in [(-40, 30), (20, 30), (-5, 42)]:
+        yield from click(spot)
+    yield 200
+    check("one too many is driven", s.ConstraintCount == 3 and not s.Constraints[2].Driving
+          and s.solve() == 0 and seen and seen[0][1],
+          (s.ConstraintCount, [(c.Type, c.Driving) for c in s.Constraints], s.solve(), seen))
+    Gui.runCommand("Sketcher_StopOperation")
+    yield 200
+
+    # from the relation bar, with the selection made before
+    s = yield from fresh()
+    Gui.Selection.clearSelection()
+    Gui.Selection.addSelection(s, "Edge2")
+    bar.update_now(True)
+    check("bar offers the dimension", bar.isVisible() and bar.dimension_button.isVisible())
+    shot("dimension_bar")
+    bar.dimension_button.click()
+    yield 300
+    yield from click((4, 42))
+    yield 200
+    check("dimension from the bar", s.ConstraintCount == 1
+          and abs(s.Constraints[0].Value - 60) < 1e-6, [(c.Type, c.Value) for c in s.Constraints])
+    Gui.runCommand("Sketcher_StopOperation")
+    timer.stop()
+
+
+THEME = os.environ.get("FEATUREFLOW_THEME", "FeatureFlow Dark")
+
+
+def full_shot(name):
+    """Like shot(), with the 3D view, which a plain grab leaves empty."""
+    mw = Gui.getMainWindow()
+    picture = mw.grab()
+    area = Gui.ActiveDocument.ActiveView.graphicsView()
+    port = area.viewport()
+    scene = os.path.join(OUT, "scene.png")
+    Gui.ActiveDocument.ActiveView.saveImage(scene, port.width() * 2, port.height() * 2, "Current")
+    if picture.width():
+        painter = QtGui.QPainter(picture)
+        at = port.mapTo(mw, QtCore.QPoint(0, 0))
+        painter.drawImage(QtCore.QRect(at, port.size()), QtGui.QImage(scene))
+        for child in mw.findChildren(QtWidgets.QWidget, options=Qt.FindDirectChildrenOnly):
+            if child.isVisible() and child.objectName().startswith(
+                    ("FeatureFlow_C", "FeatureFlow_R", "OverlayRight")) and not isinstance(
+                    child, QtWidgets.QDockWidget):
+                painter.drawPixmap(child.pos(), child.grab())
+        painter.end()
+    picture.save(os.path.join(OUT, name + ".png"))
+
+
+def theme_scene():
+    Gui.getMainWindow().raise_()
+    Gui.getMainWindow().activateWindow()
+    from freecad.FeatureFlow import workflow
+
+    Gui.activateWorkbench("FeatureFlowWorkbench")
+    doc = App.newDocument("Halter")
+    body = workflow.ensure_body()
+    base = body.newObject("Sketcher::SketchObject", "Grundriss")
+    rectangle(base, 0, 0, 80, 50)
+    pad = body.newObject("PartDesign::Pad", "Platte")
+    pad.Profile, pad.Length = base, 12
+    base.Visibility = False
+    doc.recompute()
+    hole = body.newObject("Sketcher::SketchObject", "Bohrungen")
+    hole.AttachmentOffset = App.Placement(V(0, 0, 12), App.Rotation())
+    hole.Placement = App.Placement(V(0, 0, 12), App.Rotation())
+    for x in (15, 65):
+        hole.addGeometry(Part.Circle(V(x, 25), V(0, 0, 1), 7))
+    pocket = body.newObject("PartDesign::Pocket", "Schnitt")
+    pocket.Profile, pocket.Type = hole, 1
+    hole.Visibility = False
+    doc.recompute()
+    Gui.ActiveDocument.ActiveView.viewIsometric()
+    Gui.SendMsgToActiveView("ViewFit")
+    return doc, pad, hole
+
+
+def check_theme():
+    prefs = App.ParamGet("User parameter:BaseApp/Preferences")
+    main = prefs.GetGroup("MainWindow")
+    check("theme is set", main.GetString("Theme") == THEME, main.GetString("Theme"))
+    sheet = QtWidgets.QApplication.instance().styleSheet() or Gui.getMainWindow().styleSheet()
+    check("style sheet loaded", "FeatureFlow_RelationBar" in sheet, len(sheet))
+    left = sorted(set(re.findall(r"@[A-Z]\w+", re.sub(r"/\*.*?\*/", "", sheet, flags=re.S))))
+    check("no color left open", not left, left)
+    want = "#24272c" if "Dark" in THEME else "#f4f6f8"
+    check("colors are ours", want in sheet.lower())
+
+
+def check_icons(everywhere):
+    from freecad.FeatureFlow import catalog, icons
+
+    style = THEME.split()[1]
+    check("icons fit the background", icons.variant() == style, icons.variant())
+    names = {i[0] for _k, _t, groups in catalog.TABS for g in groups for i in g}
+    names |= {n for _k, _t, groups in catalog.TABS for g in groups for i in g if len(i) > 2
+              for n, _l in i[2]}
+    missing = []
+    for name in sorted(names):
+        command = catalog.command(name)
+        pixmap = command.getInfo().get("pixmap") if command else ""
+        if command and not any(n and os.path.exists(f"{icons.ROOT}/{style}/{n}.svg")
+                               for n in (name, pixmap)):
+            missing.append(name)
+    check("every ribbon button has a modern icon", not missing, missing)
+    paths = QtCore.QDir.searchPaths("icons")
+    check("FreeCAD uses the icons" if everywhere else "FreeCAD's own icons are untouched",
+          ("/modern/" in paths[0]) == everywhere, paths[0])
+    if everywhere:
+        ours = QtGui.QIcon(f"{icons.ROOT}/{style}/document-new.svg").pixmap(64, 64).toImage().scaled(64, 64)
+        shown = Gui.getIcon("document-new").pixmap(64, 64).toImage().scaled(64, 64)
+        same = shown.pixelColor(12, 32).name(QtGui.QColor.HexArgb), ours.pixelColor(12, 32).name(QtGui.QColor.HexArgb)
+        check("FreeCAD draws our icon", same[0] == same[1], same)
+
+
+def theme_steps():
+    """Choose the theme in FreeCAD's preferences, as a user does."""
+    mw = Gui.getMainWindow()
+    mw.resize(1500, 900)
+    found = []
+
+    def choose():
+        box = QtWidgets.QApplication.activeModalWidget()
+        combo = box.findChild(QtWidgets.QComboBox, "themesCombobox") if box else None
+        if combo is None:
+            return
+        found.append([combo.itemText(i) for i in range(combo.count())])
+        combo.setCurrentText(THEME)
+        combo.activated.emit(combo.currentIndex())
+        box.findChild(QtWidgets.QDialogButtonBox).button(
+            QtWidgets.QDialogButtonBox.Ok).click()
+
+    timer = QtCore.QTimer(mw)
+    timer.timeout.connect(choose)
+    timer.start(400)
+    Gui.showPreferences("General", 0)
+    timer.stop()
+    yield 1500
+    check("theme is offered", found and THEME in found[0], found)
+    check_theme()
+    doc, pad, hole = theme_scene()
+    yield 900
+    check_icons(False)
+    full_shot("theme_part")
+    Gui.ActiveDocument.setEdit(pad)
+    yield 1200
+    full_shot("theme_feature")
+    Gui.Control.closeDialog()
+    Gui.ActiveDocument.resetEdit()
+    yield 500
+    Gui.ActiveDocument.setEdit(hole)
+    yield 1200
+    Gui.Selection.addSelection(hole, "Edge1")
+    yield 400
+    full_shot("theme_sketch")
+    App.saveParameter()
+    import shutil
+    shutil.copy(os.path.join(App.getUserConfigDir(), "user.cfg"), OUT)
+
+
+def theme_restart_steps():
+    """Started with the settings saved by theme_steps."""
+    Gui.getMainWindow().resize(1500, 900)
+    yield 300
+    check_theme()
+    check_icons(True)
+    doc, pad, hole = theme_scene()
+    yield 900
+    full_shot("theme_restart")
+    Gui.ActiveDocument.setEdit(pad)
+    yield 1000
+    full_shot("restart_feature")
+    Gui.Control.closeDialog()
+    Gui.ActiveDocument.resetEdit()
+    yield 400
+    Gui.ActiveDocument.setEdit(hole)
+    yield 1000
+    Gui.Selection.addSelection(hole, "Edge1")
+    yield 400
+    full_shot("restart_sketch")
+    Gui.ActiveDocument.resetEdit()
+    yield 400
+    for tab in ("assembly", "drawing"):
+        from freecad.FeatureFlow import controller
+        controller.instance().ribbon.show_tab(tab)
+        yield 400
+        shot("restart_" + tab)
+
+
+def corner_steps():
+    from freecad.FeatureFlow import controller, corner as K, workflow
+
+    mw = Gui.getMainWindow()
+    mw.resize(1500, 900)
+    Gui.activateWorkbench("FeatureFlowWorkbench")
+    yield 500
+    c = controller.instance()
+    k = c.corner
+    asked = []
+    K.confirm_discard = lambda: asked.append(1) or True
+    doc = App.newDocument()
+    body = workflow.ensure_body()
+    plane = [o for o in body.Origin.OriginFeatures if o.Name.startswith("XY")][0]
+    yield 600
+    mw.activateWindow()
+    check("hidden when idle", not k.isVisible())
+    check("icons exist", not any(Gui.getIcon(n) is None or Gui.getIcon(n).isNull()
+                                 for n in ("edit_OK", "edit_Cancel", "Sketcher_LeaveSketch")))
+
+    def start():
+        Gui.Selection.clearSelection()
+        Gui.Selection.addSelection(plane)
+        Gui.runCommand("FeatureFlow_ExtrudeBoss")
+
+    sketches = lambda: [o for o in doc.Objects if workflow.is_sketch(o)]
+    start()
+    yield 1300
+    k.refresh()
+    area = Gui.ActiveDocument.ActiveView.graphicsView()
+    spot = area.mapFromGlobal(k.mapToGlobal(k.rect().center()))
+    check("shown in the sketch", k.isVisible() and k.accept_button.isVisible()
+          and k.cancel_button.isVisible())
+    check("top of the 3D view, right half", area.rect().contains(spot) and spot.y() < 80
+          and spot.x() > area.width() * 0.4, (spot.x(), spot.y(), area.width()))
+    shot("corner_sketch")
+    # cancel a new sketch: it goes, and the waiting boss does not start
+    rectangle(workflow.edited_sketch(), 0, 0, 5, 5)
+    k.cancel_button.click()
+    yield 1300
+    check("X discards the new sketch", asked and not sketches()
+          and workflow.edited_sketch() is None, [o.Name for o in doc.Objects])
+    check("X stops the waiting feature", not Gui.Control.activeDialog())
+    # accept: leaves and goes on to the boss
+    start()
+    yield 1300
+    rectangle(workflow.edited_sketch(), 0, 0, 40, 30)
+    doc.recompute()
+    k.refresh()
+    k.accept_button.click()
+    yield 1600
+    pads = lambda: [o for o in doc.Objects if o.TypeId == "PartDesign::Pad"]
+    check("exit goes on to the boss", len(pads()) == 1 and Gui.Control.activeDialog())
+    k.refresh()
+    check("tick and X in the feature", k.isVisible() and k.accept_button.isVisible()
+          and k.cancel_button.isVisible())
+    shot("corner_feature")
+    k.cancel_button.click()
+    yield 1000
+    check("X cancels the feature", not pads() and len(sketches()) == 1
+          and not Gui.Control.activeDialog(), [o.Name for o in doc.Objects])
+    Gui.Selection.clearSelection()
+    Gui.Selection.addSelection(sketches()[0])
+    Gui.runCommand("FeatureFlow_ExtrudeBoss")
+    yield 1000
+    k.refresh()
+    k.accept_button.click()
+    yield 1000
+    check("tick accepts the feature", len(pads()) == 1 and not Gui.Control.activeDialog()
+          and abs(body.Shape.Volume - 12000) < 1e-3)
+    k.refresh()
+    check("gone afterwards", not k.isVisible())
+    # changes to an existing sketch are taken back, the solid stays
+    sketch = sketches()[0]
+    count, limits = sketch.GeometryCount, len(sketch.Constraints)
+    Gui.ActiveDocument.setEdit(sketch)
+    yield 1300
+    rectangle(sketch, 5, 5, 10, 10)
+    doc.recompute()
+    k.refresh()
+    k.cancel_button.click()
+    yield 1300
+    check("X restores an existing sketch", sketch.GeometryCount == count
+          and len(sketch.Constraints) == limits and workflow.edited_sketch() is None,
+          (sketch.GeometryCount, len(sketch.Constraints)))
+    check("solid intact", abs(body.Shape.Volume - 12000) < 1e-3 and pads()[0].isValid(),
+          body.Shape.Volume)
+    names = list(doc.UndoNames)
+    doc.undo()
+    yield 300
+    check("discard can be undone", sketch.GeometryCount == count + 4,
+          (sketch.GeometryCount, names))
+    doc.redo()
+    yield 300
+    check("and redone", sketch.GeometryCount == count, sketch.GeometryCount)
+    asked.clear()
+    Gui.ActiveDocument.setEdit(sketch)
+    yield 1200
+    k.refresh()
+    k.cancel_button.click()
+    yield 900
+    check("no question without changes", not asked and workflow.edited_sketch() is None)
+
+
+def drive(gen):
+    try:
+        delay = next(gen)
+    except StopIteration:
+        return finish()
+    except Exception:
+        check("no exception", False, traceback.format_exc())
+        shot("exception")
+        return finish()
+    QtCore.QTimer.singleShot(delay, lambda: drive(gen))
+
+
+def finish():
+    print("FAILED %d" % len(failed) if failed else "ALL PASSED", file=LOG, flush=True)
+    LOG.close()
+    os._exit(1 if failed else 0)
+
+
+QtCore.QTimer.singleShot(2500, lambda: drive(
+    {"relations": relation_steps, "mates": mate_steps, "mates2": mate2_steps,
+     "dimension": dimension_steps, "theme": theme_steps,
+     "theme_restart": theme_restart_steps, "corner": corner_steps}.get(
+        os.environ.get("FEATUREFLOW_TEST"), steps)()))

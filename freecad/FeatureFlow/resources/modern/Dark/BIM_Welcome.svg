@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64px" height="64px" id="svg2980" version="1.1">
+  <g id="layer1">
+    <path style="clip-rule:nonzero;display:inline;visibility:visible;opacity:1;fill:#f2ae2e;fill-opacity:1;fill-rule:nonzero;stroke:#d3dae3;stroke-width:1.593;stroke-linecap:butt;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1;text-rendering:auto;font-variant-east_asian:normal" d="M 33.957 6.726 A 25.663 21.220 0 0 0 8.292 27.945 A 25.663 21.220 0 0 0 12.970 40.117 L 3.185 53.771 L 17.025 43.869 A 25.663 21.220 0 0 0 33.957 49.166 A 25.663 21.220 0 0 0 59.621 27.945 A 25.663 21.220 0 0 0 33.957 6.726 z " id="path836" />
+    <g aria-label="Hi!" style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:26.977px;font-family:sans-serif;fill:#d3dae3;fill-opacity:1;stroke:none;stroke-width:0.674px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1" id="text868">
+      <path d="m 18.515,17.502 h 2.660 v 8.061 h 9.668 v -8.061 h 2.660 v 19.666 h -2.660 v -9.365 h -9.668 v 9.365 h -2.660 z" style="stroke-width:0.674px" id="path870" />
+      <path d="m 38.695,22.415 h 2.423 v 14.753 h -2.423 z m 0,-5.743 h 2.423 v 3.069 h -2.423 z" style="stroke-width:0.674px" id="path872" />
+      <path d="m 47.705,33.823 h 2.674 v 3.345 h -2.674 z m 0,-16.321 h 2.674 v 8.628 l -0.263,4.702 h -2.133 l -0.276,-4.702 z" style="stroke-width:0.674px" id="path874" />
+    </g>
+  </g>
+</svg>

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" id="svg2" version="1.1" viewBox="0 0 64 64">
+  <g id="layer1" transform="translate(0,-988.362)">
+    <rect style="fill:none;stroke:#2c70cf;stroke-width:6.000;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-opacity:1;stroke-dasharray:none;stroke-dashoffset:6" id="rect3020" width="24" height="54.000" x="35" y="993.362" />
+    <rect style="fill:none;stroke:#4c9aff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-opacity:1;stroke-dasharray:none;stroke-dashoffset:6" id="rect3020-6" width="24" height="54.000" x="35" y="993.362" />
+    <rect style="fill:#4c9aff;stroke:#4c9aff;stroke-width:2;stroke-linecap:round;stroke-linejoin:miter;stroke-miterlimit:4;stroke-opacity:1;stroke-dasharray:none;stroke-dashoffset:6;fill-opacity:1" id="rect3826" width="24" height="8" x="35" y="5" transform="translate(0,988.362)" />
+    <rect style="fill:#c3ccd7;fill-opacity:1;stroke:#c3ccd7;stroke-width:1.999;stroke-linecap:round;stroke-linejoin:miter;stroke-miterlimit:4;stroke-opacity:1;stroke-dasharray:none;stroke-dashoffset:6" id="rect3828" width="16" height="38.000" x="39" y="1005.362" />
+    <path style="fill:none;stroke:#2c70cf;stroke-width:2;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1" d="m 36,1003.362 22,0" id="path3838" />
+    <path style="fill:none;stroke:#c3ccd7;stroke-width:6;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1" d="m 36,9 8,0" id="path3840" transform="translate(0,988.362)" />
+    <rect style="fill:none;stroke:#2c70cf;stroke-width:6.000;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-opacity:1;stroke-dasharray:none;stroke-dashoffset:6" id="rect3020-2" width="24" height="54.000" x="5" y="993.362" />
+    <rect style="fill:none;stroke:#4c9aff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-opacity:1;stroke-dasharray:none;stroke-dashoffset:6" id="rect3020-6-7" width="24" height="54.000" x="5" y="993.362" />
+    <rect style="fill:#4c9aff;fill-opacity:1;stroke:#4c9aff;stroke-width:2;stroke-linecap:round;stroke-linejoin:miter;stroke-miterlimit:4;stroke-opacity:1;stroke-dasharray:none;stroke-dashoffset:6" id="rect3826-0" width="24" height="8" x="5" y="993.362" />
+    <rect style="fill:#c3ccd7;fill-opacity:1;stroke:#c3ccd7;stroke-width:1.999;stroke-linecap:round;stroke-linejoin:miter;stroke-miterlimit:4;stroke-opacity:1;stroke-dasharray:none;stroke-dashoffset:6" id="rect3828-9" width="16" height="38.000" x="9" y="1005.362" />
+    <path style="fill:none;stroke:#2c70cf;stroke-width:2;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1" d="M 6.000,1003.362 28,1003.362" id="path3838-3" />
+    <path style="fill:none;stroke:#c3ccd7;stroke-width:6;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1" d="m 6.000,997.362 7.999,0" id="path3840-6" />
+  </g>
+</svg>

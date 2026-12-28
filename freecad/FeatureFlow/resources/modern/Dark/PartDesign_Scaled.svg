@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64px" height="64px" id="svg5821" version="1.1">
+  <g id="layer1">
+    <g id="g4932" transform="matrix(2.232,0,0,2.232,-68.950,-21.690)" style="stroke-width:0.895;stroke-miterlimit:4;stroke-dasharray:none">
+      <g id="g4065">
+        <path id="path3221-3" d="m 58.199,14.640 -6.269,-1.791 -19.705,12.539 0,6.269 15.674,5.374 10.300,0 z" style="fill:#4c9aff;fill-opacity:1;fill-rule:evenodd;stroke:#d3dae3;stroke-width:0.895;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-opacity:1;stroke-dasharray:none;stroke-dashoffset:0;visibility:visible;display:inline" />
+        <path id="path3221-1" d="m 57.303,15.178 -5.374,-1.298 -18.809,11.957 0,5.284 15.047,5.015 9.136,0 z" style="fill:none;stroke:#4c9aff;stroke-width:0.895;stroke-linecap:round;stroke-linejoin:miter;stroke-miterlimit:4;stroke-opacity:1;stroke-dasharray:none;stroke-dashoffset:0;visibility:visible;display:inline" />
+        <path id="path4270-6" d="m 32.223,37.033 15.674,0 -15.674,-5.374 z" style="fill:#4c9aff;fill-opacity:1;fill-rule:evenodd;stroke:#d3dae3;stroke-width:0.895;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-opacity:1;stroke-dasharray:none;stroke-dashoffset:0;visibility:visible;display:inline" />
+        <path id="path4270-3" d="m 33.119,36.137 9.315,1e-6 -9.315,-3.224 z" style="fill:none;stroke:#4c9aff;stroke-width:0.895;stroke-linecap:round;stroke-linejoin:miter;stroke-miterlimit:7.900;stroke-opacity:1;stroke-dasharray:none;stroke-dashoffset:0;visibility:visible;display:inline" />
+      </g>
+      <g id="g4063-6" transform="matrix(0.993,0,0,1.042,1.788,-11.862)" style="stroke:#d3dae3;stroke-width:0.394">
+        <path style="fill:#f2ae2e;fill-opacity:1;fill-rule:evenodd;stroke:#d3dae3;stroke-width:0.879;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-opacity:1;stroke-dasharray:none;stroke-dashoffset:0;visibility:visible;display:inline" d="m 38.742,27 9.907,2.705 0,10.305 L 38.742,37 z" id="rect3200-4-7" />
+        <path style="fill:#f2ae2e;fill-opacity:1;fill-rule:evenodd;stroke:#d3dae3;stroke-width:0.879;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-opacity:1;stroke-dasharray:none;stroke-dashoffset:0;visibility:visible;display:inline" d="M 48.650,29.705 56.742,25 l 0,10 -8.092,5.011 z" id="rect3200-8-2-5" />
+        <path style="fill:#f2ae2e;fill-opacity:1;fill-rule:evenodd;stroke:#d3dae3;stroke-width:0.879;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-opacity:1;stroke-dasharray:none;stroke-dashoffset:0;visibility:visible;display:inline" d="m 47.742,22 9,3 -8.092,4.705 L 38.742,27 z" id="rect3200-5-7-3" />
+        <path style="fill:none;stroke:#f2ae2e;stroke-width:0.879;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1" d="m 49.551,30.178 6.309,-3.692 0,8.072 -6.309,3.864 z" id="path4052" />
+      </g>
+      <path style="fill:none;stroke:#f2ae2e;stroke-width:0.895;stroke-linecap:round;stroke-linejoin:miter;stroke-miterlimit:4;stroke-opacity:1;stroke-dasharray:none;stroke-dashoffset:0;visibility:visible;display:inline" d="m 41.180,17.462 8.061,2.328 0,8.912 -8.061,-2.731 z" id="rect3200-4-7-7" />
+      <g id="g4063" transform="matrix(0.447,0,0,0.447,34.462,15.536)">
+        <path style="fill:#4c9aff;fill-opacity:1;fill-rule:evenodd;stroke:#d3dae3;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-opacity:1;stroke-dasharray:none;stroke-dashoffset:0;visibility:visible;display:inline" d="M 9,27 19,30 19,40 9,37 z" id="rect3200-4" />
+        <path style="fill:#2c70cf;fill-opacity:1;fill-rule:evenodd;stroke:#d3dae3;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-opacity:1;stroke-dasharray:none;stroke-dashoffset:0;visibility:visible;display:inline" d="m 19,30 8,-5 0,10 -7.998,5 z" id="rect3200-8-2" />
+        <path style="fill:#4c9aff;fill-opacity:1;fill-rule:evenodd;stroke:#d3dae3;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-opacity:1;stroke-dasharray:none;stroke-dashoffset:0;visibility:visible;display:inline" d="m 18,22 9,3 -8,5 -10,-3 z" id="rect3200-5-7" />
+      </g>
+    </g>
+  </g>
+</svg>

@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" version="1.1" width="64" height="64" id="svg4024">
+  <g id="layer1">
+    <g id="g2">
+      <g id="layer3" style="display:inline" transform="matrix(0,-1,-1,0,64.000,64.000)">
+        <g id="layer3-3" style="display:inline">
+          <path style="fill:#c3ccd7;fill-opacity:1;stroke:#677384;stroke-width:2;stroke-linecap:butt;stroke-linejoin:round;stroke-opacity:1" d="m 11,3 v 58.000 h 42 v -48 L 43,3 Z" id="path2991" />
+          <path style="fill:none;stroke:#c3ccd7;stroke-width:2;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1" d="M 13,5 V 59.000 H 51 V 13.813 L 41.997,5 Z" id="path3763" />
+          <path style="fill:#677384;fill-opacity:0.392;stroke:#677384;stroke-width:2;stroke-linecap:butt;stroke-linejoin:round;stroke-opacity:1" d="M 43,3 V 13.000 H 53 Z" id="path2993" />
+        </g>
+      </g>
+      <g id="g5" style="stroke:#677384;stroke-width:1" transform="matrix(1,0,0,0.999,0,-3.989)">
+        <circle style="fill:#c3ccd7;stroke:#677384;stroke-width:2.000;stroke-linecap:round;stroke-linejoin:round" id="path2" cx="45.995" cy="45.994" r="15.005" />
+        <path id="path1" style="fill:#35b873;stroke:#d3dae3;stroke-width:1.999;stroke-linecap:round;stroke-linejoin:round;stroke-opacity:1" d="m 43.995,35.994 h 4 v 8 h 8 v 4 h -8 v 8 h -4 v -8 h -8 v -4 h 8 z" />
+      </g>
+    </g>
+    <g id="g3" transform="matrix(0.664,0,0,0.657,1.773,5.809)" style="stroke-width:1.513">
+      <rect style="fill:#8f9bab;fill-opacity:1;stroke:none;stroke-width:4;stroke-linecap:square;stroke-linejoin:round;stroke-dashoffset:5.4" id="rect4" width="19.993" height="17.100" x="10.895" y="17" transform="matrix(1.505,0,0,1.520,-5.509,-8.847)" />
+      <path style="display:inline;fill:none;fill-opacity:1;stroke:#d3dae3;stroke-width:6.052;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1" id="rect4138-7" width="30.105" height="26" x="10.895" y="17" d="M 10.895,20.25 V 17 h 3.763 m 7.526,0 h 7.526 m 7.526,0 h 3.763 v 3.25 m 0,6.5 v 6.5 m 0,6.5 V 43 h -3.763 m -7.526,0 h -7.526 m -7.526,0 h -3.763 v -3.25 m 0,-6.5 v -6.5 m 0,-6.5 V 17" />
+      <path style="display:inline;fill:none;stroke:#4c9aff;stroke-width:3.026;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1" id="path3" width="30.105" height="26" x="10.895" y="17" d="M 10.895,20.25 V 17 h 3.763 m 7.526,0 h 7.526 m 7.526,0 h 3.763 v 3.25 m 0,6.5 v 6.5 m 0,6.5 V 43 h -3.763 m -7.526,0 h -7.526 m -7.526,0 h -3.763 v -3.25 m 0,-6.5 v -6.5 m 0,-6.5 V 17" />
+    </g>
+  </g>
+</svg>

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" version="1.1" id="svg2726" height="64px" width="64px">
+  <g id="g344-7" transform="matrix(0.788,0,0,0.788,-0.428,14.422)" style="opacity:0.574">
+    <rect ry="4.332" y="1.980" x="2.381" height="58.369" width="59.638" id="rect3857-5" style="display:inline;visibility:visible;fill:#3b8ce8;fill-opacity:1;fill-rule:nonzero;stroke:#3c4857;stroke-width:2.581;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1" />
+    <path id="rect3857-3-3" style="display:inline;visibility:visible;fill:none;stroke:#3b8ce8;stroke-width:2.533;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1" d="m 6.888,4.535 c -1.078,0 -1.948,0.916 -1.948,2.051 v 49.196 c 0,1.135 0.869,2.051 1.948,2.051 H 57.518 c 1.078,0 1.945,-0.916 1.945,-2.051 V 6.587 c 0,-1.135 -0.867,-2.051 -1.945,-2.051 z" />
+  </g>
+  <g id="g344" transform="matrix(0.788,0,0,0.788,13.140,2.423)">
+    <rect ry="4.332" y="1.980" x="2.381" height="58.369" width="59.638" id="rect3857" style="display:inline;visibility:visible;fill:#3b8ce8;fill-opacity:1;fill-rule:nonzero;stroke:#3c4857;stroke-width:2.581;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1" />
+    <path id="rect3857-3" style="display:inline;visibility:visible;fill:none;stroke:#3b8ce8;stroke-width:2.533;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1" d="m 6.888,4.535 c -1.078,0 -1.948,0.916 -1.948,2.051 v 49.196 c 0,1.135 0.869,2.051 1.948,2.051 H 57.518 c 1.078,0 1.945,-0.916 1.945,-2.051 V 6.587 c 0,-1.135 -0.867,-2.051 -1.945,-2.051 z" />
+  </g>
+  <g id="g348" transform="translate(2)">
+    <path d="m 44.999,26.000 a 8.999,9.000 0 0 1 -9,9 A 8.999,9.000 0 0 1 27,26.000 8.999,9.000 0 0 1 35.999,17 a 8.999,9.000 0 0 1 9,9.000 z" id="path4644" style="display:inline;visibility:visible;fill:#3b8ce8;fill-opacity:1;fill-rule:nonzero;stroke:#3c4857;stroke-width:2;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1" />
+    <path d="M 43,26.000 A 7,7 0 0 1 36,33 7,7 0 0 1 29,26.000 7,7 0 0 1 36,19 a 7,7 0 0 1 7,7.000 z" id="path4644-6" style="display:inline;visibility:visible;fill:#3b8ce8;fill-opacity:1;stroke:#3b8ce8;stroke-width:2;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1" />
+  </g>
+  </svg>

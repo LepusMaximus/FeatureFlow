@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" version="1.1" width="64" height="64" id="svg2">
+  <defs id="defs4">
+    <marker orient="auto" refY="0.0" refX="0.0" id="TriangleOutS" style="">
+      <path id="path4211" d="M 5.77,0.0 L -2.88,5.0 L -2.88,-5.0 L 5.77,0.0 z " style="fill-rule:evenodd;stroke:#d3dae3;stroke-width:1.0pt" transform="scale(0.2)" />
+    </marker>
+    <marker orient="auto" refY="0.0" refX="0.0" id="TriangleInS" style="">
+      <path id="path4202" d="M 5.77,0.0 L -2.88,5.0 L -2.88,-5.0 L 5.77,0.0 z " style="fill-rule:evenodd;stroke:#d3dae3;stroke-width:1.0pt" transform="scale(-0.2)" />
+    </marker>
+    <marker refX="0" refY="0" orient="auto" id="TriangleOutM" style="">
+      <path d="m 5.77,0 -8.65,5 0,-10 8.65,5 z" transform="scale(0.4,0.4)" id="path3966" style="fill-rule:evenodd;stroke:#d3dae3;stroke-width:1pt" />
+    </marker>
+    <marker refX="0" refY="0" orient="auto" id="TriangleInM" style="">
+      <path d="m 5.77,0 -8.65,5 0,-10 8.65,5 z" transform="scale(-0.4,-0.4)" id="path3957" style="fill-rule:evenodd;stroke:#d3dae3;stroke-width:1pt" />
+    </marker>
+    <marker refX="0" refY="0" orient="auto" id="TriangleOutL" style="">
+      <path d="m 5.77,0 -8.65,5 0,-10 8.65,5 z" transform="scale(0.8,0.8)" id="path3963" style="fill-rule:evenodd;stroke:#d3dae3;stroke-width:1pt" />
+    </marker>
+    <marker refX="0" refY="0" orient="auto" id="Arrow1Lend" style="">
+      <path d="M 0,0 5,-5 -12.5,0 5,5 0,0 z" transform="matrix(-0.8,0,0,-0.8,-10,0)" id="path3824" style="fill-rule:evenodd;stroke:#d3dae3;stroke-width:1pt" />
+    </marker>
+    <marker refX="0" refY="0" orient="auto" id="TriangleInL" style="">
+      <path d="m 5.77,0 -8.65,5 0,-10 8.65,5 z" transform="scale(-0.8,-0.8)" id="path3954" style="fill-rule:evenodd;stroke:#d3dae3;stroke-width:1pt" />
+    </marker>
+    <marker refX="0" refY="0" orient="auto" id="Arrow2Lstart" style="">
+      <path d="M 8.718,4.033 -2.207,0.016 8.718,-4.001 c -1.745,2.372 -1.735,5.617 -6e-7,8.035 z" transform="matrix(1.1,0,0,1.1,1.1,0)" id="path3839" style="fill-rule:evenodd;stroke-width:0.625;stroke-linejoin:round" />
+    </marker>
+    <marker refX="0" refY="0" orient="auto" id="Arrow1Lstart" style="">
+      <path d="M 0,0 5,-5 -12.5,0 5,5 0,0 z" transform="matrix(0.8,0,0,0.8,10,0)" id="path3821" style="fill-rule:evenodd;stroke:#d3dae3;stroke-width:1pt" />
+    </marker>
+    </defs>
+  <g transform="rotate(180,32.000,526.181)" id="g169-9">
+    <path d="m 19.000,1043.362 3.3,0 m 9.899,0 6.599,10e-5 m 9.899,0 3.3,0 h 0 m 0,0 v 0 m 0,0 v 0 l 0,-4.6 m 0,-13.8 v -9.2 m 0,-13.800 v -4.599 l -3.3,0 m -9.899,0 -6.599,10e-6 m -9.899,0 -3.3,0" id="path3" style="display:inline;visibility:visible;fill:none;stroke:#d3dae3;stroke-width:8;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:21.92;stroke-opacity:1" transform="translate(-2.000e-6)" />
+    <path style="fill:#4c9aff;stroke:#d3dae3;stroke-width:2;stroke-linejoin:round;stroke-dasharray:none" d="m 19.822,991.362 v 12.000 L 8.999,997.362 Z" id="path3018-6" />
+    <path style="fill:#4c9aff;stroke:#d3dae3;stroke-width:2;stroke-linejoin:round;stroke-dasharray:none" d="m 21.000,1037.362 v 12.000 l -10.822,-6.000 z" id="path3018-1-2" />
+    <path d="m 19.000,1043.362 3.3,0 m 9.899,0 6.599,10e-5 m 9.899,0 3.3,0 h 0 m 0,0 v 0 m 0,0 v 0 l 0,-4.6 m 0,-13.8 v -9.2 m 0,-13.800 v -4.599 l -3.3,0 m -9.899,0 -6.599,10e-6 m -9.899,0 -3.3,0" id="path4" style="display:inline;visibility:visible;fill:none;stroke:#4c9aff;stroke-width:4;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:21.92;stroke-opacity:1" transform="translate(-2.000e-6)" />
+  </g>
+</svg>

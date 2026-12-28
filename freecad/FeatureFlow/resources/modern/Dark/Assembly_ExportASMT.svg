@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" id="svg2869" version="1.1" viewBox="0 0 64 64">
+  <g id="layer3" style="display:inline">
+    <path style="fill:#c3ccd7;fill-opacity:1;stroke:#677384;stroke-width:2;stroke-linecap:butt;stroke-linejoin:round;stroke-opacity:1" d="m 11,3 v 58.000 h 42 v -48 L 43,3 Z" id="path2991" />
+    <path style="fill:none;stroke:#c3ccd7;stroke-width:2;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1" d="M 13,5 V 59.000 H 51 V 13.813 L 41.997,5 Z" id="path3763" />
+    <path style="fill:#677384;fill-opacity:0.392;stroke:#677384;stroke-width:2;stroke-linecap:butt;stroke-linejoin:round;stroke-opacity:1" d="M 43,3 V 13.000 H 53 Z" id="path2993" />
+    <g id="g40" style="display:inline;stroke-width:2" transform="matrix(0.716,0,0,0.716,9.057,8.982)">
+      <path d="M 9,49 V 35 l 28,10 v 14 z" id="path30" style="fill:#f2ae2e;stroke:#d3dae3;stroke-linejoin:round" />
+      <path d="M 37,59 V 45 L 55,28 v 13 z" id="path32" style="fill:#f2ae2e;stroke:#d3dae3;stroke-linejoin:round" />
+      <path d="M 11.008,47.606 11,37.999 l 24,8 0.008,10.185 z" id="path34" style="fill:none;stroke:#f2ae2e" />
+      <path d="M 39.005,54.168 39,45.999 l 14,-13 0.002,7.176 z" id="path36" style="fill:none;stroke:#f2ae2e" />
+      <path d="M 23,40 42,23 55,28 37,45 Z" id="path38" style="fill:#f2ae2e;stroke:#d3dae3;stroke-linejoin:round" />
+    </g>
+    <path style="display:inline;fill:#f7705e;fill-opacity:1;fill-rule:evenodd;stroke:#d3dae3;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1" d="m 45.628,34.165 v 5.682 H 29 v 9.470 h 16.628 v 5.682 L 59.881,44.582 Z" id="path3343" />
+    <g id="g943" transform="matrix(0.716,0,0,0.716,-33.960,8.982)" style="display:inline">
+      <path d="m 91,33.5 -0.027,-14.214 12.967,4.335 v 14.5 z" id="path54" style="fill:#4c9aff;stroke:#d3dae3;stroke-width:2;stroke-linejoin:round" />
+      <path d="m 92.927,32.029 0.047,-10.141 8.927,3.29 0.078,10.042 z" id="path56" style="fill:none;stroke:#4c9aff;stroke-width:2" />
+      <path d="m 103.94,38.121 v -14.5 l 11,-9 L 115,28 Z" id="path58" style="fill:#4c9aff;stroke:#d3dae3;stroke-width:2;stroke-linejoin:round" />
+      <path d="m 105.94,33.621 v -9 l 7,-6 -0.012,8.581 z" id="path60" style="fill:none;stroke:#4c9aff;stroke-width:2" />
+      <path d="M 90.973,19.286 102,9.999 l 12.94,4.621 -11,9 z" id="path62" style="fill:#4c9aff;stroke:#d3dae3;stroke-width:2;stroke-linejoin:round" />
+    </g>
+    <path style="display:inline;fill:#c44a3b;fill-opacity:1;fill-rule:evenodd;stroke:#f7705e;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1" d="m 47.629,38.105 v 3.742 H 31.000 v 5.470 h 16.628 v 3.742 l 8.863,-6.478 z" id="path1" />
+    <g id="g963" transform="matrix(0.716,0,0,0.716,37.735,8.982)" style="display:inline">
+      <g style="stroke:#d3dae3;stroke-width:2;stroke-linejoin:round" transform="translate(-40)" id="g48">
+        <path style="fill:#35b873" id="path42" d="M 9,35 V 21 l 14,5 v 14 z" />
+        <path style="fill:#35b873" id="path44" d="M 9,21 28.585,5.209 42,10.000 l -19,16 z" />
+        <path style="fill:#35b873" id="path46" d="M 23,40 V 26 l 7.972,-6.713 0.027,13.714 z" />
+      </g>
+      <path style="fill:#f2ae2e;fill-opacity:1;stroke:#d3dae3;stroke-width:2;stroke-linejoin:round" id="path912" d="M -31,35 V 21 l 14,5 v 14 z" />
+      <path style="fill:#f2ae2e;fill-opacity:1;stroke:#d3dae3;stroke-width:2;stroke-linejoin:round;stroke-opacity:1" id="path914" d="M -31,21 -11.415,5.209 2,10.000 l -19,16 z" />
+      <path style="fill:#f2ae2e;fill-opacity:1;stroke:#d3dae3;stroke-width:2;stroke-linejoin:round" id="path916" d="M -17,40 V 26 l 7.972,-6.713 0.027,13.714 z" />
+      <path d="m -15,36 v -9 l 4,-3.5 v 9 z" id="path50" style="fill:none;stroke:#f2ae2e;stroke-width:2;stroke-opacity:1" />
+      <path d="m -29.049,33.746 0.086,-9.979 9.956,3.522 -0.021,9.961 z" id="path52" style="fill:none;stroke:#f2ae2e;stroke-width:2;stroke-opacity:1" />
+    </g>
+  </g>
+</svg>

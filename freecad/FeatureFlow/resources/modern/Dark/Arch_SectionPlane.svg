@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64px" height="64px" id="svg2985" version="1.1">
+  <g id="layer1">
+    <path style="fill:#f2ae2e;stroke:#d3dae3;stroke-width:1.999;stroke-linecap:butt;stroke-linejoin:round;stroke-opacity:1;fill-opacity:1" d="m 31,61 4,0 0,-57 -4,0 z" id="path2994" />
+    <path style="fill:#f2ae2e;fill-opacity:1;fill-rule:nonzero;stroke:#d3dae3;stroke-width:1.861;stroke-linecap:butt;stroke-linejoin:round;stroke-miterlimit:4;stroke-opacity:1;stroke-dasharray:none;stroke-dashoffset:0;visibility:visible;display:inline" id="path2993" d="m 51.454,27.454 a 23.272,23.272 0 1 1 -46.545,0 23.272,23.272 0 1 1 46.545,0 z" transform="matrix(1.074,0,0,1.074,1.726,-1.492)" />
+    <path style="fill:none;stroke:#f2ae2e;stroke-width:2.023;stroke-linecap:butt;stroke-linejoin:round;stroke-miterlimit:4;stroke-opacity:1;stroke-dasharray:none;stroke-dashoffset:0;visibility:visible;display:inline" id="path2993-3" d="m 51.454,27.454 a 23.272,23.272 0 1 1 -46.545,0 23.272,23.272 0 1 1 46.545,0 z" transform="matrix(0.988,0,0,0.988,4.148,0.867)" />
+    <path style="fill:#d3dae3;fill-opacity:1;fill-rule:nonzero;stroke:#d3dae3;stroke-width:1.826;stroke-linecap:butt;stroke-linejoin:round;stroke-miterlimit:4;stroke-opacity:1;stroke-dasharray:none;stroke-dashoffset:0;visibility:visible;display:inline" id="path2997" d="m 11.783,34.785 0,-35.390 30.648,17.695 z" transform="matrix(0.848,0,0,1.412,21.003,3.853)" />
+    <g style="font-size:27.777px;font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;fill:#d3dae3;fill-opacity:1;stroke:none;font-family:Arial" id="text3767">
+      <path d="m 27.128,36 -2.371,-6.432 -9.455,0 L 12.916,36 10,36 18.468,14 21.664,14 30,36 27.128,36 M 21.251,19.980 c -0.157,-0.416 -0.309,-0.837 -0.456,-1.264 -0.137,-0.426 -0.260,-0.811 -0.368,-1.155 -0.108,-0.353 -0.201,-0.645 -0.279,-0.874 -0.068,-0.239 -0.108,-0.385 -0.117,-0.437 -0.019,0.052 -0.063,0.197 -0.132,0.437 -0.068,0.239 -0.162,0.536 -0.279,0.889 -0.108,0.353 -0.235,0.744 -0.382,1.171 -0.137,0.426 -0.279,0.848 -0.427,1.264 l -2.650,7.229 7.761,0 -2.665,-7.260" id="path2990" style="stroke:none;fill:#d3dae3" />
+    </g>
+  </g>
+</svg>

@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" id="svg2" version="1.1">
+  <g id="layer1" transform="translate(0,-988.362)">
+    <rect style="fill:#4c9aff;fill-opacity:1;stroke:#d3dae3;stroke-width:2.041;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-opacity:1;stroke-dasharray:none;stroke-dashoffset:6.000" id="rect2990" width="19.999" height="19.999" x="-823.788" y="860.038" transform="matrix(0.800,-0.599,0.800,0.599,0,0)" />
+    <g id="g3806" transform="translate(0,6.933)">
+      <path transform="translate(0,988.362)" id="path3778" d="M 29,15 V 35 L 45,47 V 27 Z" style="fill:#4c9aff;stroke:#d3dae3;stroke-width:2;stroke-linecap:butt;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1" />
+      <path id="path3778-6" d="m 31,1007.362 v 15 l 12,9 v -15 z" style="fill:#4c9aff;fill-opacity:1;stroke:#4c9aff;stroke-width:2;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1" />
+    </g>
+    <g transform="matrix(-1,0,0,1,90,6.933)" id="g3806-6">
+      <path transform="translate(0,988.362)" id="path3778-2" d="M 29,15 V 35 L 45,47 V 27 Z" style="fill:#4c9aff;stroke:#d3dae3;stroke-width:2;stroke-linecap:butt;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1" />
+      <path id="path3778-6-9" d="m 31,1007.362 v 15 l 12,9 v -15 z" style="fill:#2c70cf;fill-opacity:1;stroke:#2c70cf;stroke-width:2;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1" />
+    </g>
+    <path style="fill:none;stroke:#677384;stroke-width:6;stroke-linecap:round;stroke-linejoin:miter;stroke-opacity:1" d="M 9,1016.295 H 19" id="path3859" />
+    <path style="fill:none;stroke:#c3ccd7;stroke-width:2;stroke-linecap:round;stroke-linejoin:miter;stroke-opacity:1" d="M 9,1016.295 H 19" id="path3859-1" />
+    <path style="fill:none;stroke:#677384;stroke-width:6;stroke-linecap:round;stroke-linejoin:miter;stroke-opacity:1" d="M 5.000,1024.295 H 19.000" id="path3859-2" />
+    <path style="fill:none;stroke:#c3ccd7;stroke-width:2;stroke-linecap:round;stroke-linejoin:miter;stroke-opacity:1" d="M 5.000,1024.295 H 19.000" id="path3859-1-7" />
+    <path style="fill:none;stroke:#677384;stroke-width:6;stroke-linecap:round;stroke-linejoin:miter;stroke-opacity:1" d="M 7,1032.295 H 19" id="path3859-0" />
+    <path style="fill:none;stroke:#c3ccd7;stroke-width:2;stroke-linecap:round;stroke-linejoin:miter;stroke-opacity:1" d="M 7,1032.295 H 19" id="path3859-1-9" />
+  </g>
+</svg>

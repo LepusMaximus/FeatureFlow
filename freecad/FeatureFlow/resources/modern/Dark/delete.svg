@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" id="svg2" version="1.1" viewBox="0 0 64 64">
+  <g id="layer1" transform="translate(0,-988.362)">
+    <path id="rect1" style="display:inline;fill:#f7705e;stroke:#d3dae3;stroke-width:2;stroke-linecap:square;stroke-dasharray:none;fill-opacity:1" d="m 15.140,994.776 -8.726,8.727 16.840,16.846 -16.840,16.818 8.743,8.777 16.841,-16.847 16.840,16.847 8.745,-8.777 -16.840,-16.818 16.840,-16.846 -8.726,-8.727 -16.859,16.837 z" />
+    <path id="path4" style="display:inline;fill:#f7705e;stroke:#f7705e;stroke-width:2;stroke-linecap:square;stroke-dasharray:none;stroke-opacity:1" d="M 15.140,997.603 32,1014.439 l 16.859,-16.835 5.898,5.900 -16.839,16.847 16.839,16.820 -5.919,5.943 L 32,1026.267 15.162,1043.115 9.242,1037.171 26.082,1020.351 9.242,1003.503 Z" />
+  </g>
+</svg>

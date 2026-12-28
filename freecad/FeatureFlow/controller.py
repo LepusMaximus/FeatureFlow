@@ -1,0 +1,266 @@
+# SPDX-License-Identifier: LGPL-2.1-or-later
+"""Ties the parts together and limits every effect to FeatureFlow's own session.
+
+A session lasts while the workbench is active. FreeCAD itself moves to Sketcher or
+Part Design to edit an object and comes back; the session continues through that.
+"""
+import FreeCAD as App
+import FreeCADGui as Gui
+from PySide import QtCore, QtWidgets
+
+from . import corner, dimension, icons, mates, relationbar, ribbon, settings, workflow
+from .catalog import tr
+from .keys import KeyFilter
+
+Qt = QtCore.Qt
+MOUSE_STYLE = "Gui::SolidWorksNavigationStyle"
+
+
+class _EditObserver:
+    def __init__(self, owner):
+        self._owner = owner
+
+    def slotInEdit(self, vobj):
+        self._owner.edit_started(getattr(vobj, "Object", None))
+
+    def slotResetEdit(self, vobj):
+        self._owner.edit_ended(getattr(vobj, "Object", None))
+
+
+class Controller:
+    def __init__(self):
+        self.window = Gui.getMainWindow()
+        self.ribbon = None
+        self.running = False
+        self.workbench_active = False
+        self._mouse = []  # (view, original style)
+        self.relation_bar = relationbar.RelationBar(self.window)
+        self.dimension = dimension.DimensionHelper(self.window)
+        self.corner = corner.ConfirmationCorner(self.window)
+        self._page = None
+        self._observer = _EditObserver(self)
+        ctrl, none = Qt.ControlModifier, Qt.NoModifier
+        run = lambda name: lambda: Gui.runCommand(name)
+        self.actions = {
+            (Qt.Key_S, none): self.show_shortcut_bar,
+            (Qt.Key_Space, none): self.show_views,
+            (Qt.Key_F, none): run("Std_ViewFitAll"),
+            (Qt.Key_B, ctrl): self.rebuild,
+            (Qt.Key_1, ctrl): run("Std_ViewFront"),
+            (Qt.Key_2, ctrl): run("Std_ViewRear"),
+            (Qt.Key_3, ctrl): run("Std_ViewLeft"),
+            (Qt.Key_4, ctrl): run("Std_ViewRight"),
+            (Qt.Key_5, ctrl): run("Std_ViewTop"),
+            (Qt.Key_6, ctrl): run("Std_ViewBottom"),
+            (Qt.Key_7, ctrl): run("Std_ViewIsometric"),
+            (Qt.Key_8, ctrl): workflow.normal_to,
+        }
+        self.keys = KeyFilter(self.window, self.actions)
+        self.timer = QtCore.QTimer(self.window)
+        self.timer.setInterval(400)
+        self.timer.timeout.connect(self._tick)
+
+    # --- session -----------------------------------------------------------
+    def activate(self):
+        self.workbench_active = True
+        if not self.running:
+            self.running = True
+            Gui.addDocumentObserver(self._observer)
+            Gui.Selection.addObserver(self.relation_bar)
+            self.timer.start()
+            if settings.get("Keys"):
+                self.keys.start()
+            if settings.get("Dimension"):
+                self.dimension.start()
+        self._show_ribbon()
+
+    def deactivate(self):
+        self.workbench_active = False
+        # Wait: FreeCAD may only be moving to another workbench to edit an object.
+        QtCore.QTimer.singleShot(0, self._stop_if_left)
+
+    def _stop_if_left(self):
+        if self.running and not self.workbench_active and not self._editing():
+            self._stop()
+
+    @staticmethod
+    def _editing():
+        gui_doc = Gui.ActiveDocument
+        return bool(Gui.Control.activeDialog() or (gui_doc and gui_doc.getInEdit()))
+
+    def _stop(self):
+        self.running = False
+        workflow.cancel_pending()
+        Gui.removeDocumentObserver(self._observer)
+        Gui.Selection.removeObserver(self.relation_bar)
+        self.relation_bar.dismiss()
+        self.corner.hide()
+        self.dimension.stop()
+        self.timer.stop()
+        self.keys.stop()
+        self._restore_mouse()
+        if self.ribbon:
+            self.ribbon.hide()
+
+    def _show_ribbon(self):
+        if self.ribbon is None:
+            self.ribbon = ribbon.Ribbon(self.window, self)
+            self.window.addDockWidget(Qt.TopDockWidgetArea, self.ribbon)
+        self.ribbon.show()
+
+    # --- context -----------------------------------------------------------
+    def _auto_tab(self, key):
+        if self.ribbon and settings.get("AutoTab"):
+            self.ribbon.show_tab(key)
+
+    def edit_started(self, obj):
+        if workflow.is_sketch(obj):
+            self.corner.sketch_opened(obj)
+            self._auto_tab("sketch")
+        elif obj is None:  # an assembly does not name its object; ask once it is open
+            QtCore.QTimer.singleShot(0, self._assembly_started)
+
+    def _assembly_started(self):
+        assembly = mates.active_assembly()
+        if assembly is not None:
+            self._auto_tab("assembly")
+            mates.refresh(assembly)
+
+    def edit_ended(self, obj):
+        self.relation_bar.dismiss()
+        self.corner.hide()
+        if workflow.is_sketch(obj):
+            self.corner.sketch_closed()
+            self._auto_tab("features")
+            workflow.sketch_left(obj)
+
+    def _on_page(self):
+        area = self.window.findChild(QtWidgets.QMdiArea)
+        sub = area.activeSubWindow() if area else None
+        widget = sub.widget() if sub else None
+        return widget is not None and "MDIViewPage" in widget.metaObject().className()
+
+    def context(self):
+        if workflow.edited_sketch():
+            return "sketch"
+        if self._on_page():
+            return "drawing"
+        view = Gui.ActiveDocument.ActiveView if Gui.ActiveDocument else None
+        if hasattr(view, "getActiveObject") and view.getActiveObject("assembly"):
+            return "assembly"
+        return "features"
+
+    def _tick(self):
+        self._stop_if_left()
+        if not self.running or not self.window.isActiveWindow():
+            return
+        if not Gui.Control.activeDialog() and not workflow.edited_sketch():
+            workflow.cancel_pending()  # the plane selection was cancelled
+        if self.relation_bar.isVisible() and self.relation_bar.tool_running():
+            self.relation_bar.dismiss()
+        page = self._on_page()
+        if page != self._page:
+            if page:
+                self._auto_tab("drawing")
+            elif self._page and self.ribbon.current() == "drawing":
+                self._auto_tab("features")
+            self._page = page
+        if self.ribbon.icon_variant != icons.variant():  # another theme was chosen
+            self._renew_ribbon()
+        self.ribbon.refresh()
+        self.corner.refresh()
+        if settings.get("Mouse"):
+            self._apply_mouse()
+
+    # --- mouse: per view only, the preference stays as it is -----------------
+    def _apply_mouse(self):
+        view = Gui.ActiveDocument.ActiveView if Gui.ActiveDocument else None
+        if not hasattr(view, "setNavigationType"):
+            return
+        style = view.getNavigationType()
+        if style != MOUSE_STYLE:
+            self._mouse.append((view, style))
+            view.setNavigationType(MOUSE_STYLE)
+
+    def _restore_mouse(self):
+        for view, style in reversed(self._mouse):
+            try:
+                view.setNavigationType(style)
+            except Exception:  # the view was closed meanwhile
+                pass
+        self._mouse = []
+
+    def rebuild(self):
+        Gui.runCommand("Std_Refresh")
+        assembly = mates.active_assembly()
+        if assembly is not None:
+            mates.refresh(assembly)
+
+    # --- pop-ups -----------------------------------------------------------
+    def show_shortcut_bar(self):
+        return ribbon.shortcut_bar(self.window, self.context())
+
+    def show_views(self):
+        return ribbon.view_popup(self.window)
+
+    def show_options(self):
+        dialog = QtWidgets.QDialog(self.window)
+        dialog.setWindowTitle(tr("FeatureFlow Options"))
+        layout = QtWidgets.QVBoxLayout(dialog)
+        boxes = {}
+        for name, text in (
+            ("Keys", tr("SolidWorks keys (S, F, Space, Ctrl+1 to Ctrl+8, Ctrl+B)")),
+            ("Mouse", tr("SolidWorks mouse navigation (needs a middle mouse button)")),
+            ("AutoTab", tr("Switch tabs automatically")),
+            ("Relations", tr("Show fitting relations and mates beside the pointer")),
+            ("Dimension", tr("Dimension circles from their centers, enter values beside the pointer")),
+            ("Corner", tr("Show accept and cancel at the top right of the 3D view")),
+            ("Labels", tr("Show text below icons")),
+            ("Icons", tr("Modern icons (with a FeatureFlow theme in all of FreeCAD, after a restart)")),
+        ):
+            boxes[name] = QtWidgets.QCheckBox(text)
+            boxes[name].setChecked(settings.get(name))
+            layout.addWidget(boxes[name])
+        theme = QtWidgets.QPushButton(tr("Choose theme (FeatureFlow Dark or Light)"))
+        theme.setAutoDefault(False)
+        theme.clicked.connect(lambda: Gui.showPreferences("General", 0))
+        layout.addWidget(theme)
+        note = QtWidgets.QLabel(
+            tr("These settings apply only while FeatureFlow is active."))
+        layout.addWidget(note)
+        buttons = QtWidgets.QDialogButtonBox(
+            QtWidgets.QDialogButtonBox.Ok | QtWidgets.QDialogButtonBox.Cancel)
+        buttons.accepted.connect(dialog.accept)
+        buttons.rejected.connect(dialog.reject)
+        layout.addWidget(buttons)
+        if dialog.exec() == QtWidgets.QDialog.Accepted:
+            for name, box in boxes.items():
+                settings.put(name, box.isChecked())
+            self.apply_settings()
+
+    def apply_settings(self):
+        if not self.running:
+            return
+        self.keys.start() if settings.get("Keys") else self.keys.stop()
+        self.dimension.start() if settings.get("Dimension") else self.dimension.stop()
+        if not settings.get("Mouse"):
+            self._restore_mouse()
+        self._renew_ribbon()
+
+    def _renew_ribbon(self):
+        tab = self.ribbon.current()
+        self.window.removeDockWidget(self.ribbon)
+        self.ribbon.deleteLater()
+        self.ribbon = None
+        self._show_ribbon()
+        self.ribbon.show_tab(tab)
+
+
+_instance = None
+
+
+def instance():
+    global _instance
+    if _instance is None:
+        _instance = Controller()
+    return _instance

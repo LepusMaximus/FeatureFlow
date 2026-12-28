@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="64px" height="64px" id="svg2980" version="1.1">
+  <defs id="defs2982">
+    <pattern patternTransform="matrix(0.676,-0.818,2.457,1.884,-26.450,18.294)" id="pattern5231" xlink:href="#Strips1_1-4" />
+    <pattern id="Strips1_1-4" patternTransform="matrix(0.667,-1.003,2.426,2.311,3.476,3.534)" height="1" width="2" patternUnits="userSpaceOnUse">
+      <rect id="rect4483-4" height="2" width="1" y="-0.5" x="0" style="fill:black;stroke:none" />
+    </pattern>
+    <pattern patternTransform="matrix(0.667,-1.003,2.426,2.311,39.618,8.969)" id="pattern5231-4" xlink:href="#Strips1_1-6" />
+    <pattern id="Strips1_1-6" patternTransform="matrix(0.667,-1.003,2.426,2.311,3.476,3.534)" height="1" width="2" patternUnits="userSpaceOnUse">
+      <rect id="rect4483-0" height="2" width="1" y="-0.5" x="0" style="fill:black;stroke:none" />
+    </pattern>
+    <pattern patternTransform="matrix(0.665,-1.063,2.416,2.448,-49.762,2.954)" id="pattern5296" xlink:href="#pattern5231-3" />
+    <pattern patternTransform="matrix(0.667,-1.003,2.426,2.311,-26.336,10.887)" id="pattern5231-3" xlink:href="#Strips1_1-4-3" />
+    <pattern id="Strips1_1-4-3" patternTransform="matrix(0.667,-1.003,2.426,2.311,3.476,3.534)" height="1" width="2" patternUnits="userSpaceOnUse">
+      <rect id="rect4483-4-6" height="2" width="1" y="-0.5" x="0" style="fill:black;stroke:none" />
+    </pattern>
+    <pattern patternTransform="matrix(0.428,-0.621,1.556,1.431,27.948,13.306)" id="pattern5330" xlink:href="#Strips1_1-9" />
+    <pattern id="Strips1_1-9" patternTransform="matrix(0.667,-1.003,2.426,2.311,3.476,3.534)" height="1" width="2" patternUnits="userSpaceOnUse">
+      <rect id="rect4483-3" height="2" width="1" y="-0.5" x="0" style="fill:black;stroke:none" />
+    </pattern>
+    </defs>
+  <g id="layer1">
+    <path style="fill:#f2ae2e;fill-opacity:1;stroke:#d3dae3;stroke-width:2;stroke-linecap:butt;stroke-linejoin:round;stroke-opacity:1;font-variation-settings:normal;opacity:1;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0" d="M 36.358,16.058 36.236,46.422 12.008,56.584 12.236,18.422 Z" id="path2995-7" />
+    <path style="fill:#f2ae2e;stroke:#d3dae3;stroke-width:2;stroke-linecap:butt;stroke-linejoin:round;stroke-opacity:1;font-variation-settings:normal;opacity:1;fill-opacity:1;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0" d="M 3,17 37,23 61,15 31,11 z" id="path2993" />
+    <path style="fill:#f2ae2e;stroke:#d3dae3;stroke-width:2;stroke-linecap:butt;stroke-linejoin:round;stroke-opacity:1;fill-opacity:1;font-variation-settings:normal;opacity:1;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0" d="M 61,15 61,51 37,61 37,23 z" id="path2995" />
+    <path id="path3825" style="fill:#f2ae2e;fill-opacity:1;fill-rule:evenodd;stroke:#d3dae3;stroke-width:2;stroke-linecap:butt;stroke-linejoin:round;stroke-miterlimit:4;stroke-opacity:1;stroke-dasharray:none;stroke-dashoffset:0;visibility:visible;display:inline;font-variation-settings:normal;opacity:1" d="M 3 17 L 3 55 L 12 56.587 L 12 30 L 26 32 L 26 59.058 L 37 61 L 37 23 L 3 17 z " />
+    <path style="fill:none;stroke:#f2ae2e;stroke-width:2;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1;font-variation-settings:normal;opacity:1;fill-opacity:1;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0" d="m 27.192,57.216 7.824,1.399 -0.008,-33.933 L 5,19.427 5.008,53.346 10.271,54.249" id="path3765" />
+    <path style="fill:none;stroke:#f2ae2e;stroke-width:2;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1;font-variation-settings:normal;opacity:1;fill-opacity:1;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0" d="m 39.012,24.433 -0.012,33.535 20.001,-8.300 3.6e-4,-31.867 z" id="path3775" />
+  </g>
+</svg>

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64px" height="64px" id="svg2980" version="1.1">
+  <g id="layer1">
+    <g transform="matrix(0.098,0,0,0.096,-56.750,-78.489)" id="g4259">
+      <g id="g4169" transform="translate(-232.612,-45.193)">
+        <rect y="1051.783" x="988.075" height="255.873" width="255.873" id="rect4261" style="opacity:1;fill:#35b873;fill-opacity:1;stroke:#d3dae3;stroke-width:14.621;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1" />
+        <rect y="1077.371" x="1013.662" height="204.698" width="204.698" id="rect4263" style="opacity:1;fill:#35b873;fill-opacity:1;stroke:none;stroke-width:14.621;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1" />
+      </g>
+    </g>
+    <path style="fill:none;stroke:#2c70cf;stroke-width:4.294;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:4.294, 8.588;stroke-dashoffset:4.294;stroke-opacity:1" d="M 20.914,21.939 H 59.976 V 60.174 H 20.914 Z" id="rect3002" />
+    <path style="fill:none;stroke:#4c9aff;stroke-width:1.431;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:4.294, 8.588;stroke-dashoffset:4.294;stroke-opacity:1" d="M 20.914,21.939 H 59.976 V 60.174 H 20.914 Z" id="rect3002-3" />
+    <g id="g2996" transform="matrix(-0.723,0,0,0.708,67.591,22.222)">
+      <path id="path3761" d="M 7,49 15,57 35,37 41,49 57,7 15,23 27,29 Z" style="fill:#c3ccd7;fill-opacity:1;stroke:#677384;stroke-width:2;stroke-linecap:butt;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1" />
+      <path id="path3763" d="M 9.818,49 30.363,28.363 20,23.272 53.545,10.454 40.727,44 35.636,33.636 15,54.181 Z" style="fill:none;stroke:#c3ccd7;stroke-width:2;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1" />
+    </g>
+    <rect style="fill:#c3ccd7;fill-opacity:1;stroke:none;stroke-width:1;stroke-opacity:1" id="rect12275" width="2" height="26" x="12" y="0" />
+    <rect style="fill:#c3ccd7;fill-opacity:1;stroke:none;stroke-width:1;stroke-opacity:1" id="rect12379" width="26" height="2" x="0" y="12" />
+  </g>
+</svg>

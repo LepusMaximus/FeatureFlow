@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64px" height="64px" id="svg2985" version="1.1">
+  <g id="layer1">
+    <path style="fill:#4c9aff;fill-opacity:1;stroke:#d3dae3;stroke-width:2;stroke-linecap:butt;stroke-linejoin:round;stroke-opacity:1" d="m 31,61 h 4 V 4 h -4 z" id="path2994" />
+    <circle style="display:inline;visibility:visible;fill:#4c9aff;fill-opacity:1;fill-rule:nonzero;stroke:#d3dae3;stroke-width:1.861;stroke-linecap:butt;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1" id="path2993" transform="matrix(1.074,0,0,1.074,1.726,-1.492)" cx="28.181" cy="27.454" r="23.272" />
+    <circle style="display:inline;visibility:visible;fill:none;stroke:#4c9aff;stroke-width:2.023;stroke-linecap:butt;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1" id="path2993-3" transform="matrix(0.988,0,0,0.988,4.148,0.867)" cx="28.181" cy="27.454" r="23.272" />
+    <path style="display:inline;visibility:visible;fill:#d3dae3;fill-opacity:1;fill-rule:nonzero;stroke:#d3dae3;stroke-width:1.826;stroke-linecap:butt;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1" id="path2997" d="m 11.783,34.785 0,-35.390 30.648,17.695 z" transform="matrix(0.848,0,0,1.412,21.003,4.853)" />
+    <g style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:27.778px;font-family:Arial;fill:#d3dae3;fill-opacity:1;stroke:none" id="text3767">
+      <path d="M 27.128,36 24.756,29.567 H 15.301 L 12.916,36 H 10 l 8.468,-22 h 3.195 L 30,36 H 27.128 M 21.251,19.980 c -0.157,-0.416 -0.309,-0.837 -0.456,-1.264 -0.137,-0.426 -0.260,-0.811 -0.368,-1.155 -0.108,-0.353 -0.201,-0.645 -0.279,-0.874 -0.068,-0.239 -0.108,-0.385 -0.117,-0.437 -0.019,0.052 -0.063,0.197 -0.132,0.437 -0.068,0.239 -0.162,0.536 -0.279,0.889 -0.108,0.353 -0.235,0.744 -0.382,1.171 -0.137,0.426 -0.279,0.848 -0.427,1.264 l -2.650,7.229 h 7.761 l -2.665,-7.260" id="path2990" style="fill:#d3dae3;stroke:none" />
+    </g>
+  </g>
+</svg>

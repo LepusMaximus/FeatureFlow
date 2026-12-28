@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" id="svg2869" version="1.1" viewBox="0 0 64 64">
+  <g style="display:inline" id="g5022" transform="matrix(0.031,0,0,0.020,60.035,57.150)">
+    <rect y="-150.696" x="-1559.252" height="478.357" width="1339.633" id="rect4173" style="display:inline;visibility:visible;opacity:0.402;fill:none;fill-opacity:1;fill-rule:nonzero;stroke:none;stroke-width:1" />
+    <path id="path5058" d="m -219.618,-150.680 c 0,0 0,478.330 0,478.330 142.874,0.900 345.400,-107.169 345.400,-239.196 0,-132.026 -159.436,-239.134 -345.400,-239.134 z" style="display:inline;visibility:visible;opacity:0.402;fill:none;fill-opacity:1;fill-rule:nonzero;stroke:none;stroke-width:1" />
+    <path style="display:inline;visibility:visible;opacity:0.402;fill:none;fill-opacity:1;fill-rule:nonzero;stroke:none;stroke-width:1" d="m -1559.252,-150.680 c 0,0 0,478.330 0,478.330 -142.874,0.900 -345.400,-107.169 -345.400,-239.196 0,-132.026 159.436,-239.134 345.400,-239.134 z" id="path5018" />
+  </g>
+  <rect width="58" height="58" rx="1.425" ry="1.564" x="3" y="3" style="display:inline;visibility:visible;fill:#c3ccd7;fill-opacity:1;fill-rule:evenodd;stroke:#8f9bab;stroke-width:2;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1" id="rect3818" />
+  <rect width="53.602" height="9.992" rx="0.291" ry="0.366" x="5.927" y="6.007" style="display:inline;visibility:visible;fill:#4c9aff;fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:1" id="rect3820" />
+  <rect width="54" height="54" rx="0" ry="0" x="5" y="5" style="display:inline;visibility:visible;fill:none;stroke:#c3ccd7;stroke-width:2;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1" id="rect4962" />
+  <g id="g5" style="stroke:#677384">
+    <circle style="fill:#c3ccd7;stroke:#677384;stroke-width:2.000;stroke-linecap:round;stroke-linejoin:round" id="path2" cx="45.995" cy="45.994" r="15.005" />
+    <path id="path1" style="fill:#35b873;stroke:#d3dae3;stroke-width:1.999;stroke-linecap:round;stroke-linejoin:round;stroke-opacity:1" d="m 43.995,35.994 h 4 v 8 h 8 v 4 h -8 v 8 h -4 v -8 h -8 v -4 h 8 z" />
+  </g>
+</svg>

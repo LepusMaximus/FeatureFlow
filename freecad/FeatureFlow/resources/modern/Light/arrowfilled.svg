@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" version="1.1" width="64" height="64" id="svg3942">
+  <g id="layer1" transform="matrix(1.722,0,0,1.722,-12.141,-9.301)">
+    <g transform="translate(5.495,-0.124)" id="g3801">
+      <rect width="24.142" height="8.714" rx="1.499" ry="1.737" x="2.857" y="19.642" id="rect3803" style="display:inline;visibility:visible;fill:#3c4857;fill-opacity:1;fill-rule:nonzero;stroke:#3c4857;stroke-width:0.282;stroke-linecap:round;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1" />
+      <g id="g3938">
+        <path d="M 19,31.428 8.344,16.437 26.655,14.705 Z" transform="matrix(0.827,0.517,-0.595,0.719,18.136,-0.164)" id="path2993" style="display:inline;visibility:visible;fill:#3c4857;fill-opacity:1;fill-rule:evenodd;stroke:#3c4857;stroke-width:6;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:5.4;stroke-opacity:1" />
+        <rect width="24.142" height="8.714" rx="1.499" ry="1.737" x="2.857" y="19.642" id="rect3805" style="display:inline;visibility:visible;fill:#3c4857;fill-opacity:1;fill-rule:nonzero;stroke:#3c4857;stroke-width:0.282;stroke-linecap:round;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1" />
+      </g>
+    </g>
+  </g>
+</svg>

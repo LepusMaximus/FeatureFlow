@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 16.933 16.933" version="1.1" id="svg8">
+  <g id="layer1" transform="matrix(1,0,0,0.999,0,-288.521)" style="stroke-width:1.000">
+    <g id="g3">
+      <path style="fill:#d3dae3;stroke:#677384;stroke-width:1.587;stroke-linecap:square;stroke-dasharray:none;stroke-dashoffset:1" d="M 2.445,303.021 14.487,290.978" id="path1" />
+      <path style="fill:#d3dae3;stroke:#677384;stroke-width:1.587;stroke-linecap:square;stroke-dasharray:none;stroke-dashoffset:1" d="m 7.029,290.846 3.743,12.306" id="path2" />
+      <path style="fill:none;stroke:#677384;stroke-width:1.587;stroke-linecap:square;stroke-dasharray:none;stroke-dashoffset:1" d="m 2.439,299.812 c 0,0 1.641,-4.334 6.954,-2.793 5.313,1.540 4.583,5.977 4.583,5.977" id="path3" />
+    </g>
+    <g id="g6" style="stroke-width:1.000" transform="translate(0)">
+      <path style="fill:#d3dae3;stroke:#c3ccd7;stroke-width:0.529;stroke-linecap:square;stroke-dasharray:none;stroke-dashoffset:1" d="M 2.445,303.021 14.487,290.978" id="path4" />
+      <path style="fill:#d3dae3;stroke:#c3ccd7;stroke-width:0.529;stroke-linecap:square;stroke-dasharray:none;stroke-dashoffset:1" d="m 7.029,290.846 3.743,12.306" id="path5" />
+      <path style="fill:none;stroke:#c3ccd7;stroke-width:0.529;stroke-linecap:square;stroke-dasharray:none;stroke-dashoffset:1" d="m 2.439,299.812 c 0,0 1.641,-4.334 6.954,-2.793 5.313,1.540 4.583,5.977 4.583,5.977" id="path6" />
+    </g>
+    <g id="g40" transform="matrix(0.230,0,0,0.230,1.670,289.526)" style="display:inline;stroke-width:1.149">
+      <path style="fill:#4c9aff;fill-opacity:1;stroke:#d3dae3;stroke-width:2.299;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1" id="path4250" d="M 23.263,24.518 A 11.502,11.502 0.004 1 1 40.736,39.481 11.502,11.502 0.004 1 1 23.263,24.518 Z" />
+      <path style="font-variation-settings:normal;opacity:1;fill:#4c9aff;fill-opacity:1;stroke:#4c9aff;stroke-width:2.299;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1" id="path1-0" d="m 32.175,22.794 c 2.057,0.037 4.120,0.761 5.812,2.210 3.852,3.299 4.302,9.127 1,12.980 -3.297,3.854 -9.123,4.307 -12.976,1.007 -3.852,-3.299 -4.302,-9.127 -1,-12.980 1.862,-2.176 4.518,-3.266 7.164,-3.218 z" />
+    </g>
+  </g>
+</svg>

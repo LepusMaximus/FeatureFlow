@@ -1,0 +1,338 @@
+# SPDX-License-Identifier: LGPL-2.1-or-later
+"""What the command bar shows. Pure data plus on-demand command loading.
+
+An item is (command, label) or (command, label, [(command, label), ...]) where
+the list becomes a drop-down. Groups are separated by a line.
+"""
+import FreeCAD as App
+import FreeCADGui as Gui
+
+
+def tr(text):
+    return App.Qt.translate("FeatureFlow", text)
+
+
+def N(text):  # marks text for translation, see tools/translations.py
+    return text
+
+
+SKETCH = ("FeatureFlow_Sketch", N("Sketch"))
+DIMENSION = ("Sketcher_Dimension", N("Smart Dimension"))
+PLANE = (
+    "PartDesign_Plane",
+    N("Reference Geometry"),
+    [
+        ("PartDesign_Plane", N("Plane")),
+        ("PartDesign_Line", N("Axis")),
+        ("PartDesign_CoordinateSystem", N("Coordinate System")),
+        ("PartDesign_Point", N("Point")),
+    ],
+)
+LINE = (
+    "Sketcher_CreatePolyline",
+    N("Line"),
+    [
+        ("Sketcher_CreatePolyline", N("Line")),
+        ("Sketcher_CreateLine", N("Single Line")),
+    ],
+)
+RECTANGLE = (
+    "Sketcher_CreateRectangle",
+    N("Rectangle"),
+    [
+        ("Sketcher_CreateRectangle", N("Corner Rectangle")),
+        ("Sketcher_CreateRectangle_Center", N("Center Rectangle")),
+    ],
+)
+CIRCLE = (
+    "Sketcher_CreateCircle",
+    N("Circle"),
+    [
+        ("Sketcher_CreateCircle", N("Circle")),
+        ("Sketcher_Create3PointCircle", N("Perimeter Circle")),
+    ],
+)
+ARC = (
+    "Sketcher_CreateArc",
+    N("Arc"),
+    [
+        ("Sketcher_CreateArc", N("Centerpoint Arc")),
+        ("Sketcher_Create3PointArc", N("3 Point Arc")),
+    ],
+)
+TRIM = (
+    "Sketcher_Trimming",
+    N("Trim Entities"),
+    [
+        ("Sketcher_Trimming", N("Trim Entities")),
+        ("Sketcher_Extend", N("Extend Entities")),
+        ("Sketcher_Split", N("Split Entities")),
+    ],
+)
+EXTRUDE = ("FeatureFlow_ExtrudeBoss", N("Extruded Boss"))
+CUT = ("FeatureFlow_ExtrudeCut", N("Extruded Cut"))
+FILLET = (
+    "PartDesign_Fillet",
+    N("Fillet"),
+    [("PartDesign_Fillet", N("Fillet")), ("PartDesign_Chamfer", N("Chamfer"))],
+)
+RELATION = (
+    "FeatureFlow_Relations",
+    N("Add Relation"),
+    [
+        ("FeatureFlow_Rel_horizontal", N("Horizontal")),
+        ("FeatureFlow_Rel_vertical", N("Vertical")),
+        ("FeatureFlow_Rel_collinear", N("Collinear")),
+        ("FeatureFlow_Rel_parallel", N("Parallel")),
+        ("FeatureFlow_Rel_perpendicular", N("Perpendicular")),
+        ("FeatureFlow_Rel_tangent", N("Tangent")),
+        ("FeatureFlow_Rel_concentric", N("Concentric")),
+        ("FeatureFlow_Rel_coradial", N("Coradial")),
+        ("FeatureFlow_Rel_midpoint", N("Midpoint")),
+        ("FeatureFlow_Rel_coincident", N("Coincident")),
+        ("FeatureFlow_Rel_equal", N("Equal")),
+        ("FeatureFlow_Rel_symmetric", N("Symmetric")),
+        ("FeatureFlow_Rel_fix", N("Fix")),
+    ],
+)
+MEASURE = ("Std_Measure", N("Measure"))
+MATE = (
+    "FeatureFlow_Mate",
+    N("Mate"),
+    [
+        ("FeatureFlow_Mate_coincident", N("Coincident")),
+        ("FeatureFlow_Mate_concentric", N("Concentric")),
+        ("FeatureFlow_Mate_tangent", N("Tangent")),
+        ("FeatureFlow_Mate_parallel", N("Parallel")),
+        ("FeatureFlow_Mate_perpendicular", N("Perpendicular")),
+        ("FeatureFlow_Mate_lock", N("Lock")),
+        ("FeatureFlow_Mate_distance", N("Distance")),
+        ("FeatureFlow_Mate_angle", N("Angle")),
+        ("FeatureFlow_Mate_width", N("Width")),
+        ("FeatureFlow_Mate_symmetric", N("Symmetric")),
+        ("FeatureFlow_Mate_path", N("Path")),
+        ("Assembly_CreateJointRevolute", N("Hinge")),
+        ("Assembly_CreateJointSlider", N("Slider")),
+        ("Assembly_CreateJointBall", N("Ball")),
+        ("Assembly_CreateJointRackPinion", N("Rack and Pinion")),
+        ("Assembly_CreateJointScrew", N("Screw")),
+        ("Assembly_CreateJointGearBelt", N("Gear / Belt")),
+    ],
+)
+
+TABS = [
+    (
+        "features",
+        N("Features"),
+        [
+            [SKETCH],
+            [
+                EXTRUDE,
+                ("FeatureFlow_RevolveBoss", N("Revolved Boss")),
+                ("PartDesign_AdditivePipe", N("Swept Boss")),
+                ("PartDesign_AdditiveLoft", N("Lofted Boss")),
+            ],
+            [
+                CUT,
+                ("PartDesign_Hole", N("Hole Wizard")),
+                ("FeatureFlow_RevolveCut", N("Revolved Cut")),
+                ("PartDesign_SubtractivePipe", N("Swept Cut")),
+                ("PartDesign_SubtractiveLoft", N("Lofted Cut")),
+            ],
+            [
+                FILLET,
+                (
+                    "PartDesign_LinearPattern",
+                    N("Linear Pattern"),
+                    [
+                        ("PartDesign_LinearPattern", N("Linear Pattern")),
+                        ("PartDesign_PolarPattern", N("Circular Pattern")),
+                        ("PartDesign_MultiTransform", N("Combined Pattern")),
+                    ],
+                ),
+                ("PartDesign_Draft", N("Draft")),
+                ("PartDesign_Thickness", N("Shell")),
+                ("PartDesign_Mirrored", N("Mirror")),
+            ],
+            [PLANE, ("PartDesign_Boolean", N("Combine"))],
+        ],
+    ),
+    (
+        "sketch",
+        N("Sketch"),
+        [
+            [SKETCH, DIMENSION],
+            [
+                LINE,
+                RECTANGLE,
+                CIRCLE,
+                ARC,
+                ("Sketcher_CreateSlot", N("Slot")),
+                ("Sketcher_CreateBSpline", N("Spline")),
+                ("Sketcher_CreateRegularPolygon", N("Polygon")),
+                ("Sketcher_CreatePoint", N("Point")),
+            ],
+            [
+                (
+                    "Sketcher_CreateFillet",
+                    N("Sketch Fillet"),
+                    [
+                        ("Sketcher_CreateFillet", N("Sketch Fillet")),
+                        ("Sketcher_CreateChamfer", N("Sketch Chamfer")),
+                    ],
+                ),
+                TRIM,
+                ("Sketcher_Projection", N("Convert Entities")),
+                ("Sketcher_Offset", N("Offset Entities")),
+                ("Sketcher_Symmetry", N("Mirror Entities")),
+                ("Sketcher_ToggleConstruction", N("Construction Geometry")),
+            ],
+            [
+                RELATION,
+            ],
+            [EXTRUDE, CUT],
+        ],
+    ),
+    (
+        "surfaces",
+        N("Surfaces"),
+        [
+            [
+                ("Part_Extrude", N("Extruded Surface")),
+                ("Part_Revolve", N("Revolved Surface")),
+                ("Part_Sweep", N("Swept Surface")),
+                ("Part_Loft", N("Lofted Surface")),
+                ("Surface_GeomFillSurface", N("Boundary Surface")),
+                ("Surface_Filling", N("Filled Surface")),
+            ],
+            [
+                ("Surface_ExtendFace", N("Extend Surface")),
+                ("Part_Offset", N("Offset Surface")),
+                ("Part_Builder", N("Knit Surface")),
+            ],
+        ],
+    ),
+    (
+        "evaluate",
+        N("Evaluate"),
+        [
+            [
+                MEASURE,
+                ("Part_SectionCut", N("Section View")),
+                ("Part_CheckGeometry", N("Check")),
+                ("Inspection_VisualInspection", N("Deviation Analysis")),
+            ],
+            [
+                ("Std_DependencyGraph", N("Dependencies")),
+                ("Spreadsheet_CreateSheet", N("Design Table")),
+            ],
+        ],
+    ),
+    (
+        "assembly",
+        N("Assembly"),
+        [
+            [
+                ("Assembly_CreateAssembly", N("New Assembly")),
+                ("Assembly_InsertLink", N("Insert Components")),
+                ("Assembly_InsertNewPart", N("New Part")),
+            ],
+            [MATE, ("Assembly_ToggleGrounded", N("Fix / Float"))],
+            [
+                ("Assembly_CreateView", N("Exploded View")),
+                ("Assembly_CreateSimulation", N("Motion Study")),
+                ("Assembly_CreateBom", N("Bill of Materials")),
+                ("Assembly_SolveAssembly", N("Solve Mates")),
+            ],
+        ],
+    ),
+    (
+        "drawing",
+        N("Drawing"),
+        [
+            [
+                ("TechDraw_PageDefault", N("New Drawing")),
+                ("TechDraw_View", N("Model View")),
+                ("TechDraw_ProjectionGroup", N("Projected Views")),
+                ("TechDraw_SectionView", N("Section View")),
+                ("TechDraw_DetailView", N("Detail View")),
+                ("TechDraw_BrokenView", N("Break View")),
+            ],
+            [
+                ("TechDraw_Dimension", N("Smart Dimension")),
+                ("TechDraw_RichTextAnnotation", N("Note")),
+                ("TechDraw_Balloon", N("Balloon")),
+                ("TechDraw_SurfaceFinishSymbols", N("Surface Finish")),
+                ("TechDraw_WeldSymbol", N("Weld Symbol")),
+                ("TechDraw_Hatch", N("Hatch")),
+                ("TechDraw_FaceCenterLine", N("Centerline")),
+            ],
+            [("TechDraw_ExportPageDXF", N("Export DXF"))],
+        ],
+    ),
+]
+
+# The bar that the S key opens at the pointer, by context.
+SHORTCUT_BAR = {
+    "sketch": [
+        SKETCH, LINE, RECTANGLE, CIRCLE, ARC, DIMENSION, RELATION, TRIM,
+        ("Sketcher_ToggleConstruction", N("Construction Geometry")),
+        EXTRUDE, CUT,
+    ],
+    "features": [SKETCH, EXTRUDE, CUT, FILLET, PLANE, MEASURE],
+    "assembly": [
+        ("Assembly_InsertLink", N("Insert Components")), MATE,
+        ("Assembly_ToggleGrounded", N("Fix / Float")), MEASURE,
+    ],
+    "drawing": [
+        ("TechDraw_View", N("Model View")),
+        ("TechDraw_ProjectionGroup", N("Projected Views")),
+        ("TechDraw_SectionView", N("Section View")),
+        ("TechDraw_Dimension", N("Smart Dimension")),
+        ("TechDraw_RichTextAnnotation", N("Note")),
+    ],
+}
+
+# (command, label, key shown); the keys are handled in keys.py
+VIEWS = [
+    ("Std_ViewFront", N("Front"), "Ctrl+1"),
+    ("Std_ViewRear", N("Back"), "Ctrl+2"),
+    ("Std_ViewLeft", N("Left"), "Ctrl+3"),
+    ("Std_ViewRight", N("Right"), "Ctrl+4"),
+    ("Std_ViewTop", N("Top"), "Ctrl+5"),
+    ("Std_ViewBottom", N("Bottom"), "Ctrl+6"),
+    ("Std_ViewIsometric", N("Isometric"), "Ctrl+7"),
+    ("FeatureFlow_NormalTo", N("Normal To"), "Ctrl+8"),
+]
+
+# Importing these registers their commands without switching the workbench.
+_MODULES = {
+    "Sketcher": ["SketcherGui"],
+    "PartDesign": ["PartDesignGui"],
+    "Part": ["PartGui"],
+    "Surface": ["SurfaceGui"],
+    "Inspection": ["InspectionGui"],
+    "Spreadsheet": ["SpreadsheetGui"],
+    "TechDraw": ["TechDrawGui"],
+    "Assembly": [
+        "AssemblyGui", "Assembly_rc", "CommandCreateAssembly", "CommandInsertLink",
+        "CommandInsertNewPart", "CommandCreateJoint", "CommandSolveAssembly",
+        "CommandCreateView", "CommandCreateSimulation", "CommandCreateBom",
+    ],
+}
+_loaded = set()
+
+
+def command(name):
+    """Return the FreeCAD command, loading its module first; None if missing."""
+    prefix = name.split("_")[0]
+    if prefix in _MODULES and prefix not in _loaded:
+        _loaded.add(prefix)
+        for module in _MODULES[prefix]:
+            try:
+                __import__(module)
+            except ImportError as err:
+                App.Console.PrintWarning(f"FeatureFlow: {module}: {err}\n")
+        if prefix == "Assembly":
+            Gui.addIconPath(":/icons")
+    return Gui.Command.get(name)

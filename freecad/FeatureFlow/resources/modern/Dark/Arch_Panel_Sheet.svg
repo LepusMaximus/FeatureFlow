@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="64px" height="64px" id="svg2816" version="1.1">
+  <defs id="defs2818">
+    <pattern patternTransform="matrix(0.676,-0.818,2.457,1.884,-26.450,18.294)" id="pattern5231" xlink:href="#Strips1_1-4" />
+    <pattern id="Strips1_1-4" patternTransform="matrix(0.667,-1.003,2.426,2.311,3.476,3.534)" height="1" width="2" patternUnits="userSpaceOnUse">
+      <rect id="rect4483-4" height="2" width="1" y="-0.5" x="0" style="fill:black;stroke:none" />
+    </pattern>
+    <pattern patternTransform="matrix(0.667,-1.003,2.426,2.311,39.618,8.969)" id="pattern5231-4" xlink:href="#Strips1_1-6" />
+    <pattern id="Strips1_1-6" patternTransform="matrix(0.667,-1.003,2.426,2.311,3.476,3.534)" height="1" width="2" patternUnits="userSpaceOnUse">
+      <rect id="rect4483-0" height="2" width="1" y="-0.5" x="0" style="fill:black;stroke:none" />
+    </pattern>
+    <pattern patternTransform="matrix(0.665,-1.063,2.416,2.448,-49.762,2.954)" id="pattern5296" xlink:href="#pattern5231-3" />
+    <pattern patternTransform="matrix(0.667,-1.003,2.426,2.311,-26.336,10.887)" id="pattern5231-3" xlink:href="#Strips1_1-4-3" />
+    <pattern id="Strips1_1-4-3" patternTransform="matrix(0.667,-1.003,2.426,2.311,3.476,3.534)" height="1" width="2" patternUnits="userSpaceOnUse">
+      <rect id="rect4483-4-6" height="2" width="1" y="-0.5" x="0" style="fill:black;stroke:none" />
+    </pattern>
+    <pattern patternTransform="matrix(0.428,-0.621,1.556,1.431,27.948,13.306)" id="pattern5330" xlink:href="#Strips1_1-9" />
+    <pattern id="Strips1_1-9" patternTransform="matrix(0.667,-1.003,2.426,2.311,3.476,3.534)" height="1" width="2" patternUnits="userSpaceOnUse">
+      <rect id="rect4483-3" height="2" width="1" y="-0.5" x="0" style="fill:black;stroke:none" />
+    </pattern>
+    </defs>
+  <g id="layer1">
+    <path d="m 2.999,9 0,44 L 51,53 61,43 61,9 z" id="rect3005" style="fill:#f2ae2e;fill-opacity:1;fill-rule:evenodd;stroke:#d3dae3;stroke-width:2;stroke-linecap:butt;stroke-linejoin:round;stroke-miterlimit:4;stroke-opacity:1;stroke-dasharray:none;stroke-dashoffset:0;visibility:visible;display:inline" />
+    <path style="fill:none;stroke:#f2ae2e;stroke-width:2;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1" d="m 4.999,51 0,-40 L 59,11 l 0,32 -6,8 z" id="path3096" />
+    <path d="m 61,43 c 0,-1 -4,-4 -8,-4 0,0 2,10 -2,14 z" id="path3778" style="fill:#f2ae2e;fill-opacity:1;fill-rule:evenodd;stroke:#677384;stroke-width:1.951;stroke-linecap:butt;stroke-linejoin:round;stroke-miterlimit:4;stroke-opacity:1;stroke-dasharray:none;stroke-dashoffset:0;visibility:visible;display:inline" />
+    <path style="fill:none;stroke:#c2851a;stroke-width:2;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1" d="m 53.085,48.124 6.658,-6.453" id="path3125" />
+    <path d="m 61,43 c 0,-1 -4,-4 -8,-4 0,0 2,10 -2,14 z" id="path3778-3" style="fill:none;stroke:#d3dae3;stroke-width:1.951;stroke-linecap:butt;stroke-linejoin:round;stroke-miterlimit:4;stroke-opacity:1;stroke-dasharray:none;stroke-dashoffset:0;visibility:visible;display:inline" />
+    <path style="fill:#d3dae3;fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:2;visibility:visible;display:inline" d="m 6,12 0,38 16,0 0,-6 6,0 0,6 16,0 0,-38 -16,0 0,6 -6,0 0,-6 z m 4,4 8,0 0,2 c 0,3 1,4 4,4 l 6,0 c 3,0 4,-1 4,-4 l 0,-2 8,0 0,30 -8,0 0,-2 c 0,-3 -1,-4 -4,-4 l -6,0 c -3,0 -4,1 -4,3 l 0,3 -8,0 z" id="path4207" />
+  </g>
+</svg>

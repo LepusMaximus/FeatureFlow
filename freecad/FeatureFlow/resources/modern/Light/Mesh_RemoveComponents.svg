@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64px" height="64px" id="svg2985" version="1.1">
+  <g id="layer1">
+    <path style="fill:#1a7a47;stroke:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;stroke-opacity:1" d="M 19,55 43,33 61,55 z" id="path3813-7" />
+    <path style="fill:none;stroke:#35ad6e;stroke-width:2;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1" d="m 22,53 36,0" id="path3833" />
+    <path style="fill:none;stroke:#35ad6e;stroke-width:2;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1" d="M 58.436,55.043 42,34.891" id="path3835" />
+    <path style="fill:#35ad6e;stroke:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;stroke-opacity:1" d="M 7,7 41,5 27,27 z" id="path3012" />
+    <path style="fill:#35ad6e;stroke:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;stroke-opacity:1" d="M 7,7 5,39 27,27 7,7" id="path3014" />
+    <path style="fill:none;stroke:#35ad6e;stroke-width:2;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1" d="M 43.967,34.836 21.825,55.087" id="path3837" />
+    <path style="fill:none;stroke:#35ad6e;stroke-width:2;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1" d="M 7,38 9,9 40,7" id="path3805" />
+    <path style="fill:none;stroke:#35ad6e;stroke-width:2;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1" d="M 38,6 26,26 5,37" id="path3807" />
+    <path style="fill:none;stroke:#35ad6e;stroke-width:2;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1" d="m 7,9 1,1 17.154,18.061" id="path3809" />
+    <path style="fill:none;stroke:#35ad6e;stroke-width:2;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1" d="M 27.876,25.138 9.630,6.830" id="path3811" />
+    <path style="fill:none;stroke:#3c4857;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;stroke-opacity:1" d="M 7,7 41,5 27,27 z" id="path3012-3" />
+    <path style="fill:none;stroke:#3c4857;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;stroke-opacity:1" d="M 7,7 5,39 27,27 7,7" id="path3014-6" />
+    <path style="fill:none;stroke:#3c4857;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;stroke-opacity:1" d="M 19,55 43,33 61,55 z" id="path3813" />
+    <g id="g3890" transform="translate(-39.242,-31.757)">
+      <rect transform="matrix(-0.707,0.707,0.707,0.707,0,0)" ry="2" y="110.137" x="-19.970" height="6" width="36.769" id="rect3839" style="fill:#b83a2c;fill-opacity:1;stroke:#3c4857;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-opacity:1;stroke-dasharray:none" />
+      <rect transform="matrix(0.707,0.707,-0.707,0.707,0,0)" ry="2" y="-4.585" x="94.752" height="6" width="36.769" id="rect3839-5" style="fill:#b83a2c;fill-opacity:1;stroke:#3c4857;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-opacity:1;stroke-dasharray:none" />
+      <rect transform="matrix(0.707,-0.707,0.707,0.707,0,0)" ry="0" y="112.146" x="-4.892" height="2" width="13" id="rect3888" style="fill:#b83a2c;stroke:#b83a2c;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-opacity:1;stroke-dasharray:none" />
+    </g>
+    <path style="fill:none;stroke:#ea6352;stroke-width:2;stroke-linecap:round;stroke-linejoin:miter;stroke-opacity:1" d="M 39.130,48.436 29.632,57.978" id="path3922" />
+    <path style="fill:none;stroke:#ea6352;stroke-width:2;stroke-linecap:round;stroke-linejoin:miter;stroke-opacity:1" d="m 52.720,34.878 -9.563,9.607" id="path3922-2" />
+    <path style="fill:none;stroke:#ea6352;stroke-width:2;stroke-linecap:round;stroke-linejoin:miter;stroke-opacity:1" d="M 31.029,34.812 29.553,36.289" id="path3922-7" />
+  </g>
+</svg>

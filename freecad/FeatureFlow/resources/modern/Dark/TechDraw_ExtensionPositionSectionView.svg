@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 16.933 16.933" version="1.1" id="svg2489">
+  <g id="layer1" transform="translate(0.006,-289.926)" style="display:inline">
+    <g id="g2" transform="matrix(0.175,0,0,0.174,8.153,291.779)" style="display:inline;stroke-width:1.513">
+      <rect style="display:inline;fill:#c3ccd7;stroke:#677384;stroke-width:3.026;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:3.026, 6.052;stroke-dashoffset:0;stroke-opacity:1" id="rect4138-7" width="30.100" height="25.861" x="-17.786" y="25.073" />
+    </g>
+    <g transform="matrix(0.163,0,0,0.171,-0.648,123.817)" id="g169" style="display:inline;stroke-width:1.581">
+      <g id="g9" transform="matrix(1,0,0,0.999,5.825,-3.014)" style="display:inline;stroke-width:1.581">
+        <path style="fill:none;stroke:#d3dae3;stroke-width:12.654;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-dashoffset:17.716" d="m 44.271,1048.055 0.009,-3.084 m 0.054,-18.503 0.018,-6.168 m 0.054,-18.503 0.009,-3.083" id="path4" />
+        <path style="fill:none;stroke:#d3dae3;stroke-width:12.654;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-dashoffset:11.2" d="m 44.415,998.712 -5.824,0 m -17.474,0 h -5.824" id="path6" />
+        <path style="fill:none;stroke:#d3dae3;stroke-width:12.654;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-dashoffset:11.2" d="m 44.415,998.712 -5.824,0 m -17.474,0 h -5.824" id="path8" transform="translate(-0.144,49.343)" />
+      </g>
+      <path style="fill:#4c9aff;stroke:#d3dae3;stroke-width:3.163;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none" d="m 23.343,1037.301 v 15.464 l -14.598,-7.803 z" id="path3018-1-2-0" />
+      <path style="display:inline;fill:#4c9aff;stroke:#d3dae3;stroke-width:3.163;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none" d="m 23.343,987.886 v 15.464 L 8.745,995.690 Z" id="path3018-6-3" />
+      <g id="g11" transform="matrix(1,0,0,0.999,5.825,-3.014)" style="display:inline;stroke-width:1.581">
+        <path style="fill:none;stroke:#4c9aff;stroke-width:6.327;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-dashoffset:17.716" d="m 44.271,1048.055 0.009,-3.084 m 0.054,-18.503 0.018,-6.168 m 0.054,-18.503 0.009,-3.083" id="path9" />
+        <path style="fill:none;stroke:#4c9aff;stroke-width:6.327;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-dashoffset:11.2" d="m 44.415,998.712 -5.921,0 m -17.765,0 h -5.921" id="path10" />
+        <path style="fill:none;stroke:#4c9aff;stroke-width:6.327;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-dashoffset:11.2" d="m 44.415,998.712 -5.892,0 m -17.678,0 h -5.892" id="path11" transform="translate(-0.144,49.343)" />
+      </g>
+    </g>
+    <rect style="font-variation-settings:normal;opacity:0.5;fill:#c3ccd7;fill-opacity:1;stroke:#677384;stroke-width:0.529;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:0.529, 1.058;stroke-dashoffset:0;stroke-opacity:1" id="rect18" width="2.645" height="4.762" x="13.487" y="299.715" />
+    <rect style="font-variation-settings:normal;display:inline;opacity:1;fill:#c3ccd7;fill-opacity:1;stroke:#677384;stroke-width:0.529;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:0.529, 1.058;stroke-dashoffset:0;stroke-opacity:1" id="rect17" width="2.645" height="4.762" x="13.487" y="296.144" />
+    <path d="m 15.339,300.725 0.793,9e-5 -1.322,-2.116 -1.322,2.116 h 0.793 v 1.635 h 1.059 z" id="path3" style="font-size:14.816px;text-align:end;text-anchor:end;display:inline;fill:#4c9aff;stroke:#d3dae3;stroke-width:0.529;stroke-linecap:square;stroke-linejoin:round;stroke-dasharray:none" aria-label="→" />
+  </g>
+</svg>

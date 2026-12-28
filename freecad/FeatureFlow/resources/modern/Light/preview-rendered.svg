@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" id="svg2" version="1.1">
+  <defs id="defs4">
+    <filter color-interpolation-filters="sRGB" id="filter3871" x="-0.453" width="1.907" y="-0.453" height="1.907">
+      <feGaussianBlur stdDeviation="9.897" id="feGaussianBlur3873" />
+    </filter>
+    <filter id="filter3805" x="-0.296" width="1.592" y="-0.303" height="1.606">
+      <feGaussianBlur stdDeviation="2.249" id="feGaussianBlur3807" />
+    </filter>
+  </defs>
+  <g id="layer1" transform="translate(0,-988.362)">
+    <path style="fill:#3c4857;fill-opacity:0.656;fill-rule:evenodd;stroke:none;stroke-width:5;visibility:visible;display:inline" id="path2826-8" d="m 57.818,30.363 a 26.181,26.181 0 1 1 -52.363,0 26.181,26.181 0 1 1 52.363,0 z" transform="matrix(0.480,0,0,0.120,24.795,1042.713)" />
+    <path style="fill:#d2dae3;fill-opacity:1;fill-rule:evenodd;stroke:#3c4857;stroke-width:1.805;visibility:visible;display:inline" id="path2826" d="m 57.818,30.363 a 26.181,26.181 0 1 1 -52.363,0 26.181,26.181 0 1 1 52.363,0 z" transform="matrix(1.107,0,0,1.107,-3.041,986.730)" />
+    <path style="fill:none;stroke:#3c4857;stroke-width:1.939;visibility:visible;display:inline" id="path2826-4" d="m 57.818,30.363 a 26.181,26.181 0 1 1 -52.363,0 26.181,26.181 0 1 1 52.363,0 z" transform="matrix(1.031,0,0,1.031,-0.625,989.049)" />
+    <path style="opacity:0.844;fill:#d2dae3;fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:5;visibility:visible;display:inline" id="path3608" d="m 21.636,20.181 a 10.454,7.272 0 1 1 -20.909,0 10.454,7.272 0 1 1 20.909,0 z" transform="matrix(0.858,-0.746,0.705,0.908,-4.839,997.418)" />
+    <path style="fill:none;stroke:#77869a;stroke-width:1.805;visibility:visible;display:inline" id="path2826-5" d="m 57.818,30.363 a 26.181,26.181 0 1 1 -52.363,0 26.181,26.181 0 1 1 52.363,0 z" transform="matrix(1.107,0,0,1.107,-3.041,986.730)" />
+  </g>
+</svg>

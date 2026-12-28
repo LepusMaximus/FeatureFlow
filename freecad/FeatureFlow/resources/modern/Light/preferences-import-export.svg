@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" id="svg2869" version="1.1" viewBox="0 0 64 64">
+  <path style="fill:#d2dae3;fill-opacity:1;stroke:#77869a;stroke-width:2;stroke-linecap:butt;stroke-linejoin:round;stroke-opacity:1" d="m 11,3 v 58.000 h 42 v -48 L 43,3 Z" id="path2991" />
+  <path style="fill:none;stroke:#d2dae3;stroke-width:2;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1" d="M 13,5 V 59.000 H 51 V 13.813 L 41.997,5 Z" id="path3763" />
+  <path style="fill:#77869a;fill-opacity:0.392;stroke:#77869a;stroke-width:2;stroke-linecap:butt;stroke-linejoin:round;stroke-opacity:1" d="M 43,3 V 13.000 H 53 Z" id="path2993" />
+  <g id="g1" transform="translate(-0.754,-1.765)">
+    <path style="display:inline;fill:#ea6352;fill-opacity:1;fill-rule:evenodd;stroke:#3c4857;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1" d="m 45.628,34.165 v 5.682 H 29.628 v 9.470 h 16.000 v 5.682 L 59.881,44.582 Z" id="path3343" />
+    <path style="display:inline;fill:#b83a2c;fill-opacity:1;fill-rule:evenodd;stroke:#ea6352;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1" d="m 47.629,38.105 v 3.742 H 31.628 v 5.470 h 16.000 v 3.742 l 8.863,-6.478 z" id="path1" />
+  </g>
+  <g id="g4" transform="translate(-24.754,-23.400)">
+    <path style="font-variation-settings:normal;display:inline;opacity:1;fill:#35ad6e;fill-opacity:1;fill-rule:evenodd;stroke:#3c4857;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1" d="m 45.628,34.165 v 5.682 H 29.628 v 9.470 h 16.000 v 5.682 L 59.881,44.582 Z" id="path3" />
+    <path style="font-variation-settings:normal;display:inline;opacity:1;fill:#1a7a47;fill-opacity:1;fill-rule:evenodd;stroke:#35ad6e;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1" d="m 47.629,38.105 v 3.742 H 31.628 v 5.470 h 16.000 v 3.742 l 8.863,-6.478 z" id="path4" />
+  </g>
+</svg>

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" id="svg2" version="1.1" viewBox="0 0 64 64">
+  <g id="layer1" transform="translate(0,-988.362)">
+    <g transform="translate(-49,-31.000)" id="g3054-7">
+      <rect style="fill:none;stroke:#2c70cf;stroke-width:6.000;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-opacity:1;stroke-dasharray:none;stroke-dashoffset:6" id="rect3020-5" width="44" height="30" x="64" y="1028.362" />
+      <rect style="fill:none;stroke:#4c9aff;stroke-width:1.999;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-opacity:1;stroke-dasharray:none;stroke-dashoffset:6" id="rect3020-6-9" width="44" height="30" x="64" y="1028.362" />
+      <rect style="fill:#4c9aff;fill-opacity:1;stroke:#4c9aff;stroke-width:2;stroke-linecap:round;stroke-linejoin:miter;stroke-miterlimit:4;stroke-opacity:1;stroke-dasharray:none;stroke-dashoffset:6" id="rect3826-2" width="44" height="6.000" x="64" y="1028.362" />
+      <rect style="fill:#c3ccd7;fill-opacity:1;stroke:#c3ccd7;stroke-width:1.999;stroke-linecap:round;stroke-linejoin:miter;stroke-miterlimit:4;stroke-opacity:1;stroke-dasharray:none;stroke-dashoffset:6" id="rect3828-2" width="36" height="16" x="68" y="1038.362" />
+      <path style="fill:none;stroke:#2c70cf;stroke-width:2;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1" d="m 65,1036.362 41,0" id="path3838-8" />
+      <path style="fill:none;stroke:#c3ccd7;stroke-width:4;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1" d="m 65,1031.362 8,0" id="path3840-9" />
+    </g>
+    <g id="g3144" transform="matrix(-1,0,0,1,64,0)">
+      <path id="path3343" d="m 37,1011.362 0,12 -22,0 0,14 22,0 0,12 24,-19 z" style="fill:#2c70cf;fill-opacity:1;fill-rule:evenodd;stroke:#d3dae3;stroke-width:1.999;stroke-linecap:butt;stroke-linejoin:round;stroke-miterlimit:4;stroke-opacity:1;stroke-dasharray:none;display:inline" />
+      <path id="path3343-2" d="m 39,1015.483 0,9.879 -22,0 0,10 22,0 0,9.945 18.999,-14.773 z" style="fill:none;stroke:#4c9aff;stroke-width:2;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-opacity:1;stroke-dasharray:none;display:inline" />
+    </g>
+  </g>
+</svg>

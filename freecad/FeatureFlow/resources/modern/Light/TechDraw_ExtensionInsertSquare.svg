@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" style="" id="svg1876" version="1.1" viewBox="0 0 16.933 16.933" height="64" width="64">
+  <defs id="defs1870">
+    <filter id="filter1958" style="" x="-0.061" y="-0.041" width="1.130" height="1.162">
+      <feBlend id="feBlend1960" in2="BackgroundImage" mode="exclusion" />
+    </filter>
+    <filter id="filter1958-7" style="" x="-0.061" y="-0.232" width="1.130" height="1.650">
+      <feBlend id="feBlend1960-2" in2="BackgroundImage" mode="exclusion" />
+    </filter>
+  </defs>
+  <g id="layer2" style="display:inline">
+    <path style="display:inline;fill:#eeb033;stroke:#3c4857;stroke-width:0.529;stroke-linecap:square;stroke-linejoin:round;stroke-dasharray:none" d="m 2.381,14.552 2.381,-1.587 v 1.058 h 7.408 v -1.058 l 2.381,1.587 -2.381,1.587 -3e-6,-1.058 H 4.762 v 1.058 z" id="path2" />
+    <path d="m 4.497,11.377 h 8.731 l 0,-8.731 z m -0.793,-9.525 0,8.731 8.731,-8.731 z M 2.645,0.793 H 14.287 V 12.435 H 2.645 Z" id="text4" style="font-size:12.700px;text-align:end;text-anchor:end;fill:#eeb033;stroke:#3c4857;stroke-width:0.529;stroke-linecap:square;stroke-dashoffset:3" aria-label="〼" />
+  </g>
+</svg>

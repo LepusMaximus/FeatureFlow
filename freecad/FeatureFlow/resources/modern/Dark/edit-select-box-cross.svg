@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64px" height="64px" id="svg2980" version="1.1">
+  <g id="layer1">
+    <path style="fill:none;stroke:#2c70cf;stroke-width:4.333;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:4.333, 8.666;stroke-dashoffset:4.333;stroke-opacity:1" d="M 20,20 H 59 V 59 H 20 Z" id="rect3002" />
+    <path style="fill:none;stroke:#4c9aff;stroke-width:1.444;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:4.333, 8.666;stroke-dashoffset:4.333;stroke-opacity:1" d="M 20,20 H 59 V 59 H 20 Z" id="rect3002-3" />
+    <g id="g2996" transform="matrix(-0.722,0,0,0.722,62.611,16.388)">
+      <path id="path3761" d="M 7,49 15,57 35,37 41,49 57,7 15,23 27,29 Z" style="fill:#c3ccd7;fill-opacity:1;stroke:#677384;stroke-width:2;stroke-linecap:butt;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1" />
+      <path id="path3763" d="M 9.818,49 30.363,28.363 20,23.272 53.545,10.454 40.727,44 35.636,33.636 15,54.181 Z" style="fill:none;stroke:#c3ccd7;stroke-width:2;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1" />
+    </g>
+    <rect style="fill:#c3ccd7;fill-opacity:1;stroke:none;stroke-width:1;stroke-opacity:1" id="rect12275" width="2" height="26" x="12" y="1.108e-06" />
+    <rect style="fill:#c3ccd7;fill-opacity:1;stroke:none;stroke-width:1;stroke-opacity:1" id="rect12379" width="26" height="2" x="9.129e-08" y="12.000" />
+  </g>
+</svg>

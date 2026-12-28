@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" version="1.1" width="64" height="64" id="svg4024">
+  <g id="layer1" style="display:inline" transform="translate(0,16)">
+    <rect style="fill:#c3ccd7;fill-opacity:1;stroke:#677384;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1" id="rect2987" width="45.999" height="58.000" x="-38.999" y="3" transform="rotate(-90)" />
+    <rect style="fill:#c3ccd7;fill-opacity:1;stroke:#c3ccd7;stroke-width:2;stroke-linecap:round;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1" id="rect2987-1" width="41.999" height="54.000" x="-36.999" y="5" transform="rotate(-90)" />
+    <g transform="matrix(0.834,0,0,0.834,-83.185,-99.185)" id="g3879" style="fill:none;stroke:#d3dae3;stroke-width:9.584">
+      <circle style="fill:none;stroke:#d3dae3;stroke-width:55.111" transform="matrix(0.173,0,0,0.173,114,114)" id="circle3869" r="124" cy="138" cx="138" />
+      <line style="fill:none;stroke:#d3dae3;stroke-width:9.584" id="line3871" y2="154.173" x2="154.173" y1="121.826" x1="121.826" />
+    </g>
+    <g transform="matrix(0.834,0,0,0.834,-83.185,-99.185)" id="g3879-5" style="display:inline;fill:none;stroke:#f7705e;stroke-width:4.792">
+      <circle style="display:inline;fill:none;stroke:#f7705e;stroke-width:27.555" transform="matrix(0.173,0,0,0.173,114,114)" id="circle3869-3" r="124" cy="138" cx="138" />
+      <line style="display:inline;fill:none;stroke:#f7705e;stroke-width:4.792" id="line3871-5" y2="154.173" x2="154.173" y1="121.826" x1="121.826" />
+    </g>
+  </g>
+</svg>

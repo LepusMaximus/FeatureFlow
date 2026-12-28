@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" version="1.1" id="svg2784" height="64px" width="64px">
+  <g id="layer1">
+    <ellipse style="display:inline;visibility:visible;opacity:0.267;fill:#d3dae3;fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:1" transform="matrix(1.652,0,0,1.127,-7.616,8.436)" id="path2267" cx="25.187" cy="41.625" rx="18.062" ry="5.875" />
+    <path id="path869" d="M 30,6.830 C 14.015,5.122 6,15 6,26.830 6,47 21,57 32,56.830 c 10.845,0.013 26,-10 26,-28 C 57.846,18.269 53.996,9.008 30,6.830 Z" style="fill:#35b873;fill-opacity:1;stroke:#d3dae3;stroke-width:2;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1" />
+    <path style="display:inline;visibility:visible;opacity:0.844;fill:#c3ccd7;fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:4.355" id="path3608" d="M 26.805,9.276 A 12.201,13.864 26.595 1 1 12.338,32.898 12.201,13.864 26.595 1 1 26.805,9.276 Z" />
+    <path transform="rotate(8.484)" d="m 44.893,9.791 a 8.75,2.916 0 0 1 -8.749,2.916 8.75,2.916 0 0 1 -8.750,-2.916 8.75,2.916 0 0 1 8.748,-2.916 8.75,2.916 0 0 1 8.751,2.916 l -8.749,5.09e-4 z" id="path914" style="fill:#238a54;fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:3.888;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none" />
+    <path id="path871" d="m 26.881,15.477 c 5.041,2.776 10.624,3.355 13.386,2.081" style="fill:none;stroke:#d3dae3;stroke-width:2;stroke-linecap:round;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1" />
+    <path style="fill:none;fill-opacity:1;stroke:#35b873;stroke-width:1.991;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1" d="M 30.104,8.839 C 15.422,7.270 8.059,16.343 8.059,27.210 c 0,18.526 13.778,27.711 23.881,27.556 9.961,0.012 23.881,-9.185 23.881,-25.718 C 55.682,19.346 52.146,10.839 30.104,8.839 Z" id="path869-1" />
+    <path id="path873" d="M 33,17 C 34.738,7.195 39.984,2.828 49,3 V 7 C 33.395,7.040 35.737,12.381 33,17 Z" style="fill:#238a54;stroke:#d3dae3;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1" />
+  </g>
+</svg>

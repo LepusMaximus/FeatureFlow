@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" version="1.1" width="64" height="64" id="svg3085">
+  <g id="g2">
+    <path style="fill:none;stroke:#677384;stroke-width:8;stroke-linejoin:round;stroke-dasharray:none" d="M 9,59 V 5" id="path1" />
+    <path style="fill:none;stroke:#c3ccd7;stroke-width:4;stroke-linejoin:round;stroke-dasharray:none" d="M 9,59 V 5" id="path2" />
+    <path style="fill:none;stroke:#c3ccd7;stroke-width:2;stroke-linejoin:round;stroke-dasharray:none" d="M 8,59 V 5" id="path5" />
+  </g>
+  <g id="g4" transform="translate(48)">
+    <path style="fill:none;stroke:#677384;stroke-width:8;stroke-linejoin:round;stroke-dasharray:none" d="M 7,59 V 5" id="path3" />
+    <path style="fill:none;stroke:#c3ccd7;stroke-width:4;stroke-linejoin:round;stroke-dasharray:none" d="M 7,59 V 5" id="path4" />
+    <path style="fill:none;stroke:#c3ccd7;stroke-width:2;stroke-linejoin:round;stroke-dasharray:none" d="M 6,59 V 5" id="path6" />
+  </g>
+  <g id="g6-8" transform="translate(0.528,2.230)" style="display:inline">
+    <path id="path5-6" d="m 31.471,2.769 v 6.75 m 0,4.500 v 13.5 m 0,4.5 v 13.5 m 0,4.5 v 6.75" style="display:inline;fill:none;fill-rule:evenodd;stroke:#d3dae3;stroke-width:8;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:5.4;stroke-opacity:1" />
+    <path id="path1-4" d="m 31.471,2.769 v 6.75 m 0,4.500 v 13.5 m 0,4.5 v 13.5 m 0,4.5 v 6.75" style="display:inline;fill:none;fill-rule:evenodd;stroke:#4c9aff;stroke-width:4;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:5.4;stroke-opacity:1" />
+    <path id="path7" d="m 30.471,2.769 v 6.75 m 0,4.500 v 13.5 m 0,4.5 v 13.5 m 0,4.5 v 6.75" style="display:inline;fill:none;fill-rule:evenodd;stroke:#4c9aff;stroke-width:2;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:5.4;stroke-opacity:1" />
+  </g>
+</svg>

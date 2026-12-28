@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" version="1.1" id="svg2160" height="64" width="64">
+  <g transform="matrix(0.888,0,0,0.888,3.555,32)" id="layer1" style="stroke-width:1.125">
+    <path y="-27" x="5" height="54" width="54" id="rect4138-1" style="display:inline;fill:none;stroke:#77869a;stroke-width:6.75;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:8.775;stroke-opacity:1" d="M 5,-22.5 V -27 h 4.5 m 9,0 h 9 m 9,0 h 9 m 9,0 H 59 l 0,4.5 m 0,9 v 9 m 0,9 v 9 m 0,9 V 27 h -4.5 m -9,0 h -9 m -9,0 h -9 m -9,0 H 5 v -4.5 m 0,-9 v -9 m 0,-9 v -9 m 0,-9 V -27" />
+    <path y="-27" x="5" height="54" width="54" id="path1" style="display:inline;fill:none;stroke:#d2dae3;stroke-width:2.25;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:8.775;stroke-opacity:1" d="M 5,-22.5 V -27 h 4.5 m 9,0 h 9 m 9,0 h 9 m 9,0 H 59 l 0,4.5 m 0,9 v 9 m 0,9 v 9 m 0,9 V 27 h -4.5 m -9,0 h -9 m -9,0 h -9 m -9,0 H 5 v -4.5 m 0,-9 v -9 m 0,-9 v -9 m 0,-9 V -27" />
+    <path id="path7047-7" d="M 13,17 V -17 H 51 V 8.000 H 27 C 27,8.000 27,17 19,17 c -4,0 -6,0 -6,0 z" style="fill:#d2dae3;fill-opacity:1;fill-rule:evenodd;stroke:#77869a;stroke-width:2.25;stroke-linecap:round;stroke-linejoin:round;stroke-opacity:1" />
+    <path id="path7047-4" d="M 15,15 V -15 H 49 V 5.999 H 25 C 25,5.999 25,15 20,15 c -4,0 -5,0 -5,0 z" style="fill:none;stroke:#d2dae3;stroke-width:2.25;stroke-linecap:round;stroke-linejoin:miter;stroke-opacity:1" />
+    <ellipse ry="2.486" rx="2.470" cy="21.006" cx="22.952" transform="matrix(2.833,0,0,2.814,-27.039,-53.131)" id="path7049-4" style="fill:#d2dae3;fill-opacity:1;stroke:#77869a;stroke-width:0.796;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1" />
+    <ellipse ry="2.486" rx="2.470" cy="21.006" cx="22.952" transform="matrix(2.024,0,0,2.010,-8.456,-36.236)" id="path7049-0" style="fill:none;stroke:#d2dae3;stroke-width:1.115;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1" />
+  </g>
+</svg>

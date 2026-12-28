@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" version="1.1" id="svg9484" height="64" width="64">
+  <defs id="defs9486">
+    <marker style="" id="Arrow1Lstart" refX="0.0" refY="0.0" orient="auto">
+      <path transform="scale(0.8) translate(12.5,0)" style="fill-rule:evenodd;stroke:none;stroke-width:1pt;stroke-opacity:1;fill:#35b873;fill-opacity:1" d="M 0.0,0.0 L 5.0,-5.0 L -12.5,0.0 L 5.0,5.0 L 0.0,0.0 z " id="path1067" />
+    </marker>
+    </defs>
+  <g id="g270">
+    <path id="path1903" d="M 7.115,6.761 56.894,19.026 4,51 Z" style="fill:#35b873;fill-opacity:1" />
+    <path id="path1049" d="M 59.924,18.245 4,51 5.475,4.826 Z" style="fill:none;stroke:#d3dae3;stroke-width:3;stroke-linecap:butt;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1" />
+    <path style="fill:none;stroke:#35b873;stroke-width:3;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1" d="M 8.306,8.631 7.169,45.640 52.021,19.397 Z" id="path1338" />
+    <g id="g311" transform="matrix(0.763,0,0,0.801,16.304,13.759)">
+      <ellipse style="opacity:0.204;fill:#2c70cf;fill-opacity:1;stroke:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:2.039;stroke-opacity:1" id="path3055-5" cx="23.454" cy="23.803" rx="21" ry="20.999" />
+      <path style="fill:#c3ccd7;fill-opacity:1;stroke:#d3dae3;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-dashoffset:2.039;stroke-opacity:1" d="m 32.131,39.304 7.172,-7.172 21.518,21.518 -7.172,7.172 z" id="rect3057" />
+      <path style="fill:none;stroke:#c3ccd7;stroke-width:2;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1" d="M 58.680,54.332 40.748,36.400" id="path3865" />
+      <path id="path3055" d="M 24,3 A 21,20.999 0 0 0 3,24 21,20.999 0 0 0 24,45 21,20.999 0 0 0 45,24 21,20.999 0 0 0 24,3 Z m -0.015,5.255 a 16,16 0 0 1 16,16 16,16 0 0 1 -16,16 16,16 0 0 1 -16,-16 16,16 0 0 1 16,-16 z" style="fill:#c3ccd7;fill-opacity:1;stroke:#d3dae3;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:2.039;stroke-opacity:1" />
+      <circle style="fill:none;stroke:#c3ccd7;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:2.039;stroke-opacity:1" id="path3055-1" cx="23.999" cy="23.999" r="19" />
+      <ellipse style="display:inline;visibility:visible;opacity:0.255;fill:#d3dae3;fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:1" id="path8660" transform="scale(-1)" cx="-23.362" cy="-31.678" rx="15.487" ry="5.540" />
+    </g>
+  </g>
+</svg>

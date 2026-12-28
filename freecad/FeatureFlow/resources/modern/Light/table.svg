@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 16.933 16.933" version="1.1" id="svg5">
+  <g id="layer1">
+    <rect style="fill:none;stroke:#3c4857;stroke-width:0.529;stroke-opacity:1;stroke-dasharray:none" id="rect434" width="14.684" height="14.122" x="1.124" y="1.355" />
+    <path style="fill:none;stroke:#3c4857;stroke-width:0.529;stroke-dasharray:none;stroke-opacity:1" d="M 1.124,4.960 15.643,5.027" id="path1407" />
+    <path style="fill:none;stroke:#3c4857;stroke-width:0.529;stroke-dasharray:none;stroke-opacity:1" d="M 1.918,7.375 H 5.523 v 0" id="path2181" />
+    <path style="fill:none;stroke:#3c4857;stroke-width:0.529;stroke-dasharray:none;stroke-opacity:1" d="m 6.829,7.342 h 3.604 v 0" id="path2181-4" />
+    <path style="fill:none;stroke:#3c4857;stroke-width:0.529;stroke-dasharray:none;stroke-opacity:1" d="m 11.426,7.408 h 3.604 v 0" id="path2181-5" />
+    <path style="fill:none;stroke:#3c4857;stroke-width:0.529;stroke-dasharray:none;stroke-opacity:1" d="m 1.909,12.567 h 3.604 v 0" id="path2181-2" />
+    <path style="fill:none;stroke:#3c4857;stroke-width:0.529;stroke-dasharray:none;stroke-opacity:1" d="m 6.821,12.534 h 3.604 v 0" id="path2181-4-0" />
+    <path style="fill:none;stroke:#3c4857;stroke-width:0.529;stroke-dasharray:none;stroke-opacity:1" d="m 11.418,12.600 h 3.604 v 0" id="path2181-5-5" />
+    <path style="fill:none;stroke:#3c4857;stroke-width:0.529;stroke-dasharray:none;stroke-opacity:1" d="m 1.926,10.021 h 3.604 v 0" id="path2181-46" />
+    <path style="fill:none;stroke:#3c4857;stroke-width:0.529;stroke-dasharray:none;stroke-opacity:1" d="m 6.837,10.021 h 3.604 v 0" id="path2181-4-3" />
+    <path style="fill:none;stroke:#3c4857;stroke-width:0.529;stroke-dasharray:none;stroke-opacity:1" d="m 11.434,10.054 h 3.604 v 0" id="path2181-5-7" />
+    <path style="fill:#3b8ce8;stroke:#3c4857;stroke-width:0.25;stroke-dasharray:none;stroke-opacity:1;fill-opacity:1" d="M 29.5,17.805 C 20.7,17.760 11.657,17.715 9.406,17.705 L 5.312,17.687 v -5.75 -5.75 H 32 58.687 v 5.875 5.875 L 52.093,17.912 C 48.467,17.898 38.3,17.850 29.5,17.805 Z" id="path2364" transform="scale(0.264)" />
+  </g>
+</svg>

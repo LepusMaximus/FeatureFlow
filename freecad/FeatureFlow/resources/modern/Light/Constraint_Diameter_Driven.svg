@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64px" height="64px" version="1.1" id="svg275">
+  <path d="M 8.013,55.999 55.861,7.936" stroke="#3c4857" stroke-width="8" id="path257" style="fill:none;stroke-linecap:round" />
+  <g stroke-dashoffset="10.8" stroke-linejoin="round" id="g12" transform="matrix(0.925,0,0,0.925,2.367,2.399)" style="fill:none;fill-opacity:1;stroke-width:1.080">
+    <path transform="matrix(0.866,0,0,0.866,4.266,4.266)" d="M 62,32 A 30,30 0 1 1 2,32 30,30 0 1 1 62,32 Z" stroke="#3c4857" stroke-width="9.969" id="path6" style="fill:none;fill-opacity:1" />
+    <circle transform="matrix(0.866,0,0,0.866,4.266,4.266)" stroke="#b83a2c" stroke-width="4.984" id="circle8" cx="0" cy="0" r="0" style="fill:none;fill-opacity:1" />
+    <path d="m 58.000,32.000 c 0,14.359 -11.641,26 -26.000,26 -14.359,0 -26,-11.641 -26,-26 0,-14.359 11.641,-26.000 26,-26.000 14.359,0 26.000,11.641 26.000,26.000 z" stroke="#3b8ce8" stroke-width="4.320" id="path10" style="fill:none;fill-opacity:1;stroke:#b83a2c;stroke-opacity:1" />
+  </g>
+  <circle stroke-dashoffset="10.8" stroke-linejoin="round" stroke-width="4.000" id="circle261" cx="4.266" cy="4.266" r="0" style="fill:none;stroke:#b83a2c;stroke-linecap:round" />
+  <path d="m 56.070,32.028 c 0,13.295 -10.778,24.073 -24.073,24.073 -13.295,0 -24.073,-10.778 -24.073,-24.073 0,-13.295 10.778,-24.073 24.073,-24.073 13.295,0 24.073,10.778 24.073,24.073 z" stroke-dashoffset="10.8" stroke-linejoin="round" stroke-width="4" id="path263" style="fill:none;stroke:#3b8ce8;stroke-linecap:round;stroke-opacity:1" />
+  <path style="fill:#3b8ce8;stroke-width:1;stroke-linecap:round;fill-opacity:1" d="m 57.131,6.454 a 2.089,2.089 0.172 0 0 -2.954,0.006 L 6.386,54.454 a 2.089,2.089 0.172 0 0 0.006,2.954 2.089,2.089 0.172 0 0 2.954,-0.006 L 57.138,9.408 a 2.089,2.089 0.172 0 0 -0.006,-2.954 z" id="path265" />
+  <path d="m 56.194,5.916 a 2.089,2.089 0.172 0 0 -2.016,0.544 L 6.386,54.454 a 2.089,2.089 0.172 0 0 0.006,2.954 L 57.131,6.454 A 2.089,2.089 0.172 0 0 56.194,5.916 Z" style="fill:#3b8ce8;stroke-width:1;stroke-linecap:round;fill-opacity:1" id="path2" />
+  <path style="fill:none;fill-opacity:1;stroke:#3b8ce8;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:100;stroke-dasharray:none;stroke-dashoffset:3.45;stroke-opacity:1" id="path3-6" d="M 53.439,44.882 A 24.999,24.999 0 0 1 19.149,53.474 24.999,24.999 0 0 1 10.547,19.186 24.999,24.999 0 0 1 44.833,10.575 24.999,24.999 0 0 1 53.453,44.859" />
+</svg>

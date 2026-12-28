@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64px" height="64px" id="svg2816" version="1.1">
+  <defs id="defs2818">
+    <filter id="filter3651" x="-0.033" y="-0.064" width="1.067" height="1.128">
+      <feGaussianBlur stdDeviation="0.756" id="feGaussianBlur3653" />
+    </filter>
+  </defs>
+  <g id="layer1" style="display:none">
+    <path id="path2845" d="m 9.229,21.579 c -0.080,-1.77e-4 -0.156,0.137 -0.156,0.309 l 0,27.403 c -4.05e-5,0.171 0.076,0.309 0.156,0.309 l 6.163,0.025 0,-11.189 c 3.2e-5,-0.118 0.030,-0.206 0.094,-0.206 l 40.775,0.077 c 0.063,1.22e-4 0.094,0.087 0.094,0.206 l 0,11.189 6.163,0.025 c 0.080,1.77e-4 0.156,-0.137 0.156,-0.309 l 0,-27.403 c 4e-5,-0.171 -0.076,-0.309 -0.156,-0.309 l -6.163,-0.025 0,11.189 c -3.2e-5,0.118 -0.030,0.206 -0.094,0.206 L 15.487,33.001 c -0.063,-1.22e-4 -0.094,-0.087 -0.094,-0.206 l 0,-11.189 -6.163,-0.025 z" style="display:inline;visibility:visible;opacity:0.6;fill:#3c4857;fill-opacity:1;fill-rule:nonzero;stroke:none;stroke-width:2.190" transform="matrix(0,-1,1,0,0.219,71.530)" />
+    <path style="display:inline;visibility:visible;fill:#ea6352;fill-opacity:1;fill-rule:nonzero;stroke:#b83a2c;stroke-width:2.190;stroke-linecap:square;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1" d="m 18.065,58.738 c -1.77e-4,0.080 0.137,0.156 0.309,0.156 l 27.403,0 c 0.171,4.1e-5 0.309,-0.076 0.309,-0.156 l 0.025,-6.163 -11.189,0 c -0.118,-3.2e-5 -0.206,-0.030 -0.206,-0.094 l 0.077,-40.775 c 1.22e-4,-0.063 0.087,-0.094 0.206,-0.094 l 11.189,0 0.025,-6.163 c 1.77e-4,-0.080 -0.137,-0.156 -0.309,-0.156 l -27.403,0 c -0.171,-4e-5 -0.309,0.076 -0.309,0.156 l -0.025,6.163 11.189,0 c 0.118,3.2e-5 0.206,0.030 0.206,0.094 l -0.077,40.775 c -1.22e-4,0.063 -0.087,0.094 -0.206,0.094 l -11.189,0 -0.025,6.163 z" id="rect3770" />
+  </g>
+  <g id="g12536">
+    <path style="fill:#a3b0be;stroke:#3c4857;stroke-width:2;stroke-linecap:butt;stroke-linejoin:round;stroke-opacity:1" d="m 37,61 0,-8 8,0 0,-42 -8,0 0,-8 24,0 0,8 -8,0 0,42 8,0 0,8 z" id="path3018" />
+    <path style="fill:none;stroke:#d2dae3;stroke-width:2;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1" d="m 39,59 0,-4 8,0 0,-46 -8,0 0,-4 20,0 0,4 -8,0 0,46 8,0 0,4 z" id="path3018-3" />
+    <path style="fill:#b83a2c;stroke:#3c4857;stroke-width:2;stroke-linecap:butt;stroke-linejoin:round;stroke-opacity:1" d="m 3,61 0,-8 8,0 0,-42 -8,0 0,-8 24,0 0,8 -8,0 0,42 8,0 0,8 z" id="path3018-36" />
+    <path style="fill:none;stroke:#ea6352;stroke-width:2;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1" d="m 5,59 0,-4 8,0 0,-46 -8,0 0,-4 20,0 0,4 -8,0 0,46 8,0 0,4 z" id="path3018-3-7" />
+  </g>
+</svg>

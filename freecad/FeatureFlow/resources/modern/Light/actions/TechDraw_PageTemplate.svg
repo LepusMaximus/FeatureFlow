@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" version="1.0" width="64" height="64" id="svg97">
+  <g id="layer1" style="display:inline">
+    <path style="display:inline;fill:#1b5fb0;fill-opacity:1;stroke:#3c4857;stroke-width:2;stroke-linecap:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1" id="path4-2" d="M 29.921,12.073 26.993,8.197 C 26.216,7.169 25.163,6.592 24.064,6.592 H 7.071 c -1.143,0 -2.070,1.226 -2.070,2.740 V 58.484 c 0,0.504 0.309,0.913 0.690,0.913 H 58.294 c 0.381,0 0.690,-0.408 0.690,-0.913 V 14.813 c 0,-1.513 -0.927,-2.740 -2.070,-2.740 z" />
+    <path style="display:inline;fill:#1b5fb0;fill-opacity:1;stroke:#3b8ce8;stroke-width:2;stroke-linecap:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1" id="path7-1" d="M 7.208,8.591 H 24.064 c 0.375,0 0.874,0.202 1.333,0.810 l 3.527,4.669 h 27.849 c 0.008,0.010 0.017,0.022 0.027,0.037 0.010,0.015 0.021,0.032 0.033,0.052 0.080,0.145 0.148,0.361 0.148,0.650 v 42.585 H 7 V 9.332 C 7,9.043 7.067,8.828 7.148,8.683 c 0.011,-0.020 0.022,-0.038 0.033,-0.054 0.009,-0.014 0.019,-0.026 0.027,-0.037 z" />
+    <g id="layer4-3" style="display:inline;stroke-width:1.047" transform="matrix(0,-0.911,1,0,16.047,58.526)">
+      <rect style="fill:#d2dae3;fill-opacity:1;stroke:#77869a;stroke-width:2.095;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1" id="rect2987-4" width="45.999" height="58.000" x="-38.999" y="3" transform="rotate(-90)" />
+      <rect style="fill:#d2dae3;fill-opacity:1;stroke:#d2dae3;stroke-width:2.095;stroke-linecap:round;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1" id="rect2987-1-8" width="41.999" height="54.000" x="-36.999" y="5" transform="rotate(-90)" />
+      <rect style="display:inline;visibility:visible;fill:none;stroke:#77869a;stroke-width:2.095;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1" id="rect3894-32" width="50" height="38" x="7" y="-3" />
+      <g id="g22" transform="matrix(1.232,0,0,1.248,-13.253,-8.705)" style="stroke-width:0.844">
+        <rect style="display:inline;visibility:visible;fill:none;stroke:#77869a;stroke-width:1.689;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1" id="rect4664-4" width="23.999" height="12.000" x="33" y="23" />
+        <path style="fill:none;stroke:#77869a;stroke-width:1.689;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1" d="m 37,27 h 15.398 v 0" id="path4666-19" />
+        <path style="fill:none;stroke:#77869a;stroke-width:1.689;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1" d="m 37,31 h 15.642 v 0" id="path4666-7-0" />
+      </g>
+    </g>
+    <path style="fill:#3b8ce8;fill-opacity:1;stroke:#3c4857;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1" id="path6" d="m 29.919,30.419 -2.927,3.534 C 26.215,34.891 25.162,35.418 24.064,35.418 H 5.000 l 0.015,23.156 c 2.171e-4,0.460 0.309,0.833 0.690,0.833 h 52.603 c 0.381,0 0.690,-0.372 0.689,-0.833 L 58.983,32.918 C 58.982,31.538 58.055,30.419 56.911,30.419 H 29.919 Z" />
+    <path style="fill:#3b8ce8;fill-opacity:1;stroke:#3b8ce8;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1" id="path8-5" d="m 30.861,32.419 h 26.050 c 0,0 0.072,0.463 0.072,0.5 L 57,57.408 H 7.015 L 7,37.417 h 17.064 c 1.756,0 3.349,-0.836 4.468,-2.187 z" />
+    <g id="g5" style="display:inline;stroke:#77869a">
+      <circle style="fill:#d2dae3;stroke:#77869a;stroke-width:2.000;stroke-linecap:round;stroke-linejoin:round" id="path2" cx="45.995" cy="45.994" r="15.005" />
+      <path id="path1" style="fill:#35ad6e;stroke:#3c4857;stroke-width:1.999;stroke-linecap:round;stroke-linejoin:round;stroke-opacity:1" d="m 43.995,35.994 h 4 v 8 h 8 v 4 h -8 v 8 h -4 v -8 h -8 v -4 h 8 z" />
+    </g>
+  </g>
+</svg>

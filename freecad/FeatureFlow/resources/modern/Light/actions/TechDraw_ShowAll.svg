@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" version="1.1" width="64" height="64" id="svg3085">
+  <text x="13.788" y="46.145" id="text3130" style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:10px;font-family:Sans;text-indent:0;text-align:start;text-decoration:none;text-decoration-line:none;text-transform:none;text-anchor:start;display:inline;visibility:visible;fill:#3c4857;fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:0.282"><tspan x="13.788" y="46.145" id="tspan3132" /></text>
+  <g id="g1745">
+    <path id="path141" d="m 32.000,13.794 c -11.725,0 -21.831,7.245 -26.474,17.700 -0.142,0.316 -0.142,0.687 0,1.010 4.642,10.455 14.748,17.700 26.474,17.700 11.725,0 21.831,-7.245 26.474,-17.700 0.142,-0.316 0.142,-0.687 0,-1.010 C 53.831,21.039 43.725,13.794 32.000,13.794" style="fill:#d2dae3;stroke:#3c4857;stroke-width:2;stroke-miterlimit:4;stroke-dasharray:none;fill-opacity:1" />
+    <circle r="12" cy="32" cx="32" id="path1738" style="opacity:1;fill:#1b5fb0;fill-opacity:1;stroke:none;stroke-width:2.468;stroke-linecap:square;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1" />
+    <circle r="4" cy="32" cx="32" id="path1740" style="opacity:1;fill:#3c4857;fill-opacity:1;stroke:none;stroke-width:2.753;stroke-linecap:square;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1" />
+  </g>
+</svg>

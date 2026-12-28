@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64px" height="64px" id="svg2963" version="1.1">
+  <g id="layer1">
+    <path style="fill:none;fill-rule:evenodd;stroke:#a3b0be;stroke-width:2;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1" d="M 6.727,56.181 C 13.573,31.033 44.363,5.454 44.363,5.454" id="path3349" />
+    <path style="fill:none;fill-rule:evenodd;stroke:#a3b0be;stroke-width:2;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1" d="M 59.090,57.090 C 53.527,35.454 23.454,5.818 23.454,5.818" id="path3351" />
+    <path style="fill:none;fill-rule:evenodd;stroke:#1a7a47;stroke-width:4;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1" d="m 15.349,37.873 c 13.011,-17.468 22.002,-17.297 34.509,0" id="path3353" />
+    <path id="path3355" d="M 6.727,56.181 C 8.393,50.059 11.479,43.912 15.194,38.114" style="fill:none;fill-rule:evenodd;stroke:#3c4857;stroke-width:4;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1" />
+    <path id="path3357" d="M 59.090,57.090 C 57.546,51.083 54.112,44.459 49.956,38.023" style="fill:none;fill-rule:evenodd;stroke:#3c4857;stroke-width:4;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1" />
+    <circle style="opacity:1;fill:#ea6352;fill-opacity:1;stroke:none;stroke-width:2;stroke-miterlimit:4;stroke-dasharray:none" id="circle4562" cx="15.349" cy="37.873" r="3.405" />
+    <circle r="3.405" cy="37.873" cx="49.859" id="circle4161" style="opacity:1;fill:#ea6352;fill-opacity:1;stroke:none;stroke-width:2;stroke-miterlimit:4;stroke-dasharray:none" />
+  </g>
+</svg>

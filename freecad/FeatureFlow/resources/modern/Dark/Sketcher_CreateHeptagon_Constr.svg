@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" id="svg2869" version="1.1" viewBox="0 0 64 64">
+  <g id="layer3" style="display:inline" transform="translate(0.25)">
+    <g id="g2" transform="translate(-0.250)">
+      <path style="fill:none;stroke:#d3dae3;stroke-width:24.434;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:1.9;stroke-dasharray:none;stroke-opacity:1" id="path3064" d="M 60.999,60.999 -6.183,84.508 -66.452,46.639 l -7.969,-70.730 50.330,-50.330 70.730,7.969 37.869,60.268 z" transform="matrix(0.314,0.086,-0.086,0.317,30.916,31.701)" />
+      <path style="fill:none;stroke:#4c9aff;stroke-width:12.217;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:1.9;stroke-dasharray:none;stroke-opacity:1" id="path3064-9" d="M 60.999,60.999 -6.183,84.508 -66.452,46.639 l -7.969,-70.730 50.330,-50.330 70.730,7.969 37.869,60.268 z" transform="matrix(0.314,0.086,-0.086,0.317,30.916,31.701)" />
+      <path style="fill:none;stroke:#4c9aff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:1.9;stroke-opacity:1" d="M 5,41.129 8.765,17.097 29.713,5 52.070,13.947 59,37.201" id="path3064-9-1" />
+      <path style="fill:none;stroke:#4c9aff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:1.9;stroke-opacity:1" d="M 57,36.816 44.300,55.381 22.048,57 7,40.453" id="path3064-9-2" />
+    </g>
+    <g transform="matrix(0.778,0,0,0.778,47.298,23.597)" id="g3797-9-5-5-2" style="stroke-width:1.284">
+      <path style="fill:none;stroke:#d3dae3;stroke-width:2.568;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1" id="path4250-71-6-6-4" d="M -26.310,5.358 A 8.351,8.351 0.020 1 1 -13.623,16.222 8.351,8.351 0.020 1 1 -26.310,5.358 Z" />
+      <path style="fill:#f7705e;fill-opacity:1;stroke:#f7705e;stroke-width:2.568;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1" id="path4250-7-3-2-2-4" d="m -24.358,7.036 a 5.782,5.777 0 1 1 8.784,7.515 5.782,5.777 0 0 1 -8.784,-7.515 z" />
+    </g>
+    <g transform="matrix(0.778,0,0,0.778,65.298,5.597)" id="g43" style="stroke-width:1.284">
+      <path style="fill:none;stroke:#d3dae3;stroke-width:2.568;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1" id="path42" d="M -26.310,5.358 A 8.351,8.351 0.020 1 1 -13.623,16.222 8.351,8.351 0.020 1 1 -26.310,5.358 Z" />
+      <path style="fill:#f7705e;fill-opacity:1;stroke:#f7705e;stroke-width:2.568;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1" id="path43" d="m -24.358,7.036 a 5.782,5.777 0 1 1 8.784,7.515 5.782,5.777 0 0 1 -8.784,-7.515 z" />
+    </g>
+  </g>
+</svg>

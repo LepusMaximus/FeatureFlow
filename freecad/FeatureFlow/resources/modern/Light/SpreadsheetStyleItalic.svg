@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" id="svg1306" version="1.0">
+  <g id="layer5" style="display:inline" transform="translate(0,16)">
+    <path style="opacity:0.15;fill:#3c4857;fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:1;visibility:visible;display:inline" id="path2492" d="m 40.481,36.421 c 0,4.637 -7.004,8.396 -15.644,8.396 -8.640,0 -15.644,-3.759 -15.644,-8.396 0,-4.637 7.004,-8.396 15.644,-8.396 8.640,0 15.644,3.759 15.644,8.396 z" transform="matrix(1.470,0,0,0.535,-12.764,20.915)" />
+  </g>
+  <g id="layer2" style="display:inline" transform="translate(0,16)">
+    <path style="fill:#3b8ce8;fill-opacity:1;fill-rule:evenodd;stroke:#3b8ce8;stroke-width:1.985;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-opacity:1;stroke-dasharray:none" d="M 47.999,-13 4,41 13.533,41 23,29 l 28,0 0,12 8,0 0,-54 z M 51,-5 l 0,27 -21.997,0.027 z" id="path2211" />
+    <path id="path2237" d="m 8,39 41,-50 8,0 0,50 -4,0 0,-12 -31,0 -9.5,12 z" style="font-size:54.869px;font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;text-align:start;text-anchor:start;opacity:0.7;fill:none;stroke:#d2dae3;stroke-width:1.985;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-opacity:1;stroke-dasharray:none;display:inline;font-family:Bitstream Vera Sans" />
+    <path style="opacity:0.384;fill:none;stroke:#d2dae3;stroke-width:1.985;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-opacity:1;stroke-dasharray:none" d="m 25,24 28,0 0,-34 z" id="path2239" />
+  </g>
+</svg>

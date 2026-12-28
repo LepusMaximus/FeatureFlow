@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" id="svg2" version="1.1" viewBox="0 0 64 64">
+  <g id="layer1" transform="translate(0,-988.362)">
+    <path id="path11871" style="font-size:medium;font-style:normal;font-weight:normal;text-align:center;text-anchor:middle;fill:#c3ccd7;fill-opacity:1;stroke:#677384;stroke-width:2;font-family:sans-serif" d="m 17.031,991.362 0,34.923 q 0,6.153 2.385,10.230 3.538,6.153 11.927,6.153 10.058,0 13.676,-6.653 1.948,-3.615 1.948,-9.730 l 0,-34.923 8.031,0 0,31.730 q 0,10.423 -2.902,16.038 -5.327,10.230 -20.117,10.230 -14.789,0 -20.077,-10.230 Q 9,1033.516 9,1023.093 l 0,-31.730 8.031,0 z m 14.988,0 0,0 z" />
+    <path id="path11871-3" style="font-size:medium;font-style:normal;font-weight:normal;text-align:center;text-anchor:middle;fill:none;stroke:#c3ccd7;stroke-width:2;font-family:sans-serif" d="m 15,993.362 0,32.514 c 0,3.819 0.547,7.954 2,10.485 3,6 7,8 15,8 8,0 13,-3 15,-8 1.185,-2.244 2,-6.689 2,-10.485 l 0,-32.514 4,0 0,29.542 c 0,6.469 -0.883,11.446 -2.649,14.932 -3.242,6.350 -8.350,9.525 -18.368,9.525 -9.981,0 -15.113,-3.175 -18.331,-9.525 C 11.883,1034.351 11,1029.374 11,1022.904 l 0,-29.542 z" />
+  </g>
+</svg>

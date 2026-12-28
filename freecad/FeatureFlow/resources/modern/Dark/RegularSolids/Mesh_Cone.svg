@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64px" height="64px" id="svg2943" version="1.1">
+  <g id="layer1">
+    <path id="path2267" transform="matrix(1.652,0,0,1.127,-9.616,10.436)" d="m 43.25,41.625 a 18.062,5.875 0 1 1 -36.125,0 18.062,5.875 0 1 1 36.125,0 z" style="opacity:0.267;fill:#d3dae3;fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:1;visibility:visible;display:inline" />
+    <path style="fill:#238a54;stroke:none;fill-opacity:1" d="M 32,3 7,48 c 0,0 3,9 25,9 22,0 25,-9 25,-9 L 32,3" id="path2999-3" />
+    <path style="fill:none;stroke:#35b873;stroke-width:2;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1" d="m 56,46 c 0,0 -2,9 -24,9 C 10,55 8,46 8,46" id="path3795" />
+    <path style="fill:none;stroke:#35b873;stroke-width:2;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1" d="M 56,50 32,7" id="path3793" />
+    <path style="fill:none;stroke:#d3dae3;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;stroke-opacity:1" d="M 32,3 7,48 c 0,0 3,9 25,9 22,0 25,-9 25,-9 L 32,3" id="path2999" />
+    <path style="fill:none;stroke:#d3dae3;stroke-width:2;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1;stroke-miterlimit:4;stroke-dasharray:none" d="M 49,54 32,4 39,56" id="path3771" />
+    <path style="fill:none;stroke:#d3dae3;stroke-width:2;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1;stroke-miterlimit:4;stroke-dasharray:none" d="M 25,56 32,4 15,54" id="path3773" />
+  </g>
+</svg>

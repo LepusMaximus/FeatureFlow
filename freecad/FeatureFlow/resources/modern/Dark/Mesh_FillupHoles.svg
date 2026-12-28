@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" id="svg9484" version="1.1">
+  <g id="layer1" transform="translate(0,32)" style="opacity:1">
+    <path style="fill:#35b873;fill-opacity:1" d="M 49.283,-25.967 5.475,-27.173 5.011,16.077 Z" id="path849" />
+    <path style="fill:#35b873;fill-opacity:1;stroke:none" d="m 8,18 43,-45 8,54 z" id="path2991-3" />
+    <path style="fill:none;stroke:#d3dae3;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1" d="m 4,19 47,-46 8,54 z" id="path2991" />
+    <path style="fill:none;stroke:#d3dae3;stroke-width:3;stroke-linecap:butt;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1" d="M 4,19 5.475,-27.173 51,-27" id="path847" />
+    <ellipse style="fill:#c3ccd7;stroke:#d3dae3;stroke-width:3;stroke-miterlimit:4;stroke-dasharray:none" id="path1032" cx="38.517" cy="8.141" rx="6.742" ry="5.489" />
+    <ellipse ry="5.489" rx="6.742" cy="-14.087" cx="19.212" id="path1032-8" style="opacity:1;fill:#c3ccd7;stroke:#d3dae3;stroke-width:3;stroke-miterlimit:4;stroke-dasharray:none" />
+    <path id="path864" d="M 43.638,-24.023 8.363,-24.175 7.262,11.598 Z" style="fill:none;stroke:#35b873;stroke-width:3;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1" />
+    <path id="path866" d="m 10.455,16.868 38.434,-37.638 6.543,44.271 z" style="fill:none;stroke:#35b873;stroke-width:3;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1" />
+  </g>
+</svg>

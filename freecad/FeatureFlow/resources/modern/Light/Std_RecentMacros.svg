@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" id="svg2869" version="1.1" viewBox="0 0 64 64">
+  <g id="layer3" style="display:inline">
+    <g id="g5" transform="matrix(0.886,0,0,0.888,10.527,0.334)" style="stroke-width:1.126;opacity:0.6">
+      <path style="fill:#d2dae3;fill-opacity:1;stroke:#77869a;stroke-width:2.252;stroke-linecap:butt;stroke-linejoin:round;stroke-opacity:1" d="m 11,3 v 58.000 h 42 v -48 L 43,3 Z" id="path2991" />
+      <path style="fill:none;stroke:#d2dae3;stroke-width:2.252;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1" d="M 13,5 V 59.000 H 51 V 13.813 L 41.997,5 Z" id="path3763" />
+      <path style="fill:#77869a;fill-opacity:0.392;stroke:#77869a;stroke-width:2.252;stroke-linecap:butt;stroke-linejoin:round;stroke-opacity:1" d="M 43,3 V 13.000 H 53 Z" id="path2993" />
+    </g>
+    <g id="g9" transform="matrix(0.886,0,0,0.888,-3.283,6.776)" style="stroke-width:1.126">
+      <path style="fill:#d2dae3;fill-opacity:1;stroke:#77869a;stroke-width:2.252;stroke-linecap:butt;stroke-linejoin:round;stroke-opacity:1" d="m 11,3 v 58.000 h 42 v -48 L 43,3 Z" id="path7" />
+      <path style="fill:none;stroke:#d2dae3;stroke-width:2.252;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1" d="M 13,5 V 59.000 H 51 V 13.813 L 41.997,5 Z" id="path8" />
+      <path style="fill:#77869a;fill-opacity:0.392;stroke:#77869a;stroke-width:2.252;stroke-linecap:butt;stroke-linejoin:round;stroke-opacity:1" d="M 43,3 V 13.000 H 53 Z" id="path9" />
+    </g>
+  </g>
+  <path d="m 19.957,42.816 -9.863,-6.161 v -2.360 l 9.863,-6.943 v 4.075 l -6.048,3.883 6.048,3.458 z m 9.531,-17.907 -5.317,20.625 h -3.375 l 5.317,-20.625 z m 0.741,13.859 6.048,-3.458 -6.048,-3.883 v -4.075 l 9.863,6.943 v 2.360 l -9.863,6.161 z" id="text1" style="font-weight:800;font-size:25.276px;font-family:'Open Sans';display:inline;fill:#77869a;fill-rule:evenodd;stroke:none;stroke-width:1;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none" aria-label="&lt;/&gt;" />
+  <g id="g1" transform="translate(32.669,33.796)">
+    <g id="g3" transform="translate(16.727,4.219)">
+      <circle style="fill:#d2dae3;fill-rule:evenodd;stroke:#77869a;stroke-width:2.000;stroke-linecap:round;stroke-miterlimit:4;stroke-dasharray:none" id="path968" cx="2.396" cy="8.983" transform="scale(-1,1)" r="13.999" />
+      <path style="font-variation-settings:normal;opacity:1;fill:#d2dae3;fill-opacity:1;fill-rule:evenodd;stroke:#d2dae3;stroke-width:2.000;stroke-linecap:round;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1" id="circle2" transform="scale(-1,1)" d="m 2.396,-3.015 c 6.617,0 11.999,5.382 11.999,12 0,6.617 -5.382,12 -11.999,12 -6.617,0 -12,-5.382 -12,-12 0,-6.617 5.382,-12 12,-12 z" />
+      <path style="fill:none;stroke:#77869a;stroke-width:2.000;stroke-linecap:round;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1" d="m 3.350,8.984 h -5.746 V 0.586" id="path966" />
+    </g>
+  </g>
+</svg>

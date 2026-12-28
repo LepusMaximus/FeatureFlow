@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64px" height="64px" id="svg2816" version="1.1">
+  <g id="g3" transform="rotate(4.596,69.115,33.604)">
+    <g id="g2" transform="matrix(0.921,-0.127,0.127,0.921,-2.859,11.809)" style="stroke-width:1.074">
+      <path style="fill:none;stroke:#3c4857;stroke-width:4.298;stroke-linecap:square;stroke-linejoin:round;stroke-miterlimit:100;stroke-dasharray:none;stroke-dashoffset:8.71;stroke-opacity:1" id="path3" d="m 55.816,14.725 a 17.5,17.5 0 0 1 4.823,22.794" transform="rotate(16.045)" />
+      <path style="fill:none;stroke:#3c4857;stroke-width:8.597;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:100;stroke-dasharray:none;stroke-dashoffset:8.71;stroke-opacity:1" d="M 58,22 19.000,42.912 58,58.122" id="path1" />
+      <path style="fill:none;stroke:#3b8ce8;stroke-width:2.149;stroke-linecap:square;stroke-linejoin:round;stroke-miterlimit:100;stroke-dasharray:none;stroke-dashoffset:8.71;stroke-opacity:1" id="path3-6" d="M 54.430,13.856 A 17.5,17.5 0 0 1 60.639,37.571" transform="rotate(16.045)" />
+      <path style="fill:none;stroke:#3b8ce8;stroke-width:4.298;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:100;stroke-dasharray:none;stroke-dashoffset:8.71;stroke-opacity:1" d="M 58,22 19.000,42.912 58,58.122" id="path1-3" />
+      <path style="fill:none;stroke:#3b8ce8;stroke-width:2.149;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:100;stroke-dasharray:none;stroke-dashoffset:8.71;stroke-opacity:1" d="M 58,21 19,42 58,57" id="path2" />
+    </g>
+    <g id="g4" transform="matrix(0.930,-0.105,-0.067,0.891,4.865,8.998)" style="stroke-width:1.102">
+      <path style="fill:none;stroke:#3c4857;stroke-width:4.410;stroke-linecap:square;stroke-linejoin:miter;stroke-miterlimit:100;stroke-dasharray:none;stroke-dashoffset:8.71;stroke-opacity:1" d="M 59.169,22 45.718,4.739" id="path4" />
+      <path style="fill:none;stroke:#3b8ce8;stroke-width:2.205;stroke-linecap:square;stroke-linejoin:miter;stroke-miterlimit:100;stroke-dasharray:none;stroke-dashoffset:8.71;stroke-opacity:1" d="M 59.169,22 45.718,4.739" id="path4-7" />
+    </g>
+    <g id="g4-6" transform="matrix(0.930,-0.105,-0.067,0.891,-37.386,39.418)" style="stroke-width:1.102">
+      <path style="fill:none;stroke:#3c4857;stroke-width:4.410;stroke-linecap:square;stroke-linejoin:miter;stroke-miterlimit:100;stroke-dasharray:none;stroke-dashoffset:8.71;stroke-opacity:1" d="M 59.169,22 45.718,4.739" id="path4-2" />
+      <path style="fill:none;stroke:#3b8ce8;stroke-width:2.205;stroke-linecap:square;stroke-linejoin:miter;stroke-miterlimit:100;stroke-dasharray:none;stroke-dashoffset:8.71;stroke-opacity:1" d="M 59.169,22 45.718,4.739" id="path4-7-9" />
+    </g>
+    <g id="g6" transform="matrix(0.502,0.686,-0.688,0.500,5.923,-44.625)" style="stroke-width:1.174">
+      <path style="fill:none;stroke:#3c4857;stroke-width:4.699;stroke-linecap:square;stroke-linejoin:miter;stroke-miterlimit:100;stroke-dasharray:none;stroke-dashoffset:8.71;stroke-opacity:1" d="M 80,11 V 45" id="path6" />
+      <path style="fill:#3b8ce8;fill-opacity:1;stroke:#3c4857;stroke-width:1.174;stroke-linecap:square;stroke-linejoin:round;stroke-miterlimit:100;stroke-dasharray:none;stroke-dashoffset:8.71;stroke-opacity:1" d="M 75,10 C 79.811,0 79.811,0 79.811,0 L 85,10 Z" id="path5" />
+      <path style="fill:#3b8ce8;fill-opacity:1;stroke:#3c4857;stroke-width:1.174;stroke-linecap:square;stroke-linejoin:round;stroke-miterlimit:100;stroke-dasharray:none;stroke-dashoffset:8.71;stroke-opacity:1" d="M 85,46 C 80.188,56 80.188,56 80.188,56 L 75,46 Z" id="path5-1" />
+      <path style="fill:none;stroke:#3b8ce8;stroke-width:2.349;stroke-linecap:square;stroke-linejoin:miter;stroke-miterlimit:100;stroke-dasharray:none;stroke-dashoffset:8.71;stroke-opacity:1" d="m 79.998,9.746 0.057,37.011" id="path6-2" />
+    </g>
+  </g>
+</svg>

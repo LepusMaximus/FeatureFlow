@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 16.933 16.933" version="1.1" id="svg1760">
+  <g id="g25">
+    <g id="g29" transform="matrix(-1,0,0,1,6.085,0)">
+      <path style="fill:#f7705e;stroke:#d3dae3;stroke-width:0.529;stroke-linejoin:round;stroke-dasharray:none;stroke-dashoffset:4.656" d="M 0.793,8.466 5.291,5.291 v 6.350 z" id="path13" />
+      <path style="fill:#c44a3b;stroke:#f7705e;stroke-width:0.529;stroke-linejoin:round;stroke-dasharray:none;stroke-dashoffset:4.656" d="M 4.761,6.310 V 10.623 L 1.708,8.466 Z" id="path28" />
+    </g>
+    <g id="g31" transform="matrix(-1,0,0,1,27.781,0)">
+      <path style="fill:#f7705e;stroke:#d3dae3;stroke-width:0.529;stroke-linejoin:round;stroke-dasharray:none;stroke-dashoffset:4.656" d="M 16.139,8.466 11.641,5.291 v 6.350 z" id="path25" />
+      <path style="fill:#c44a3b;stroke:#f7705e;stroke-width:0.529;stroke-linejoin:round;stroke-dasharray:none;stroke-dashoffset:4.656" d="m 12.171,6.312 3.050,2.154 -3.050,2.154 z" id="path29" />
+    </g>
+  </g>
+  <path style="fill:#c3ccd7;stroke:#d3dae3;stroke-width:2.116;stroke-linejoin:round;stroke-dasharray:none;stroke-dashoffset:5.4" d="M 6.085,8.466 H 10.847" id="path26" />
+  <path style="fill:#c3ccd7;stroke:#f7705e;stroke-width:1.058;stroke-linejoin:round;stroke-dasharray:none;stroke-dashoffset:5.4" d="M 6.085,8.466 H 10.847" id="path27" />
+</svg>

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64px" height="64px" id="svg2860" version="1.1">
+  <g id="layer1">
+    <path style="fill:#c3ccd7;stroke:#677384;stroke-width:2;stroke-linecap:butt;stroke-linejoin:round;stroke-miterlimit:4;stroke-opacity:1;stroke-dasharray:none;fill-opacity:1" d="M 3 3 L 3 23 L 41 61 L 61 41 L 23 3 L 3 3 z M 12.687 9 C 14.889 8.832 16.828 10.484 17 12.687 C 17.171 14.890 15.514 16.832 13.312 17 C 11.110 17.167 9.171 15.515 9 13.312 C 8.828 11.109 10.485 9.167 12.687 9 z " id="path3086" />
+    <path style="fill:none;stroke:#677384;stroke-width:2;stroke-linecap:round;stroke-linejoin:miter;stroke-opacity:1" d="M 35,25 50,40" id="path5152" />
+    <path style="fill:none;stroke:#677384;stroke-width:2;stroke-linecap:round;stroke-linejoin:miter;stroke-opacity:1" d="M 31,29 46,44" id="path5152-7" />
+    <path style="fill:none;stroke:#677384;stroke-width:2;stroke-linecap:round;stroke-linejoin:miter;stroke-opacity:1" d="M 27,33 42,48" id="path5152-3" />
+    <path style="fill:none;stroke:#c3ccd7;stroke-width:2;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-opacity:1;stroke-dasharray:none" d="M 5,5 5,22.2 41.028,58.230 58.401,41 22.200,5 z" id="path3086-3" />
+  </g>
+</svg>

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" version="1.1" id="svg142" style="fill:none;stroke:#d3dae3;stroke-width:2;stroke-linecap:round;stroke-linejoin:round">
+  <g id="g1166">
+    <path id="path138" d="m 61.000,49.888 a 5.272,5.111 0 0 1 -5.272,5.111 H 8.272 A 5.272,5.111 0 0 1 3,49.888 V 21.777 A 5.272,5.111 0 0 1 8.272,16.666 H 18.818 L 24.090,9 h 15.818 l 5.272,7.666 h 10.545 a 5.272,5.111 0 0 1 5.272,5.111 z" style="fill:#4c9aff;fill-opacity:1;stroke:#d3dae3;stroke-width:2;stroke-miterlimit:4;stroke-dasharray:none" />
+    <g transform="translate(0,4)" id="g1160">
+      <circle cx="32" cy="32" id="circle140" style="fill:#c3ccd7;fill-opacity:1;stroke:#d3dae3;stroke-width:3;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1" r="14" />
+      <ellipse style="opacity:1;fill:none;fill-opacity:1;stroke:#2c70cf;stroke-width:1.785;stroke-linecap:round;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1" id="path351" cx="32" cy="32" rx="11.607" ry="11.607" />
+    </g>
+  </g>
+</svg>

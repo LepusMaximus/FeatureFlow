@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" id="svg2869" version="1.1" viewBox="0 0 64 64">
+  <g id="layer3" style="display:inline">
+    <g id="layer3-3" style="display:inline">
+      <path style="fill:#d2dae3;fill-opacity:1;stroke:#77869a;stroke-width:2;stroke-linecap:butt;stroke-linejoin:round;stroke-opacity:1" d="m 11,3 v 58.000 h 42 v -48 L 43,3 Z" id="path2991" />
+      <path style="fill:none;stroke:#d2dae3;stroke-width:2;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1" d="M 13,5 V 59.000 H 51 V 13.813 L 41.997,5 Z" id="path3763" />
+      <path style="fill:#77869a;fill-opacity:0.392;stroke:#77869a;stroke-width:2;stroke-linecap:butt;stroke-linejoin:round;stroke-opacity:1" d="M 43,3 V 13.000 H 53 Z" id="path2993" />
+      <g id="layer1-2" transform="matrix(0.451,0,0,0.451,17.539,16.634)">
+        <path id="path1948" style="fill:#1b5fb0;fill-opacity:1;stroke-width:2.212;stroke:none;stroke-dasharray:none" d="m 31.609,0.808 c -2.707,0.012 -5.293,0.243 -7.568,0.646 -6.702,1.184 -7.918,3.662 -7.918,8.232 v 6.036 h 15.837 v 2.012 H 16.121 10.178 c -4.602,0 -8.633,2.766 -9.894,8.029 -1.454,6.032 -1.518,9.797 0,16.096 1.125,4.688 3.814,8.029 8.417,8.029 h 5.445 v -7.235 c 0,-5.227 4.523,-9.838 9.894,-9.838 h 15.819 c 4.403,0 7.918,-3.625 7.918,-8.048 V 9.687 c 0,-4.292 -3.620,-7.516 -7.918,-8.232 C 37.139,1.001 34.316,0.795 31.609,0.808 Z M 23.044,5.663 c 1.635,0 2.971,1.357 2.971,3.027 -10e-7,1.663 -1.335,3.008 -2.971,3.008 -1.641,0 -2.971,-1.345 -2.971,-3.008 0,-1.669 1.330,-3.027 2.971,-3.027 z" />
+        <path id="path1950" style="fill:#eeb033;fill-opacity:1;stroke-width:2.212;stroke:none;stroke-dasharray:none" d="m 49.754,17.735 v 7.032 c 0,5.452 -4.622,10.041 -9.894,10.041 H 24.040 c -4.333,0 -7.918,3.708 -7.918,8.048 v 15.081 c 0,4.292 3.732,6.816 7.918,8.048 5.013,1.474 9.820,1.740 15.819,0 3.987,-1.154 7.918,-3.477 7.918,-8.048 V 51.903 H 31.959 v -2.012 h 15.819 7.918 c 4.602,0 6.318,-3.210 7.918,-8.029 1.653,-4.961 1.583,-9.732 0,-16.096 -1.137,-4.582 -3.310,-8.029 -7.918,-8.029 z m -8.897,38.191 c 1.641,1e-6 2.971,1.345 2.971,3.008 -1e-6,1.669 -1.330,3.027 -2.971,3.027 -1.635,0 -2.971,-1.357 -2.971,-3.027 1e-6,-1.663 1.335,-3.008 2.971,-3.008 z" />
+      </g>
+    </g>
+  </g>
+</svg>

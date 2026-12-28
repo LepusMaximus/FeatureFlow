@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" id="svg2869" version="1.1" viewBox="0 0 64 64">
+  <g id="layer3" style="display:inline">
+    <g id="layer3-3" style="display:inline">
+      <path style="fill:#c3ccd7;fill-opacity:1;stroke:#677384;stroke-width:2;stroke-linecap:butt;stroke-linejoin:round;stroke-opacity:1" d="m 11,3 v 58.000 h 42 v -48 L 43,3 Z" id="path2991" />
+      <path style="fill:none;stroke:#c3ccd7;stroke-width:2;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1" d="M 13,5 V 59.000 H 51 V 13.813 L 41.997,5 Z" id="path3763" />
+      <path style="fill:#677384;fill-opacity:0.392;stroke:#677384;stroke-width:2;stroke-linecap:butt;stroke-linejoin:round;stroke-opacity:1" d="M 43,3 V 13.000 H 53 Z" id="path2993" />
+      <g id="layer1-2" transform="matrix(0.451,0,0,0.451,17.539,16.634)">
+        <path style="display:inline;visibility:visible;opacity:1;fill:#677384;fill-opacity:1;fill-rule:nonzero;stroke:none;stroke-width:3.075;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1" d="M 29.355,5.719 C 28.394,5.793 27.460,5.914 26.472,6.103 L 22.532,9.659 34.737,21.191 35.410,31.281 26.280,39.546 15.517,38.393 4.369,27.918 c -2.7e-6,0 -3.940,3.844 -3.940,3.844 C -1.386,49.110 16.766,64.628 35.410,54.249 L 71.832,91.536 V 59.631 L 51.651,38.009 C 58.192,19.840 45.967,4.428 29.355,5.719 Z" id="path2140" />
+      </g>
+    </g>
+  </g>
+</svg>

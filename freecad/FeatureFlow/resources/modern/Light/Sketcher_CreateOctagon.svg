@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" id="svg2869" version="1.1" viewBox="0 0 64 64">
+  <g id="layer3" style="display:inline" transform="translate(0.25)">
+    <path style="fill:#3c4857;stroke:#3c4857;stroke-width:8;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:1.9;stroke-dasharray:none;stroke-opacity:1;fill-opacity:0" id="path3064" d="M 57.750,34.901 46.577,51.436 26.719,56 9.807,45.919 5.750,27.098 16.922,10.563 36.780,6.000 53.692,16.080 Z" />
+    <path style="fill:#3c4857;stroke:#d2dae3;stroke-width:3.999;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:1.9;stroke-dasharray:none;stroke-opacity:1;fill-opacity:0" id="path3064-3" d="M 57.750,34.901 46.577,51.436 26.719,56 9.807,45.919 5.750,27.098 16.922,10.563 36.780,6.000 53.692,16.080 Z" />
+    <path style="fill:#3c4857;stroke:#d2dae3;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:1.9;stroke-opacity:1;fill-opacity:0" d="M 8.963,46.515 4.750,26.942 16.352,9.746 36.974,4.999 54.536,15.484" id="path3064-3-6" />
+    <path style="fill:#3c4857;stroke:#d2dae3;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:1.9;stroke-opacity:1;fill-opacity:0" d="M 52.848,16.677 56.750,34.745 46.007,50.618 26.912,54.999 10.651,45.322" id="path3064-3-6-7" />
+    <g transform="matrix(0.778,0,0,0.778,47.298,23.597)" id="g58" style="display:inline;stroke-width:1.284">
+      <path style="fill:none;stroke:#3c4857;stroke-width:2.568;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1" id="path57" d="M -26.310,5.358 A 8.351,8.351 0.020 1 1 -13.623,16.222 8.351,8.351 0.020 1 1 -26.310,5.358 Z" />
+      <path style="fill:#ea6352;fill-opacity:1;stroke:#ea6352;stroke-width:2.568;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1" id="path58" d="m -24.361,7.012 a 5.785,5.813 0 1 1 8.788,7.563 5.785,5.813 0 0 1 -8.788,-7.563 z" />
+    </g>
+    <g transform="matrix(0.778,0,0,0.778,68.298,8.597)" id="g61" style="display:inline;stroke-width:1.284">
+      <path style="fill:none;stroke:#3c4857;stroke-width:2.568;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1" id="path60" d="M -26.310,5.358 A 8.351,8.351 0.020 1 1 -13.623,16.222 8.351,8.351 0.020 1 1 -26.310,5.358 Z" />
+      <path style="fill:#ea6352;fill-opacity:1;stroke:#ea6352;stroke-width:2.568;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1" id="path61" d="m -24.361,7.012 a 5.785,5.813 0 1 1 8.788,7.563 5.785,5.813 0 0 1 -8.788,-7.563 z" />
+    </g>
+  </g>
+</svg>

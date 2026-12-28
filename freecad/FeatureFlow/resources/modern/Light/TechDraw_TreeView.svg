@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" version="1.1" id="svg2160" height="64" width="64">
+  <g transform="translate(0,32)" id="layer1">
+    <rect y="-27" x="5" height="54" width="54" id="rect4138" style="fill:none;stroke:#77869a;stroke-width:6;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:6, 12;stroke-dashoffset:7.8;stroke-opacity:1" />
+    <path id="path7047" d="M 13,-17 V 17 H 51 V -8.000 H 27 C 27,-8.000 27,-17 19,-17 c -4,0 -6,0 -6,0 z" style="fill:#d2dae3;fill-opacity:1;fill-rule:evenodd;stroke:#77869a;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;stroke-opacity:1" />
+    <ellipse ry="2.486" rx="2.470" cy="21.006" cx="22.952" transform="matrix(2.833,0,0,2.814,-27.039,-54.131)" id="path7049" style="fill:#d2dae3;fill-opacity:1;stroke:#77869a;stroke-width:0.708;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1" />
+    <rect y="-27" x="5" height="54" width="54" id="rect4138-7" style="fill:none;stroke:#d2dae3;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:6, 12;stroke-dashoffset:7.8;stroke-opacity:1" />
+    <path id="path7047-4" d="M 15,-15 V 15 H 49 V -6 H 25 c 0,0 0,-9 -5,-9 -4,0 -5,0 -5,0 z" style="fill:none;stroke:#d2dae3;stroke-width:2;stroke-linecap:round;stroke-linejoin:miter;stroke-opacity:1" />
+    <ellipse ry="2.486" rx="2.470" cy="21.006" cx="22.952" transform="matrix(2.024,0,0,2.010,-8.456,-37.236)" id="path7049-0" style="fill:none;stroke:#d2dae3;stroke-width:0.991;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1" />
+  </g>
+</svg>

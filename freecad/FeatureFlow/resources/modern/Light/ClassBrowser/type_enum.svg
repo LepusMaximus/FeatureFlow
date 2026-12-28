@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" id="svg2" version="1.1">
+  <g id="layer1" transform="translate(0,-988.362)">
+    <path style="fill:#d2dae3;stroke:#77869a;stroke-width:2.000;stroke-linecap:butt;stroke-linejoin:round;stroke-miterlimit:4;stroke-opacity:1;stroke-dasharray:none;fill-opacity:1" d="m 9,1033.362 0,-42.000 36,0 0,14.000 14,0 -2e-6,44.000 c -17.555,3.275 -13.084,-26.995 -31.194,-12.773 -7.794,5.850 -11.701,1.532 -18.805,-3.227 z" id="path3755-1" />
+    <path style="fill:none;stroke:#d2dae3;stroke-width:2;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-opacity:1;stroke-dasharray:none" d="m 11,5 32,0 14,14 0,40.234 C 43.781,60.937 46.781,31.452 26,47 23.112,49.159 20.297,51.452 11,44 z" id="path3777" transform="translate(0,988.362)" />
+    <path style="fill:#d2dae3;stroke:#77869a;stroke-width:2;stroke-linecap:butt;stroke-linejoin:round;stroke-opacity:1" d="m 45,3 0,14 14,0 z" id="path3005" transform="translate(0,988.362)" />
+    <path style="fill:none;stroke:#d2dae3;stroke-width:2;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1" d="M 47,7.882 47,15 l 7.117,0 z" id="path3775" transform="translate(0,988.362)" />
+    <path style="fill:none;stroke:#1b5fb0;stroke-width:6;stroke-linecap:round;stroke-linejoin:miter;stroke-opacity:1;stroke-miterlimit:4;stroke-dasharray:none" d="m 17,13 18,0" id="path3787" transform="translate(0,988.362)" />
+    <path style="fill:none;stroke:#1b5fb0;stroke-width:6;stroke-linecap:round;stroke-linejoin:miter;stroke-miterlimit:4;stroke-opacity:1;stroke-dasharray:none" d="m 17,1013.362 27,0" id="path3787-3" />
+    <path style="fill:none;stroke:#1b5fb0;stroke-width:6;stroke-linecap:round;stroke-linejoin:miter;stroke-miterlimit:4;stroke-opacity:1;stroke-dasharray:none" d="m 17,1025.362 21.999,0" id="path3787-6" />
+    <path style="fill:none;stroke:#3b8ce8;stroke-width:2;stroke-linecap:round;stroke-linejoin:miter;stroke-miterlimit:4;stroke-opacity:1;stroke-dasharray:none" d="m 17,1001.362 18,0" id="path3787-7" />
+    <path style="fill:none;stroke:#3b8ce8;stroke-width:2;stroke-linecap:round;stroke-linejoin:miter;stroke-miterlimit:4;stroke-opacity:1;stroke-dasharray:none" d="m 17,1013.362 27,0" id="path3787-3-5" />
+    <path style="fill:none;stroke:#3b8ce8;stroke-width:2;stroke-linecap:round;stroke-linejoin:miter;stroke-miterlimit:4;stroke-opacity:1;stroke-dasharray:none" d="m 17,1025.362 21.999,0" id="path3787-6-3" />
+  </g>
+</svg>

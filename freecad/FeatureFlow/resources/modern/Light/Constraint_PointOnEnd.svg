@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64px" height="64px" id="svg2816" version="1.1">
+  <g id="layer1">
+    <path style="fill:#b83a2c;stroke:#3c4857;stroke-width:2;stroke-linecap:butt;stroke-linejoin:round;stroke-opacity:1" d="m 37,33 0,8 -11,-13 11,-13 0,8 c 14,0 24,10 24,26 L 51,49 C 51,41 47,33 37,33 z" id="path3892" />
+    <path style="fill:none;stroke:#ea6352;stroke-width:2;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1" d="M 35,20.5 28.6,28 35,35.5 35,31 c 9,-1 17,5 18,16 l 6,0 C 59,36 51,24 35,25 z" id="path3918" />
+    <g id="g3813" transform="translate(-50.999,-1.000)">
+      <path transform="translate(35,-1)" d="m 43,31 c 0,6.627 -5.372,12 -12,12 -6.627,0 -12,-5.372 -12,-12 0,-6.627 5.372,-12 12,-12 6.627,0 12,5.372 12,12 z" id="path3025" style="fill:#b83a2c;fill-opacity:1;stroke:#3c4857;stroke-width:2;stroke-linecap:round;stroke-linejoin:miter;stroke-miterlimit:4.5;stroke-opacity:1;stroke-dasharray:none" />
+      <path transform="matrix(0.833,0,0,0.833,40.166,4.166)" d="m 43,31 c 0,6.627 -5.372,12 -12,12 -6.627,0 -12,-5.372 -12,-12 0,-6.627 5.372,-12 12,-12 6.627,0 12,5.372 12,12 z" id="path3025-3" style="fill:none;stroke:#ea6352;stroke-width:2.400;stroke-linecap:round;stroke-linejoin:miter;stroke-miterlimit:4.5;stroke-opacity:1;stroke-dasharray:none" />
+    </g>
+  </g>
+</svg>

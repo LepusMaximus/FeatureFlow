@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" id="svg2" version="1.1">
+  <g id="layer1" transform="translate(0,-988.362)">
+    <rect style="fill:#4c9aff;fill-opacity:1;stroke:#d3dae3;stroke-width:2.041;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-opacity:1;stroke-dasharray:none;stroke-dashoffset:6.000" id="rect2990" width="19.999" height="19.999" x="-818.010" y="854.260" transform="matrix(0.800,-0.599,0.800,0.599,0,0)" />
+    <g id="g3806">
+      <path transform="translate(0,988.362)" id="path3778" d="m 29,15 0,20 16,12 0,-20 z" style="fill:#4c9aff;stroke:#d3dae3;stroke-width:2;stroke-linecap:butt;stroke-linejoin:round;stroke-miterlimit:4;stroke-opacity:1;stroke-dasharray:none" />
+      <path id="path3778-6" d="m 31,1007.362 0,15 12,9 0,-15 z" style="fill:#4c9aff;fill-opacity:1;stroke:#4c9aff;stroke-width:1.999;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-opacity:1;stroke-dasharray:none" />
+    </g>
+    <g transform="matrix(-1,0,0,1,90,0)" id="g3806-6">
+      <path transform="translate(0,988.362)" id="path3778-2" d="m 29,15 0,20 16,12 0,-20 z" style="fill:#4c9aff;stroke:#d3dae3;stroke-width:2;stroke-linecap:butt;stroke-linejoin:round;stroke-miterlimit:4;stroke-opacity:1;stroke-dasharray:none" />
+      <path id="path3778-6-9" d="m 31,1007.362 0,15 12,9 0,-15 z" style="fill:#4c9aff;fill-opacity:1;stroke:#4c9aff;stroke-width:1.999;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-opacity:1;stroke-dasharray:none" />
+    </g>
+    <g id="g3188" transform="translate(33.999,990.362)">
+      <g style="font-size:54.215px;font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;fill:#8f9bab;fill-opacity:1;fill-rule:nonzero;stroke:#d3dae3;stroke-width:15.058;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-opacity:1;stroke-dasharray:none;stroke-dashoffset:0;visibility:visible;display:inline;font-family:Arial" id="g2385" transform="matrix(0.130,0,0,0.135,-395.425,-48.743)">
+        <path id="path2387" d="m 2805.793,620.029 0,0 0,0 0,59.231 30.628,0 0,-59.231 0,0 c 0.297,-25.069 27.798,-44.423 53.600,-44.423 25.801,0 53.601,18.621 53.600,44.423 l 0,0 0,59.231 30.628,0 0,-59.231 0,0 c 5e-4,-41.282 -32.626,-74.038 -84.229,-74.038 -51.602,0 -84.229,32.756 -84.229,74.038 z" style="fill:#8f9bab;fill-opacity:1;fill-rule:evenodd;stroke:#677384;stroke-width:15.058;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-opacity:1;stroke-dasharray:none;stroke-dashoffset:0;visibility:visible;display:inline" />
+        <rect y="649.645" x="2790.478" height="148.077" width="199.087" id="rect2389" style="fill:#8f9bab;fill-opacity:1;fill-rule:evenodd;stroke:#677384;stroke-width:15.058;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-opacity:1;stroke-dasharray:none;stroke-dashoffset:0;visibility:visible;display:inline" />
+        <rect y="664.453" x="2805.793" height="118.462" width="168.458" id="rect2389-0" style="fill:none;stroke:#c3ccd7;stroke-width:15.058;stroke-linecap:round;stroke-linejoin:miter;stroke-miterlimit:4;stroke-opacity:1;stroke-dasharray:none;stroke-dashoffset:0;visibility:visible;display:inline" />
+      </g>
+      <path id="path3777-7" d="M -25.000,45 -11,45" style="font-size:54.215px;font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;fill:none;stroke:#8f9bab;stroke-width:2;stroke-linecap:round;stroke-linejoin:miter;stroke-miterlimit:4;stroke-opacity:1;stroke-dasharray:none;stroke-dashoffset:0;visibility:visible;display:inline;font-family:Arial" />
+      <path id="path3777-3-5" d="m -25,49 14,0" style="font-size:54.215px;font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;fill:none;stroke:#8f9bab;stroke-width:2;stroke-linecap:round;stroke-linejoin:miter;stroke-miterlimit:4;stroke-opacity:1;stroke-dasharray:none;stroke-dashoffset:0;visibility:visible;display:inline;font-family:Arial" />
+      <path id="path3777-6-3" d="m -25,53 14,0" style="font-size:54.215px;font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;fill:none;stroke:#8f9bab;stroke-width:2;stroke-linecap:round;stroke-linejoin:miter;stroke-miterlimit:4;stroke-opacity:1;stroke-dasharray:none;stroke-dashoffset:0;visibility:visible;display:inline;font-family:Arial" />
+    </g>
+  </g>
+</svg>

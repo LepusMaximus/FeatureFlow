@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" version="1.1" id="svg6248" height="64px" width="64px">
+  <g id="layer1">
+    <g transform="matrix(-1,0,0,0.993,4,0.038)" id="g3913-7">
+      <path style="fill:none;stroke:#3c4857;stroke-width:6.019;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-opacity:1;stroke-dasharray:none;stroke-dashoffset:6.019" d="M -55,47.282 -28,35.564 -28,4.974 -55,16.692 z" id="path3003-5-3-0" />
+      <path style="fill:none;stroke:#3b8ce8;stroke-width:2.006;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-opacity:1;stroke-dasharray:none;stroke-dashoffset:6.019" d="M -55,47.282 -28,35.564 -28,4.974 -55,16.692 z" id="path3003-5-3-1-9" />
+    </g>
+    <g transform="translate(60,0)" id="g3913">
+      <path style="fill:none;stroke:#3c4857;stroke-width:6;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-opacity:1;stroke-dasharray:none;stroke-dashoffset:6" d="M -55,47.307 -28,35.615 -28,5 -55,16.692 z" id="path3003-5-3" />
+      <path style="fill:none;stroke:#3b8ce8;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-opacity:1;stroke-dasharray:none;stroke-dashoffset:6" d="M -55,47.307 -28,35.615 -28,5 -55,16.692 z" id="path3003-5-3-1" />
+    </g>
+    <path id="path3003" d="M 32,59 5,47.307 5,16.692 32,28.384 z" style="fill:none;stroke:#3c4857;stroke-width:6;stroke-linecap:butt;stroke-linejoin:round;stroke-miterlimit:4;stroke-opacity:1;stroke-dasharray:none" />
+    <path id="path3003-5" d="M 32,59 59,47.307 59,16.692 32,28.384 z" style="fill:none;stroke:#3c4857;stroke-width:6;stroke-linecap:butt;stroke-linejoin:round;stroke-miterlimit:4;stroke-opacity:1;stroke-dasharray:none" />
+    <path id="path3003-2-2" d="M 59,16.692 32,28.384 5,16.692 32,5 z" style="fill:none;stroke:#3c4857;stroke-width:6;stroke-linecap:butt;stroke-linejoin:round;stroke-miterlimit:4;stroke-opacity:1;stroke-dasharray:none" />
+    <path id="path3003-3" d="M 32,59 5,47.307 5,16.692 32,28.384 z" style="fill:none;stroke:#3b8ce8;stroke-width:2;stroke-linecap:butt;stroke-linejoin:round;stroke-miterlimit:4;stroke-opacity:1;stroke-dasharray:none" />
+    <path id="path3003-5-6" d="M 32,59 59,47.307 59,16.692 32,28.384 z" style="fill:none;stroke:#3b8ce8;stroke-width:2;stroke-linecap:butt;stroke-linejoin:round;stroke-miterlimit:4;stroke-opacity:1;stroke-dasharray:none" />
+    <path id="path3003-2" d="M 59,16.692 32,28.384 5,16.692 32,5 z" style="fill:none;stroke:#3b8ce8;stroke-width:2;stroke-linecap:butt;stroke-linejoin:round;stroke-miterlimit:4;stroke-opacity:1;stroke-dasharray:none" />
+  </g>
+</svg>

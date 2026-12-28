@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" id="svg3057" version="1.1">
+  <g id="g902" transform="translate(0,-8)" style="display:inline">
+    <path style="fill:#d2dae3;fill-opacity:1;stroke:#77869a;stroke-width:2;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1" d="M 3.000,31.948 C 17.326,59.762 45.655,60.220 61.000,32.096 46.408,4.227 18.362,3.758 3.000,31.948 Z" id="path3016" />
+    <circle style="fill:#1b5fb0;fill-opacity:1;fill-rule:evenodd;stroke:#1b5fb0;stroke-width:2" id="path3808" cx="32" cy="32" r="15" />
+    <circle style="fill:#77869a;fill-opacity:1;fill-rule:evenodd;stroke:#77869a;stroke-width:2" id="path3810" cx="32" cy="32" r="7" />
+    <path style="fill:none;stroke:#a3b0be;stroke-width:2;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1" d="M 5.000,31.953 C 18.338,57.118 44.713,57.533 59.000,32.086 45.414,6.872 19.303,6.448 5.000,31.953 Z" id="path3016-7" />
+    <circle style="fill:none;stroke:#3b8ce8;stroke-width:2" id="path3808-0" cx="32" cy="32" r="13" />
+  </g>
+  <g transform="matrix(1.162,0,0,1.155,-6.713,-7.586)" id="g887" style="display:inline">
+    <path id="path3761" d="m 8.320,54.786 4.414,4.438 11.036,-11.096 3.310,6.657 8.829,-23.302 -23.176,8.877 6.621,3.328 z" style="display:inline;fill:#d2dae3;fill-opacity:1;stroke:#77869a;stroke-width:1.761;stroke-linecap:butt;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1" />
+    <path id="path3763" d="M 9.875,54.786 21.213,43.336 15.494,40.512 34.005,33.400 26.931,52.012 24.122,46.262 12.735,57.661 Z" style="display:inline;fill:none;stroke:#d2dae3;stroke-width:1.320;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1" />
+  </g>
+</svg>

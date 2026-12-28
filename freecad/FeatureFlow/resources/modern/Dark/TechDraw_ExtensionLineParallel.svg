@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 16.933 16.933" version="1.1" id="svg843">
+  <g id="g1" transform="matrix(1.688,0,0,1.751,1.342,1.179)">
+    <g id="g4" transform="translate(-0.029,0.027)">
+      <path id="path3" d="M 13.372,280.838 C 0.657,290.728 0.657,290.728 0.657,290.728" style="fill:none;stroke:#d3dae3;stroke-width:2.483;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:2.166;stroke-opacity:1" transform="matrix(0.495,0,0,0.495,-0.024,-138.753)" />
+      <path id="path4" d="M 13.372,280.838 C 0.657,290.728 0.657,290.728 0.657,290.728" style="display:inline;fill:none;stroke:#4c9aff;stroke-width:1.241;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:2.166;stroke-opacity:1" transform="matrix(0.495,0,0,0.495,-0.024,-138.753)" />
+      <path id="path2" d="m 13.182,280.593 -12.708,9.886" style="display:inline;fill:none;stroke:#4c9aff;stroke-width:0.620;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:2.166;stroke-opacity:1" transform="matrix(0.495,0,0,0.495,-0.024,-138.753)" />
+    </g>
+    <g transform="matrix(0.122,0,0,0.117,5.795,1.607)" id="g16" style="display:inline;stroke-width:1.284">
+      <path style="fill:#c3ccd7;stroke:#677384;stroke-width:2.568;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1" id="path15" d="M -26.310,5.358 A 8.351,8.351 0.020 1 1 -13.623,16.222 8.351,8.351 0.020 1 1 -26.310,5.358 Z" />
+      <path style="fill:#c3ccd7;fill-opacity:1;stroke:#c3ccd7;stroke-width:2.568;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1" id="path16" d="m -24.358,7.036 a 5.782,5.777 0 1 1 8.784,7.515 5.782,5.777 0 0 1 -8.784,-7.515 z" />
+    </g>
+    <g id="g7" transform="translate(1.566,2.554)">
+      <path id="path5" d="M 13.372,280.838 C 0.657,290.728 0.657,290.728 0.657,290.728" style="fill:none;stroke:#677384;stroke-width:2.483;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:2.166;stroke-opacity:1" transform="matrix(0.495,0,0,0.495,-0.024,-138.753)" />
+      <path id="path6" d="M 13.372,280.838 C 0.657,290.728 0.657,290.728 0.657,290.728" style="display:inline;fill:none;stroke:#c3ccd7;stroke-width:1.241;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:2.166;stroke-opacity:1" transform="matrix(0.495,0,0,0.495,-0.024,-138.753)" />
+      <path id="path7" d="m 13.182,280.593 -12.708,9.886" style="display:inline;fill:none;stroke:#c3ccd7;stroke-width:0.620;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:2.166;stroke-opacity:1" transform="matrix(0.495,0,0,0.495,-0.024,-138.753)" />
+    </g>
+  </g>
+</svg>

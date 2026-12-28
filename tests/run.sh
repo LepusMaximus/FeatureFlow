@@ -1,0 +1,27 @@
+#!/bin/sh
+# SPDX-License-Identifier: LGPL-2.1-or-later
+# Runs the GUI test with a throwaway FreeCAD profile; your own is not touched.
+# Usage: tests/run.sh [output folder]
+here=$(cd "$(dirname "$0")/.." && pwd)
+freecad=${FREECAD:-/Applications/FreeCAD.app/Contents/Resources/bin/freecad}
+out=${1:-$(mktemp -d)}
+profile=$(mktemp -d)
+mkdir -p "$out" "$profile/Mod"
+ln -s "$here" "$profile/Mod/FeatureFlow"
+[ -n "$PROFILE_CFG" ] && cp "$PROFILE_CFG" "$profile/user.cfg"
+FEATUREFLOW_TEST_OUT=$out FREECAD_USER_HOME=$profile PYTHONDONTWRITEBYTECODE=1 \
+  "$freecad" "$here/tests/gui_test.py" >"$out/freecad.log" 2>&1 &
+pid=$!
+(
+  i=0
+  while [ $i -lt 50 ] && ! grep -q "Exception while processing" "$out/freecad.log"; do
+    sleep 1; i=$((i + 1))
+  done
+  kill -9 $pid 2>/dev/null
+) &
+guard=$!
+wait $pid
+code=$?
+kill $guard 2>/dev/null
+cat "$out/result.txt"
+exit $code

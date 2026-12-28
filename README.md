@@ -1,0 +1,126 @@
+# FeatureFlow
+
+**A FreeCAD workbench for people who know SolidWorks.** It arranges FreeCAD's own
+commands the way you are used to and adds the sketch-and-feature order. Your files stay
+normal FreeCAD files and open without the addon.
+
+![FreeCAD 1.1](https://img.shields.io/badge/FreeCAD-1.1-blue) ![License](https://img.shields.io/badge/license-LGPL--2.1--or--later-green)
+
+![Editing an extruded boss with the dark theme](docs/feature-dark.png)
+
+> **Early version.** The addon is tested automatically on macOS with FreeCAD 1.1.
+> Windows and Linux have not been tested yet. Please report what does not work.
+
+## Install
+
+**With the Addon Manager**
+
+1. In FreeCAD, open *Preferences > Addon Manager* and add this custom repository:
+   `https://github.com/LepusMaximus/FeatureFlow`, branch `main`.
+2. Open *Tools > Addon Manager*, find *FeatureFlow* and install it.
+3. Restart FreeCAD and choose *FeatureFlow* in the workbench selector.
+
+**By hand**
+
+Download this repository (*Code > Download ZIP*) and put the unpacked folder into FreeCAD's
+`Mod` folder, named `FeatureFlow`. To find that folder, enter `App.getUserAppDataDir()` in
+FreeCAD's Python console and open `Mod` there. Then restart FreeCAD.
+
+To start with FeatureFlow every time: *Preferences > Workbenches > Start up workbench*.
+For the matching look, choose *FeatureFlow Dark* or *FeatureFlow Light* under
+*Preferences > General > Theme* and restart FreeCAD once more.
+
+## First part in one minute
+
+1. Create a new document, pick a plane and choose **Sketch**.
+2. Draw a rectangle. Click a line to get its relations, or use **Smart Dimension**.
+3. Choose **Extruded Boss**. The sketch closes and is extruded.
+4. Set the length and confirm with the green check mark at the top right of the 3D view.
+5. Pick a face of the part and choose **Sketch** again for the next feature.
+
+## What it does
+
+- **Command bar** with the tabs Features, Sketch, Surfaces, Evaluate, Assembly and
+  Drawing. The tab follows what you do. Tooltips show FreeCAD's own command name.
+- **Sketch and feature order.** Pick a plane or face and choose *Sketch*. Choose
+  *Extruded Boss* inside a sketch and the sketch closes and is extruded. Choose it
+  with no sketch and one is started first. A body is created when there is none.
+- **Keys:** `S` shortcut bar at the pointer, `Space` view orientation, `F` zoom to
+  fit, `Ctrl+1` to `Ctrl+7` standard views, `Ctrl+8` normal to, `Ctrl+B` rebuild.
+  On a Mac, use `Cmd` for `Ctrl`.
+- **Sketch relations:** select entities in a sketch and a small bar beside the
+  pointer offers only the relations that fit, with SolidWorks' names, including
+  Collinear, Concentric, Coradial and Midpoint. It lists the existing relations to
+  delete, and refuses one that would over-define the sketch.
+- **Mates:** select faces, edges or points of two parts (hold `Ctrl` or `Cmd`) for
+  Coincident, Concentric, Tangent, Parallel, Perpendicular, Lock, Distance and
+  Angle. The first part is fixed automatically, parts move the shortest way,
+  contradicting mates are refused, and the alignment can be flipped. Reference planes
+  of parts and of the assembly work like faces.
+- **Advanced mates:** Width (two parallel faces on each part), Symmetric (a plane and
+  one entity on each of two parts) and Path (a point and connected edges).
+- **Smart Dimension:** FreeCAD's dimension tool, but circles and arcs are measured from
+  their centers (hold `Shift` for the edges), the value is entered beside the pointer,
+  and a dimension that would over-define the sketch becomes a driven one.
+- **Themes:** *FeatureFlow Dark* and *FeatureFlow Light* for all of FreeCAD, chosen under
+  Preferences > General > Theme. Under-defined sketches are blue, defined ones black
+  (white in the dark theme).
+- **Modern icons:** drawn anew for the tools above, always used in FeatureFlow's own bars.
+  With a FeatureFlow theme, all of FreeCAD uses them after a restart, and its remaining
+  icons get matching flat colors. Can be turned off in the options.
+- **Confirmation corner** at the top right of the 3D view: exit the sketch or discard
+  its changes, accept or cancel a feature or joint.
+- **Mouse:** FreeCAD's SolidWorks navigation, off by default because it needs a
+  middle mouse button. Turn it on with the tool icon at the right of the bar.
+- English and German.
+
+All of this applies only while FeatureFlow is active, including while FreeCAD
+edits a sketch or feature opened from it. Your shortcuts and preferences are not
+changed, except by a theme you choose yourself. The addon makes no network connections.
+
+### In pictures
+
+| Sketch relations | Mates |
+| --- | --- |
+| ![Bar with the relations that fit two lines](docs/relations.png) | ![Bar with the mates that fit two faces](docs/mates.png) |
+
+![Editing a sketch with the light theme](docs/sketch-light.png)
+
+## Limits
+
+- It does not change the modelling kernel and does not read SolidWorks files.
+- Dialogs are FreeCAD's own. During sketch or feature editing FreeCAD also shows
+  its own toolbars for that step.
+- Mates are stored as FreeCAD joints: Coincident, Tangent and Distance as *Distance*,
+  Concentric as *Cylindrical* or *Ball*, Lock as *Fixed*. Width and Path measure the
+  parts; after a size change they follow at the next rebuild (`Ctrl+B`) or when the
+  assembly is opened. Path keeps a point at a set percentage and does not follow a drag.
+- A few pictures keep FreeCAD's look, such as mouse pointers and some tree icons.
+- Mouse gestures (right-drag) are not included.
+- The Surfaces and Drawing tabs only regroup FreeCAD's commands.
+
+## Problems and ideas
+
+Please open an [issue](https://github.com/LepusMaximus/FeatureFlow/issues) with your FreeCAD
+version (*Help > About FreeCAD > Copy to clipboard*), what you did and what happened.
+Remove private details, such as file paths, before you post.
+
+## Development
+
+`tests/run.sh` (also with `FEATUREFLOW_TEST=relations`, `mates`, `mates2`,
+`dimension`, `theme` or `corner`) drives a real FreeCAD window with a throwaway profile (macOS paths by
+default, set `FREECAD` for others). `python3 tools/translations.py <lrelease>`
+rebuilds the German texts,
+`python3 tools/build_theme.py <share/Gui>` the themes.
+
+The icons are drawn in `tools/icon_drawings.py`. `tools/export_icons.py` writes FreeCAD's own
+icons to a folder, `python3 tools/build_icons.py <folder>` builds both sets.
+
+## License
+
+LGPL-2.1-or-later, see [LICENSE](LICENSE). Some icons in `freecad/FeatureFlow/resources/modern`
+are recolored versions of [FreeCAD](https://github.com/FreeCAD/FreeCAD)'s icons
+(LGPL-2.0-or-later), and the themes build on FreeCAD's own themes (LGPL).
+
+FeatureFlow is an independent project. It is not affiliated with or endorsed by Dassault
+Systèmes. SolidWorks is their trademark.

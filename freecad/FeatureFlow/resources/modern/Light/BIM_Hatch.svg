@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" height="64" width="64" version="1.1" id="svg3542">
+  <defs id="defs3544">
+    <pattern height=".1" width=".1" y="0" x="0" patternUnits="userSpaceOnUse" id="cross">
+      <g id="g3382" style="fill:none; stroke:#3c4857; stroke-width:.005">
+        <path id="path3384" d="M0,0 l.12,.12" />
+        <path id="path3386" d="M.12,0 l-.12,.12" />
+      </g>
+    </pattern>
+    </defs>
+  <path style="fill:#d2dae3;fill-rule:evenodd;stroke:#3c4857;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1;fill-opacity:1" d="m 35.554,7.186 h 21.125 l 0.264,49.823 H 7.289 L 7.640,34.189 34.151,33.767 Z" id="path858" />
+  <rect style="fill:#eeb033;fill-opacity:1;stroke:#b87a0c;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1;font-variation-settings:normal;opacity:1;stroke-dashoffset:0" id="rect866" width="29.708" height="5.246" x="30.890" y="-21.753" transform="rotate(45)" />
+  <rect style="fill:#eeb033;fill-opacity:1;stroke:#b87a0c;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1;font-variation-settings:normal;opacity:1;stroke-dashoffset:0" id="rect866-3" width="29.708" height="5.246" x="40.526" y="-11.281" transform="rotate(45)" />
+  <rect style="fill:#eeb033;fill-opacity:1;stroke:#b87a0c;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1;font-variation-settings:normal;opacity:1;stroke-dashoffset:0" id="rect866-6" width="29.708" height="5.246" x="46.942" y="3.552e-15" transform="rotate(45)" />
+  <rect style="fill:#eeb033;fill-opacity:1;stroke:#b87a0c;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1;font-variation-settings:normal;opacity:1;stroke-dashoffset:0" id="rect866-7" width="29.708" height="5.246" x="36.091" y="11.061" transform="rotate(45)" />
+  <rect style="fill:#eeb033;fill-opacity:1;stroke:#b87a0c;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1" id="rect866-5" width="21.511" height="5.313" x="34.473" y="22.273" transform="rotate(45)" />
+  <rect style="fill:#eeb033;fill-opacity:1;stroke:#b87a0c;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1;font-variation-settings:normal;opacity:1;stroke-dashoffset:0" id="rect866-5-3" width="12.461" height="4.907" x="39.141" y="-32.287" transform="rotate(45)" />
+  <g id="rect4151" style="opacity:1;fill:#1b5fb0;fill-opacity:1;stroke:#1b5fb0;stroke-width:2.1;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1" transform="matrix(0.852,0,0,0.852,4.730,4.730)">
+    <path style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:medium;font-family:sans-serif;font-variant-ligatures:normal;font-variant-position:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-alternates:normal;font-variant-east-asian:normal;font-feature-settings:normal;font-variation-settings:normal;text-indent:0;text-align:start;text-decoration:none;text-decoration-line:none;text-decoration-style:solid;text-decoration-color:#3c4857;text-transform:none;text-orientation:mixed;text-anchor:start;clip-rule:nonzero;display:inline;visibility:visible;fill:#1b5fb0;fill-opacity:1;fill-rule:nonzero;stroke:#1b5fb0;stroke-width:2.1;stroke-linecap:butt;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1;text-rendering:auto" d="M 35.076,0.050 A 2.950,2.950 0 0 0 32.126,3 V 31.150 H 3 A 2.950,2.950 0 0 0 0.050,34.101 V 61 A 2.950,2.950 0 0 0 3,63.949 H 61 A 2.950,2.950 0 0 0 63.949,61 V 3 A 2.950,2.950 0 0 0 61,0.050 Z m 2.949,5.898 h 20.025 V 58.050 H 5.949 v -21 H 35.076 a 2.950,2.950 0 0 0 2.949,-2.949 z" id="path859" />
+  </g>
+</svg>

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" id="svg5816" version="1.1">
+  <g id="layer2" style="display:inline" transform="matrix(0.996,0,0,0.997,0.099,0.078)">
+    <rect style="display:inline;fill:#a3b0be;fill-opacity:1;stroke:#77869a;stroke-width:2.005;stroke-dasharray:none;stroke-opacity:1" id="rect1" width="46.144" height="58.148" x="8.927" y="2.928" rx="2.096" ry="2.076" />
+    <path style="font-variation-settings:normal;display:inline;opacity:1;fill:#a3b0be;fill-opacity:1;stroke:#d2dae3;stroke-width:2.005;stroke-linecap:butt;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1" id="rect4" width="46" height="58" x="9" y="3" rx="2.090" ry="2.071" d="M 10.934,4.934 H 53.066 V 59.072 H 10.934 Z" />
+    <path style="display:inline;fill:#3c4857;fill-opacity:1;stroke:#77869a;stroke-width:2.005;stroke-linejoin:round;stroke-dasharray:none" id="rect3" width="32" height="8" x="16" y="11" rx="1.915" ry="1.649" d="m 17.851,10.949 h 28.296 c 1.053,0 1.902,0.715 1.902,1.604 v 4.812 c 0,0.888 -0.848,1.604 -1.902,1.604 H 17.851 c -1.053,0 -1.902,-0.715 -1.902,-1.604 v -4.812 c 0,-0.888 0.848,-1.604 1.902,-1.604 z" />
+    <g id="g18" transform="translate(0.018,-1.777)">
+      <rect style="font-variation-settings:normal;opacity:1;fill:#d2dae3;fill-opacity:1;stroke:#77869a;stroke-width:2.005;stroke-linecap:butt;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1" id="rect14" width="8.025" height="8.019" x="14.928" y="24.758" rx="1.001" ry="1.000" />
+      <rect style="font-variation-settings:normal;opacity:1;fill:#d2dae3;fill-opacity:1;stroke:#77869a;stroke-width:2.005;stroke-linecap:butt;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1" id="rect16" width="8.025" height="8.019" x="14.928" y="35.786" rx="1.001" ry="1.000" />
+      <rect style="font-variation-settings:normal;opacity:1;fill:#d2dae3;fill-opacity:1;stroke:#77869a;stroke-width:2.005;stroke-linecap:butt;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1" id="rect17" width="8.025" height="8.019" x="14.928" y="46.815" rx="1.001" ry="1.000" />
+    </g>
+    <g id="g20" transform="translate(13.058,-1.777)">
+      <rect style="font-variation-settings:normal;opacity:1;fill:#d2dae3;fill-opacity:1;stroke:#77869a;stroke-width:2.005;stroke-linecap:butt;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1" id="rect18" width="8.025" height="8.019" x="14.928" y="24.758" rx="1.001" ry="1.000" />
+      <rect style="font-variation-settings:normal;opacity:1;fill:#d2dae3;fill-opacity:1;stroke:#77869a;stroke-width:2.005;stroke-linecap:butt;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1" id="rect19" width="8.025" height="8.019" x="14.928" y="35.786" rx="1.006" ry="1.005" />
+      <rect style="font-variation-settings:normal;opacity:1;fill:#d2dae3;fill-opacity:1;stroke:#77869a;stroke-width:2.005;stroke-linecap:butt;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1" id="rect20" width="8.024" height="8.019" x="14.928" y="46.815" rx="1.006" ry="1.004" />
+    </g>
+    <g id="g24" transform="translate(26.099,-1.777)" style="display:inline;stroke-width:2.005;stroke-dasharray:none">
+      <rect style="font-variation-settings:normal;display:inline;opacity:1;fill:#d2dae3;fill-opacity:1;stroke:#77869a;stroke-width:2.006;stroke-linecap:butt;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1" id="rect22" width="8.024" height="8.019" x="14.928" y="24.758" rx="1.001" ry="1.000" />
+      <rect style="font-variation-settings:normal;display:inline;opacity:1;fill:#3b8ce8;stroke:#77869a;stroke-width:2.005;stroke-linecap:butt;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1" id="rect23" width="8.025" height="18.046" x="14.927" y="36.788" rx="1.122" ry="0.970" />
+    </g>
+  </g>
+</svg>

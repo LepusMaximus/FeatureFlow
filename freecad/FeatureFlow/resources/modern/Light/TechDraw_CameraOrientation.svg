@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" version="1.1" id="svg142" style="fill:none;stroke:#3c4857;stroke-width:2;stroke-linecap:round;stroke-linejoin:round">
+  <g id="g1166" transform="matrix(1.007,0,0,1.037,-0.235,-1.016)" style="display:inline">
+    <path id="path1" style="font-variation-settings:normal;display:inline;opacity:1;fill:#3b8ce8;fill-opacity:1;stroke:#3c4857;stroke-width:1.956;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1" d="M 24.144,9.668 18.908,17.052 H 8.433 A 5.236,4.922 0 0 0 3.197,21.976 v 27.075 a 5.236,4.922 0 0 0 5.236,4.923 H 55.566 a 5.236,4.922 0 0 0 5.236,-4.923 V 21.976 A 5.236,4.922 0 0 0 55.566,17.052 H 45.091 L 39.855,9.668 Z m 7.840,6.749 A 17.866,17.346 0 0 1 49.851,33.764 17.866,17.346 0 0 1 31.984,51.110 17.866,17.346 0 0 1 14.117,33.764 17.866,17.346 0 0 1 31.984,16.417 Z" />
+  </g>
+  <g transform="matrix(0.666,0,0,0.661,14.677,8.760)" id="g421" style="display:inline">
+    <path style="fill:#3b8ce8;fill-opacity:1;stroke:#3c4857;stroke-width:3.011;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:1" d="M 9,49.769 V 28.846 l 18.307,5.230 V 55 Z" id="path3185" />
+    <path style="display:inline;fill:#3b8ce8;stroke:#3c4857;stroke-width:3.011;stroke-linecap:butt;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:1" d="M 9,28.846 24.692,21 43.000,26.230 27.307,34.076 Z" id="path3973" />
+    <path style="display:inline;fill:#3b8ce8;fill-opacity:1;stroke:#3c4857;stroke-width:3.011;stroke-linecap:butt;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:1" d="M 27.307,34.076 V 55 L 43.000,47.153 V 26.230 Z" id="path3975" />
+    <path style="font-variation-settings:normal;display:inline;opacity:1;fill:none;fill-opacity:1;stroke:#3b8ce8;stroke-width:3.011;stroke-linecap:round;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1" d="m 12.011,32.839 12.285,3.509 v 14.656 L 12.011,47.496 Z" id="path5" />
+    <path style="font-variation-settings:normal;display:inline;opacity:1;fill:none;fill-opacity:1;stroke:#3b8ce8;stroke-width:3.011;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1" d="m 39.988,31.103 v 14.189 l -9.667,4.833 V 35.937 Z" id="path6" />
+  </g>
+</svg>

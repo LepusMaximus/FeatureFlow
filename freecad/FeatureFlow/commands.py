@@ -1,0 +1,174 @@
+# SPDX-License-Identifier: LGPL-2.1-or-later
+import os
+
+import FreeCAD as App
+import FreeCADGui as Gui
+
+from . import catalog, mates, relations, workflow
+from .catalog import N, tr
+
+
+class _Command:
+    def __init__(self, text, tip, icon, run, active=None):
+        self.text, self.tip, self.icon = text, tip, icon
+        self.run, self.active = run, active
+
+    def GetResources(self):
+        return {"MenuText": tr(self.text), "ToolTip": tr(self.tip), "Pixmap": self.icon}
+
+    def IsActive(self):
+        return self.active() if self.active else True
+
+    def Activated(self, _index=0):
+        self.run()
+
+
+def _feature(name):
+    return lambda: workflow.sketch_feature(name)
+
+
+def _has_view():
+    return Gui.ActiveDocument is not None
+
+
+def _show_options():
+    from . import controller
+
+    controller.instance().show_options()
+
+
+def _show_relations():
+    from . import controller
+
+    controller.instance().relation_bar.update_now(True)
+
+
+def _entities():
+    sketch = workflow.edited_sketch()
+    return sketch, (relations.selected(sketch) or []) if sketch else []
+
+
+def _apply_relation(key):
+    def run():
+        sketch, entities = _entities()
+        error = relations.apply(sketch, key, entities)
+        if error:
+            App.Console.PrintWarning(error + "\n")
+            Gui.getMainWindow().statusBar().showMessage(error, 6000)
+
+    return run
+
+
+def _mate():
+    from . import controller
+
+    if mates.active_assembly() is None:
+        found = [o for o in App.ActiveDocument.Objects
+                 if o.isDerivedFrom("Assembly::AssemblyObject")]
+        if len(found) != 1:
+            Gui.getMainWindow().statusBar().showMessage(
+                tr("Double-click the assembly to work on first."), 6000)
+            return
+        Gui.ActiveDocument.setEdit(found[0])
+    if not controller.instance().relation_bar.ask():
+        Gui.getMainWindow().statusBar().showMessage(
+            tr("Select faces, edges or points of two parts (hold Ctrl or Cmd)."), 8000)
+
+
+def _mate_entities():
+    assembly = mates.active_assembly()
+    if assembly is None or Gui.Control.activeDialog():
+        return assembly, []
+    return assembly, mates.selected(assembly) or []
+
+
+def _apply_mate(key):
+    def run():
+        assembly, entities = _mate_entities()
+        message = mates.apply(assembly, key, entities)
+        if message:
+            Gui.getMainWindow().statusBar().showMessage(message, 6000)
+
+    return run
+
+
+def _mate_fits(key):
+    def active():
+        assembly, entities = _mate_entities()
+        return bool(entities) and key in mates.applicable(assembly, entities)
+
+    return active
+
+
+def _fits(key):
+    def active():
+        sketch, entities = _entities()
+        return bool(entities) and key in relations.applicable(sketch, entities)
+
+    return active
+
+
+COMMANDS = {
+    "FeatureFlow_Sketch": _Command(
+        N("Sketch"),
+        N("Start a sketch on the selected plane or face, edit the selected sketch, "
+          "or leave the open sketch"),
+        "Sketcher_NewSketch", workflow.toggle_sketch),
+    "FeatureFlow_ExtrudeBoss": _Command(
+        N("Extruded Boss"),
+        N("Add material by extruding a sketch. Starts a sketch if there is none"),
+        "PartDesign_Pad", _feature("PartDesign_Pad")),
+    "FeatureFlow_RevolveBoss": _Command(
+        N("Revolved Boss"),
+        N("Add material by revolving a sketch. Starts a sketch if there is none"),
+        "PartDesign_Revolution", _feature("PartDesign_Revolution")),
+    "FeatureFlow_ExtrudeCut": _Command(
+        N("Extruded Cut"),
+        N("Remove material by extruding a sketch. Starts a sketch if there is none"),
+        "PartDesign_Pocket", _feature("PartDesign_Pocket"), _has_view),
+    "FeatureFlow_RevolveCut": _Command(
+        N("Revolved Cut"),
+        N("Remove material by revolving a sketch. Starts a sketch if there is none"),
+        "PartDesign_Groove", _feature("PartDesign_Groove"), _has_view),
+    "FeatureFlow_NormalTo": _Command(
+        N("Normal To"), N("Look straight at the open sketch or the selected face"),
+        "Sketcher_ViewSketch", workflow.normal_to, _has_view),
+    "FeatureFlow_Options": _Command(
+        N("FeatureFlow Options"), N("Mouse, keys and command bar settings"),
+        "preferences-system", _show_options),
+    "FeatureFlow_Relations": _Command(
+        N("Add Relation"),
+        N("Show the relations that fit the selected sketch entities, and the existing ones"),
+        "Constraint_PointOnPoint", _show_relations, lambda: bool(_entities()[1])),
+    "FeatureFlow_Mate": _Command(
+        N("Mate"),
+        N("Show the mates that fit the two selected parts, and the existing ones"),
+        "Assembly_CreateJointFixed", _mate, lambda: App.ActiveDocument is not None),
+}
+for _key in ("coincident", "concentric", "tangent", "parallel", "perpendicular", "lock",
+             "distance", "angle", "width", "symmetric", "path"):
+    _label, _pixmap = mates.TABLE[_key]
+    COMMANDS["FeatureFlow_Mate_" + _key] = _Command(
+        _label, _label, _pixmap, _apply_mate(_key), _mate_fits(_key))
+for _key, (_label, _pixmap) in relations.TABLE.items():
+    COMMANDS["FeatureFlow_Rel_" + _key] = _Command(
+        _label, _label, _pixmap, _apply_relation(_key), _fits(_key))
+
+
+def setup(workbench):
+    """Register commands and menus. Called once from Workbench.Initialize."""
+    Gui.addLanguagePath(os.path.join(os.path.dirname(__file__), "resources", "translations"))
+    Gui.updateLocale()
+    for name, cmd in COMMANDS.items():
+        Gui.addCommand(name, cmd)
+    for _key, title, groups in catalog.TABS:
+        names = []
+        for group in groups:
+            if names:
+                names.append("Separator")
+            for item in group:
+                for name in [i[0] for i in item[2]] if len(item) > 2 else [item[0]]:
+                    if catalog.command(name) and name not in names:
+                        names.append(name)
+        workbench.appendMenu(["FeatureFlow", tr(title)], names)
+    workbench.appendMenu("FeatureFlow", ["Separator", "FeatureFlow_NormalTo", "FeatureFlow_Options"])

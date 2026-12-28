@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" id="svg2" version="1.1">
+  <defs id="defs4">
+    <marker orient="auto" refY="0" refX="0" id="marker4732" style="">
+      <path id="path4734" style="fill:#35b873;fill-opacity:1;fill-rule:evenodd;stroke:#35b873;stroke-width:0.625;stroke-linejoin:round;stroke-opacity:1" d="M 8.718,4.033 -2.207,0.016 8.718,-4.001 c -1.745,2.372 -1.735,5.617 -6e-7,8.035 z" transform="matrix(-1.1,0,0,-1.1,-1.1,0)" />
+    </marker>
+    <marker orient="auto" refY="0" refX="0" id="Arrow2Lstart" style="">
+      <path id="path4174" style="fill:#d3dae3;fill-opacity:1;fill-rule:evenodd;stroke:#d3dae3;stroke-width:0.625;stroke-linejoin:round;stroke-opacity:1" d="M 8.718,4.033 -2.207,0.016 8.718,-4.001 c -1.745,2.372 -1.735,5.617 -6e-7,8.035 z" transform="matrix(1.1,0,0,1.1,1.1,0)" />
+    </marker>
+    <marker orient="auto" refY="0" refX="0" id="Arrow1Lstart" style="">
+      <path id="path4156" d="M 0,0 5,-5 -12.5,0 5,5 0,0 z" style="fill:#d3dae3;fill-opacity:1;fill-rule:evenodd;stroke:#d3dae3;stroke-width:1pt;stroke-opacity:1" transform="matrix(0.8,0,0,0.8,10,0)" />
+    </marker>
+    </defs>
+  <path style="fill:none;stroke:#238a54;stroke-width:4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none" id="path1" d="M 14.232,16.377 A 33.929,33.929 0 0 1 48.162,50.307" />
+  <path style="fill:none;stroke:#35b873;stroke-width:0.999;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none" id="path2" d="M 14.206,16.351 A 33.981,33.981 0 0 1 48.188,50.333" />
+  <g style="fill:#4c9aff;fill-opacity:1;stroke:#d3dae3;stroke-width:1.753;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1" transform="matrix(-0.644,-0.920,0.707,-1.010,-7.169,74.907)" id="g4036-9">
+    <g style="fill:#4c9aff;fill-opacity:1;stroke:#d3dae3;stroke-width:1.781;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1" transform="matrix(0.711,0.648,-0.747,0.680,25.406,-1.395)" id="g4033-8">
+      <rect transform="scale(-1)" y="-38" x="-25" height="6" width="23" id="rect3261-1" style="fill:#4c9aff;fill-opacity:1;stroke:#d3dae3;stroke-width:1.781;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1" />
+    </g>
+  </g>
+  <path id="path4083-0" d="M 8.052,49.234 V 13.920" style="fill:none;stroke:#4c9aff;stroke-width:2.246;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1" />
+  <path id="path872" d="m 8.736,3.257 -5.5,16.000 c 4.142,1.780 7.666,1.246 11.000,0 z" style="fill:#4c9aff;fill-opacity:1;stroke:#d3dae3;stroke-width:2.507;stroke-linecap:butt;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1" />
+  <g id="g4033-8-5" transform="matrix(-0.899,-0.903,0.708,-0.705,3.162,77.215)" style="fill:#c44a3b;fill-opacity:1;stroke:#d3dae3;stroke-width:1.771;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1">
+    <rect style="fill:#c44a3b;fill-opacity:1;stroke:#d3dae3;stroke-width:1.743;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1" id="rect3261-1-6" width="26.943" height="4.962" x="9.065" y="-22.255" transform="matrix(-0.615,0.788,-0.615,-0.788,0,0)" />
+  </g>
+  <path id="path4083-0-2" d="m 44.556,56.166 -30.211,-0.068" style="fill:none;stroke:#f7705e;stroke-width:2.101;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1" />
+  <path style="fill:#f7705e;fill-opacity:1;stroke:#d3dae3;stroke-width:2.507;stroke-linecap:butt;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1" d="M 60.728,54.325 44.464,49.661 c -1.563,4.229 -0.847,7.720 0.570,10.985 z" id="path872-8" />
+  <ellipse cy="23.960" cx="39.698" id="path905-0" style="fill:#35b873;fill-opacity:1;fill-rule:evenodd;stroke:#35b873;stroke-width:2.824;stroke-miterlimit:4;stroke-dasharray:none" rx="4.886" ry="4.926" />
+  <circle style="fill:none;fill-rule:evenodd;stroke:#d3dae3;stroke-width:2;stroke-miterlimit:4;stroke-dasharray:none" id="path905" cx="39.628" cy="23.920" r="6.453" />
+  <rect style="fill:#35b873;stroke:#d3dae3;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:1" id="rect2" width="12.963" height="12.963" x="18.234" y="33.342" />
+</svg>

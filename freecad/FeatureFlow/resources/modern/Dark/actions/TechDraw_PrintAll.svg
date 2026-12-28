@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" id="svg3085" height="64" width="64" version="1.1">
+  <g id="layer3" style="display:inline">
+    <g id="layer3-3" style="display:inline">
+      <g id="g11">
+        <g id="g9">
+          <path style="display:inline;fill:#c3ccd7;fill-opacity:1;stroke:#677384;stroke-width:2;stroke-linecap:butt;stroke-linejoin:round;stroke-opacity:1" d="m 11,3 v 58.000 h 42 v -48 L 43,3 Z" id="path2991" />
+          <path style="display:inline;fill:none;stroke:#c3ccd7;stroke-width:2;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1" d="M 13,5 V 59.000 H 51 V 13.813 L 41.997,5 Z" id="path3763" />
+          <path style="display:inline;fill:#677384;fill-opacity:0.392;stroke:#677384;stroke-width:2;stroke-linecap:butt;stroke-linejoin:round;stroke-opacity:1" d="M 43,3 V 13.000 H 53 Z" id="path2993" />
+        </g>
+        <g id="g10">
+          <path style="display:inline;fill:none;fill-rule:evenodd;stroke:#8f9bab;stroke-width:2;stroke-linejoin:round;stroke-dasharray:none" d="M 16.204,44.267 H 37.483" id="path2" />
+          <path style="fill:none;fill-rule:evenodd;stroke:#8f9bab;stroke-width:2;stroke-linejoin:round;stroke-dasharray:none" d="M 16.204,49.267 H 45.776" id="path3" />
+          <path style="fill:none;fill-rule:evenodd;stroke:#8f9bab;stroke-width:2;stroke-linejoin:round;stroke-dasharray:none" d="M 16.204,54.267 H 33.391" id="path4" />
+          <path style="display:inline;fill:none;fill-rule:evenodd;stroke:#8f9bab;stroke-width:2;stroke-linejoin:round;stroke-dasharray:none" d="M 16.204,38.267 H 41.061" id="path1" />
+        </g>
+      </g>
+      <path id="rect1" style="display:inline;fill:#c3ccd7;fill-rule:evenodd;stroke:#677384;stroke-width:2;stroke-linejoin:round;stroke-dasharray:none" d="m 9,17.564 c -2.769,0 -5,2.230 -5,5 V 40 c 0,2.769 2.230,5 5,5 h 2 V 33.376 H 53 V 45 h 2 c 2.769,0 5,-2.230 5,-5 V 22.564 c 0,-2.769 -2.230,-5 -5,-5 z" />
+      <path id="path5" style="display:inline;fill:#8f9bab;fill-rule:evenodd;stroke:#c3ccd7;stroke-width:2;stroke-linejoin:round;stroke-dasharray:none" d="m 9,19.564 h 46 c 1.663,0 3,1.336 3,3 V 40 c 0,1.663 -1.336,3 -3,3 V 31.376 H 9 V 43 C 7.336,43 6,41.663 6,40 V 22.564 c 0,-1.663 1.336,-3 3,-3 z" />
+      <circle style="fill:#35b873;fill-rule:evenodd;stroke:#238a54;stroke-width:2;stroke-linejoin:round;stroke-dasharray:none" id="path6" cx="12" cy="25.142" r="2.370" />
+    </g>
+  </g>
+</svg>

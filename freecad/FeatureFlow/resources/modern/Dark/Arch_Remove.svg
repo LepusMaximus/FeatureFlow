@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64px" height="64px" id="svg2985" version="1.1">
+  <g id="layer1">
+    <path style="opacity:0.108;fill:#d3dae3;fill-opacity:1;stroke:none" id="path1361" d="m 33.278,34.940 a 10.319,2.320 0 1 1 -20.638,0 10.319,2.320 0 1 1 20.638,0 z" transform="matrix(2.907,0,0,2.154,-34.745,-30.296)" />
+    <g id="g3048" transform="matrix(1.046,0,0,1.086,-3.302,15.211)">
+      <path id="text1314" d="m 40.406,21.901 0,0 19.103,0 0,-12.889 -19.103,0 0,0 -13.372,0 1e-6,0 -19.103,0 -1e-6,12.889 19.103,0 -1e-6,0 z" style="font-size:59.901px;font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;text-align:start;text-anchor:start;fill:#4c9aff;stroke:#d3dae3;stroke-width:1.875;stroke-linecap:butt;stroke-linejoin:round;stroke-opacity:1;font-family:Bitstream Vera Sans" />
+      <path id="path7076" d="m 38.495,20.060 0,0 19.103,0 0,-9.206 -19.103,0 0,0 -9.551,0 4e-6,0 -19.103,0 -4e-6,9.206 19.103,0 1.3e-5,0 9.551,0 z" style="font-size:59.901px;font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;text-align:start;text-anchor:start;fill:#4c9aff;fill-opacity:1;stroke:#4c9aff;stroke-width:1.875;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1;font-family:Bitstream Vera Sans" />
+    </g>
+  </g>
+</svg>
