@@ -2080,10 +2080,20 @@ def drawing_steps():
     yield from settle()
     check("older dimensions are repaired", old.ViewObject.Arrowsize.Value == 3.5
           and old.ViewObject.Font == "osifont")
-    check("FreeCAD's preferences stay as they are",
-          prefs.GetGroup("Dimensions").GetFloat("ArrowSize") == .16)
-    prefs.GetGroup("Dimensions").RemFloat("ArrowSize")
-    prefs.GetGroup("Labels").RemString("LabelFont")
+    sizes, labels = prefs.GetGroup("Dimensions"), prefs.GetGroup("Labels")
+    check("FreeCAD's own defaults are back", sizes.GetFloat("ArrowSize", 3.5) == 3.5
+          and labels.GetString("LabelFont", "osifont") == "osifont")
+    raw = turned.addObject("TechDraw::DrawViewDimension", "Raw")  # as FreeCAD's tools do
+    check("also for FreeCAD's own dimensions", raw.ViewObject.Arrowsize.Value == 3.5
+          and raw.ViewObject.Font == "osifont")
+    turned.removeObject("Raw")
+    sizes.SetFloat("ArrowSize", 2.5)
+    labels.SetString("LabelFont", "Arial")
+    c.keeper.page_shown()
+    check("a chosen size and font stay", sizes.GetFloat("ArrowSize") == 2.5
+          and labels.GetString("LabelFont") == "Arial")
+    sizes.RemFloat("ArrowSize")
+    labels.RemString("LabelFont")
     App.closeDocument(turned.Name)
     yield 300
 

@@ -41,12 +41,23 @@ def active_page():
     return view.getPage() if hasattr(view, "getPage") else None
 
 
-def make_readable(item):
+def repair_defaults():
     """Undo a slip of FreeCAD 1.1 that leaves drawings without arrowheads.
 
     Confirming its preferences, for example to choose a theme, can store an arrow size of
-    0.16 mm and an empty font name, which every new dimension then takes over.
+    0.16 mm and an empty font name. Without these entries FreeCAD uses its own defaults,
+    3.5 mm and osifont. A size or font chosen by the user stays.
     """
+    path = "User parameter:BaseApp/Preferences/Mod/TechDraw/"
+    sizes, labels = App.ParamGet(path + "Dimensions"), App.ParamGet(path + "Labels")
+    if 0 < sizes.GetFloat("ArrowSize", 3.5) < .5:
+        sizes.RemFloat("ArrowSize")
+    if not labels.GetString("LabelFont", "osifont"):
+        labels.RemString("LabelFont")
+
+
+def make_readable(item):
+    """The same for a dimension, balloon or table that already took over these values."""
     view = item.ViewObject
     if "Arrowsize" in view.PropertiesList and view.Arrowsize.Value < .5:
         view.Arrowsize = 3.5
@@ -214,6 +225,7 @@ def create():
         message(tr("Select the part or assembly to draw first."))
         return None
     command("TechDraw_PageDefault")  # loads TechDraw
+    repair_defaults()
     doc = App.ActiveDocument
     doc.openTransaction("Create drawing")
     try:

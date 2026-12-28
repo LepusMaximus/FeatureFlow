@@ -874,6 +874,7 @@ class Keeper:
 
     def start(self):
         self._left = self.PATIENCE
+        drawing.repair_defaults()
         App.addDocumentObserver(self)
 
     def stop(self):
@@ -896,6 +897,7 @@ class Keeper:
             self._new.append((obj.Document.Name, obj.Name))
 
     def page_shown(self):
+        drawing.repair_defaults()
         self._left = self.PATIENCE
 
     def tick(self, busy):

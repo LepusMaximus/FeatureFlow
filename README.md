@@ -110,7 +110,8 @@ For the matching look, choose *FeatureFlow Dark* or *FeatureFlow Light* under
 
 All of this applies only while FeatureFlow is active, including while FreeCAD
 edits a sketch or feature opened from it. Your shortcuts and preferences are not
-changed, except by a theme you choose yourself. If your task panel floats over the 3D view,
+changed, except by a theme you choose yourself, and by one repair: FreeCAD 1.1 can store an
+arrow size of 0.16 mm and no font for drawings, which FeatureFlow sets back to FreeCAD's defaults. If your task panel floats over the 3D view,
 its place in FreeCAD's window layout is changed for that time and then put back. The addon makes no network
 connections. Only the Claude connection, off until you switch it on, opens a port that other
 computers cannot reach.
