@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: LGPL-2.1-or-later
-"""Sketch relations by SolidWorks' rules, stored as normal FreeCAD constraints.
+"""Sketch relations, stored as normal FreeCAD constraints.
 
 Given the selected entities, applicable() lists only the relations that make
 sense for them, and apply() refuses one that would over-define the sketch.
@@ -93,7 +93,7 @@ def _axis_and_pair(sketch, entities):
     lines = [e for e in curves if e.kind == "line"]
     if len(lines) == 1:
         axis = lines[0]
-    else:  # as in SolidWorks, a centerline or an axis marks the mirror line
+    else:  # a centerline or an axis marks the mirror line
         axes = [e for e in lines if e.geo in (-1, -2)
                 or (e.geo >= 0 and sketch.getConstruction(e.geo))]
         if len(axes) != 1:
@@ -274,7 +274,7 @@ def _name(sketch, c):
 def existing(sketch, entities):
     """Relations of the selection as [(constraint index, relation key)].
 
-    With several entities, only relations between them, as in SolidWorks.
+    With several entities, only relations between them.
     """
     result = []
     for index, c in enumerate(sketch.Constraints):

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: LGPL-2.1-or-later
-"""SolidWorks default keys, active only while FeatureFlow is.
+"""Familiar CAD keys, active only while FeatureFlow is.
 
 FreeCAD's shortcut table stays untouched: the filter sits on the widget that has
 the focus, claims the key before Qt looks for shortcuts, and is removed again.

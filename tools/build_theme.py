@@ -53,7 +53,7 @@ TOKENS = {
         "SketcherFullyConstrainedColor": "#1f2832",
     },
 }
-# Sketch colors follow SolidWorks: blue is under-defined, black (white) fully defined.
+# Sketch colors: blue is under-defined, black (white) fully defined.
 VALUES = {
     "Dark": {
         "Themes": {"ThemeAccentColor1": "#3b82d6", "ThemeAccentColor2": "#4b5563",

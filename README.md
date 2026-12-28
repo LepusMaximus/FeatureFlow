@@ -1,8 +1,8 @@
 # FeatureFlow
 
-**A FreeCAD workbench for people who know SolidWorks.** It arranges FreeCAD's own
-commands the way you are used to and adds the sketch-and-feature order. Your files stay
-normal FreeCAD files and open without the addon.
+**FreeCAD for hands that know other workflows.** A workbench for people coming from
+other CAD programs: it arranges FreeCAD's own commands the way you are used to and adds
+the sketch-and-feature order. Your files stay normal FreeCAD files and open without the addon.
 
 ![FreeCAD 1.1](https://img.shields.io/badge/FreeCAD-1.1-blue) ![License](https://img.shields.io/badge/license-LGPL--2.1--or--later-green)
 
@@ -67,7 +67,7 @@ For the matching look, choose *FeatureFlow Dark* or *FeatureFlow Light* under
   fit, `Ctrl+1` to `Ctrl+7` standard views, `Ctrl+8` normal to, `Ctrl+B` rebuild.
   On a Mac, use `Cmd` for `Ctrl`.
 - **Sketch relations:** select entities in a sketch and a small bar beside the
-  pointer offers only the relations that fit, with SolidWorks' names, including
+  pointer offers only the relations that fit, with familiar names, including
   Collinear, Concentric, Coradial and Midpoint. It lists the existing relations to
   delete, and refuses one that would over-define the sketch.
 - **Mates:** select faces, edges or points of two parts (hold `Ctrl` or `Cmd`) for
@@ -92,8 +92,9 @@ For the matching look, choose *FeatureFlow Dark* or *FeatureFlow Light* under
 - **Claude builds with you:** connect the Claude app and write what you need, see below.
 - **Confirmation corner** at the top right of the 3D view: exit the sketch or discard
   its changes, accept or cancel a feature or joint.
-- **Mouse:** FreeCAD's SolidWorks navigation, off by default because it needs a
-  middle mouse button. Turn it on with the tool icon at the right of the bar.
+- **Mouse:** rotate with the middle mouse button, with `Ctrl` to move and `Shift` to
+  zoom. Off by default because it needs a middle mouse button. Turn it on with the tool
+  icon at the right of the bar.
 - English and German.
 
 All of this applies only while FeatureFlow is active, including while FreeCAD
@@ -150,7 +151,8 @@ create assemblies and add mates. It cannot save or open files.
 
 ## Limits
 
-- It does not change the modelling kernel and does not read SolidWorks files.
+- It does not change the modelling kernel and does not read other CAD programs'
+  own part files.
 - Dialogs are FreeCAD's own.
 - Rarely used sketch tools, such as B-spline tools, are in FreeCAD's *Sketch* menu, and
   *Part*, *Group*, *Link* and *Variable Set* under *FeatureFlow > Structure*. To get all of
@@ -186,6 +188,5 @@ LGPL-2.1-or-later, see [LICENSE](LICENSE). Some icons in `freecad/FeatureFlow/re
 are recolored versions of [FreeCAD](https://github.com/FreeCAD/FreeCAD)'s icons
 (LGPL-2.0-or-later), and the themes build on FreeCAD's own themes (LGPL).
 
-FeatureFlow is an independent project. It is not affiliated with or endorsed by Dassault
-Systèmes. SolidWorks is their trademark. It is not affiliated with or endorsed by Anthropic
-either. Claude is their trademark.
+FeatureFlow is an independent project. It is not affiliated with or endorsed by Anthropic.
+Claude is their trademark.

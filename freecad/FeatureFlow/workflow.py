@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: LGPL-2.1-or-later
-"""Sketch and feature order as in SolidWorks.
+"""Sketch and feature order.
 
 * Sketch on a plane or face starts a sketch; a second click leaves it.
 * A sketch feature picked inside a sketch closes it and uses it.

@@ -218,8 +218,8 @@ class Controller:
         layout = QtWidgets.QVBoxLayout(dialog)
         boxes = {}
         for name, text in (
-            ("Keys", tr("SolidWorks keys (S, F, Space, Ctrl+1 to Ctrl+8, Ctrl+B)")),
-            ("Mouse", tr("SolidWorks mouse navigation (needs a middle mouse button)")),
+            ("Keys", tr("Familiar CAD keys (S, F, Space, Ctrl+1 to Ctrl+8, Ctrl+B)")),
+            ("Mouse", tr("Rotate, move and zoom with the middle mouse button")),
             ("AutoTab", tr("Switch tabs automatically")),
             ("Relations", tr("Show fitting relations and mates beside the pointer")),
             ("Dimension", tr("Dimension circles from their centers, enter values beside the pointer")),

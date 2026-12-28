@@ -151,8 +151,8 @@ Gleich öffnet sich die Claude-App und fragt, ob sie die FeatureFlow-Erweiterung
 <message><source>Double-click the assembly to work on first.</source><translation>Bitte zuerst die gewünschte Baugruppe doppelklicken.</translation></message>
 <message><source>Choose theme (FeatureFlow Dark or Light)</source><translation>Theme wählen (FeatureFlow Dark oder Light)</translation></message>
 <message><source>These settings apply only while FeatureFlow is active.</source><translation>Diese Einstellungen gelten nur, solange FeatureFlow aktiv ist.</translation></message>
-<message><source>SolidWorks keys (S, F, Space, Ctrl+1 to Ctrl+8, Ctrl+B)</source><translation>SolidWorks-Tasten (S, F, Leertaste, Strg/Cmd+1 bis 8, Strg/Cmd+B)</translation></message>
-<message><source>SolidWorks mouse navigation (needs a middle mouse button)</source><translation>SolidWorks-Mausnavigation (braucht eine mittlere Maustaste)</translation></message>
+<message><source>Familiar CAD keys (S, F, Space, Ctrl+1 to Ctrl+8, Ctrl+B)</source><translation>Gewohnte CAD-Tasten (S, F, Leertaste, Strg/Cmd+1 bis 8, Strg/Cmd+B)</translation></message>
+<message><source>Rotate, move and zoom with the middle mouse button</source><translation>Mit der mittleren Maustaste drehen, verschieben und zoomen</translation></message>
 <message><source>Switch tabs automatically</source><translation>Register automatisch wechseln</translation></message>
 <message><source>Show fitting relations and mates beside the pointer</source><translation>Passende Beziehungen und Verknüpfungen neben der Maus anzeigen</translation></message>
 <message><source>Dimension circles from their centers, enter values beside the pointer</source><translation>Kreise vom Mittelpunkt aus bemaßen, Werte neben dem Mauszeiger eingeben</translation></message>

@@ -11,7 +11,7 @@ _ICON = os.path.join(os.path.dirname(__file__), "resources", "icons", "FeatureFl
 
 class FeatureFlowWorkbench(FreeCADGui.Workbench):
     MenuText = "FeatureFlow"
-    ToolTip = "Feature-based workflow for users coming from SolidWorks"
+    ToolTip = "Feature-based workflow for people coming from other CAD programs"
     Icon = _ICON
 
     def Initialize(self):

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: LGPL-2.1-or-later
-"""Smart Dimension as in SolidWorks, on top of FreeCAD's own dimension tool.
+"""Smart Dimension, on top of FreeCAD's own dimension tool.
 
 FreeCAD's tool already picks the kind of dimension from the selection and the pointer.
 Three things differ and are adjusted here: circles and arcs are measured from their

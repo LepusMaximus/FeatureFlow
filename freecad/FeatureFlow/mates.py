@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: LGPL-2.1-or-later
-"""Assembly mates by SolidWorks' rules, stored as normal FreeCAD joints.
+"""Assembly mates, stored as normal FreeCAD joints.
 
 Same interface as relations.py: selected, applicable, existing, apply, remove.
 A coincident mate is FreeCAD's distance joint at 0, which leaves the part free to
@@ -543,7 +543,7 @@ def _has_ground(assembly):
 
 
 def _ground_first(utils, assembly):
-    """As in SolidWorks, the first part stays fixed. Returns its label if newly fixed."""
+    """The first part stays fixed. Returns its label if newly fixed."""
     parts = utils.getMovablePartsWithin(assembly)
     if not parts or _has_ground(assembly):
         return ""

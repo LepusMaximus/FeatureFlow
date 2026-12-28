@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no" ?>
 <package format="1" xmlns="https://wiki.freecad.org/Package_Metadata">
   <name>FeatureFlow</name>
-  <description>Workbench for users coming from SolidWorks: a command bar with context-sensitive tabs, the sketch-and-feature order, S-key shortcut bar and familiar view keys. Not affiliated with Dassault Systèmes.</description>
-  <version>0.7.1</version>
+  <description>For hands that know other workflows. A workbench for people coming from other CAD programs: a command bar with context-sensitive tabs, the sketch-and-feature order, S-key shortcut bar and familiar view keys.</description>
+  <version>0.7.2</version>
   <date>2026-12-28</date>
   <maintainer email="70664898+LepusMaximus@users.noreply.github.com">LepusMaximus</maintainer>
   <license file="LICENSE">LGPL-2.1-or-later</license>
@@ -19,13 +19,13 @@
       <icon>freecad/FeatureFlow/resources/icons/FeatureFlow.svg</icon>
       <tag>workflow</tag>
       <tag>ribbon</tag>
-      <tag>solidworks</tag>
+      <tag>cad</tag>
       <tag>ui</tag>
     </workbench>
     <preferencepack>
       <name>FeatureFlow Dark</name>
       <type>Theme</type>
-      <description>Modern dark theme: flat surfaces, soft borders, SolidWorks sketch colors.</description>
+      <description>Modern dark theme: flat surfaces, soft borders, clear sketch colors.</description>
       <version>1.0.0</version>
       <tag>dark</tag>
       <tag>theme</tag>
@@ -33,7 +33,7 @@
     <preferencepack>
       <name>FeatureFlow Light</name>
       <type>Theme</type>
-      <description>Modern light theme: flat surfaces, soft borders, SolidWorks sketch colors.</description>
+      <description>Modern light theme: flat surfaces, soft borders, clear sketch colors.</description>
       <version>1.0.0</version>
       <tag>light</tag>
       <tag>theme</tag>

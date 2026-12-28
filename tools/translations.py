@@ -119,10 +119,10 @@ DE = {
         "Material durch Rotieren einer Skizze entfernen. Beginnt eine Skizze, wenn keine da ist",
     "Look straight at the open sketch or the selected face":
         "Senkrecht auf die offene Skizze oder die gewählte Fläche blicken",
-    "SolidWorks keys (S, F, Space, Ctrl+1 to Ctrl+8, Ctrl+B)":
-        "SolidWorks-Tasten (S, F, Leertaste, Strg/Cmd+1 bis 8, Strg/Cmd+B)",
-    "SolidWorks mouse navigation (needs a middle mouse button)":
-        "SolidWorks-Mausnavigation (braucht eine mittlere Maustaste)",
+    "Familiar CAD keys (S, F, Space, Ctrl+1 to Ctrl+8, Ctrl+B)":
+        "Gewohnte CAD-Tasten (S, F, Leertaste, Strg/Cmd+1 bis 8, Strg/Cmd+B)",
+    "Rotate, move and zoom with the middle mouse button":
+        "Mit der mittleren Maustaste drehen, verschieben und zoomen",
     "Switch tabs automatically": "Register automatisch wechseln",
     "Structure": "Struktur",
     "Hide FreeCAD's toolbars that the command bar replaces":
