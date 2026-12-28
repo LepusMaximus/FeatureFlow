@@ -330,6 +330,7 @@ SHORTCUT_BAR = {
         ("FeatureFlow_ModelItems", N("Model Dimensions")),
         ("FeatureFlow_CenterLines", N("Center Lines")),
         ("TechDraw_RichTextAnnotation", N("Note")),
+        ("Std_ViewFitAll", N("Zoom to Fit")),
     ],
 }
 

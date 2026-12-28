@@ -1654,7 +1654,7 @@ def claude_steps():
 
 def drawing_steps():
     """Sheet, dimensions by selection and from the model, parts list."""
-    from freecad.FeatureFlow import centers, controller, drawdims, drawing
+    from freecad.FeatureFlow import catalog, centers, controller, drawdims, drawing
 
     mw = Gui.getMainWindow()
     mw.resize(1500, 900)
@@ -1959,6 +1959,18 @@ def drawing_steps():
 
     # with the mouse, and FreeCAD's own tool
     view = drawing.page_widget()
+    fits = view.transform().m11()
+    fit = c.ribbon._head_buttons[0]
+    check("fit button shows its name", fit.isVisible() and fit.text() == catalog.tr("Zoom to Fit"),
+          fit.text())
+    for title, act in (("button", fit.click), ("F key", lambda: QtTest.QTest.keyClick(view, Qt.Key_F))):
+        view.scale(4, 4)
+        view.setFocus()
+        yield 200
+        act()
+        yield 300
+        check(f"sheet fits again: {title}", abs(view.transform().m11() / fits - 1) < .05,
+              (fits, view.transform().m11()))
 
     def spot(name):
         center = next(p for n, p, _r in sight().rounds() if n == name)

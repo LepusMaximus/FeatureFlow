@@ -87,6 +87,7 @@
 <message><source>Projected Views</source><translation>Projizierte Ansichten</translation></message>
 <message><source>Section View</source><translation>Schnittansicht</translation></message>
 <message><source>Model Dimensions</source><translation>Modellmaße</translation></message>
+<message><source>Zoom to Fit</source><translation>Einpassen</translation></message>
 <message><source>Revolved Boss</source><translation>Rotiert ausgetragen</translation></message>
 <message><source>Swept Boss</source><translation>Ausgetragen</translation></message>
 <message><source>Lofted Boss</source><translation>Ausgeformt</translation></message>
@@ -218,7 +219,6 @@ Gleich öffnet sich die Claude-App und fragt, ob sie die FeatureFlow-Erweiterung
 <message><source>Claude connected</source><translation>Claude verbunden</translation></message>
 <message><source>Claude can see and change your open models. Click to disconnect.</source><translation>Claude kann deine offenen Modelle sehen und ändern. Zum Trennen klicken.</translation></message>
 <message><source>Build with the Claude app in this FreeCAD window</source><translation>Mit der Claude-App in diesem FreeCAD-Fenster bauen</translation></message>
-<message><source>Zoom to Fit</source><translation>In Fenster zoomen</translation></message>
 <message><source>Display Style</source><translation>Anzeigeart</translation></message>
 <message><source>Rebuild</source><translation>Modellneuaufbau</translation></message>
 <message><source>Open the Claude app</source><translation>Claude-App öffnen</translation></message>

@@ -167,6 +167,9 @@ class Ribbon(QtWidgets.QDockWidget):
             if catalog.command(name):
                 button = CommandButton((name, title), labels=False)
                 button.setIconSize(QtCore.QSize(18, 18))
+                if name == "Std_ViewFitAll":  # needed all the time, so with its name
+                    button.setText(tr(title))
+                    button.setToolButtonStyle(Qt.ToolButtonTextBesideIcon)
                 head.addWidget(button)
                 self._head_buttons.append(button)
         self.claude = ClaudeButton(controller.claude)

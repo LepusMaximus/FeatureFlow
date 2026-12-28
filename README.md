@@ -66,7 +66,7 @@ For the matching look, choose *FeatureFlow Dark* or *FeatureFlow Light* under
   *Extruded Boss* inside a sketch and the sketch closes and is extruded. Choose it
   with no sketch and one is started first. A body is created when there is none.
 - **Keys:** `S` shortcut bar at the pointer, `Space` view orientation, `F` zoom to
-  fit, `Ctrl+1` to `Ctrl+7` standard views, `Ctrl+8` normal to, `Ctrl+B` rebuild.
+  fit (also a button at the top right, for parts and drawings), `Ctrl+1` to `Ctrl+7` standard views, `Ctrl+8` normal to, `Ctrl+B` rebuild.
   On a Mac, use `Cmd` for `Ctrl`.
 - **Sketch relations:** select entities in a sketch and a small bar beside the
   pointer offers only the relations that fit, with familiar names, including

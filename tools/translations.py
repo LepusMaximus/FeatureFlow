@@ -138,7 +138,7 @@ DE = {
     "Weld Symbol": "Schweißsymbol", "Hatch": "Schraffur",
     "Export DXF": "DXF exportieren", "Front": "Vorderseite", "Back": "Rückseite", "Left": "Links",
     "Right": "Rechts", "Top": "Oben", "Bottom": "Unten", "Isometric": "Isometrisch",
-    "Normal To": "Normal auf", "Zoom to Fit": "In Fenster zoomen",
+    "Normal To": "Normal auf", "Zoom to Fit": "Einpassen",
     "Display Style": "Anzeigeart", "Rebuild": "Modellneuaufbau",
     "View Orientation (Space)": "Ansichtsausrichtung (Leertaste)",
     "FeatureFlow Options": "FeatureFlow-Optionen",
