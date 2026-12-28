@@ -382,6 +382,7 @@ def _add(sight, type_name, names, points):
     dim = doc.addObject("TechDraw::DrawViewDimension", "Dimension")
     dim.Type = type_name
     dim.MeasureType = "Projected"
+    drawing.make_readable(dim)
     dim.References2D = [(sight.view, name) for name in names]
     page.addView(dim)
     _place(dim, sight, points, others)
@@ -733,20 +734,39 @@ def _depth(feature):
     return build
 
 
+def _points(sight, names):
+    """The two points between which a dimension on vertices or on one line measures."""
+    names = list(names)
+    if len(names) == 1 and names[0] in sight.by_edge and len(
+            sight.by_edge[names[0]].Vertexes) == 2:
+        return sight.ends(names[0])
+    return [sight.names[n] for n in names if n in sight.names]
+
+
 def _measured(sight, type_name, points):
     """What a horizontal or vertical dimension spans; None for the other kinds."""
-    axis = {"DistanceX": 0, "DistanceY": 1}.get(type_name)
-    if axis is None or len(points) != 2:
+    if len(points) != 2:
         return None
-    return (sight.view.Name, axis, *sorted(round(p[axis], 2) for p in points))
+    axis = {"DistanceX": 0, "DistanceY": 1}.get(type_name)
+    if type_name == "Distance":  # a plain length may be level or upright as well
+        axis = next((i for i in (0, 1) if abs(points[0][1 - i] - points[1][1 - i]) < _EPS), None)
+    if axis is None:
+        return None
+    # In model coordinates, because the view beside it shows the same height.
+    zero = sight.view.projectPoint(V())
+    along = V(*((sight.view.projectPoint(e) - zero)[axis]
+                for e in (V(1, 0, 0), V(0, 1, 0), V(0, 0, 1))))
+    sign = 1 if max(along, key=abs) > 0 else -1
+    ends = sorted(sign * (p[axis] + sight.center[axis]) for p in points)
+    return tuple(round(c, 2) + 0.0 for c in (*(along * sign), *ends))
 
 
 def _model_items(page, sights):
     added = present = missing = 0
     known = [(d.Type, _references(d)) for d in dimensions(page)]
     known = {(t, view.Name, frozenset(names)) for t, (view, names) in known if view}
-    places = {_measured(s, t, [s.names[n] for n in names]) for s in sights
-              for t, view, names in known if view == s.view.Name and set(names) <= set(s.names)}
+    places = {_measured(s, t, _points(s, names)) for s in sights
+              for t, view, names in known if view == s.view.Name}
     for kind, value, build in sorted(_wishes(sights), key=lambda w: w[1]):
         for sight in sights:
             found = build(sight)
@@ -780,6 +800,10 @@ def _model_items(page, sights):
 # --- keeping up with the model ----------------------------------------------------------
 def refresh(page):
     """Point the dimensions to their geometry again. False while views are computed."""
+    for item in page.Views:
+        if item.TypeId in ("TechDraw::DrawViewDimension", "TechDraw::DrawViewBalloon",
+                           "TechDraw::DrawViewSpreadsheet"):
+            drawing.make_readable(item)
     if not centers.refresh(page):
         return False
     sights = {}

@@ -2015,6 +2015,66 @@ def drawing_steps():
     yield from settle()
     check("follows after opening", 16 in values("Diameter"), (diameters, values("Diameter")))
 
+    # A turned pin: 45 long as a sketch dimension and as a pocket's depth, one end with a
+    # flat, and FreeCAD's preferences as it stores them itself, without arrowheads.
+    prefs = App.ParamGet("User parameter:BaseApp/Preferences/Mod/TechDraw")
+    prefs.GetGroup("Dimensions").SetFloat("ArrowSize", .16)
+    prefs.GetGroup("Labels").SetString("LabelFont", "")
+    turned = App.newDocument("Turned")
+    pin = turned.addObject("PartDesign::Body", "Pin")
+    half = pin.newObject("Sketcher::SketchObject", "Half")
+    half.AttachmentSupport = [([o for o in pin.Origin.OriginFeatures if "XZ" in o.Name][0], "")]
+    half.MapMode = "FlatFace"
+    points = [V(0, 0), V(15, 0), V(15, 40), V(9, 40), V(9, 45), V(15, 45), V(15, 90), V(0, 90)]
+    for i in range(8):
+        half.addGeometry(Part.LineSegment(points[i], points[(i + 1) % 8]))
+    for i in range(8):
+        half.addConstraint(C("Coincident", i, 2, (i + 1) % 8, 1))
+        half.addConstraint(C("Vertical" if i % 2 else "Horizontal", i))
+    half.addConstraint(C("Coincident", 0, 1, -1, 1))
+    half.addConstraint(C("Distance", 5, 45))
+    spin = pin.newObject("PartDesign::Revolution", "Revolution")
+    spin.Profile, spin.ReferenceAxis = half, (half, ["V_Axis"])
+    turned.recompute()
+    flat = pin.newObject("Sketcher::SketchObject", "Flat")
+    flat.AttachmentSupport = [([o for o in pin.Origin.OriginFeatures if "XY" in o.Name][0], "")]
+    flat.MapMode = "FlatFace"
+    flat.AttachmentOffset.Base = V(0, 0, 90)
+    rectangle(flat, -20, 10, 40, 10)
+    cut = pin.newObject("PartDesign::Pocket", "Pocket")
+    cut.Profile, cut.Length = flat, 45
+    half.Visibility = flat.Visibility = False
+    turned.recompute()
+    check("pin is valid", cut.isValid() and abs(pin.Shape.BoundBox.ZMax - 90) < 1e-3,
+          pin.Shape.BoundBox)
+    Gui.Selection.clearSelection()
+    Gui.runCommand("FeatureFlow_Drawing")
+    yield 2500
+    Gui.runCommand("FeatureFlow_ModelItems")
+    yield 600
+    lengths = values("Distance") + values("DistanceY")
+    check("the same length only once", lengths.count(45) == 1, lengths)
+    Gui.runCommand("FeatureFlow_CenterLines")
+    yield 1200
+    shot("drawing_pin")
+    axis = marks()[item((0, -1, 0)).Name]
+    check("one axis through the whole pin", len(axis) == 1
+          and max(axis[0][1], axis[0][3]) > 45 and min(axis[0][1], axis[0][3]) < -45, axis)
+    check("arrowheads and font", all(d.ViewObject.Arrowsize.Value == 3.5
+          and d.ViewObject.Font == "osifont" for d in dims().values()))
+    old = next(iter(dims().values()))
+    old.ViewObject.Arrowsize, old.ViewObject.Font = .16, ""
+    c.keeper.page_shown()
+    yield from settle()
+    check("older dimensions are repaired", old.ViewObject.Arrowsize.Value == 3.5
+          and old.ViewObject.Font == "osifont")
+    check("FreeCAD's preferences stay as they are",
+          prefs.GetGroup("Dimensions").GetFloat("ArrowSize") == .16)
+    prefs.GetGroup("Dimensions").RemFloat("ArrowSize")
+    prefs.GetGroup("Labels").RemString("LabelFont")
+    App.closeDocument(turned.Name)
+    yield 300
+
     # third angle, large and long parts
     prefs = App.ParamGet("User parameter:BaseApp/Preferences/Mod/TechDraw/General")
     for title, size, third in (("third angle", (80, 50, 12), True), ("house", (9000, 7000, 5000), False),

@@ -41,6 +41,20 @@ def active_page():
     return view.getPage() if hasattr(view, "getPage") else None
 
 
+def make_readable(item):
+    """Undo a slip of FreeCAD 1.1 that leaves drawings without arrowheads.
+
+    Confirming its preferences, for example to choose a theme, can store an arrow size of
+    0.16 mm and an empty font name, which every new dimension then takes over.
+    """
+    view = item.ViewObject
+    if "Arrowsize" in view.PropertiesList and view.Arrowsize.Value < .5:
+        view.Arrowsize = 3.5
+    for owner in (view, item):
+        if "Font" in owner.PropertiesList and not owner.Font:
+            owner.Font = "osifont"
+
+
 def all_views(page):
     """Views of the model on a sheet, those inside projection groups included."""
     found = []
@@ -382,6 +396,7 @@ def _parts_list(doc, page, view, assembly):
         page.addView(table)
         table.Label = tr("Parts List")
         table.Source = sheet
+        make_readable(table)
         rows = _fill_table(sheet, bom)
         doc.recompute()
         table.X = page.PageWidth - 10 - WIDTH * PIXEL / 2
@@ -428,6 +443,7 @@ def _balloons(doc, page, view, assembly, numbers):
             setattr(balloon, PART_PROPERTY, source.Name)
             balloon.SourceView = view
             balloon.EndType = "Dot"
+            make_readable(balloon)
             page.addView(balloon)
             new.append((balloon, at))
         balloon.OriginX, balloon.OriginY = at.x, at.y

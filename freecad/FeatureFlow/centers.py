@@ -21,14 +21,14 @@ _NEAR = .05
 
 
 def _axes(view):
-    """Full cylinders as (point, direction, start, end), one for all on the same axis."""
+    """Round parts as (point, direction, start, end), one for all on the same axis."""
     found = []
     for source in view.Source:
         shape = Part.getShape(source)
         turns = {}
         for face in shape.Faces:
             surface = face.Surface
-            if surface.TypeId != "Part::GeomCylinder":
+            if surface.TypeId not in ("Part::GeomCylinder", "Part::GeomCone"):
                 continue
             axis = App.Vector(surface.Axis)
             if max(axis, key=abs) < 0:
@@ -36,14 +36,17 @@ def _axes(view):
             foot = surface.Center - axis * surface.Center.dot(axis)
             u0, u1, v0, v1 = face.ParameterRange
             ends = [face.valueAt(u0, v).dot(axis) for v in (v0, v1)]
-            key = tuple(round(c, 3) + 0.0 for c in (*axis, *foot, surface.Radius))
+            key = tuple(round(c, 3) + 0.0 for c in (*axis, *foot, surface.Radius)) + (surface.TypeId,)
             entry = turns.setdefault(key, [axis, foot, 0, []])
             entry[2] += u1 - u0
             entry[3] += ends
         lines = {}
-        for key, (axis, foot, turn, ends) in turns.items():
-            if turn > 2 * math.pi - .01:  # not a rounded edge
-                lines.setdefault(key[:6], [axis, foot, []])[2].extend(ends)
+        for key, (axis, foot, turn, _ends) in turns.items():
+            if turn > math.pi + .01:  # more than half round, so not a rounded edge
+                lines[key[:6]] = [axis, foot, []]
+        for key, (_axis, _foot, _turn, ends) in turns.items():
+            if key[:6] in lines:  # with a slot or a flat, too
+                lines[key[:6]][2].extend(ends)
         found += [(foot, axis, min(ends), max(ends)) for axis, foot, ends in lines.values()]
     return found
 
