@@ -83,7 +83,9 @@ For the matching look, choose *FeatureFlow Dark* or *FeatureFlow Light* under
   their centers (hold `Shift` for the edges), the value is entered beside the pointer,
   and a dimension that would over-define the sketch becomes a driven one.
 - **Drawing from Model:** one click makes a sheet with front, top, side and isometric view of
-  the part or assembly, at a fitting scale and with the title filled in.
+  the part or assembly, at a fitting scale and with the title filled in. Line widths, line
+  types, arrows and lettering follow DIN EN ISO 128 and 3098. For an older drawing, choose
+  *Apply DIN EN ISO* from the menu of the same button.
 - **Dimensions on a drawing:** select an edge, a circle, two holes and so on, and the bar
   beside the pointer offers the dimensions that fit. *Model Dimensions* brings those of your
   sketches and features onto the sheet. When the part changes, they find their edges again.
@@ -110,8 +112,10 @@ For the matching look, choose *FeatureFlow Dark* or *FeatureFlow Light* under
 
 All of this applies only while FeatureFlow is active, including while FreeCAD
 edits a sketch or feature opened from it. Your shortcuts and preferences are not
-changed, except by a theme you choose yourself, and by one repair: FreeCAD 1.1 can store an
-arrow size of 0.16 mm and no font for drawings, which FeatureFlow sets back to FreeCAD's defaults. If your task panel floats over the 3D view,
+changed, except by a theme you choose yourself, and in two points for drawings: the first
+drawing made with FeatureFlow chooses ISO 128 as FreeCAD's line standard (*Preferences >
+TechDraw*, a later choice of yours stays), and an arrow size of 0.16 mm or a missing font, which
+FreeCAD 1.1 can store by mistake, is set back to FreeCAD's defaults. If your task panel floats over the 3D view,
 its place in FreeCAD's window layout is changed for that time and then put back. The addon makes no network
 connections. Only the Claude connection, off until you switch it on, opens a port that other
 computers cannot reach.

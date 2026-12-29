@@ -10,6 +10,7 @@ import FreeCADGui as Gui
 import Part
 from PySide import QtCore, QtWidgets
 
+from . import standard
 from .catalog import N, command, tr
 
 V = App.Vector
@@ -226,6 +227,7 @@ def create():
         return None
     command("TechDraw_PageDefault")  # loads TechDraw
     repair_defaults()
+    standard.use_line_standard()
     doc = App.ActiveDocument
     doc.openTransaction("Create drawing")
     try:
@@ -281,6 +283,8 @@ def _create(doc, sources):
     iso.Direction, iso.XDirection = ISO, ISO_X
     iso.X, iso.Y = places[3]
     _fill_title(template, name, scale, assembly)
+    for view in all_views(page):
+        standard.style(view, page)
     doc.recompute()
     return page
 
@@ -455,7 +459,7 @@ def _balloons(doc, page, view, assembly, numbers):
             setattr(balloon, PART_PROPERTY, source.Name)
             balloon.SourceView = view
             balloon.EndType = "Dot"
-            make_readable(balloon)
+            standard.style(balloon, page)
             page.addView(balloon)
             new.append((balloon, at))
         balloon.OriginX, balloon.OriginY = at.x, at.y

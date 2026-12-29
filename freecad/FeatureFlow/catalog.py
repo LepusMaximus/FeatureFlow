@@ -63,6 +63,7 @@ DRAWING = (
         ("FeatureFlow_Drawing", N("Drawing from Model")),
         ("TechDraw_PageDefault", N("Empty Sheet")),
         ("TechDraw_PageTemplate", N("Empty Sheet from Template")),
+        ("FeatureFlow_DrawingStandard", N("Apply DIN EN ISO")),
     ],
 )
 LINE = (

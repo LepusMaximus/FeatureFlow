@@ -16,7 +16,7 @@ from collections import namedtuple
 import FreeCAD as App
 import FreeCADGui as Gui
 
-from . import centers, drawing
+from . import centers, drawing, standard
 from .catalog import N, tr
 
 V = App.Vector
@@ -382,7 +382,7 @@ def _add(sight, type_name, names, points):
     dim = doc.addObject("TechDraw::DrawViewDimension", "Dimension")
     dim.Type = type_name
     dim.MeasureType = "Projected"
-    drawing.make_readable(dim)
+    standard.style(dim, page)
     dim.References2D = [(sight.view, name) for name in names]
     page.addView(dim)
     _place(dim, sight, points, others)

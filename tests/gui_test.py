@@ -1,6 +1,8 @@
 # SPDX-License-Identifier: LGPL-2.1-or-later
 """Drives FeatureFlow in a real FreeCAD window. Start it with tests/run.sh."""
+import io
 import os
+import zipfile
 import re
 import sys
 import traceback
@@ -2083,6 +2085,46 @@ def drawing_steps():
     sizes, labels = prefs.GetGroup("Dimensions"), prefs.GetGroup("Labels")
     check("FreeCAD's own defaults are back", sizes.GetFloat("ArrowSize", 3.5) == 3.5
           and labels.GetString("LabelFont", "osifont") == "osifont")
+    lines = App.ParamGet("User parameter:BaseApp/Preferences/Mod/TechDraw/Standards")
+    front = drawing.all_views(page())[0]
+
+    def looks():
+        stored = zipfile.ZipFile(io.BytesIO(bytes(
+            front.dumpPropertyContent("CosmeticEdges", Compression=0))))
+        numbers = re.findall(r'LineNumber value="(\d+)"', stored.read("Persistence.xml").decode())
+        dim = drawdims.dimensions(page())[0].ViewObject
+        return ([round(p.Value, 3) for p in (front.ViewObject.LineWidth, front.ViewObject.HiddenWidth,
+                                             dim.LineWidth, dim.Fontsize, dim.Arrowsize)],
+                set(numbers), lines.GetInt("LineStandard", -1))
+
+    iso_look = ([.5, .25, .25, 3.5, 3.5], {"4"}, 2)
+    check("new drawings follow DIN EN ISO", looks() == iso_look, looks())
+    front.ViewObject.LineWidth, front.ViewObject.HiddenWidth = .7, .35
+    own = drawdims.dimensions(page())[0].ViewObject
+    own.LineWidth, own.Fontsize = .35, 5
+    lines.SetInt("LineStandard", 1)
+    count = len(front.CosmeticEdges)
+    Gui.runCommand("FeatureFlow_DrawingStandard")
+    yield 1000
+    check("older drawings get DIN EN ISO", looks() == iso_look
+          and len(front.CosmeticEdges) == count, (looks(), count, len(front.CosmeticEdges)))
+    shot("drawing_iso")
+    path = os.path.join(OUT, "turned.FCStd")
+    turned.saveCopy(path)
+    again = App.openDocument(path)
+    [o for o in again.Objects if o.TypeId == "TechDraw::DrawPage"][0].ViewObject.show()
+    yield 2500
+    stored = [len(v.CosmeticEdges) for v in drawing.all_views(page())]
+    Gui.runCommand("FeatureFlow_CenterLines")
+    yield 1000
+    left = [len(v.CosmeticEdges) for v in drawing.all_views(page())]
+    check("center lines can go after opening the file again", sum(stored) > 3 and not any(left),
+          (stored, left))
+    again.saveCopy(path)  # nothing left to ask about
+    App.closeDocument(again.Name)
+    App.setActiveDocument(turned.Name)
+    turned.getObject(front.findParentPage().Name).ViewObject.show()
+    yield 800
     raw = turned.addObject("TechDraw::DrawViewDimension", "Raw")  # as FreeCAD's tools do
     check("also for FreeCAD's own dimensions", raw.ViewObject.Arrowsize.Value == 3.5
           and raw.ViewObject.Font == "osifont")

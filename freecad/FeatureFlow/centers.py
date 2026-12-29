@@ -11,7 +11,7 @@ import FreeCAD as App
 import FreeCADGui as Gui
 import Part
 
-from . import drawdims, drawing
+from . import drawdims, drawing, standard
 from .catalog import tr
 
 _DATA = "FeatureFlowCenters"
@@ -82,25 +82,28 @@ def _equal(a, b):
     return all(abs(p - q) < _NEAR for p, q in zip(a, b))
 
 
-def _data(view):
-    text = getattr(view, _DATA, "")
-    return json.loads(text) if text else {"lines": [], "tags": []}
-
-
 def own_lines(view):
-    return _data(view)["lines"]
+    text = getattr(view, _DATA, "")
+    return json.loads(text)["lines"] if text else []
+
+
+def _tags(view, lines):
+    """FreeCAD gives its lines new tags with each opening, so they are found by their place."""
+    return [edge.Tag for edge in view.CosmeticEdges
+            if any(_equal((*edge.Start[:2], *edge.End[:2]), line) for line in lines)]
 
 
 def _draw(view, lines):
     """Replace the lines made here before by these."""
-    for tag in _data(view)["tags"]:
-        if view.getCosmeticEdge(tag) is not None:  # else deleted by the user
-            view.removeCosmeticEdge(tag)
-    tags = [view.makeCosmeticLine(App.Vector(a, b), App.Vector(c, d), _DASH_DOT, .25,
+    for tag in _tags(view, own_lines(view)):
+        view.removeCosmeticEdge(tag)
+    thin = standard.sizes(view.findParentPage())[1]
+    tags = [view.makeCosmeticLine(App.Vector(a, b), App.Vector(c, d), _DASH_DOT, thin,
                                   (0.0, 0.0, 0.0, 1.0)) for a, b, c, d in lines]
+    standard.dash_dot(view, tags)
     if _DATA not in view.PropertiesList:
         view.addProperty("App::PropertyString", _DATA, "FeatureFlow", "", 4)
-    setattr(view, _DATA, json.dumps({"lines": lines, "tags": tags}) if lines else "")
+    setattr(view, _DATA, json.dumps({"lines": lines}) if lines else "")
     view.touch()
 
 
@@ -128,6 +131,31 @@ def toggle():
         for view, lines in wanted:
             _draw(view, [] if done else lines)
         doc.recompute([view for view, _lines in wanted])
+    except Exception:
+        doc.abortTransaction()
+        raise
+    doc.commitTransaction()
+
+
+def apply_standard():
+    """Bring an older drawing to the lines and lettering of DIN EN ISO."""
+    page = drawing.active_page()
+    if page is None:
+        drawing.message(tr("Open a drawing first."))
+        return
+    standard.use_line_standard(again=True)
+    doc = page.Document
+    views = drawing.all_views(page)
+    items = {o.Name: o for o in [*views, *page.Views, *drawdims.dimensions(page)]}
+    doc.openTransaction("Apply ISO standard")
+    try:
+        for item in items.values():
+            standard.style(item, page)
+        for view in views:
+            if own_lines(view):
+                _draw(view, own_lines(view))
+            view.touch()
+        doc.recompute()
     except Exception:
         doc.abortTransaction()
         raise

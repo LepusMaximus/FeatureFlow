@@ -23,6 +23,11 @@ DE = {
         "ausgewählten Ansichten oder in allen. Noch einmal klicken entfernt sie",
     "There are no holes or round parts in these views.":
         "In diesen Ansichten gibt es keine Bohrungen oder runden Teile.",
+    "Apply DIN EN ISO": "DIN EN ISO anwenden",
+    "Line widths, line types, arrows and lettering of this drawing after DIN EN ISO. "
+    "New drawings have them from the start":
+        "Linienbreiten, Linienarten, Pfeile und Schrift dieser Zeichnung nach DIN EN ISO. "
+        "Neue Zeichnungen haben sie von Anfang an",
     "Drawing from Model": "Zeichnung aus Modell", "Empty Sheet": "Leeres Blatt",
     "Empty Sheet from Template": "Leeres Blatt aus Vorlage",
     "Model Dimensions": "Modellmaße", "Parts List": "Stückliste",

@@ -47,6 +47,7 @@
 <message><source>Weld Symbol</source><translation>Schweißsymbol</translation></message>
 <message><source>Empty Sheet</source><translation>Leeres Blatt</translation></message>
 <message><source>Empty Sheet from Template</source><translation>Leeres Blatt aus Vorlage</translation></message>
+<message><source>Apply DIN EN ISO</source><translation>DIN EN ISO anwenden</translation></message>
 <message><source>Single Line</source><translation>Einzelne Linie</translation></message>
 <message><source>Corner Rectangle</source><translation>Rechteck über Ecken</translation></message>
 <message><source>Center Rectangle</source><translation>Rechteck mit Mittelpunkt</translation></message>
@@ -161,6 +162,7 @@ Gleich öffnet sich die Claude-App und fragt, ob sie die FeatureFlow-Erweiterung
 <message><source>Sheet with front, top, side and isometric view of the selected part or assembly</source><translation>Blatt mit Vorder-, Drauf-, Seiten- und 3D-Ansicht des ausgewählten Teils oder der Baugruppe</translation></message>
 <message><source>Bring the dimensions of the model's sketches and features onto the sheet</source><translation>Maße aus den Skizzen und Features des Modells auf das Blatt übernehmen</translation></message>
 <message><source>Center marks and center lines for all holes and round parts, in the selected views or in all. Click again to remove them</source><translation>Mittelkreuze und Mittellinien für alle Bohrungen und runden Teile, in den ausgewählten Ansichten oder in allen. Noch einmal klicken entfernt sie</translation></message>
+<message><source>Line widths, line types, arrows and lettering of this drawing after DIN EN ISO. New drawings have them from the start</source><translation>Linienbreiten, Linienarten, Pfeile und Schrift dieser Zeichnung nach DIN EN ISO. Neue Zeichnungen haben sie von Anfang an</translation></message>
 <message><source>Parts list with a numbered balloon for each part of the assembly. Click again after a change to add new parts</source><translation>Stückliste mit einer Positionsnummer für jedes Teil der Baugruppe. Nach einer Änderung noch einmal klicken, um neue Teile aufzunehmen</translation></message>
 <message><source>Show the mates that fit the two selected parts, and the existing ones</source><translation>Zu den zwei gewählten Teilen passende und vorhandene Verknüpfungen anzeigen</translation></message>
 <message><source>Select faces, edges or points of two parts (hold Ctrl or Cmd).</source><translation>Flächen, Kanten oder Punkte zweier Teile wählen (Strg oder Cmd halten).</translation></message>

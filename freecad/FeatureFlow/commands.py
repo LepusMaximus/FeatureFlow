@@ -157,6 +157,11 @@ COMMANDS = {
         N("Center marks and center lines for all holes and round parts, in the selected "
           "views or in all. Click again to remove them"),
         "TechDraw_ExtensionCircleCenterLines", centers.toggle, _on_page),
+    "FeatureFlow_DrawingStandard": _Command(
+        N("Apply DIN EN ISO"),
+        N("Line widths, line types, arrows and lettering of this drawing after DIN EN ISO. "
+          "New drawings have them from the start"),
+        "TechDraw_TreePage", centers.apply_standard, _on_page),
     "FeatureFlow_PartsList": _Command(
         N("Parts List"),
         N("Parts list with a numbered balloon for each part of the assembly. "
