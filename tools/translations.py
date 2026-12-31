@@ -747,6 +747,52 @@ DE = {
     "Looking for collisions: {} %": "Kollisionen werden gesucht: {} %",
     "{}, {}: “{}” hits “{}”.": "{}, {}: „{}“ stößt an „{}“.",
     "“{}” hits “{}”.": "„{}“ stößt an „{}“.",
+    "Wind Tunnel": "Windkanal", "Inlet": "Einlass", "Outlet": "Auslass",
+    "How air or a liquid flows around the part, or through it":
+        "Wie Luft oder eine Flüssigkeit um das Teil oder hindurch strömt",
+    "See how air or a liquid flows around the part, or through it, in color and moving":
+        "Farbig und bewegt sehen, wie Luft oder eine Flüssigkeit um das Teil oder hindurch strömt",
+    "What flows?": "Was strömt?", "Where does it flow?": "Wo strömt es?",
+    "Around the part": "Um das Teil", "Through the part": "Durch das Teil",
+    "Towards {}": "Nach {}", "{} km/h": "{} km/h", "{} in the inlet": "{} im Einlass",
+    "Switch between the speed and the amount per minute":
+        "Zwischen Geschwindigkeit und Menge pro Minute wechseln",
+    "Air, 20 °C": "Luft, 20 °C", "Water, 20 °C": "Wasser, 20 °C",
+    "Hydraulic oil HLP 46, 40 °C": "Hydrauliköl HLP 46, 40 °C",
+    "Top speed": "Höchsttempo", "Eddies": "Wirbel", "Force of the flow": "Kraft der Strömung",
+    "Following the flow": "Strömung wird verfolgt",
+    "Click the flat face around the opening, for example the ring at the end of a pipe.":
+        "Klicke die ebene Fläche um die Öffnung an, zum Beispiel den Ring am Rohrende.",
+    "Add an inlet: click the flat face around the opening.":
+        "Füge einen Einlass hinzu: Klicke die ebene Fläche um die Öffnung an.",
+    "Add an outlet: click the flat face around the opening.":
+        "Füge einen Auslass hinzu: Klicke die ebene Fläche um die Öffnung an.",
+    "An inlet or outlet has lost its opening. Set it again.":
+        "Ein Einlass oder Auslass hat seine Öffnung verloren. Setze ihn neu.",
+    "An inlet or outlet does not lead into the part.":
+        "Ein Einlass oder Auslass führt nicht in das Teil hinein.",
+    "The inlet and the outlet are not connected inside of the part.":
+        "Einlass und Auslass sind im Teil nicht verbunden.",
+    "The part has another opening. Mark every opening as an inlet or an outlet.":
+        "Das Teil hat noch eine Öffnung. Markiere jede Öffnung als Einlass oder Auslass.",
+    "The calculation of the flow did not settle. Try a finer or coarser setting.":
+        "Die Strömungsberechnung kam nicht zur Ruhe. Versuche es feiner oder gröber.",
+    "Nothing gets from the inlet to the outlet, or the way is narrower than the boxes of the "
+    "calculation. Try “Fine”.":
+        "Vom Einlass kommt nichts zum Auslass, oder der Weg ist enger als die Kästchen der "
+        "Berechnung. Versuche „Fein“.",
+    "On the way through, {} of pressure are lost, at {} per minute. That takes {}.":
+        "Auf dem Weg gehen {} Druck verloren, bei {} pro Minute. Das kostet {} Leistung.",
+    "The flow is smooth (laminar).": "Die Strömung ist glatt (laminar).",
+    "The flow is turbulent.": "Die Strömung ist turbulent.",
+    "The narrowest opening is only {} boxes wide, so this is a rough estimate. Try “Fine”.":
+        "Die engste Öffnung ist nur {} Kästchen breit, das ist also grob geschätzt. "
+        "Versuche „Fein“.",
+    "The flow pushes with {}. Drag coefficient {} for the {} that face it.":
+        "Die Strömung drückt mit {}. cw-Wert {} bei {} Stirnfläche.",
+    "Across the flow it pushes with {}.": "Quer zur Strömung drückt sie mit {}.",
+    "Above about {} air is compressed, which is not taken into account.":
+        "Über etwa {} wird Luft zusammengedrückt. Das ist nicht berücksichtigt.",
     "{} of {}, tool at {}": "{} von {}, Werkzeug mit {}",
 }
 

@@ -2,7 +2,7 @@
 <package format="1" xmlns="https://wiki.freecad.org/Package_Metadata">
   <name>FeatureFlow</name>
   <description>For hands that know other workflows. A workbench for people coming from other CAD programs: a command bar with context-sensitive tabs, the sketch-and-feature order, S-key shortcut bar and familiar view keys.</description>
-  <version>0.18.1</version>
+  <version>0.19.0</version>
   <date>2026-12-31</date>
   <maintainer email="70664898+LepusMaximus@users.noreply.github.com">LepusMaximus</maintainer>
   <license file="LICENSE">LGPL-2.1-or-later</license>

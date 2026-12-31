@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: LGPL-2.1-or-later
-"""Simulation studies: strength, vibration, loads over time, heat, and where material can go.
+"""Simulation studies: strength, vibration, loads over time, heat, flow, and where material can go.
 
 A study is an ordinary FEM analysis of FreeCAD with its material, supports and loads, so
 the FEM workbench can open it too. For an assembly, the parts are joined where they touch;
@@ -33,15 +33,21 @@ FACES, GEOMETRY, POWER = "FeatureFlowFaces", "FeatureFlowGeometry", "FeatureFlow
 DRIVES, GRAVITY, SPAN = "FeatureFlowDrives", "FeatureFlowGravity", "FeatureFlowSpan"
 COLLIDE, FRICTION, BOUNCE = "FeatureFlowCollide", "FeatureFlowFriction", "FeatureFlowBounce"
 CONTACT, GLUED, BENT = "FeatureFlowContact", "FeatureFlowGlued", "FeatureFlowBent"
+FLUID, INSIDE, WIND = "FeatureFlowFluid", "FeatureFlowInside", "FeatureFlowWind"
+RATE, BY_RATE = "FeatureFlowRate", "FeatureFlowByRate"
+INLET, OUTLET, TOWARDS = "FeatureFlowInlet", "FeatureFlowOutlet", "FeatureFlowTowards"
 OPTIONS = {  # property: (type, value of a new study); times in ms for LENGTH and DURATION
     STUDY: ("String", "static"), LARGE: ("Bool", False), CURVE: ("String", "step"),
     LENGTH: ("Float", 10.), HERTZ: ("Float", 50.), DAMPING: ("Float", .02),
     DURATION: ("Float", 0.), WARMING: ("Bool", False), WARM_TIME: ("Float", 600.),
     DRIVES: ("StringList", []), GRAVITY: ("String", "-z"), SPAN: ("Float", 2.),
     COLLIDE: ("Bool", True), FRICTION: ("Float", .15), BOUNCE: ("Float", .3),
-    CONTACT: ("Bool", False), GLUED: ("StringList", []), BENT: ("Bool", False)}
+    CONTACT: ("Bool", False), GLUED: ("StringList", []), BENT: ("Bool", False),
+    FLUID: ("String", "air"), INSIDE: ("Bool", False), WIND: ("Float", 10.),
+    TOWARDS: ("String", "x"), RATE: ("Float", 10.), BY_RATE: ("Bool", False),
+    INLET: ("StringList", []), OUTLET: ("StringList", [])}
 STUDIES = {"static": N("Static"), "frequency": N("Frequency"), "dynamic": N("Dynamic"),
-           "heat": N("Heat"), "motion": N("Motion")}
+           "heat": N("Heat"), "motion": N("Motion"), "flow": N("Wind Tunnel")}
 CURVES = {"step": N("Suddenly, then constant"), "ramp": N("Rising evenly"),
           "pulse": N("Shock"), "sine": N("Vibration")}
 MODES = 6
@@ -85,13 +91,15 @@ TABLE = {
     "heat": (N("Heating Power"), "FEM_ConstraintHeatflux"),
     "convection": (N("Air or Liquid"), "FEM_ConstraintHeatflux"),
     "keep": (N("Keep Material"), "Part_Box_Parametric"),
+    "inlet": (N("Inlet"), "FEM_ConstraintFluidBoundary"),
+    "outlet": (N("Outlet"), "FEM_ConstraintFluidBoundary"),
 }
 UNITS = {"force": "N", "pressure": "MPa", "temperature": "°C", "heat": "W",
          "convection": "W/(m²·K)"}
 START = {"force": 1000., "pressure": 1., "temperature": 100., "heat": 10., "convection": 10.}
 EDITABLE = tuple(UNITS)
 LOADS = {"static": ("force", "pressure"), "dynamic": ("force", "pressure"), "frequency": (),
-         "heat": ("temperature", "heat", "convection"), "motion": ("force",)}
+         "heat": ("temperature", "heat", "convection"), "motion": ("force",), "flow": ()}
 _TYPES = {"Fem::ConstraintFixed": "fixed", "Fem::ConstraintForce": "force",
           "Fem::ConstraintPressure": "pressure", "Fem::ConstraintTemperature": "temperature",
           "Fem::ConstraintHeatflux": "heat"}
@@ -109,6 +117,12 @@ def _motion():
     from . import motion  # needs this module itself
 
     return motion
+
+
+def _flow():
+    from . import flow  # needs this module itself
+
+    return flow
 
 
 def _fem():
@@ -403,7 +417,7 @@ def conditions(target, kind=None):
 def active(target, kind=None):
     """Those that count in the chosen kind of study."""
     chosen = study_kind(target)
-    kinds = (() if chosen == "motion" else ("fixed",)) + LOADS[chosen]
+    kinds = (() if chosen in ("motion", "flow") else ("fixed",)) + LOADS[chosen]
     return [(o, k) for o, k in conditions(target, kind) if k in kinds]
 
 
@@ -751,6 +765,8 @@ def delete(target, obj):
 def missing(target):
     """What the study still needs before it can be calculated: a list of texts."""
     out, kind = [], study_kind(target)
+    if kind == "flow":
+        return _flow().missing(target)
     if kind == "motion":
         out = _motion().missing(target)
         if out:
@@ -814,6 +830,8 @@ def selected(target):
 def applicable(target, names):
     held = {n for o, _k in conditions(target, "fixed") for n in faces(o)}
     kind = study_kind(target)
+    if kind == "flow":
+        return _flow().applicable(target, names)
     offered = (("fixed",) if kind != "motion" else ()) + LOADS[kind]
     if kind == "static" and not is_assembly(part(target)):
         offered += ("keep",)
@@ -824,6 +842,8 @@ def applicable(target, names):
 def existing(target, names):
     """(name, kind) of what acts on one of the faces."""
     out = [(o.Name, k) for o, k in active(target) if set(faces(o)) & set(names)]
+    if study_kind(target) == "flow":
+        return _flow().existing(target, names)
     if set(kept_faces(target)) & set(names):
         out.append((KEEP, "keep"))
     return out
@@ -854,6 +874,8 @@ def _ask(kind, start):
 
 
 def apply(target, kind, names, number=None):
+    if kind in ("inlet", "outlet"):
+        return _flow().open_faces(target, kind, names)
     if kind in EDITABLE:
         number = _ask(kind, START[kind]) if number is None else number
         if number is None:
@@ -866,6 +888,8 @@ def apply(target, kind, names, number=None):
 
 
 def remove(target, name):
+    if name in (INLET, OUTLET):
+        return _flow().close_faces(target, name, selected(target) or [])
     if name == KEEP:
         names = selected(target) or []
         left = [n for n in kept_faces(target) if n not in names]
@@ -917,7 +941,7 @@ def signature(target, kind=None):
     for item, shape in members(target):
         data = material(target, item) or {}
         parts += ([item.Name] if whole_ else []) + _shape_facts(shape)
-        if kind != "motion":
+        if kind not in ("motion", "flow"):
             parts += [data.get("young"), data.get("poisson")]
         if kind in ("frequency", "dynamic", "motion"):
             parts.append(data.get("density"))
@@ -941,10 +965,12 @@ def signature(target, kind=None):
                   option(target, LENGTH) if curve != "step" else 0]
     if kind == "motion":
         parts += _motion().signature(target)
+    if kind == "flow":
+        parts += _flow().signature(target)
     if kind == "heat" and option(target, WARMING):
         parts.append(option(target, WARM_TIME))
     for obj, name in conditions(target):
-        if name not in LOADS[kind] and (name != "fixed" or kind == "motion"):
+        if name not in LOADS[kind] and (name != "fixed" or kind in ("motion", "flow")):
             continue
         parts += [name, sorted(faces(obj))]
         if name != "fixed":
@@ -982,6 +1008,8 @@ def job(target, folder, optimize):
     kind = "static" if optimize else study_kind(target)
     if kind == "motion":
         return _motion().job(target, folder)
+    if kind == "flow":
+        return _flow().job(target, folder)
     factor, cells, steps = FINENESS[getattr(target, FINE)]
     items = members(target)
     if is_assembly(part(target)):
@@ -1083,13 +1111,16 @@ ERRORS = {
                  "Is there a second motor, or a dead center?"),
     "jammed": N("After {} s “{}” is pressed against “{}” and cannot get out of the way. Use a "
                 "motor with a torque or force instead of a speed, or a shorter duration."),
+    "flow": N("The calculation of the flow did not settle. Try a finer or coarser setting."),
+    "closed": N("Nothing gets from the inlet to the outlet, or the way is narrower than the boxes "
+                "of the calculation. Try “Fine”."),
     "vtk": N("VTK was not found, which FreeCAD usually brings along. Switch off “Collisions”."),
 }
 PHASES = {"mesh": N("Making the mesh"), "solve": N("Calculating"),
           "optimize": N("Finding the best shape"), "shape": N("Smoothing the shape"),
-          "check": N("Checking the new shape")}
+          "check": N("Checking the new shape"), "flow": N("Following the flow")}
 _SHARES = {"mesh": (0, .08), "solve": (.08, 1.), "optimize": (.12, .72), "shape": (.72, .8),
-           "check": (.8, 1.)}
+           "check": (.8, 1.), "flow": (.02, 1.)}
 
 
 class Runner(QtCore.QObject):
@@ -1119,9 +1150,9 @@ class Runner(QtCore.QObject):
         python = get_python_exe()
         for name, path in (("Gmsh", program("gmsh")), ("CalculiX", program("ccx")),
                            ("Python", python)):
-            if not path and (name == "Python" or study_kind(target) != "motion"):
+            if not path and (name == "Python" or study_kind(target) not in ("motion", "flow")):
                 return tr("{} was not found. FreeCAD usually brings it along.").format(name)
-        if study_kind(target) != "motion":
+        if study_kind(target) not in ("motion", "flow"):
             settle(target)
         self._target, self._optimize = target, optimize
         self._kind = "part" if optimize else result_kind(target)
@@ -1312,6 +1343,8 @@ def _store_result(target, kind, path, mark, volume):
     for sort, name in (("Float", "MaxTemperature"), ("Float", "MinTemperature"),
                        ("Float", "MaxSpeed"), ("Float", "MaxPlastic"), ("Float", "MaxStays"),
                        ("FloatList", "Frequencies"), ("FloatList", "PartStress"),
+                       ("Float", "Drag"), ("Float", "DragCoefficient"), ("Float", "FrontArea"),
+                       ("Float", "PressureLoss"), ("Float", "Reynolds"), ("Vector", "FlowForce"),
                        ("StringList", "Members")):  # not in results of version 0.10
         _add(obj, sort, name)
     with np.load(path) as data:
@@ -1336,6 +1369,13 @@ def _store_result(target, kind, path, mark, volume):
         obj.Elements = int(data["cells"])
         if "history_speed" in data:
             obj.MaxSpeed = float(data["history_speed"].max())
+        if "paths" in data:
+            obj.MaxSpeed, obj.Reynolds = float(data["top"]), float(data["reynolds"])
+        if "drag" in data:
+            obj.DragCoefficient, obj.FrontArea = float(data["drag"]), float(data["area"])
+            obj.FlowForce = V(*map(float, data["force"]))
+            obj.Drag = obj.FlowForce.dot(_flow().WAYS[option(target, TOWARDS)][1])
+        obj.PressureLoss = float(data["loss"]) if "loss" in data else 0.
     obj.Data = path
     obj.Volume = volume
     obj.Signature = mark

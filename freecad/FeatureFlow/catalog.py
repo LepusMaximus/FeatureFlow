@@ -414,7 +414,8 @@ TABS = [
         [
             [("FeatureFlow_Sim_study", N("New Study"))],
             SIM_LOADS,
-            [("FeatureFlow_Sim_temperature", N("Heat"), SIM_HEAT)],
+            [("FeatureFlow_Sim_temperature", N("Heat"), SIM_HEAT),
+             ("FeatureFlow_Sim_flow", N("Wind Tunnel"))],
             [
                 SIM_RUN,
                 ("FeatureFlow_Sim_stress", N("Stress")),

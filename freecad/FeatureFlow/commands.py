@@ -75,6 +75,8 @@ def _simulation(key):
         target = simulation.study()
         if key == "study":
             return target is None
+        if key == "flow":
+            return target is None or not controller.instance().simulation().runner.running()
         if target is None or controller.instance().simulation().runner.running():
             return False
         if key in ("keep", "optimize") and (
@@ -280,6 +282,9 @@ for _key, _label, _tip, _pixmap, _run in (
      "FEM_ConstraintHeatflux", _panel("add", "convection")),
     ("keep", N("Keep Material"), N("These faces stay when the shape is optimized"),
      "Part_Box_Parametric", _panel("add", "keep")),
+    ("flow", N("Wind Tunnel"),
+     N("See how air or a liquid flows around the part, or through it, in color and moving"),
+     "FEM_ConstraintFluidBoundary", _panel("wind_tunnel")),
     ("run", N("Calculate"), N("Make the mesh and calculate stress, deflection and safety"),
      "FEM_SolverRun", _panel("calculate")),
     ("stress", N("Stress"), N("Show the stress in color on the part"),

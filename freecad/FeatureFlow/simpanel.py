@@ -5,7 +5,7 @@ import os
 import FreeCADGui as Gui
 from PySide import QtCore, QtGui, QtWidgets
 
-from . import icons, motion, simulation, simview
+from . import flow, icons, motion, simulation, simview
 from .catalog import N, tr
 
 Qt = QtCore.Qt
@@ -16,7 +16,9 @@ STUDY_TIPS = {
     "dynamic": N("Loads that change with time: shocks, vibration, sudden loads"),
     "heat": N("Temperatures, and the stresses that come from them"),
     "motion": N("How an assembly moves with motors, springs, forces and weight"),
+    "flow": N("How air or a liquid flows around the part, or through it"),
 }
+CLICK = N("Click one or more faces of the part (hold Ctrl or Cmd).")
 GREEN, AMBER, RED = "#35ad6e", "#e09a1a", "#e0564a"
 AXES = (("normal", "⟂"), ("x", "X"), ("y", "Y"), ("z", "Z"))
 
@@ -334,6 +336,8 @@ class Panel(QtWidgets.QDockWidget):
         card.body.addWidget(self.material_text)
         steps.addWidget(card)
 
+        self._build_flow(steps)
+
         self.fixed_card = card = Card(2, tr("Where is it held?"))
         self.fix_button = self._adder(card, "fixed")
         self.fixed_rows = QtWidgets.QVBoxLayout()
@@ -520,7 +524,9 @@ class Panel(QtWidgets.QDockWidget):
         self.tiles = {}
         for field, title in (("temperature", tr("Temperature")), ("safety", tr("Safety")),
                              ("stress", tr("Stress")),
-                             ("move", tr("Deflection")), ("plastic", tr("Stays stretched"))):
+                             ("move", tr("Deflection")), ("plastic", tr("Stays stretched")),
+                             ("flow", tr("Top speed")), ("slice", tr("Eddies")),
+                             ("pressure", tr("Pressure"))):
             self.tiles[field] = Tile(title, lambda f=field: self.show_field(f))
             tiles.addWidget(self.tiles[field])
         card.body.addLayout(tiles)
@@ -600,6 +606,120 @@ class Panel(QtWidgets.QDockWidget):
         card.body.addWidget(self.use_row)
         steps.addWidget(card)
 
+    def _build_flow(self, steps):
+        """What flows, and where: only for the wind tunnel."""
+        self.fluid_card = card = Card(1, tr("What flows?"))
+        row = QtWidgets.QHBoxLayout()
+        self.fluid_box = QtWidgets.QComboBox()
+        for key, data in flow.FLUIDS.items():
+            self.fluid_box.addItem(tr(data[0]), key)
+        self.fluid_box.activated.connect(self._pick_fluid)
+        row.addWidget(self.fluid_box, 1)
+        self.wind_field = self._number(simulation.WIND, " m/s", .001, 1000, 3, 1)
+        self.rate_field = self._number(simulation.RATE, " l/min", .001, 1e7, 3, 1)
+        for field in (self.wind_field, self.rate_field):
+            row.addWidget(field)
+        self.rate_button = _tool("⇄", lambda: self._option(simulation.BY_RATE, not (
+            simulation.option(self._target, simulation.BY_RATE))),
+            tr("Switch between the speed and the amount per minute"))
+        row.addWidget(self.rate_button)
+        card.body.addLayout(row)
+        self.wind_text = _quiet()
+        card.body.addWidget(self.wind_text)
+        steps.addWidget(card)
+
+        self.where_card = card = Card(2, tr("Where does it flow?"))
+        row = QtWidgets.QHBoxLayout()
+        self.inside_buttons = {}
+        for inside, text in ((False, tr("Around the part")), (True, tr("Through the part"))):
+            button = _tool(text, lambda i=inside: self._choose_inside(i), checkable=True)
+            self.inside_buttons[inside] = button
+            row.addWidget(button)
+        row.addStretch(1)
+        self.towards_box = QtWidgets.QComboBox()
+        for way, (text, _axis) in flow.WAYS.items():
+            self.towards_box.addItem(tr("Towards {}").format(text), way)
+        self.towards_box.activated.connect(
+            lambda i: self._option(simulation.TOWARDS, self.towards_box.itemData(i)))
+        row.addWidget(self.towards_box)
+        card.body.addLayout(row)
+        self.port_rows = QtWidgets.QWidget()
+        rows = QtWidgets.QVBoxLayout(self.port_rows)
+        rows.setContentsMargins(0, 0, 0, 0)
+        rows.setSpacing(3)
+        row = QtWidgets.QHBoxLayout()
+        self.port_buttons = [self._adder(card, kind, row) for kind in ("inlet", "outlet")]
+        row.addStretch(1)
+        rows.addLayout(row)
+        self.port_list = QtWidgets.QVBoxLayout()
+        rows.addLayout(self.port_list)
+        card.body.addWidget(self.port_rows)
+        steps.addWidget(card)
+
+    def _pick_fluid(self, index):
+        target, key = self.target(), self.fluid_box.itemData(index)
+        old = flow.FLUIDS[simulation.option(target, simulation.FLUID)]
+        if simulation.option(target, simulation.WIND) == old[3]:  # not chosen by the user
+            simulation.set_option(target, simulation.WIND, flow.FLUIDS[key][3])
+        self._option(simulation.FLUID, key)
+
+    def _choose_inside(self, inside):
+        self._message = ""
+        self.view.hide()
+        self._controller.relation_bar.dismiss()
+        self._option(simulation.INSIDE, inside)
+        self._again()
+
+    def _fill_flow(self, target):
+        inside = simulation.option(target, simulation.INSIDE)
+        rate = inside and simulation.option(target, simulation.BY_RATE)
+        self.fluid_card.set_done(True)
+        self.fluid_box.setCurrentIndex(self.fluid_box.findData(
+            simulation.option(target, simulation.FLUID)))
+        self.wind_field.setValue(simulation.option(target, simulation.WIND))
+        self.rate_field.setValue(simulation.option(target, simulation.RATE))
+        self.wind_field.setVisible(not rate)
+        self.rate_field.setVisible(rate)
+        self.rate_button.setVisible(inside)
+        for key, button in self.inside_buttons.items():
+            button.setChecked(key == inside)
+        self.towards_box.setVisible(not inside)
+        self.towards_box.setCurrentIndex(self.towards_box.findData(
+            simulation.option(target, simulation.TOWARDS)))
+        self.port_rows.setVisible(inside)
+        self._clear(self.port_list)
+        ports = [(kind, which, name) for kind, which in (
+            ("inlet", simulation.INLET), ("outlet", simulation.OUTLET))
+            for name in simulation.option(target, which)] if inside else []
+        for kind, which, name in ports:
+            self.port_list.addWidget(self._port_row(target, kind, which, name))
+        lacking = flow.missing(target)
+        if not lacking and self._message == tr(CLICK):  # done, by way of the bar
+            self._message = ""
+        self.where_card.set_done(not lacking)
+        text = tr("{} km/h").format(simulation.text(round(
+            simulation.option(target, simulation.WIND) * 3.6, 1), "").strip())
+        if inside:
+            try:
+                text = tr("{} in the inlet").format(simulation.text(
+                    float(f"{flow.speed(target):.3g}"), "m/s")) if rate else ""
+            except flow.Unusable:
+                text = ""
+        self.wind_text.setText(text)
+        self.wind_text.setVisible(bool(text) and not (rate and lacking))
+
+    def _port_row(self, target, kind, which, name):
+        row = QtWidgets.QWidget()
+        line = QtWidgets.QHBoxLayout(row)
+        line.setContentsMargins(0, 0, 0, 0)
+        button = _tool(tr(simulation.TABLE[kind][0]) + f": {flow.size_text(target, name)}",
+                       lambda: self._mark_names([name]), tr("Show the faces in the model"))
+        line.addWidget(button)
+        line.addStretch()
+        line.addWidget(_tool("✕", lambda: self._later(
+            lambda: flow.close_faces(target, which, [name])), tr("Delete")))
+        return row
+
     def _number(self, name, unit, low, top, digits, factor):
         """A field for a setting of the study; factor turns it into what is shown."""
         field = QtWidgets.QDoubleSpinBox()
@@ -655,19 +775,29 @@ class Panel(QtWidgets.QDockWidget):
         self.view.hide()
         if kind == "fixed" and simulation.study_kind(target) == "motion":
             return self._say(tr("Fix one part of the assembly: Assembly tab, Fix / Float."))
-        if kind != "fixed" and kind != "keep" and kind not in simulation.LOADS[
-                simulation.study_kind(target)]:
+        if kind in ("inlet", "outlet"):
+            if simulation.study_kind(target) != "flow":
+                self.choose_study("flow")
+            simulation.set_option(target, simulation.INSIDE, True)
+        elif (simulation.study_kind(target) == "flow" or kind not in ("fixed", "keep")
+              and kind not in simulation.LOADS[simulation.study_kind(target)]):
             self.choose_study("heat" if kind in simulation.LOADS["heat"] else "static")
             self.view.hide()
         names = simulation.selected(target)
         if not names:
             self._controller.relation_bar.ask()
-            return self._say(tr("Click one or more faces of the part (hold Ctrl or Cmd)."))
-        self._message = ""
-        simulation.apply(target, kind, names)
+            return self._say(tr(CLICK))
+        self._message = simulation.apply(target, kind, names)
         self._controller.relation_bar.dismiss()
         Gui.Selection.clearSelection()
         self.refresh()
+
+    def wind_tunnel(self):
+        """From the command bar: a study, if there is none yet, and its page for flows."""
+        if self.target() is None:
+            self.new_study()
+        if self.target() is not None:
+            self.choose_study("flow")
 
     def add_drive(self, kind):
         """On the mate selected in the model tree, else on the next free one."""
@@ -696,7 +826,7 @@ class Panel(QtWidgets.QDockWidget):
         self.view.hide()
         self._controller.relation_bar.dismiss()
         simulation.set_option(target, simulation.STUDY, kind)
-        self.view.field = {"heat": "temperature", "motion": "speed"}.get(kind, "stress")
+        self.view.field = {"heat": "temperature", "motion": "speed", "flow": "flow"}.get(kind, "stress")
         if simulation.result(target, simulation.result_kind(target)) is not None:
             self.show_result(simulation.result_kind(target))
         self._again()
@@ -810,7 +940,8 @@ class Panel(QtWidgets.QDockWidget):
 
     def _moved(self):
         """The playing result has come to another moment."""
-        self._fill_timeline(self._target)
+        if self._target is not None:
+            self._fill_timeline(self._target)
 
     def _play(self):
         if not self.view.shown():
@@ -862,7 +993,7 @@ class Panel(QtWidgets.QDockWidget):
         return (target.Name, simulation.part(target).Label, found,
                 [(o.Label, simulation.material(target, o)) for o, _s in simulation.members(target)],
                 [simulation.option(target, name) for name in simulation.OPTIONS],
-                self.view.moment, self.view.mode,
+                None if self.view.playing() else self.view.moment, self.view.mode,
                 tuple(simulation.kept_faces(target)), getattr(target, simulation.SHARE),
                 getattr(target, simulation.FINE), results, simulation.signature(target),
                 self.runner.running(), self.view.shown(), self.view.kind, self.view.field,
@@ -991,7 +1122,13 @@ class Panel(QtWidgets.QDockWidget):
     def _fill_kind(self, target, kind):
         """Shows what belongs to this kind of study."""
         heat, moving, runs = kind == "heat", kind == "dynamic", kind == "motion"
-        self.fixed_card.setVisible(not runs)
+        wind = kind == "flow"
+        self.material_card.setVisible(not wind)
+        self.fluid_card.setVisible(wind)
+        self.where_card.setVisible(wind)
+        if wind:
+            self._fill_flow(target)
+        self.fixed_card.setVisible(not runs and not wind)
         self.motion_row.setVisible(runs)
         self.way_box.setCurrentIndex(self.way_box.findData(
             simulation.option(target, simulation.GRAVITY)))
@@ -1006,7 +1143,7 @@ class Panel(QtWidgets.QDockWidget):
             field.setVisible(collide)
         for button in self.fine_buttons.values():
             button.setVisible(not runs)
-        self.load_card.setVisible(kind != "frequency")
+        self.load_card.setVisible(kind != "frequency" and not wind)
         self.pressure_button.setVisible(not heat and not runs)
         self.force_button.setVisible(not heat)
         self.heat_row.setVisible(heat)
@@ -1037,7 +1174,7 @@ class Panel(QtWidgets.QDockWidget):
 
     def _count_cards(self):
         number = 0
-        for card in (self.material_card, self.fixed_card, self.load_card, self.time_card,
+        for card in (self.material_card, self.fluid_card, self.where_card, self.fixed_card, self.load_card, self.time_card,
                      self.run_card, self.result_card, self.light_card):
             if not card.isHidden():
                 number += 1
@@ -1164,11 +1301,14 @@ class Panel(QtWidgets.QDockWidget):
         if abs(number - simulation.ambient(obj)) > 1e-9:
             simulation.set_ambient(target, obj, number)
 
-    def _mark_faces(self, target, obj):
+    def _mark_faces(self, _target, obj):
+        self._mark_names(simulation.faces(obj))
+
+    def _mark_names(self, names):
         self.view.hide()
         Gui.Selection.clearSelection()
-        owner = simulation.part(target)
-        for name in simulation.faces(obj):  # with the component in front in an assembly
+        owner = simulation.part(self._target)
+        for name in names:  # with the component in front in an assembly
             Gui.Selection.addSelection(owner.Document.Name, owner.Name, name)
 
     def _fill_touch(self, target):
@@ -1226,7 +1366,17 @@ class Panel(QtWidgets.QDockWidget):
         if bent:
             self.tiles["plastic"].set(simulation.text(
                 float(f"{obj.MaxPlastic * 100:.2g}"), "%"), RED if obj.MaxPlastic > .01 else AMBER)
+        wind = kind == "flow"
+        if wind:
+            data = self.view.data() if shown else simulation.load(obj)
+            self.tiles["flow"].set(simulation.text(float(f"{obj.MaxSpeed:.3g}"), "m/s"))
+            self.tiles["slice"].set("≋")
+            self.tiles["pressure"].set(flow.pressure_text(float(data["pressure"].max())))
         for field, tile in self.tiles.items():
+            if field in ("flow", "slice", "pressure"):
+                tile.setVisible(wind)
+                tile.mark(shown and wind and field == self.view.field)
+                continue
             there = strained and not modes and (field not in ("safety", "plastic")
                                                 or (field == "plastic") == bent)
             tile.setVisible(hot if field == "temperature" else there)
@@ -1246,6 +1396,8 @@ class Panel(QtWidgets.QDockWidget):
             text = tr("Something has changed since. Calculate again.")
         elif kind == "motion":
             text = ""
+        elif wind:
+            text = flow.judge(target, obj, float(data["across"]))
         elif modes:
             text = tr("Nothing should shake it near these frequencies. The lowest one is {} "
                       "turns per minute.").format(simulation.text(round(modes[0] * 60), "").strip())
@@ -1262,8 +1414,9 @@ class Panel(QtWidgets.QDockWidget):
         self.verdict.setVisible(bool(text))
         self.eye.setChecked(shown)
         self.play.setChecked(self.view.playing())
-        self.play.setVisible(strained or bool(modes) or self.view.times() is not None)
-        self.play.setToolTip(tr("Play the movement") if kind == "motion"
+        self.play.setVisible(
+            strained or bool(modes) or self.view.times() is not None or wind and shown)
+        self.play.setToolTip(tr("Play the movement") if kind in ("motion", "flow")
                              else tr("Move the deformation"))
         self.slider.setVisible(strained or bool(modes))
         self._fill_timeline(target)
@@ -1362,6 +1515,12 @@ class Panel(QtWidgets.QDockWidget):
         data, moment = self.view.data(), self.view.moment
         self.highest.setChecked(moment is None)
         field = self.view.field
+        if "paths" in data:
+            self.highest.setVisible(False)
+            history = data["history_force"]
+            self.timeline.fill(times, history, moment, "{}: {}".format(
+                tr("Force of the flow"), flow.force_text(float(history[moment]))))
+            return
         if "turns" in data:
             self.highest.setVisible(False)
             values, unit = motion.curve(data, self._curve, self._joint or 0)

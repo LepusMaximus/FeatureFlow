@@ -106,7 +106,8 @@ For the matching look, choose *FeatureFlow Dark* or *FeatureFlow Light* under
 - **Simulation:** choose a material, click the faces that are held and those that carry a force
   or pressure, and press *Calculate*. Mesh and calculation run by themselves, and stress,
   deflection and safety factor appear in color on the part. Also for assemblies, natural
-  frequencies, shocks and vibration, large deformations, contact, permanent bending, heat and moving mechanisms. See below.
+  frequencies, shocks and vibration, large deformations, contact, permanent bending, heat, moving mechanisms
+  and a wind tunnel. See below.
 - **Optimize Shape:** takes away the material that carries little and shows how strong the
   lighter part is.
 - **Themes:** *FeatureFlow Dark* and *FeatureFlow Light* for all of FreeCAD, chosen under
@@ -161,6 +162,10 @@ The *Simulation* tab leads through the steps in a panel at the right. A tick mar
   torque, springs, dampers, forces and gravity. The movement plays in the model, and curves show the
   torque and power a motor needs, the force in each mate, and position and speed.
   Parts collide, slide with friction, bounce and stack. Loose parts without mates work, too.
+- **Wind Tunnel:** air, water or oil flows around the part or through it. Moving streaks, a plane with
+  its eddies and the pressure on the surface show how. You get the force and the drag coefficient, or the
+  pressure lost in a pipe. For a flow through a part, click the flat face around each opening,
+  such as the ring at the end of a pipe.
 - **Large deformations:** a switch for thin and soft parts that bend a lot. The load is then
   followed step by step.
 
@@ -170,6 +175,8 @@ The *Simulation* tab leads through the steps in a panel at the right. A tick mar
   put on and taken away again, and you see what stays bent and how far the material is stretched.
 
 ![A crank drive that a motor turns, colored by speed, with the torque of the motor](docs/motion.png)
+
+![Air flows past a car, with the speed in color and the eddies behind it](docs/wind-tunnel.png)
 
 **Assemblies:** choose the assembly instead of a part. Each component can have its own material.
 
@@ -201,6 +208,12 @@ over as a solid body, or save it as STL for 3D printing.
   The force of an impact is averaged over a few milliseconds, because a rigid part has no real peak.
   Clearances below about 0.1 mm are too small to be certain. Many parts that lie on each other can
   take minutes.
+- *Wind Tunnel* is for comparing shapes and for a good estimate. In our checks, the drag of a cube, a
+  plate and a cylinder, and the pressure loss of straight pipes, came within about 25 % of the
+  values in books; that of a ball was up to 30 % too low. Slender shapes whose drag is mostly friction, such as wings, are less
+  certain, and so is where the flow leaves a round body. Walls are smooth, the density is constant
+  (air up to about 100 m/s), and there is no ground, no free water surface and no heat. The part
+  stands still. In a pipe, the streaks show the mean flow.
 - A lighter shape is only offered for a single part with a constant load.
 - Material values are typical ones. Use those of your supplier when it matters. Printed plastic is
   often much weaker between its layers.
@@ -211,8 +224,8 @@ over as a solid body, or save it as STL for 3D printing.
 - It does not replace the check by an engineer where people or property depend on the part.
 
 It uses the mesher Gmsh and the solver CalculiX, which come with FreeCAD's downloads. The study is a
-normal FreeCAD FEM analysis, so the *FEM* workbench can open it. The optimization and the motion are
-FeatureFlow's own; VTK, which comes with FreeCAD as well, finds where parts touch.
+normal FreeCAD FEM analysis, so the *FEM* workbench can open it. The optimization, the motion and the wind
+tunnel are FeatureFlow's own; VTK, which comes with FreeCAD as well, finds where parts touch.
 Everything is calculated on your computer.
 
 ## Sheet metal
@@ -373,7 +386,7 @@ Remove private details, such as file paths, before you post.
 ## Development
 
 `tests/run.sh` (also with `FEATUREFLOW_TEST=relations`, `mates`, `mates2`, `drawing`, `dims`,
-`dimension`, `layout`, `simulation`, `studies`, `motion`, `strength`, `robot`, `sheet`, `theme`, `corner` or `claude`) drives a real FreeCAD with a throwaway profile
+`dimension`, `layout`, `simulation`, `studies`, `motion`, `flow`, `strength`, `robot`, `sheet`, `theme`, `corner` or `claude`) drives a real FreeCAD with a throwaway profile
 (macOS paths by default, set `FREECAD` for others). No window opens, but the plain run,
 `dimension`, `theme` and `claude` need one: `VISIBLE=1 tests/run.sh`. `python3 tools/translations.py <lrelease>`
 rebuilds the German texts,

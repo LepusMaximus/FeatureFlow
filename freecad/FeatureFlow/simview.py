@@ -8,13 +8,14 @@ import math
 import FreeCADGui as Gui
 from PySide import QtCore, QtGui, QtWidgets
 
-from . import simulation
+from . import flowview, simulation
 from .catalog import N, tr
 
 Qt = QtCore.Qt
 FIELDS = {"stress": N("Stress"), "move": N("Deflection"), "safety": N("Safety Factor"),
           "temperature": N("Temperature"), "shape": N("Movement"),
-          "speed": N("Speed"), "plastic": N("Permanent Stretch")}
+          "speed": N("Speed"), "plastic": N("Permanent Stretch"),
+          "flow": N("Speed"), "slice": N("Speed"), "pressure": N("Pressure")}
 # Colors from low to high; safety runs from red over yellow to green.
 _LOAD = ((.19, .21, .60), (.17, .48, .87), (.10, .74, .80), (.35, .85, .44), (.86, .86, .18),
          (.98, .60, .13), (.84, .16, .13))
@@ -37,6 +38,8 @@ def colors(field, count=256):
 
 def fields(data):
     """The fields that a result has, the most important one first."""
+    if "paths" in data:
+        return ["flow", "slice", "pressure"]
     if "shapes" in data:
         return ["shape"]
     if "turns" in data:
@@ -171,7 +174,7 @@ class ResultView(QtCore.QObject):
         self.moment = None  # number of the time shown, or None for the highest values
         self.mode = 0  # number of the natural vibration shown
         self.changed = lambda: None  # called when the moment moves on by itself
-        self._root = self._view = self._hidden = None
+        self._root = self._view = self._hidden = self._flow = None
         self._obj = self._target = None
         self._timer = QtCore.QTimer(self)
         self._timer.setInterval(40)
@@ -199,7 +202,7 @@ class ResultView(QtCore.QObject):
             obj, "Frequencies") else 0
         if self.field not in fields(self._data):
             self.field = fields(self._data)[0]
-        if "turns" in self._data:
+        if "turns" in self._data or "paths" in self._data:
             self.moment = 0
         reach = obj.MaxMove or 1
         size = simulation.part(target).Shape.BoundBox.DiagonalLength
@@ -215,6 +218,8 @@ class ResultView(QtCore.QObject):
         self.recolor(self.field)
         self.deform(self.exaggerate)
         self.place()
+        if self._flow:  # a flow that stands still says little
+            self.play(True)
         return True
 
     def _cover(self):
@@ -241,6 +246,9 @@ class ResultView(QtCore.QObject):
         move.translation.setValue(*place.Base)
         move.rotation.setValue(*place.Rotation.Q)
         root.addChild(move)
+        if "paths" in self._data:
+            self._flow = flowview.Scene(root, self._target, self._data, colors("flow"))
+            return
         hints = coin.SoShapeHints()
         hints.vertexOrdering = coin.SoShapeHints.COUNTERCLOCKWISE
         hints.shapeType = coin.SoShapeHints.UNKNOWN_SHAPE_TYPE
@@ -285,6 +293,8 @@ class ResultView(QtCore.QObject):
 
     def times(self):
         """The moments of a result over time, else None."""
+        if self._flow and "history_force" not in self._data:
+            return None  # what flows through a part hardly changes
         return self._data.get("times") if self.shown() else None
 
     def data(self):
@@ -293,6 +303,8 @@ class ResultView(QtCore.QObject):
     def show_moment(self, moment):
         if self.shown() and self.times() is not None:
             self.moment = moment
+            if self._flow:
+                return self._flow.go_to(moment or 0)
             self.recolor(self.field)
             self._set_points(self.scale())
 
@@ -320,6 +332,11 @@ class ResultView(QtCore.QObject):
         self.field = field
         if not self.shown():
             return
+        if self._flow:
+            self._flow.show(field)
+            low, high, unit = self._flow.range(field)
+            self._text = ""
+            return self.legend.show_scale(field, low, high, unit, "")
         import numpy as np
         from pivy import coin
 
@@ -359,7 +376,7 @@ class ResultView(QtCore.QObject):
 
     def deform(self, exaggerate):
         self.exaggerate = exaggerate
-        if self.shown():
+        if self.shown() and not self._flow:
             self._set_points(self.scale())
             self._note()
             if self.legend.content:
@@ -394,6 +411,9 @@ class ResultView(QtCore.QObject):
     def _beat(self):
         if not self._alive():
             return self.hide()
+        if self._flow:
+            self.moment = self._flow.move(.04 / 8)
+            return self.changed()
         times = self.times()
         if times is not None:
             # A movement runs in real time if that can be watched well.
@@ -432,7 +452,7 @@ class ResultView(QtCore.QObject):
         self.legend.hide()
         if self._root is None:
             return
-        root, self._root = self._root, None
+        root, self._root, self._flow = self._root, None, None
         try:
             self._view.getSceneGraph().removeChild(root)
         except Exception:  # the view is closed
@@ -444,4 +464,4 @@ class ResultView(QtCore.QObject):
             except Exception:  # deleted meanwhile
                 pass
         self._hidden = None
-        del self._now
+        self.__dict__.pop("_now", None)

@@ -2580,6 +2580,160 @@ def studies_steps():
     check("no result pretends to be new", simulation.outdated(study, simulation.result(study)))
 
 
+def flow_steps():
+    """Wind tunnel: around a cube, and through a pipe with a bend."""
+    from freecad.FeatureFlow import controller, flow, simulation, simview
+
+    mw = Gui.getMainWindow()
+    mw.resize(1500, 950)
+    Gui.activateWorkbench("FeatureFlowWorkbench")
+    yield 800
+    c = controller.instance()
+
+    def finish(panel):
+        for _i in range(900):
+            if not panel.runner.running():
+                break
+            yield 100
+        yield 200
+
+    doc = App.newDocument("Pipe")
+    way = Part.Wire([Part.makeLine(V(0, 0, 0), V(0, 0, 60)),
+                     Part.Arc(V(0, 0, 60), V(20 - 20 * math.cos(math.pi / 4), 0,
+                                             60 + 20 * math.sin(math.pi / 4)), V(20, 0, 80)).toShape(),
+                     Part.makeLine(V(20, 0, 80), V(60, 0, 80))])
+
+    def tube(radius):
+        start = Part.Wire(Part.makeCircle(radius, V(0, 0, 0), V(0, 0, 1)))
+        return way.makePipeShell([start], True, True)
+
+    pipe = doc.addObject("Part::Feature", "Pipe")
+    pipe.Shape = tube(12).cut(tube(10))
+    doc.recompute()
+    Gui.runCommand("FeatureFlow_Sim_flow")
+    c.ribbon.show_tab("simulation")
+    yield 400
+    panel = c.simulation()
+    panel.wind_tunnel()
+    yield 200
+    study = simulation.study()
+    check("the button makes a study", study is not None and simulation.study_kind(study) == "flow")
+    check("only what a flow needs", not panel.fluid_card.isHidden() and panel.fixed_card.isHidden()
+          and panel.material_card.isHidden() and panel.load_card.isHidden())
+    check("around it nothing is missing", not simulation.missing(study))
+    panel.inside_buttons[True].click()
+    yield 200
+    check("through it openings are missing", len(simulation.missing(study)) == 2)
+
+    def ring(normal):
+        return next(f"Face{i}" for i, f in enumerate(pipe.Shape.Faces, 1)
+                    if isinstance(f.Surface, Part.Plane)
+                    and (f.normalAt(0, 0) - normal).Length < 1e-6)
+
+    panel.port_buttons[0].click()
+    Gui.Selection.addSelection(doc.Name, "Pipe", ring(V(0, 0, -1)))
+    yield 300
+    bar = c.relation_bar
+    check("bar offers inlet and outlet", set(bar.add_buttons) == {"inlet", "outlet"},
+          list(bar.add_buttons))
+    bar.add_buttons["inlet"].click()
+    yield 300
+    check("inlet", simulation.option(study, simulation.INLET) == [ring(V(0, 0, -1))])
+    Gui.Selection.clearSelection()
+    side = next(f"Face{i}" for i, f in enumerate(pipe.Shape.Faces, 1)
+                if not isinstance(f.Surface, Part.Plane))
+    check("a round face is no opening", bool(flow.open_faces(study, "outlet", [side])))
+    flow.open_faces(study, "outlet", [ring(V(1, 0, 0))])
+    check("nothing missing", not simulation.missing(study), simulation.missing(study))
+    names = [simulation.option(study, w)[0] for w in (simulation.INLET, simulation.OUTLET)]
+    inside = flow.room(study, [flow._cap(study, n) for n in names])
+    length = 60 + 20 * math.pi / 2 + 40
+    check("room inside", abs(inside.Volume / (math.pi * 100 * length) - 1) < .01, inside.Volume)
+    try:
+        flow.room(study, [flow._cap(study, names[0])])
+        check("finds the open end", False)
+    except flow.Unusable:
+        check("finds the open end", True)
+    simulation.set_option(study, simulation.FINE, "fast")
+    simulation.set_option(study, simulation.FLUID, "water")
+    simulation.set_option(study, simulation.RATE, 10.)
+    simulation.set_option(study, simulation.BY_RATE, True)
+    speed = 10 / 60000 / (math.pi * .01 ** 2)
+    check("speed from the amount", abs(flow.speed(study) / speed - 1) < 1e-6)
+    Gui.ActiveDocument.ActiveView.viewIsometric()
+    Gui.SendMsgToActiveView("ViewFit")
+    panel.refresh()
+    yield 300
+    shot("flow_setup")
+    panel.run_button.click()
+    check("runs", panel.runner.running(), panel._message)
+    yield from finish(panel)
+    res = simulation.result(study, "flow")
+    check("calculated", res is not None and not panel._message, panel._message)
+    # Blasius for the pipe, and 0.15 to 0.4 of the dynamic pressure for a bend this tight
+    dynamic = 998.2 * speed ** 2 / 2
+    turbulent = .3164 / (998.2 * speed * .02 / 1.002e-3) ** .25 * length / 20
+    check("pressure loss as in tables", .8 * turbulent < res.PressureLoss / dynamic
+          < 1.2 * turbulent + .5, (res.PressureLoss, res.PressureLoss / dynamic, turbulent))
+    check("speed in the pipe", 1.1 * speed < res.MaxSpeed < 2 * speed, (res.MaxSpeed, speed))
+    check("shown and moving", panel.view.shown() and panel.view.playing()
+          and panel.view.legend.isVisible())
+    yield 1500
+    shot("flow_pipe")
+    data = simulation.load(res)
+    ends = data["paths"][range(len(data["paths"])), data["path_count"] - 1]
+    check("paths reach the outlet", (ends[:, 0] > 55).mean() > .8, (ends[:, 0] > 55).mean())
+    box = pipe.Shape.BoundBox
+    check("paths stay in the pipe", data["paths"][..., 1].max() < box.YMax - 1.5)
+    for field in ("slice", "pressure"):
+        panel.show_field(field)
+        yield 300
+        check("shows " + field, panel.view.field == field)
+        shot("flow_pipe_" + field)
+    simulation.set_option(study, simulation.RATE, 12.)
+    check("outdated after a change", simulation.outdated(study, res))
+    App.closeDocument(doc.Name)
+    yield 300
+
+    doc = App.newDocument("Cube")
+    cube = doc.addObject("Part::Box", "Cube")
+    cube.Length = cube.Width = cube.Height = 100
+    cube.Placement.Base = V(200, -30, 10)
+    doc.recompute()
+    yield 200
+    panel.wind_tunnel()
+    study = simulation.study()
+    simulation.set_option(study, simulation.FINE, "fast")
+    simulation.set_option(study, simulation.TOWARDS, "-y")
+    panel.refresh()
+    panel.run_button.click()
+    yield from finish(panel)
+    res = simulation.result(study, "flow")
+    check("cube calculated", res is not None and not panel._message, panel._message)
+    # a cube has a drag coefficient of 1.05
+    check("drag of a cube", .8 < res.DragCoefficient < 1.3, res.DragCoefficient)
+    check("area", abs(res.FrontArea / 1e4 - 1) < .01, res.FrontArea)
+    check("pushed along the flow", res.FlowForce.y < 0 and abs(res.Drag + res.FlowForce.y) < 1e-6,
+          res.FlowForce)
+    data = simulation.load(res)
+    front = data["points"][:, 1] > 69.9
+    check("pressure in front", data["pressure"][front].max() > .7 * 60.2
+          and data["pressure"][~front].min() < 0, data["pressure"][front].max())
+    check("timeline", panel.timeline.isVisible())
+    Gui.ActiveDocument.ActiveView.viewIsometric()
+    Gui.SendMsgToActiveView("ViewFit")
+    yield 1200
+    shot("flow_cube")
+    for field in simview.fields(data):
+        panel.show_field(field)
+        yield 300
+        shot("flow_cube_" + field)
+    panel.show_moment(10)
+    check("stops at a moment", panel.view.moment == 10 and not panel.view.playing())
+    panel.view.hide()
+    check("part is back", cube.ViewObject.SwitchNode.whichChild.getValue() != -1)
+
+
 def strength_steps():
     """Parts that only touch, and material that stays bent, compared with formulas."""
     from freecad.FeatureFlow import controller, simulation
@@ -4018,7 +4172,7 @@ QtCore.QTimer.singleShot(2500, lambda: drive(
     {"relations": relation_steps, "mates": mate_steps, "mates2": mate2_steps,
      "dimension": dimension_steps, "layout": layout_steps, "theme": theme_steps,
      "theme_restart": theme_restart_steps, "drawing": drawing_steps, "dims": dims_steps,
-     "simulation": simulation_steps, "studies": studies_steps, "motion": motion_steps,
+     "simulation": simulation_steps, "studies": studies_steps, "motion": motion_steps, "flow": flow_steps,
              "strength": strength_steps, "sheet": sheet_steps, "robot": robot_steps,
      "corner": corner_steps, "claude": claude_steps}.get(
         os.environ.get("FEATUREFLOW_TEST"), steps)()))

@@ -17,6 +17,7 @@ import traceback
 import numpy as np
 from scipy.spatial import cKDTree
 
+import airflow
 import femcore
 import multibody
 import studies
@@ -59,6 +60,8 @@ def solve(job, folder, name, mesh):
 def solve_part(job, folder):
     if job.get("study") == "motion":
         return multibody.motion(job, folder)
+    if job.get("study") == "flow":
+        return airflow.study(job, folder)
     task = studies.TASKS.get(job.get("study"), solve)
     say("PHASE mesh")
     mesh = mesh_part(job, folder)
