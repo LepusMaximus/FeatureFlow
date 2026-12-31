@@ -110,6 +110,37 @@ def _has_program():
     return any(robot.steps(o) for o in robot.robots())
 
 
+def _printing(action, *args):
+    def run():
+        from . import controller
+
+        getattr(controller.instance().printing(), action)(*args)
+
+    return run
+
+
+def _print_state(key):
+    def active():
+        from . import controller
+
+        if App.ActiveDocument is None:
+            return False
+        if key in ("check", "save"):
+            return True
+        panel = controller.instance()
+        if not panel.preparing():
+            return False
+        panel = panel.printing()
+        if key == "face":
+            return Gui.Selection.hasSelection()
+        if panel.report is None:
+            return False
+        return {"next": bool(panel.report.open()), "back": bool(panel.report.open()),
+                "fix": panel.offer is not None, "better": panel.report.better is not None}[key]
+
+    return active
+
+
 def _show_relations():
     from . import controller
 
@@ -331,6 +362,24 @@ for _key, _label, _tip, _run, _active in (
 ):
     COMMANDS["FeatureFlow_Robot_" + _key] = _Command(
         _label, _tip, _own("Robot_" + _key), _run, _active)
+for _key, _label, _tip, _run in (
+    ("check", N("Print Check"),
+     N("Finds what a filament printer cannot make well, and leads you from spot to spot"),
+     _printing("check")),
+    ("back", N("Previous Spot"), N("Back to the spot before"), _printing("step", -1)),
+    ("next", N("Next Spot"), N("On to the next spot that should be changed"),
+     _printing("step", 1)),
+    ("fix", N("Repair"), N("Changes the model at this spot, if there is a clear way"),
+     _printing("repair")),
+    ("better", N("Best Position"), N("Lay the part down so that it needs the fewest supports"),
+     _printing("take_better")),
+    ("face", N("Face on the Bed"), N("The selected flat face lies on the bed of the printer"),
+     _printing("face_down")),
+    ("save", N("Save for Slicer"), N("3MF or STL, the way the part lies on the bed"),
+     _printing("save")),
+):
+    COMMANDS["FeatureFlow_Print_" + _key] = _Command(
+        _label, _tip, _own("Print_" + _key), _run, _print_state(_key))
 for _key, (_label, _tip, _native, _uses, _question) in sheet.TOOLS.items():
     COMMANDS["FeatureFlow_Sheet_" + _key] = _Command(
         _label, _tip, _own("Sheet_" + _key), lambda key=_key: sheet.run(key))

@@ -236,6 +236,13 @@ ROBOT_MOVES = [
 ]
 ROBOT_RUN = ("FeatureFlow_Robot_run", N("Run Program"))
 
+PRINT_CHECK = ("FeatureFlow_Print_check", N("Print Check"))
+PRINT_TOUR = [
+    ("FeatureFlow_Print_back", N("Previous Spot")),
+    ("FeatureFlow_Print_next", N("Next Spot")),
+    ("FeatureFlow_Print_fix", N("Repair")),
+]
+
 TABS = [
     (
         "features",
@@ -338,6 +345,7 @@ TABS = [
                 ("Part_CheckGeometry", N("Check")),
                 ("Inspection_VisualInspection", N("Deviation Analysis")),
             ],
+            [PRINT_CHECK],
             [
                 ("Std_DependencyGraph", N("Dependencies")),
                 ("Spreadsheet_CreateSheet", N("Design Table")),
@@ -446,10 +454,22 @@ TABS = [
             [ROBOT_RUN, ("FeatureFlow_Robot_home", N("Home Position"))],
         ],
     ),
+    (
+        "print",
+        N("3D Print"),
+        [
+            [PRINT_CHECK],
+            PRINT_TOUR,
+            [("FeatureFlow_Print_better", N("Best Position")),
+             ("FeatureFlow_Print_face", N("Face on the Bed"))],
+            [("FeatureFlow_Print_save", N("Save for Slicer"))],
+        ],
+    ),
 ]
 
 # The bar that the S key opens at the pointer, by context.
 SHORTCUT_BAR = {
+    "print": [PRINT_CHECK] + PRINT_TOUR + [("FeatureFlow_Print_face", N("Face on the Bed"))],
     "sheet": [SKETCH, SHEET_BASE, SHEET_FLANGE, ("FeatureFlow_Sheet_hem", N("Hem")), SHEET_CUT,
               SHEET_FLAT, MEASURE],
     "robot": ROBOT_MOVES + [ROBOT_RUN, ("FeatureFlow_Robot_home", N("Home Position"))],

@@ -437,6 +437,14 @@ icon("FeatureFlow_Sim_safety", p("M32 6l22 8v16c0 14-9 23-22 28C19 53 10 44 10 3
 icon("FeatureFlow_Sim_optimize", p("M8 12v40M8 14l48 18L8 50M8 32h16l16-6M24 32l16 6", "B", 5.5), dot(56, 32, "C", 5))
 icon("FeatureFlow_Sim_solid", box(-17, -17, -14, 34, 34, 28, "B", ox=28, oy=34), plus(52, 52, "G"))
 icon("FeatureFlow_Sim_stl", box(-12, -12, -9, 24, 24, 18, "N", ox=32, oy=20), p("M8 42v14h48V42", "N", 4), arrow(32, 34, 32, 50, "B", 5, 10))
+NOZZLE = fill("M22 6h20v12l-7 9h-6l-7-9z", "N2") + p("M22 6h20v12l-7 9h-6l-7-9z", "N", 3.5)
+icon("FeatureFlow_Print_check", NOZZLE, p("M8 56h48", "N", 5), p("M12 46h20M12 37h20", "B", 6), p("M39 41l6 7 13-16", "G", 5.5))
+icon("FeatureFlow_Print_back", dot(48, 32, "Y", 8), arrow(34, 32, 8, 32, "B", 6, 14))
+icon("FeatureFlow_Print_next", dot(16, 32, "Y", 8), arrow(30, 32, 56, 32, "B", 6, 14))
+icon("FeatureFlow_Print_fix", fill("M8 8h46v12H22L8 34z", "B2"), p("M8 56V8h46v12H22", "N", 4), p("M22 20L8 34", "G", 5.5), p("M44 34v20M34 44h20", "G", 5.5))
+icon("FeatureFlow_Print_better", p("M6 57h52", "N", 5), rect(10, 38, 34, 14, "B2", 2, "B2"), rect(10, 8, 14, 24, "M", 3.5, dash="5 4"), p("M34 12c12 0 18 7 18 18", "G", 5), p("M45 25l7 7 7-8", "G", 5))
+icon("FeatureFlow_Print_face", p("M6 57h52", "N", 5), rect(16, 8, 32, 20, "N2", 2, "N2"), p("M16 28h32", "B", 6), arrow(32, 34, 32, 51, "B", 5, 11))
+icon("FeatureFlow_Print_save", NOZZLE, p("M8 36v20h48V36", "N", 4.5), arrow(32, 32, 32, 49, "B", 5, 11))
 icon("FeatureFlow_Claude", p("M14 10h36a6 6 0 0 1 6 6v24a6 6 0 0 1-6 6H32L18 57V46h-4a6 6 0 0 1-6-6V16a6 6 0 0 1 6-6z"),
      dots([(20, 28), (32, 28), (44, 28)], "B", 4))
 icon("Inspection_VisualInspection", rect(8, 10, 30, 44, "B2", 2, "B2"), fill("M18 10h20v44H28c-12-14 4-26-10-44z", "G2"),

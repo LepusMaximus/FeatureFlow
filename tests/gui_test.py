@@ -949,6 +949,298 @@ def full_shot(name):
     picture.save(os.path.join(OUT, name + ".png"))
 
 
+def print_steps():
+    """The print check: what it finds, the tour, the repairs and the way a part is laid down."""
+    from freecad.FeatureFlow import controller, printing, printpanel
+
+    mw = Gui.getMainWindow()
+    mw.resize(1500, 950)
+    Gui.activateWorkbench("FeatureFlowWorkbench")
+    yield 800
+    c = controller.instance()
+    printing.set_printer(.4, .2, "pla")
+
+    def sketch_on(body, height, *boxes):
+        sketch = body.newObject("Sketcher::SketchObject", "Sketch")
+        sketch.Placement = App.Placement(V(0, 0, height), App.Rotation())
+        for box in boxes:
+            rectangle(sketch, *box)
+        return sketch
+
+    def pad(body, height, length, *boxes):
+        new = body.newObject("PartDesign::Pad", "Pad")
+        new.Profile, new.Length = sketch_on(body, height, *boxes), length
+        return new
+
+    def waited():
+        for _i in range(100):
+            yield 100
+            if panel.report is not None and panel._state is not None and not panel._busy:
+                break
+        yield 300
+
+    def flown():
+        for _i in range(100):
+            yield 100
+            if not panel.view.flying():
+                break
+        yield 200
+
+    def kinds(report):
+        return sorted(f.kind for f in report.findings)
+
+    # a bracket: an arm that sticks out, a thin rib, a small hole and a round bottom edge
+    doc = App.newDocument("Bracket")
+    body = doc.addObject("PartDesign::Body", "Body")
+    pad(body, 0, 4, (0, 0, 30, 30))
+    pad(body, 4, 26, (0, 0, 8, 30))
+    pad(body, 30, 5, (0, 0, 28, 30))
+    rib = pad(body, 35, 12, (2, 2, 20, .6))
+    for constraint in (("Horizontal", 0), ("Horizontal", 2), ("Vertical", 1), ("Vertical", 3),
+                       ("DistanceY", 1, 1, 1, 2, .6)):
+        rib.Profile[0].addConstraint(Sketcher.Constraint(*constraint))
+    hole = body.newObject("PartDesign::Pocket", "Pocket")
+    circle = body.newObject("Sketcher::SketchObject", "Sketch")
+    circle.Placement = App.Placement(V(0, 0, 35), App.Rotation())
+    circle.addGeometry(Part.Circle(V(20, 20), V(0, 0, 1), .6))
+    circle.addConstraint(Sketcher.Constraint("Diameter", 0, 1.2))
+    hole.Profile, hole.Type = circle, "ThroughAll"
+    doc.recompute()
+    check("test part", body.Shape.isValid() and len(body.Shape.Solids) == 1, body.Shape.Volume)
+    before = body.Shape.Volume
+    Gui.runCommand("Std_ViewIsometric")
+    Gui.runCommand("Std_ViewFitAll")
+    Gui.runCommand("FeatureFlow_Print_check")
+    yield 200
+    panel = c.printing()
+    yield from waited()
+    check("tab and panel open", c.ribbon.current() == "print" and panel.isVisible()
+          and c.context() == "print")
+    noicon = [b.command for b in c.ribbon.stack.currentWidget().findChildren(QtWidgets.QToolButton)
+              if hasattr(b, "command") and b.icon().isNull()]
+    check("icons", not noicon, noicon)
+    report = panel.report
+    check("finds all", kinds(report) == ["hole", "overhang", "wall"], kinds(report))
+    arm = next(f for f in report.findings if f.kind == "overhang")
+    check("the arm is the worst", report.findings[0] is arm and arm.bad)
+    check("how far", abs(arm.value - 20) < .3, arm.value)
+    check("better position", report.better is not None and report.better[1] < 10, report.better)
+    check("nothing hidden in the part", body.ViewObject.Visibility and panel.view.shown())
+    shot("print_all")
+    check("layer height", panel.layer_field.text() == "0.2 mm", panel.layer_field.text())
+
+    camera = Gui.ActiveDocument.ActiveView.getCameraNode()
+    start = camera.position.getValue().getValue()
+    Gui.runCommand("FeatureFlow_Print_next")
+    yield from flown()
+    check("goes to the first spot", panel.current is arm and not panel.view.flying()
+          and camera.position.getValue().getValue() != start)
+    sight = V(0, 0, -1)
+    sight = App.Rotation(*camera.orientation.getValue().getValue()).multVec(sight)
+    check("looks at an overhang from below", sight.z > .1, sight)
+    side = App.Rotation(*camera.orientation.getValue().getValue()).multVec(V(1, 0, 0))
+    check("the bed is level", abs(side.z) < 1e-3, side)
+    x, y = Gui.ActiveDocument.ActiveView.getPointOnViewport(V(*map(float, arm.center)))
+    wide, high = Gui.ActiveDocument.ActiveView.getSize()
+    check("the spot is in the middle", abs(x / wide - .5) < .05 and abs(y / high - .5) < .05, (x, y))
+    check("sign", panel.view.sign.isVisible() and panel.view.sign.text == printing.title(arm))
+    shot("print_spot")
+
+    check("offers a chamfer", panel.offer is not None, panel.offer and panel.offer[0])
+    panel.repair()
+    yield from waited()
+    check("chamfer", kinds(panel.report) == ["hole", "wall"] and body.Tip == hole
+          and any(o.TypeId == "PartDesign::Chamfer" for o in body.Group) and body.Shape.Volume > before + 4000, kinds(panel.report))
+    check("the part can be seen", body.Tip.Visibility and [
+        o.Name for o in body.Group if o.isDerivedFrom("PartDesign::Feature") and o.Visibility]
+        == [body.Tip.Name])
+    check("goes on by itself", panel.current is not None and panel.current.kind == "wall"
+          and panel._message, panel._message)
+    yield from flown()
+    shot("print_chamfer")
+    doc.undo()
+    doc.recompute()
+    yield 1200
+    yield from waited()
+    check("undo brings it back", kinds(panel.report) == ["hole", "overhang", "wall"]
+          and abs(body.Shape.Volume - before) < 1e-6,
+          (kinds(panel.report), body.Shape.Volume - before, panel.report.seconds))
+    doc.redo()
+    doc.recompute()
+    yield 1200
+    yield from waited()
+    check("redo", kinds(panel.report) == ["hole", "wall"], kinds(panel.report))
+    wall = next(f for f in panel.report.findings if f.kind == "wall")
+    check("wall thickness", abs(wall.value - .6) < 1e-3 and wall.limit == 3 * .4, wall.value)
+    panel.go(wall)
+    yield from flown()
+    shot("print_wall")
+    panel.repair()
+    yield from waited()
+    check("wall is thicker now", kinds(panel.report) == ["hole"]
+          and abs(rib.Profile[0].Constraints[-1].Value - 1.2) < 1e-9)
+    panel.edit()
+    yield 800
+    feature = Gui.ActiveDocument.getInEdit()
+    check("opens the feature of the hole", feature is not None and feature.Object == hole)
+    Gui.ActiveDocument.resetEdit()
+    yield 1500
+    yield from waited()
+    check("back in the print check", c.preparing() and panel.current is not None)
+    check("hole offers its number", panel.offer is not None and panel.current.kind == "hole")
+    panel.accept()
+    yield 200
+    check("fine as it is", not panel.report.open() and panel.report.findings)
+    panel._recheck()
+    yield from waited()
+    check("stays accepted", not panel.report.open())
+    panel.go(panel.report.findings[0])
+    panel.accept()
+    check("and back", len(panel.report.open()) == 1)
+    panel.repair()
+    yield from waited()
+    check("hole", not panel.report.findings and abs(circle.Constraints[-1].Value - 2) < 1e-9,
+          kinds(panel.report))
+    shot("print_ready")
+
+    # changing the model by hand is noticed
+    rib.Length = 14
+    doc.recompute()
+    yield 1500
+    yield from waited()
+    check("follows the model", panel.report.signature == panel.piece().signature())
+
+    # the printer: a coarse nozzle needs thicker walls
+    printing.set_printer(.8, .4)
+    panel._recheck()
+    yield from waited()
+    check("other nozzle", "wall" in kinds(panel.report), kinds(panel.report))
+    printing.set_printer(.4, .2)
+
+    # a rounded bottom edge, a long bridge and a face laid on the bed
+    doc = App.newDocument("Box")
+    body = doc.addObject("PartDesign::Body", "Body")
+    box = body.newObject("PartDesign::AdditiveBox", "Box")
+    box.Length, box.Width, box.Height = 60, 30, 30
+    slot = body.newObject("PartDesign::SubtractiveBox", "Slot")
+    slot.Length, slot.Width, slot.Height = 40, 40, 20
+    slot.Placement.Base = V(10, -5, 0)
+    doc.recompute()
+    names = [f"Edge{i}" for i, e in enumerate(slot.Shape.Edges, 1)
+             if e.BoundBox.ZMax < 1e-6 and e.BoundBox.YLength < 1e-6 and e.BoundBox.YMin < 1e-6
+             ] + [f"Edge{i}" for i, e in enumerate(slot.Shape.Edges, 1) if e.BoundBox.ZMax < 1e-6
+                  and e.BoundBox.XLength < 1e-6 and (e.BoundBox.XMin < 1e-6
+                                                     or e.BoundBox.XMin > 59)]
+    fillet = body.newObject("PartDesign::Fillet", "Fillet")
+    fillet.Base, fillet.Radius = (slot, names), 4
+    doc.recompute()
+    yield 600
+    panel.check()
+    yield from waited()
+    check("another document", panel.report.piece.obj == body)
+    check("bridge and rounding", kinds(panel.report).count("bridge") == 1
+          and {f.note for f in panel.report.findings if f.kind == "overhang"} == {"round"},
+          [(f.kind, f.note, f.value) for f in panel.report.findings])
+    bridge = next(f for f in panel.report.findings if f.kind == "bridge")
+    check("span", abs(bridge.value - 40) < .5 and bridge.bad, bridge.value)
+    panel.go(bridge)
+    yield from flown()
+    shot("print_bridge")
+    panel.repair()
+    yield from waited()
+    check("chamfers shorten the bridge", "bridge" not in kinds(panel.report), kinds(panel.report))
+    count = len(kinds(panel.report))
+    if panel.report.findings:
+        panel.go(next(f for f in panel.report.findings if f.note == "round"))
+        check("offers a chamfer for the rounding", panel.offer is not None)
+        panel.repair()
+        yield from waited()
+        check("no rounding left", not any(f.note == "round" for f in panel.report.findings)
+              and fillet.Suppressed and body.Shape.isValid(), (count, kinds(panel.report)))
+    Gui.Selection.clearSelection()
+    end = next(i for i, f in enumerate(body.Shape.Faces, 1)
+               if f.CenterOfMass.x > 59.99 and f.Area > 500)
+    Gui.Selection.addSelection(doc.Name, "Body", f"{body.Tip.Name}.Face{end}")
+    Gui.runCommand("FeatureFlow_Print_face")
+    yield 300
+    yield from waited()
+    check("face on the bed", (V(*panel.report.up) - V(-1, 0, 0)).Length < 1e-6, panel.report.up)
+    check("way box", panel.way_box.currentData() == "-x")
+    for ending in ("stl", "3mf"):
+        path = os.path.join(OUT, "box." + ending)
+        made = printing.save(panel.piece(), path)
+        check("saved " + ending, os.path.getsize(path) > 500)
+    size = made.BoundBox
+    check("saved as it lies", abs(size.ZMin) < 1e-6 and abs(size.ZLength - 60) < 1e-3
+          and made.isSolid(), size)
+    path = os.path.join(OUT, "print.FCStd")
+    doc.saveAs(path)
+    App.closeDocument(doc.Name)
+    yield 600
+    check("nothing left of the closed document", not panel.view.shown()
+          or panel.report.piece.alive())
+    doc = App.openDocument(path)
+    yield 600
+    panel.check()
+    yield from waited()
+    check("position is saved", panel.way_box.currentData() == "-x")
+
+    # an imported part: a recess that faces down, a thin floor, a gap; checked, not repaired
+    doc = App.newDocument("Import")
+    block = Part.makeBox(40, 30, 12).cut(Part.makeCylinder(5, 6, V(10, 15, 0)))
+    block = block.cut(Part.makeCylinder(2.75, 20, V(10, 15, 0)))
+    block = block.cut(Part.makeBox(10, 20, 11.6, V(20, 5, .4))).cut(
+        Part.makeBox(.15, 20, 20, V(35, 5, 5)))
+    doc.addObject("Part::Feature", "Block").Shape = block
+    doc.recompute()
+    yield 500
+    panel.check()
+    yield from waited()
+    found = {f.kind: f for f in panel.report.findings}
+    check("imported part", set(found) == {"overhang", "floor", "gap"}
+          and found["overhang"].note == "seat", kinds(panel.report))
+    check("sizes", abs(found["floor"].value - .4) < 1e-3 and abs(found["gap"].value - .15) < 1e-3)
+    check("nothing to click", all(printing.repair(panel.report, f) is None
+                                  for f in panel.report.findings))
+    panel.go(found["overhang"])
+    yield from flown()
+    shot("print_seat")
+
+    # a shaft in a hole, as parts of an assembly that is turned
+    doc = App.newDocument("Fit")
+    asm = doc.addObject("Assembly::AssemblyObject", "Assembly")
+    asm.Placement = App.Placement(V(5, 5, 5), App.Rotation(V(1, 0, 0), 90))
+    shaft = asm.newObject("Part::Cylinder", "Shaft")
+    shaft.Radius, shaft.Height = 5, 30
+    ring = asm.newObject("Part::Feature", "Ring")
+    ring.Shape = Part.makeBox(20, 20, 10, V(-10, -10, 5)).cut(Part.makeCylinder(5.05, 40))
+    doc.recompute()
+    yield 500
+    Gui.Selection.clearSelection()
+    panel._piece = next(p for p in printing.pieces() if p.obj == shaft)
+    panel.check()
+    yield from waited()
+    fit = [f for f in panel.report.findings if f.kind == "fit"]
+    check("fit", len(fit) == 1 and abs(fit[0].value - .1) < 1e-6 and fit[0].note == "Ring",
+          kinds(panel.report))
+    check("two parts to choose from", panel.piece_box.count() == 2)
+    panel.go(fit[0])
+    yield from flown()
+    shot("print_fit")
+    panel.repair()
+    yield from waited()
+    check("thinner shaft", abs(shaft.Radius.Value - (5.05 - .15)) < 1e-6, shaft.Radius)
+    page = panel._scroll.widget()
+    check("panel shows everything",
+          page.minimumSizeHint().width() <= panel._scroll.viewport().width())
+    c.ribbon.show_tab("features")
+    yield 200
+    check("closes with its tab", not panel.isVisible() and not panel.view.shown()
+          and not panel.view.sign.isVisible())
+    Gui.activateWorkbench("PartDesignWorkbench")
+    yield 500
+
+
 def theme_scene():
     Gui.getMainWindow().raise_()
     Gui.getMainWindow().activateWindow()
@@ -4179,5 +4471,5 @@ QtCore.QTimer.singleShot(2500, lambda: drive(
      "theme_restart": theme_restart_steps, "drawing": drawing_steps, "dims": dims_steps,
      "simulation": simulation_steps, "studies": studies_steps, "motion": motion_steps, "flow": flow_steps,
              "strength": strength_steps, "sheet": sheet_steps, "robot": robot_steps,
-     "corner": corner_steps, "claude": claude_steps}.get(
+     "print": print_steps, "corner": corner_steps, "claude": claude_steps}.get(
         os.environ.get("FEATUREFLOW_TEST"), steps)()))

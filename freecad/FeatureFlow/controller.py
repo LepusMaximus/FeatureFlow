@@ -9,7 +9,7 @@ import FreeCADGui as Gui
 from PySide import QtCore, QtWidgets
 
 from . import (claude_link, corner, dimension, drawdims, drawing, drawlayout, drawtool, icons,
-               layout, mates, relationbar, ribbon, robotpanel, settings, sheet, simpanel, workflow)
+               layout, mates, printpanel, relationbar, ribbon, robotpanel, settings, sheet, simpanel, workflow)
 from .catalog import tr
 from .keys import KeyFilter
 
@@ -47,6 +47,7 @@ class Controller:
         self._sheet = False  # whether the open sketch was started from the sheet metal tab
         self._panel = None  # of the simulation; made when its tab is opened first
         self._robots = None  # the panel for robots, likewise
+        self._printing = None  # and that of the print check
         self._page = None
         self._observer = _EditObserver(self)
         ctrl, none = Qt.ControlModifier, Qt.NoModifier
@@ -106,6 +107,8 @@ class Controller:
             self._panel.shut_down()
         if self._robots is not None:
             self._robots.shut_down()
+        if self._printing is not None:
+            self._printing.shut_down()
         self.running = False
         workflow.cancel_pending()
         Gui.removeDocumentObserver(self._observer)
@@ -145,6 +148,18 @@ class Controller:
     def guiding(self):
         return self._robots is not None and self._robots.isVisible()
 
+    def printing(self):
+        """The panel of the print check, opened with its tab."""
+        if self._printing is None:
+            self._printing = printpanel.Panel(self.window, self)
+        if not self._printing.isVisible() and self.running:
+            self.ribbon.show_tab("print")
+            self._printing.open()
+        return self._printing
+
+    def preparing(self):
+        return self._printing is not None and self._printing.isVisible()
+
     def tab_changed(self, key):
         """The panel belongs to its tab."""
         sheet.stop()
@@ -159,6 +174,12 @@ class Controller:
             self._robots.open()
         elif self.guiding():
             self._robots.close_panel()
+        if key == "print" and self.running:
+            if self._printing is None:
+                self._printing = printpanel.Panel(self.window, self)
+            self._printing.open()
+        elif self.preparing():
+            self._printing.close_panel()
 
     def _show_ribbon(self):
         if self.ribbon is None:
@@ -206,6 +227,8 @@ class Controller:
             return "simulation"
         if self.guiding():
             return "robot"
+        if self.preparing():
+            return "print"
         view = Gui.ActiveDocument.ActiveView if Gui.ActiveDocument else None
         if hasattr(view, "getActiveObject") and view.getActiveObject("assembly"):
             return "assembly"
@@ -244,6 +267,8 @@ class Controller:
             self._panel.refresh()
         if self.guiding():
             self._robots.refresh()
+        if self.preparing():
+            self._printing.refresh()
         self.ribbon.refresh()
         self.corner.refresh()
         if settings.get("Mouse"):

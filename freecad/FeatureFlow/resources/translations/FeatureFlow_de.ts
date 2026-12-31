@@ -28,6 +28,7 @@
 <message><source>Mate</source><translation>Verknüpfung</translation></message>
 <message><source>Calculate</source><translation>Berechnen</translation></message>
 <message><source>Run Program</source><translation>Programm abspielen</translation></message>
+<message><source>Print Check</source><translation>Druck-Check</translation></message>
 <message><source>Fix</source><translation>Fixieren</translation></message>
 <message><source>Force</source><translation>Kraft</translation></message>
 <message><source>Pressure</source><translation>Druck</translation></message>
@@ -37,6 +38,9 @@
 <message><source>Point (PTP)</source><translation>Punkt (PTP)</translation></message>
 <message><source>Line (LIN)</source><translation>Linie (LIN)</translation></message>
 <message><source>Arc (CIRC)</source><translation>Bogen (CIRC)</translation></message>
+<message><source>Previous Spot</source><translation>Vorige Stelle</translation></message>
+<message><source>Next Spot</source><translation>Nächste Stelle</translation></message>
+<message><source>Repair</source><translation>Beheben</translation></message>
 <message><source>Features</source><translation>Features</translation></message>
 <message><source>Surfaces</source><translation>Oberflächen</translation></message>
 <message><source>Evaluate</source><translation>Evaluieren</translation></message>
@@ -45,6 +49,7 @@
 <message><source>Drawing</source><translation>Zeichnung</translation></message>
 <message><source>Simulation</source><translation>Simulation</translation></message>
 <message><source>Robot</source><translation>Roboter</translation></message>
+<message><source>3D Print</source><translation>3D-Druck</translation></message>
 <message><source>Front</source><translation>Vorderseite</translation></message>
 <message><source>Back</source><translation>Rückseite</translation></message>
 <message><source>Left</source><translation>Links</translation></message>
@@ -119,6 +124,7 @@
 <message><source>Section View</source><translation>Schnittansicht</translation></message>
 <message><source>Model Dimensions</source><translation>Modellmaße</translation></message>
 <message><source>Zoom to Fit</source><translation>Einpassen</translation></message>
+<message><source>Face on the Bed</source><translation>Fläche aufs Druckbett</translation></message>
 <message><source>Home Position</source><translation>Grundstellung</translation></message>
 <message><source>Optimize Shape</source><translation>Form optimieren</translation></message>
 <message><source>Revolved Boss</source><translation>Rotiert ausgetragen</translation></message>
@@ -185,6 +191,8 @@
 <message><source>Wait</source><translation>Warten</translation></message>
 <message><source>Close Gripper</source><translation>Greifer schließen</translation></message>
 <message><source>Open Gripper</source><translation>Greifer öffnen</translation></message>
+<message><source>Best Position</source><translation>Beste Lage</translation></message>
+<message><source>Save for Slicer</source><translation>Für Slicer speichern</translation></message>
 <message><source>Circular Pattern</source><translation>Kreismuster</translation></message>
 <message><source>Combined Pattern</source><translation>Kombiniertes Muster</translation></message>
 <message><source>Sketch Chamfer</source><translation>Skizze fasen</translation></message>
@@ -252,6 +260,13 @@ Gleich öffnet sich die Claude-App und fragt, ob sie die FeatureFlow-Erweiterung
 <message><source>The gripper lets go of its part</source><translation>Der Greifer lässt sein Teil los</translation></message>
 <message><source>Run the robot's program or pause it</source><translation>Das Programm des Roboters abspielen oder anhalten</translation></message>
 <message><source>Back to the home position</source><translation>Zurück in die Grundstellung</translation></message>
+<message><source>Finds what a filament printer cannot make well, and leads you from spot to spot</source><translation>Findet, was ein Filamentdrucker nicht gut kann, und führt dich von Stelle zu Stelle</translation></message>
+<message><source>Back to the spot before</source><translation>Zurück zur Stelle davor</translation></message>
+<message><source>On to the next spot that should be changed</source><translation>Weiter zur nächsten Stelle, die geändert werden sollte</translation></message>
+<message><source>Changes the model at this spot, if there is a clear way</source><translation>Ändert das Modell an dieser Stelle, wenn es einen eindeutigen Weg gibt</translation></message>
+<message><source>Lay the part down so that it needs the fewest supports</source><translation>Das Teil so hinlegen, dass es am wenigsten Stützen braucht</translation></message>
+<message><source>The selected flat face lies on the bed of the printer</source><translation>Die gewählte ebene Fläche liegt auf dem Druckbett</translation></message>
+<message><source>3MF or STL, the way the part lies on the bed</source><translation>3MF oder STL, so wie das Teil auf dem Bett liegt</translation></message>
 <message><source>Select faces, edges or points of two parts (hold Ctrl or Cmd).</source><translation>Flächen, Kanten oder Punkte zweier Teile wählen (Strg oder Cmd halten).</translation></message>
 <message><source>The sheet metal tools come from the free addon SheetMetal</source><translation>Die Blechwerkzeuge kommen aus dem freien Addon SheetMetal</translation></message>
 <message><source>Show the part unfolded, up to date with all changes. Click again to see it folded</source><translation>Das Teil abgewickelt zeigen, mit allen Änderungen. Noch ein Klick zeigt es gebogen</translation></message>
@@ -347,6 +362,79 @@ Gleich öffnet sich die Claude-App und fragt, ob sie die FeatureFlow-Erweiterung
 <message><source>A motor, spring or damper has lost its mate. Choose another one.</source><translation>Ein Motor, eine Feder oder ein Dämpfer hat seine Verknüpfung verloren. Wähle eine andere.</translation></message>
 <message><source>“{}” cannot be calculated as a movement.</source><translation>„{}“ lässt sich nicht als Bewegung berechnen.</translation></message>
 <message><source>“{}” is hidden, but a mate needs it.</source><translation>„{}“ ist ausgeblendet, wird aber für eine Verknüpfung gebraucht.</translation></message>
+<message><source>Nylon (PA)</source><translation>Nylon (PA)</translation></message>
+<message><source>The bottom edge is rounded</source><translation>Die Unterkante ist verrundet</translation></message>
+<message><source>The recess around a hole faces down</source><translation>Die Senkung um ein Loch zeigt nach unten</translation></message>
+<message><source>The first layers of a rounding hang in the air. A 45° chamfer prints cleanly.</source><translation>Die ersten Schichten einer Verrundung hängen in der Luft. Eine 45°-Fase druckt sauber.</translation></message>
+<message><source>The top of a lying hole sags. Give it a pointed roof like a drop, or turn the part.</source><translation>Oben hängt ein liegendes Loch durch. Gib ihm ein spitzes Dach wie bei einem Tropfen, oder dreh das Teil.</translation></message>
+<message><source>That did not work by itself here, and nothing was changed. Please change it in the feature or sketch.</source><translation>Das ging hier nicht von selbst, und nichts wurde geändert. Bitte ändere es im Feature oder in der Skizze.</translation></message>
+<message><source>Print Position</source><translation>Drucklage</translation></message>
+<message><source>Put a 45° chamfer below it, or print it with supports.</source><translation>Setz eine 45°-Fase darunter, oder drucke es mit Stützen.</translation></message>
+<message><source>Chamfer instead of rounding</source><translation>Fase statt Rundung</translation></message>
+<message><source>Only {} of play to “{}”</source><translation>Nur {} Spiel zu „{}“</translation></message>
+<message><source>Stands on only {}</source><translation>Steht auf nur {}</translation></message>
+<message><source>Close the hole with a skin of one layer ({}) and pierce it after printing, or turn the part over.</source><translation>Verschließe das Loch mit einer Haut von einer Schicht ({}) und durchstoße sie nach dem Druck, oder dreh das Teil um.</translation></message>
+<message><source>Up to {}° from the vertical works with this material. Make it steeper, or print it with supports.</source><translation>Bis {}° von der Senkrechten geht es mit diesem Material. Mach es steiler, oder drucke es mit Stützen.</translation></message>
+<message><source>Chamfer of {} below it</source><translation>Fase von {} darunter</translation></message>
+<message><source>Sticks out {} with nothing below</source><translation>Ragt {} frei heraus</translation></message>
+<message><source>Leans over too far, by about {}°</source><translation>Hängt zu stark über, etwa {}°</translation></message>
+<message><source>A bridge of {} is too long</source><translation>Eine Brücke von {} ist zu lang</translation></message>
+<message><source>A round ceiling, {} wide</source><translation>Eine runde Decke, {} breit</translation></message>
+<message><source>{} too tight for “{}”</source><translation>{} zu eng für „{}“</translation></message>
+<message><source>Wall only {} thick</source><translation>Wand nur {} dick</translation></message>
+<message><source>Floor only {} thick</source><translation>Boden nur {} dick</translation></message>
+<message><source>Gap of only {}</source><translation>Spalt von nur {}</translation></message>
+<message><source>Hole only {} wide</source><translation>Loch nur {} weit</translation></message>
+<message><source>Pin only {} thick</source><translation>Zapfen nur {} dick</translation></message>
+<message><source>The part tips over</source><translation>Das Teil kippt um</translation></message>
+<message><source>Up to {} works with this material. Shorten it, put chamfers below its ends, or print it with supports.</source><translation>Bis {} geht es mit diesem Material. Verkürze sie, setz Fasen unter ihre Enden, oder drucke sie mit Stützen.</translation></message>
+<message><source>Make it {}, so that three lines fit side by side.</source><translation>Mach {} daraus, dann passen drei Bahnen nebeneinander.</translation></message>
+<message><source>Make it {}, that is five layers.</source><translation>Mach {} daraus, das sind fünf Schichten.</translation></message>
+<message><source>The two sides fuse. Leave at least {}.</source><translation>Die beiden Seiten verschmelzen. Lass mindestens {} Platz.</translation></message>
+<message><source>Small holes come out too narrow or closed. Make it {}, or drill it afterwards.</source><translation>Kleine Löcher werden zu eng oder gehen zu. Mach {} daraus, oder bohre es nachher auf.</translation></message>
+<message><source>Thin pins break off easily. Make it {}, or put in a metal pin.</source><translation>Dünne Zapfen brechen leicht ab. Mach {} daraus, oder setz einen Metallstift ein.</translation></message>
+<message><source>Printed parts need about {} of play on the diameter to move.</source><translation>Gedruckte Teile brauchen etwa {} Spiel im Durchmesser, damit sie sich bewegen.</translation></message>
+<message><source>Its weight is not above the place it stands on. Lay it down differently.</source><translation>Sein Gewicht liegt nicht über der Stelle, auf der es steht. Leg es anders hin.</translation></message>
+<message><source>It can come loose while printing. Lay it down differently, or print it with a brim.</source><translation>Es kann sich beim Drucken lösen. Leg es anders hin, oder drucke es mit Brim (Rand).</translation></message>
+<message><source>Change to {}</source><translation>Auf {} ändern</translation></message>
+<message><source>Printer</source><translation>Drucker</translation></message>
+<message><source>Material</source><translation>Material</translation></message>
+<message><source>How does it lie on the bed?</source><translation>Wie liegt es auf dem Bett?</translation></message>
+<message><source>Lay it like that</source><translation>So hinlegen</translation></message>
+<message><source>Selected face down</source><translation>Gewählte Fläche nach unten</translation></message>
+<message><source>Click a flat face of the part first: it will lie on the bed</source><translation>Klicke zuerst eine ebene Fläche des Teils an: Sie liegt dann auf dem Bett</translation></message>
+<message><source>At an angle</source><translation>Schräg</translation></message>
+<message><source>The direction of the part that points upwards on the printer</source><translation>Die Richtung des Teils, die im Drucker nach oben zeigt</translation></message>
+<message><source>Check the Print</source><translation>Druck prüfen</translation></message>
+<message><source>Go through it</source><translation>Durchgehen</translation></message>
+<message><source>Previous spot</source><translation>Vorige Stelle</translation></message>
+<message><source>Next spot</source><translation>Nächste Stelle</translation></message>
+<message><source>Fine as it is</source><translation>Passt so</translation></message>
+<message><source>Does not mention this spot again</source><translation>Diese Stelle wird nicht mehr gemeldet</translation></message>
+<message><source>Open the feature</source><translation>Feature öffnen</translation></message>
+<message><source>Opens the feature that made this face, to change it</source><translation>Öffnet das Feature, das diese Fläche erzeugt hat, um es zu ändern</translation></message>
+<message><source>Show all</source><translation>Alle zeigen</translation></message>
+<message><source>For the slicer</source><translation>Für den Slicer</translation></message>
+<message><source>Save 3MF or STL</source><translation>3MF oder STL speichern</translation></message>
+<message><source>Layer height</source><translation>Schichthöhe</translation></message>
+<message><source>Saves the part the way it lies on the bed</source><translation>Speichert das Teil so, wie es auf dem Bett liegt</translation></message>
+<message><source>There is no part to check yet.</source><translation>Es gibt noch kein Teil zum Prüfen.</translation></message>
+<message><source>The shape of this part could not be read. Evaluate &gt; Check may show what is wrong with it.</source><translation>Die Form dieses Teils ließ sich nicht lesen. Evaluieren &gt; Prüfen zeigt vielleicht, was daran nicht stimmt.</translation></message>
+<message><source>Done: {}. Ctrl+Z takes it back.</source><translation>Erledigt: {}. Strg+Z (Mac: Cmd+Z) nimmt es zurück.</translation></message>
+<message><source>The feature was not found. Look for it in the model tree.</source><translation>Das Feature wurde nicht gefunden. Suche es im Modellbaum.</translation></message>
+<message><source>The part has changed since the last check.</source><translation>Das Teil hat sich seit der letzten Prüfung geändert.</translation></message>
+<message><source>Nothing left to change.</source><translation>Nichts mehr zu ändern.</translation></message>
+<message><source>The blue plate is the bed of the printer.</source><translation>Die blaue Platte ist das Druckbett.</translation></message>
+<message><source>There is a better way: laid down differently, it needs no supports.</source><translation>Es geht besser: Anders hingelegt braucht es keine Stützen.</translation></message>
+<message><source>Looks for overhangs, bridges, thin walls, small holes, tight gaps and a poor stand, and leads you from spot to spot.</source><translation>Sucht Überhänge, Brücken, dünne Wände, kleine Löcher, enge Spalte und schlechten Stand und führt dich von Stelle zu Stelle.</translation></message>
+<message><source>There is a better way: laid down differently, it stands more firmly.</source><translation>Es geht besser: Anders hingelegt steht es sicherer.</translation></message>
+<message><source>Nozzle {}</source><translation>Düse {}</translation></message>
+<message><source>{} up</source><translation>{} oben</translation></message>
+<message><source>Ready to print.</source><translation>Bereit zum Drucken.</translation></message>
+<message><source>As it is, {} would need supports.</source><translation>So müssten {} gestützt werden.</translation></message>
+<message><source>There is a better way: laid down differently, it needs {} % less supports.</source><translation>Es geht besser: Anders hingelegt braucht es {} % weniger Stützen.</translation></message>
+<message><source>{} × must be changed</source><translation>{} × ändern</translation></message>
+<message><source>{} × better changed</source><translation>{} × besser ändern</translation></message>
 <message><source>Delete</source><translation>Löschen</translation></message>
 <message><source>Change value</source><translation>Wert ändern</translation></message>
 <message><source>Existing relations</source><translation>Vorhandene Beziehungen</translation></message>
@@ -500,7 +588,6 @@ Gleich öffnet sich die Claude-App und fragt, ob sie die FeatureFlow-Erweiterung
 <message><source>Click or drag to see a moment</source><translation>Klicken oder ziehen zeigt einen Zeitpunkt</translation></message>
 <message><source>Own Material</source><translation>Eigenes Material</translation></message>
 <message><source>Name</source><translation>Name</translation></message>
-<message><source>Material</source><translation>Material</translation></message>
 <message><source>Where is it held?</source><translation>Wo ist es fest?</translation></message>
 <message><source>What acts on it?</source><translation>Was wirkt?</translation></message>
 <message><source>How does the load change?</source><translation>Wie verläuft die Last?</translation></message>

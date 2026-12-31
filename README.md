@@ -61,7 +61,7 @@ For the matching look, choose *FeatureFlow Dark* or *FeatureFlow Light* under
 ## What it does
 
 - **Command bar** with the tabs Features, Sketch, Surfaces, Evaluate, Sheet Metal,
-  Assembly, Drawing and Simulation. The tab follows what you do. Tooltips show FreeCAD's own command name.
+  Assembly, Drawing, Simulation, Robot and 3D Print. The tab follows what you do. Tooltips show FreeCAD's own command name.
 - **Sketch and feature order.** Pick a plane or face and choose *Sketch*. Choose
   *Extruded Boss* inside a sketch and the sketch closes and is extruded. Choose it
   with no sketch and one is started first. A body is created when there is none.
@@ -108,6 +108,8 @@ For the matching look, choose *FeatureFlow Dark* or *FeatureFlow Light* under
   deflection and safety factor appear in color on the part. Also for assemblies, natural
   frequencies, shocks and vibration, large deformations, contact, permanent bending, heat, moving mechanisms
   and a wind tunnel. See below.
+- **Print Check:** finds what a filament printer cannot make well, leads you from spot to spot, says
+  what to change, and changes it with one click where the way is clear. See below.
 - **Optimize Shape:** takes away the material that carries little and shows how strong the
   lighter part is.
 - **Themes:** *FeatureFlow Dark* and *FeatureFlow Light* for all of FreeCAD, chosen under
@@ -227,6 +229,41 @@ It uses the mesher Gmsh and the solver CalculiX, which come with FreeCAD's downl
 normal FreeCAD FEM analysis, so the *FEM* workbench can open it. The optimization, the motion and the wind
 tunnel are FeatureFlow's own; VTK, which comes with FreeCAD as well, finds where parts touch.
 Everything is calculated on your computer.
+
+## Can it be printed?
+
+![A bridge that is too long, marked on the part, with the chamfer that repairs it](docs/print-check.png)
+
+For printers that lay down filament (FDM). Choose *Print Check* in the *3D Print* or *Evaluate* tab.
+
+1. Set the material, the nozzle and the layer height once. They stay for all parts.
+2. **Print Check** colors what is a problem: red will fail, amber may turn out poorly. The blue plate is
+   the bed of the printer.
+3. If the part prints better lying differently, the panel says so and lays it down with one click. Or
+   choose a flat face that goes on the bed. The part itself does not move in the model.
+4. **Next Spot** flies to each spot, says what is wrong and what to change, such as "Wall only 0.6 mm
+   thick. Make it 1.2 mm".
+5. Where the way is clear, a button does it, and *Undo* takes it back: a 45° chamfer below an overhang or at
+   the ends of a bridge, a chamfer instead of a rounded bottom edge, or the right number for a wall, a
+   floor, a gap, a hole, a pin or a shaft that is too tight. *Fine as it is* leaves a spot out.
+6. **Save for Slicer** writes a 3MF or STL, lying as it should be printed.
+
+It looks for overhangs, long bridges, thin walls and floors, gaps that fuse, small holes and pins, shafts
+with too little play in holes of the other parts, and parts that tip over or stand on a small area.
+When the model changes, it checks again.
+
+**What to know**
+
+- The limits are usual rules of thumb for a well adjusted printer: for PLA with a 0.4 mm nozzle an
+  overhang of 50° from the vertical, a bridge of 15 mm, walls of two lines, holes of 2 mm and a play of
+  0.3 mm. Other materials have lower ones. Your printer may do better or worse.
+- After a repair the part is checked again. If the spot is still there, or something else would fail,
+  the change is taken back and you are told. A chamfer also changes the shape for what is mounted
+  below it, so have a look at it.
+- Chamfers need a part made of features. An imported part is checked as well, but not repaired.
+- Lengths of overhangs and bridges are measured on a grid, to within about 1 % of the part's size.
+- It does not know the loads: a part is weaker between its layers. It does not look at warping, print
+  time, the size of your printer or modeled threads.
 
 ## Sheet metal
 
@@ -386,7 +423,7 @@ Remove private details, such as file paths, before you post.
 ## Development
 
 `tests/run.sh` (also with `FEATUREFLOW_TEST=relations`, `mates`, `mates2`, `drawing`, `dims`,
-`dimension`, `layout`, `simulation`, `studies`, `motion`, `flow`, `strength`, `robot`, `sheet`, `theme`, `corner` or `claude`) drives a real FreeCAD with a throwaway profile
+`dimension`, `layout`, `simulation`, `studies`, `motion`, `flow`, `strength`, `robot`, `print`, `sheet`, `theme`, `corner` or `claude`) drives a real FreeCAD with a throwaway profile
 (macOS paths by default, set `FREECAD` for others). No window opens, but the plain run,
 `dimension`, `theme` and `claude` need one: `VISIBLE=1 tests/run.sh`. `python3 tools/translations.py <lrelease>`
 rebuilds the German texts,

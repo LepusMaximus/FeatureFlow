@@ -794,6 +794,118 @@ DE = {
     "Above about {} air is compressed, which is not taken into account.":
         "Über etwa {} wird Luft zusammengedrückt. Das ist nicht berücksichtigt.",
     "{} of {}, tool at {}": "{} von {}, Werkzeug mit {}",
+    "3D Print": "3D-Druck", "Print Check": "Druck-Check", "Print Position": "Drucklage",
+    "Nylon (PA)": "Nylon (PA)", "Printer": "Drucker", "Nozzle {}": "Düse {}",
+    "Layer height": "Schichthöhe",
+    "Finds what a filament printer cannot make well, and leads you from spot to spot":
+        "Findet, was ein Filamentdrucker nicht gut kann, und führt dich von Stelle zu Stelle",
+    "Previous Spot": "Vorige Stelle", "Back to the spot before": "Zurück zur Stelle davor",
+    "Next Spot": "Nächste Stelle",
+    "On to the next spot that should be changed":
+        "Weiter zur nächsten Stelle, die geändert werden sollte",
+    "Repair": "Beheben",
+    "Changes the model at this spot, if there is a clear way":
+        "Ändert das Modell an dieser Stelle, wenn es einen eindeutigen Weg gibt",
+    "Best Position": "Beste Lage",
+    "Lay the part down so that it needs the fewest supports":
+        "Das Teil so hinlegen, dass es am wenigsten Stützen braucht",
+    "Face on the Bed": "Fläche aufs Druckbett",
+    "The selected flat face lies on the bed of the printer":
+        "Die gewählte ebene Fläche liegt auf dem Druckbett",
+    "Save for Slicer": "Für Slicer speichern",
+    "3MF or STL, the way the part lies on the bed": "3MF oder STL, so wie das Teil auf dem Bett liegt",
+    "How does it lie on the bed?": "Wie liegt es auf dem Bett?",
+    "Lay it like that": "So hinlegen", "Selected face down": "Gewählte Fläche nach unten",
+    "Click a flat face of the part first: it will lie on the bed":
+        "Klicke zuerst eine ebene Fläche des Teils an: Sie liegt dann auf dem Bett",
+    "{} up": "{} oben", "At an angle": "Schräg",
+    "The direction of the part that points upwards on the printer":
+        "Die Richtung des Teils, die im Drucker nach oben zeigt",
+    "Check the Print": "Druck prüfen", "Go through it": "Durchgehen",
+    "Previous spot": "Vorige Stelle", "Next spot": "Nächste Stelle",
+    "Fine as it is": "Passt so", "Does not mention this spot again":
+        "Diese Stelle wird nicht mehr gemeldet",
+    "Open the feature": "Feature öffnen",
+    "Opens the feature that made this face, to change it":
+        "Öffnet das Feature, das diese Fläche erzeugt hat, um es zu ändern",
+    "Show all": "Alle zeigen", "For the slicer": "Für den Slicer",
+    "Save 3MF or STL": "3MF oder STL speichern",
+    "Saves the part the way it lies on the bed": "Speichert das Teil so, wie es auf dem Bett liegt",
+    "There is no part to check yet.": "Es gibt noch kein Teil zum Prüfen.",
+    "The shape of this part could not be read. Evaluate > Check may show what is wrong with it.":
+        "Die Form dieses Teils ließ sich nicht lesen. Evaluieren > Prüfen zeigt vielleicht, "
+        "was daran nicht stimmt.",
+    "Done: {}. Ctrl+Z takes it back.": "Erledigt: {}. Strg+Z (Mac: Cmd+Z) nimmt es zurück.",
+    "The feature was not found. Look for it in the model tree.":
+        "Das Feature wurde nicht gefunden. Suche es im Modellbaum.",
+    "Looks for overhangs, bridges, thin walls, small holes, tight gaps and a poor stand, and "
+    "leads you from spot to spot.":
+        "Sucht Überhänge, Brücken, dünne Wände, kleine Löcher, enge Spalte und schlechten Stand "
+        "und führt dich von Stelle zu Stelle.",
+    "The part has changed since the last check.":
+        "Das Teil hat sich seit der letzten Prüfung geändert.",
+    "Ready to print.": "Bereit zum Drucken.", "Nothing left to change.": "Nichts mehr zu ändern.",
+    "{} × must be changed": "{} × ändern", "{} × better changed": "{} × besser ändern",
+    "As it is, {} would need supports.": "So müssten {} gestützt werden.",
+    "The blue plate is the bed of the printer.": "Die blaue Platte ist das Druckbett.",
+    "There is a better way: laid down differently, it needs no supports.":
+        "Es geht besser: Anders hingelegt braucht es keine Stützen.",
+    "There is a better way: laid down differently, it needs {} % less supports.":
+        "Es geht besser: Anders hingelegt braucht es {} % weniger Stützen.",
+    "There is a better way: laid down differently, it stands more firmly.":
+        "Es geht besser: Anders hingelegt steht es sicherer.",
+    "The bottom edge is rounded": "Die Unterkante ist verrundet",
+    "The recess around a hole faces down": "Die Senkung um ein Loch zeigt nach unten",
+    "Sticks out {} with nothing below": "Ragt {} frei heraus",
+    "Leans over too far, by about {}°": "Hängt zu stark über, etwa {}°",
+    "A bridge of {} is too long": "Eine Brücke von {} ist zu lang",
+    "A round ceiling, {} wide": "Eine runde Decke, {} breit",
+    "{} too tight for “{}”": "{} zu eng für „{}“",
+    "Only {} of play to “{}”": "Nur {} Spiel zu „{}“",
+    "Stands on only {}": "Steht auf nur {}",
+    "Wall only {} thick": "Wand nur {} dick", "Floor only {} thick": "Boden nur {} dick",
+    "Gap of only {}": "Spalt von nur {}", "Hole only {} wide": "Loch nur {} weit",
+    "Pin only {} thick": "Zapfen nur {} dick", "The part tips over": "Das Teil kippt um",
+    "The first layers of a rounding hang in the air. A 45° chamfer prints cleanly.":
+        "Die ersten Schichten einer Verrundung hängen in der Luft. Eine 45°-Fase druckt sauber.",
+    "Close the hole with a skin of one layer ({}) and pierce it after printing, or turn the "
+    "part over.":
+        "Verschließe das Loch mit einer Haut von einer Schicht ({}) und durchstoße sie nach dem "
+        "Druck, oder dreh das Teil um.",
+    "Put a 45° chamfer below it, or print it with supports.":
+        "Setz eine 45°-Fase darunter, oder drucke es mit Stützen.",
+    "Up to {}° from the vertical works with this material. Make it steeper, or print it with "
+    "supports.":
+        "Bis {}° von der Senkrechten geht es mit diesem Material. Mach es steiler, oder drucke es "
+        "mit Stützen.",
+    "Up to {} works with this material. Shorten it, put chamfers below its ends, or print it "
+    "with supports.":
+        "Bis {} geht es mit diesem Material. Verkürze sie, setz Fasen unter ihre Enden, oder "
+        "drucke sie mit Stützen.",
+    "The top of a lying hole sags. Give it a pointed roof like a drop, or turn the part.":
+        "Oben hängt ein liegendes Loch durch. Gib ihm ein spitzes Dach wie bei einem Tropfen, oder "
+        "dreh das Teil.",
+    "Make it {}, so that three lines fit side by side.":
+        "Mach {} daraus, dann passen drei Bahnen nebeneinander.",
+    "Make it {}, that is five layers.": "Mach {} daraus, das sind fünf Schichten.",
+    "The two sides fuse. Leave at least {}.":
+        "Die beiden Seiten verschmelzen. Lass mindestens {} Platz.",
+    "Small holes come out too narrow or closed. Make it {}, or drill it afterwards.":
+        "Kleine Löcher werden zu eng oder gehen zu. Mach {} daraus, oder bohre es nachher auf.",
+    "Thin pins break off easily. Make it {}, or put in a metal pin.":
+        "Dünne Zapfen brechen leicht ab. Mach {} daraus, oder setz einen Metallstift ein.",
+    "Printed parts need about {} of play on the diameter to move.":
+        "Gedruckte Teile brauchen etwa {} Spiel im Durchmesser, damit sie sich bewegen.",
+    "Its weight is not above the place it stands on. Lay it down differently.":
+        "Sein Gewicht liegt nicht über der Stelle, auf der es steht. Leg es anders hin.",
+    "It can come loose while printing. Lay it down differently, or print it with a brim.":
+        "Es kann sich beim Drucken lösen. Leg es anders hin, oder drucke es mit Brim (Rand).",
+    "Change to {}": "Auf {} ändern", "Chamfer instead of rounding": "Fase statt Rundung",
+    "Chamfer of {} below it": "Fase von {} darunter",
+    "That did not work by itself here, and nothing was changed. Please change it in the feature "
+    "or sketch.":
+        "Das ging hier nicht von selbst, und nichts wurde geändert. Bitte ändere es im Feature "
+        "oder in der Skizze.",
 }
 
 
