@@ -2663,6 +2663,11 @@ def flow_steps():
     Gui.ActiveDocument.ActiveView.viewIsometric()
     Gui.SendMsgToActiveView("ViewFit")
     panel.refresh()
+    check("amount without zeros", panel.rate_field.text() == "10 l/min", panel.rate_field.text())
+    panel.rate_field.setValue(2.25)
+    check("decimals stay", panel.rate_field.text().replace(",", ".") == "2.25 l/min"
+          and panel.rate_field.value() == 2.25, panel.rate_field.text())
+    panel.rate_field.setValue(10)
     yield 300
     shot("flow_setup")
     panel.run_button.click()

@@ -218,6 +218,14 @@ class Timeline(QtWidgets.QWidget):
     mousePressEvent = mouseMoveEvent = _pick
 
 
+class ShortNumber(QtWidgets.QDoubleSpinBox):
+    """A field without zeros at the end: 10,000 m/s could be read as ten thousand."""
+
+    def textFromValue(self, number):
+        text = f"{number:.{self.decimals()}f}".rstrip("0").rstrip(".")
+        return text.replace(".", self.locale().decimalPoint())
+
+
 class OwnMaterial(QtWidgets.QDialog):
     def __init__(self, parent, data):
         super().__init__(parent)
@@ -615,8 +623,8 @@ class Panel(QtWidgets.QDockWidget):
             self.fluid_box.addItem(tr(data[0]), key)
         self.fluid_box.activated.connect(self._pick_fluid)
         row.addWidget(self.fluid_box, 1)
-        self.wind_field = self._number(simulation.WIND, " m/s", .001, 1000, 3, 1)
-        self.rate_field = self._number(simulation.RATE, " l/min", .001, 1e7, 3, 1)
+        self.wind_field = self._number(simulation.WIND, " m/s", .001, 1000, 3, 1, ShortNumber)
+        self.rate_field = self._number(simulation.RATE, " l/min", .001, 1e7, 3, 1, ShortNumber)
         for field in (self.wind_field, self.rate_field):
             row.addWidget(field)
         self.rate_button = _tool("⇄", lambda: self._option(simulation.BY_RATE, not (
@@ -720,9 +728,9 @@ class Panel(QtWidgets.QDockWidget):
             lambda: flow.close_faces(target, which, [name])), tr("Delete")))
         return row
 
-    def _number(self, name, unit, low, top, digits, factor):
+    def _number(self, name, unit, low, top, digits, factor, kind=QtWidgets.QDoubleSpinBox):
         """A field for a setting of the study; factor turns it into what is shown."""
-        field = QtWidgets.QDoubleSpinBox()
+        field = kind()
         field.setDecimals(digits)
         field.setRange(low, top)
         field.setSuffix(unit)
