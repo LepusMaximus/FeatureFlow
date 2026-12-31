@@ -284,6 +284,38 @@ create assemblies and add mates. It cannot save or open files.
 
 ![Drawing with dimensions from the model and center lines](docs/drawing.png)
 
+## Robots
+
+![An arm with six axes that carries a part, with its way, points and program](docs/robot.png)
+
+The *Robot* tab works like a teach pendant.
+
+1. Choose a **SCARA** or an arm with **5** or **6 axes**. *Set Up* changes its sizes, the limits and
+   speeds of its axes and the tool (TCP).
+2. Move it by hand: each axis by itself, or the tool along X, Y and Z and about A, B and C, as seen
+   by the robot, the world or the tool. One click is one step; hold the button to keep moving, or
+   type a number.
+3. Keep where it stands with **PTP**, **LIN** or **CIRC**. For an arc, click once on the way and again
+   at the end. Set speed and rounding of each point, and add waiting and the gripper.
+4. **Run** the program. A curve shows the speed of the tool; click it to see that moment. Points
+   that cannot be reached that way are red, and the panel says why.
+
+When the gripper closes, it carries the part that is at the tool. In the model the part stays in its
+place.
+
+**Your own robot:** build an assembly whose parts follow one another with mates that turn or slide,
+and choose *Use the assembly as a robot*. The limits of hinges and sliders become those of the axes.
+
+**What to know**
+
+- The angles A, B and C turn about Z, the new Y and the new X, in this order.
+- The robots have usual proportions but are not those of a maker. Enter the sizes, limits and speeds
+  of yours.
+- The cycle time is an estimate. Every controller speeds up and rounds corners in its own way.
+- The robot does not notice collisions yet, and there is no output for a maker's controller.
+- Arms with fewer than six axes cannot turn the tool every way. On a line, five axes keep the place
+  and turn the tool as closely as they can.
+
 ## Limits
 
 - It does not change the modelling kernel and does not read other CAD programs'
@@ -320,7 +352,7 @@ Remove private details, such as file paths, before you post.
 ## Development
 
 `tests/run.sh` (also with `FEATUREFLOW_TEST=relations`, `mates`, `mates2`, `drawing`, `dims`,
-`dimension`, `layout`, `simulation`, `studies`, `motion`, `strength`, `sheet`, `theme`, `corner` or `claude`) drives a real FreeCAD with a throwaway profile
+`dimension`, `layout`, `simulation`, `studies`, `motion`, `strength`, `robot`, `sheet`, `theme`, `corner` or `claude`) drives a real FreeCAD with a throwaway profile
 (macOS paths by default, set `FREECAD` for others). No window opens, but the plain run,
 `dimension`, `theme` and `claude` need one: `VISIBLE=1 tests/run.sh`. `python3 tools/translations.py <lrelease>`
 rebuilds the German texts,

@@ -9,7 +9,7 @@ import FreeCADGui as Gui
 from PySide import QtCore, QtWidgets
 
 from . import (claude_link, corner, dimension, drawdims, drawing, drawlayout, drawtool, icons,
-               layout, mates, relationbar, ribbon, settings, sheet, simpanel, workflow)
+               layout, mates, relationbar, ribbon, robotpanel, settings, sheet, simpanel, workflow)
 from .catalog import tr
 from .keys import KeyFilter
 
@@ -46,6 +46,7 @@ class Controller:
             lambda: self.tool.running() or self.relation_bar.tool_running())
         self._sheet = False  # whether the open sketch was started from the sheet metal tab
         self._panel = None  # of the simulation; made when its tab is opened first
+        self._robots = None  # the panel for robots, likewise
         self._page = None
         self._observer = _EditObserver(self)
         ctrl, none = Qt.ControlModifier, Qt.NoModifier
@@ -103,6 +104,8 @@ class Controller:
         self.claude.stop()
         if self._panel is not None:
             self._panel.shut_down()
+        if self._robots is not None:
+            self._robots.shut_down()
         self.running = False
         workflow.cancel_pending()
         Gui.removeDocumentObserver(self._observer)
@@ -130,6 +133,18 @@ class Controller:
             self._panel = simpanel.Panel(self.window, self)
         return self._panel
 
+    def robots(self):
+        """The panel for robots, opened with its tab."""
+        if self._robots is None:
+            self._robots = robotpanel.Panel(self.window, self)
+        if not self._robots.isVisible() and self.running:
+            self.ribbon.show_tab("robot")
+            self._robots.open()
+        return self._robots
+
+    def guiding(self):
+        return self._robots is not None and self._robots.isVisible()
+
     def tab_changed(self, key):
         """The panel belongs to its tab."""
         sheet.stop()
@@ -138,6 +153,12 @@ class Controller:
         elif self.simulating():
             self._panel.close_panel()
             self.relation_bar.dismiss()
+        if key == "robot" and self.running:
+            if self._robots is None:
+                self._robots = robotpanel.Panel(self.window, self)
+            self._robots.open()
+        elif self.guiding():
+            self._robots.close_panel()
 
     def _show_ribbon(self):
         if self.ribbon is None:
@@ -183,6 +204,8 @@ class Controller:
             return "drawing"
         if self.simulating():
             return "simulation"
+        if self.guiding():
+            return "robot"
         view = Gui.ActiveDocument.ActiveView if Gui.ActiveDocument else None
         if hasattr(view, "getActiveObject") and view.getActiveObject("assembly"):
             return "assembly"
@@ -219,6 +242,8 @@ class Controller:
             self._renew_ribbon()
         if self.simulating():
             self._panel.refresh()
+        if self.guiding():
+            self._robots.refresh()
         self.ribbon.refresh()
         self.corner.refresh()
         if settings.get("Mouse"):

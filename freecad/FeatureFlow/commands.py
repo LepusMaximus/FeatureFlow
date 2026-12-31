@@ -4,7 +4,7 @@ import os
 import FreeCAD as App
 import FreeCADGui as Gui
 
-from . import catalog, centers, drawdims, drawdxf, drawing, drawlayout, mates, relations, sheet, simulation, workflow
+from . import catalog, centers, drawdims, drawdxf, drawing, drawlayout, mates, relations, robot, sheet, simulation, workflow
 from .catalog import N, tr
 
 
@@ -89,6 +89,23 @@ def _simulation(key):
         return key not in ("stress", "move", "safety") or bool(found and found.MaxStress)
 
     return active
+
+
+def _robot(action, *args):
+    def run():
+        from . import controller
+
+        getattr(controller.instance().robots(), action)(*args)
+
+    return run
+
+
+def _has_robot():
+    return bool(robot.robots())
+
+
+def _has_program():
+    return any(robot.steps(o) for o in robot.robots())
 
 
 def _show_relations():
@@ -280,6 +297,31 @@ for _key, _label, _tip, _pixmap, _run in (
     ("stl", N("Save STL"), N("For 3D printing"), "document-save", _panel("save_stl")),
 ):
     COMMANDS["FeatureFlow_Sim_" + _key] = _Command(_label, _tip, _pixmap, _run, _simulation(_key))
+for _key, _label, _tip, _run, _active in (
+    ("new", N("New Robot"), N("A SCARA, an arm with 5 or 6 axes, or an assembly as a robot"),
+     _robot("new_robot"), None),
+    ("setup", N("Set Up"), N("Sizes, limits and speeds of the axes, and the tool"),
+     _robot("set_up"), _has_robot),
+    ("ptp", N("Point (PTP)"), N("PTP: a point that all axes reach together, on the fastest way"),
+     _robot("teach", "ptp"), _has_robot),
+    ("lin", N("Line (LIN)"),
+     N("LIN: the tool moves on a straight line to where the robot is now"),
+     _robot("teach", "lin"), _has_robot),
+    ("circ", N("Arc (CIRC)"),
+     N("CIRC: an arc. Click once at a place on the arc and again at its end"),
+     _robot("teach", "circ"), _has_robot),
+    ("wait", N("Wait"), N("The robot waits at this point of the program"),
+     _robot("teach", "wait"), _has_robot),
+    ("close", N("Close Gripper"), N("The gripper takes the part at the tool and carries it"),
+     _robot("teach", "close"), _has_robot),
+    ("open", N("Open Gripper"), N("The gripper lets go of its part"),
+     _robot("teach", "open"), _has_robot),
+    ("run", N("Run Program"), N("Run the robot's program or pause it"), _robot("play"),
+     _has_program),
+    ("home", N("Home Position"), N("Back to the home position"), _robot("go_home"), _has_robot),
+):
+    COMMANDS["FeatureFlow_Robot_" + _key] = _Command(
+        _label, _tip, _own("Robot_" + _key), _run, _active)
 for _key, (_label, _tip, _native, _uses, _question) in sheet.TOOLS.items():
     COMMANDS["FeatureFlow_Sheet_" + _key] = _Command(
         _label, _tip, _own("Sheet_" + _key), lambda key=_key: sheet.run(key))

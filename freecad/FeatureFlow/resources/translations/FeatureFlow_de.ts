@@ -27,12 +27,16 @@
 <message><source>Measure</source><translation>Messen</translation></message>
 <message><source>Mate</source><translation>Verknüpfung</translation></message>
 <message><source>Calculate</source><translation>Berechnen</translation></message>
+<message><source>Run Program</source><translation>Programm abspielen</translation></message>
 <message><source>Fix</source><translation>Fixieren</translation></message>
 <message><source>Force</source><translation>Kraft</translation></message>
 <message><source>Pressure</source><translation>Druck</translation></message>
 <message><source>Temperature</source><translation>Temperatur</translation></message>
 <message><source>Heating Power</source><translation>Heizleistung</translation></message>
 <message><source>Air or Liquid</source><translation>Luft oder Flüssigkeit</translation></message>
+<message><source>Point (PTP)</source><translation>Punkt (PTP)</translation></message>
+<message><source>Line (LIN)</source><translation>Linie (LIN)</translation></message>
+<message><source>Arc (CIRC)</source><translation>Bogen (CIRC)</translation></message>
 <message><source>Features</source><translation>Features</translation></message>
 <message><source>Surfaces</source><translation>Oberflächen</translation></message>
 <message><source>Evaluate</source><translation>Evaluieren</translation></message>
@@ -40,6 +44,7 @@
 <message><source>Assembly</source><translation>Baugruppe</translation></message>
 <message><source>Drawing</source><translation>Zeichnung</translation></message>
 <message><source>Simulation</source><translation>Simulation</translation></message>
+<message><source>Robot</source><translation>Roboter</translation></message>
 <message><source>Front</source><translation>Vorderseite</translation></message>
 <message><source>Back</source><translation>Rückseite</translation></message>
 <message><source>Left</source><translation>Links</translation></message>
@@ -114,6 +119,7 @@
 <message><source>Section View</source><translation>Schnittansicht</translation></message>
 <message><source>Model Dimensions</source><translation>Modellmaße</translation></message>
 <message><source>Zoom to Fit</source><translation>Einpassen</translation></message>
+<message><source>Home Position</source><translation>Grundstellung</translation></message>
 <message><source>Optimize Shape</source><translation>Form optimieren</translation></message>
 <message><source>Revolved Boss</source><translation>Rotiert ausgetragen</translation></message>
 <message><source>Swept Boss</source><translation>Ausgetragen</translation></message>
@@ -171,6 +177,11 @@
 <message><source>Keep Material</source><translation>Material behalten</translation></message>
 <message><source>Use as Body</source><translation>Als Körper übernehmen</translation></message>
 <message><source>Save STL</source><translation>STL speichern</translation></message>
+<message><source>New Robot</source><translation>Neuer Roboter</translation></message>
+<message><source>Set Up</source><translation>Einrichten</translation></message>
+<message><source>Wait</source><translation>Warten</translation></message>
+<message><source>Close Gripper</source><translation>Greifer schließen</translation></message>
+<message><source>Open Gripper</source><translation>Greifer öffnen</translation></message>
 <message><source>Circular Pattern</source><translation>Kreismuster</translation></message>
 <message><source>Combined Pattern</source><translation>Kombiniertes Muster</translation></message>
 <message><source>Sketch Chamfer</source><translation>Skizze fasen</translation></message>
@@ -225,6 +236,16 @@ Gleich öffnet sich die Claude-App und fragt, ob sie die FeatureFlow-Erweiterung
 <message><source>Take away the material that carries little. The result is checked afterwards</source><translation>Material wegnehmen, das wenig trägt. Das Ergebnis wird danach nachgerechnet</translation></message>
 <message><source>A solid body for further features, assemblies and drawings</source><translation>Ein Volumenkörper für weitere Features, Baugruppen und Zeichnungen</translation></message>
 <message><source>For 3D printing</source><translation>Für den 3D-Druck</translation></message>
+<message><source>A SCARA, an arm with 5 or 6 axes, or an assembly as a robot</source><translation>Ein SCARA, ein Arm mit 5 oder 6 Achsen oder eine Baugruppe als Roboter</translation></message>
+<message><source>Sizes, limits and speeds of the axes, and the tool</source><translation>Maße, Grenzen und Geschwindigkeiten der Achsen und das Werkzeug</translation></message>
+<message><source>PTP: a point that all axes reach together, on the fastest way</source><translation>PTP: ein Punkt, den alle Achsen gemeinsam erreichen, auf dem schnellsten Weg</translation></message>
+<message><source>LIN: the tool moves on a straight line to where the robot is now</source><translation>LIN: Das Werkzeug fährt auf einer geraden Linie dorthin, wo der Roboter jetzt steht</translation></message>
+<message><source>CIRC: an arc. Click once at a place on the arc and again at its end</source><translation>CIRC: ein Bogen. Klicke einmal an einer Stelle auf dem Bogen und noch einmal an seinem Ende</translation></message>
+<message><source>The robot waits at this point of the program</source><translation>Der Roboter wartet an dieser Stelle des Programms</translation></message>
+<message><source>The gripper takes the part at the tool and carries it</source><translation>Der Greifer nimmt das Teil am Werkzeug und trägt es mit</translation></message>
+<message><source>The gripper lets go of its part</source><translation>Der Greifer lässt sein Teil los</translation></message>
+<message><source>Run the robot's program or pause it</source><translation>Das Programm des Roboters abspielen oder anhalten</translation></message>
+<message><source>Back to the home position</source><translation>Zurück in die Grundstellung</translation></message>
 <message><source>Select faces, edges or points of two parts (hold Ctrl or Cmd).</source><translation>Flächen, Kanten oder Punkte zweier Teile wählen (Strg oder Cmd halten).</translation></message>
 <message><source>The sheet metal tools come from the free addon SheetMetal</source><translation>Die Blechwerkzeuge kommen aus dem freien Addon SheetMetal</translation></message>
 <message><source>Show the part unfolded, up to date with all changes. Click again to see it folded</source><translation>Das Teil abgewickelt zeigen, mit allen Änderungen. Noch ein Klick zeigt es gebogen</translation></message>
@@ -316,6 +337,77 @@ Gleich öffnet sich die Claude-App und fragt, ob sie die FeatureFlow-Erweiterung
 <message><source>Rebuild</source><translation>Modellneuaufbau</translation></message>
 <message><source>Open the Claude app</source><translation>Claude-App öffnen</translation></message>
 <message><source>Install the extension again</source><translation>Erweiterung erneut installieren</translation></message>
+<message><source>World</source><translation>Welt</translation></message>
+<message><source>Tool</source><translation>Werkzeug</translation></message>
+<message><source>The robot cannot reach further there.</source><translation>Weiter kommt der Roboter dort nicht.</translation></message>
+<message><source>A robot needs at least two mates that turn or slide, one after the other, beginning at the fixed part.</source><translation>Ein Roboter braucht mindestens zwei Verknüpfungen nacheinander, die drehen oder schieben, vom festen Teil aus.</translation></message>
+<message><source>Robot Program</source><translation>Roboterprogramm</translation></message>
+<message><source>Foot</source><translation>Fuß</translation></message>
+<message><source>The mates form a closed loop. A robot needs parts that follow one another.</source><translation>Die Verknüpfungen bilden einen geschlossenen Kreis. Ein Roboter braucht Teile, die aufeinander folgen.</translation></message>
+<message><source>With its {} axes the robot cannot turn the tool this way.</source><translation>Mit seinen {} Achsen kann der Roboter das Werkzeug so nicht drehen.</translation></message>
+<message><source>{}: slower than wanted, because {} cannot turn faster.</source><translation>{}: langsamer als gewünscht, weil {} nicht schneller drehen kann.</translation></message>
+<message><source>{}: {} is at its limit.</source><translation>{}: {} ist am Anschlag.</translation></message>
+<message><source>{}: the point does not fit this robot.</source><translation>{}: Der Punkt passt nicht zu diesem Roboter.</translation></message>
+<message><source>{}: the way there leaves the reach of the robot. Use a point move (PTP) or another way.</source><translation>{}: Der Weg dorthin verlässt die Reichweite des Roboters. Nimm eine Punktbewegung (PTP) oder einen anderen Weg.</translation></message>
+<message><source>{}: the arm would have to flip over on the way. Use a point move (PTP) or bend the wrist a little.</source><translation>{}: Der Arm müsste unterwegs umschlagen. Nimm eine Punktbewegung (PTP) oder knicke das Handgelenk etwas.</translation></message>
+<message><source>{}: the three places of the arc are in one line.</source><translation>{}: Die drei Stellen des Bogens liegen auf einer Linie.</translation></message>
+<message><source>Axis {}</source><translation>Achse {}</translation></message>
+<message><source>“{}” and “{}” need a mate that leaves one movement: Concentric with Coincident, Hinge or Slider.</source><translation>„{}“ und „{}“ brauchen eine Verknüpfung, die genau eine Bewegung lässt: Konzentrisch mit Deckungsgleich, Scharnier oder Schieber.</translation></message>
+<message><source>Set Up the Robot</source><translation>Roboter einrichten</translation></message>
+<message><source>Axes</source><translation>Achsen</translation></message>
+<message><source>Tool (TCP), seen from the flange</source><translation>Werkzeug (TCP), vom Flansch aus</translation></message>
+<message><source>Choose a robot</source><translation>Roboter wählen</translation></message>
+<message><source>Use the assembly as a robot</source><translation>Baugruppe als Roboter nehmen</translation></message>
+<message><source>Move by hand</source><translation>Von Hand verfahren</translation></message>
+<message><source>Set Up…</source><translation>Einrichten…</translation></message>
+<message><source>Whose X, Y and Z the tool follows</source><translation>Wessen X, Y und Z das Werkzeug folgt</translation></message>
+<message><source>How far one click goes. Hold the button to keep moving</source><translation>Wie weit ein Klick geht. Halte die Taste, um weiterzufahren</translation></message>
+<message><source>Home</source><translation>Grundstellung</translation></message>
+<message><source>Program</source><translation>Programm</translation></message>
+<message><source>Wait, or open and close the gripper</source><translation>Warten oder den Greifer öffnen und schließen</translation></message>
+<message><source>Speed</source><translation>Tempo</translation></message>
+<message><source>Rounding</source><translation>Überschleifen</translation></message>
+<message><source>Rounding: the robot passes the point at this distance without stopping. 0 stops exactly there</source><translation>Überschleifen: Der Roboter fährt in diesem Abstand am Punkt vorbei, ohne zu halten. Bei 0 hält er genau dort</translation></message>
+<message><source>Go There</source><translation>Hinfahren</translation></message>
+<message><source>The robot goes to this point</source><translation>Der Roboter fährt zu diesem Punkt</translation></message>
+<message><source>Teach Again</source><translation>Neu teachen</translation></message>
+<message><source>The point moves to where the robot is now</source><translation>Der Punkt kommt dorthin, wo der Roboter jetzt steht</translation></message>
+<message><source>Run</source><translation>Abspielen</translation></message>
+<message><source>Again and again</source><translation>Immer wieder</translation></message>
+<message><source>Pace of the playback</source><translation>Tempo beim Abspielen</translation></message>
+<message><source>Now move to the end of the arc and click CIRC again.</source><translation>Fahre jetzt ans Ende des Bogens und klicke noch einmal auf CIRC.</translation></message>
+<message><source>Move the robot to a place and keep it with PTP. The next ones with PTP or LIN.</source><translation>Fahre den Roboter an eine Stelle und speichere sie mit PTP. Die nächsten mit PTP oder LIN.</translation></message>
+<message><source>Sizes</source><translation>Maße</translation></message>
+<message><source>From</source><translation>Von</translation></message>
+<message><source>To</source><translation>Bis</translation></message>
+<message><source>Highest speed</source><translation>Höchste Geschwindigkeit</translation></message>
+<message><source>Its mates become the axes, from the fixed part to the tool</source><translation>Ihre Verknüpfungen werden zu Achsen, vom festen Teil bis zum Werkzeug</translation></message>
+<message><source>Turn one axis at a time</source><translation>Eine Achse nach der anderen bewegen</translation></message>
+<message><source>Space</source><translation>Raum</translation></message>
+<message><source>Move the tool straight, or turn it on the spot</source><translation>Das Werkzeug gerade verfahren oder auf der Stelle drehen</translation></message>
+<message><source>Set as Home</source><translation>Als Grundstellung</translation></message>
+<message><source>The position now becomes the home position</source><translation>Die jetzige Stellung wird zur Grundstellung</translation></message>
+<message><source>Earlier</source><translation>Früher</translation></message>
+<message><source>Later</source><translation>Später</translation></message>
+<message><source>A part of the robot is missing. Undo brings it back.</source><translation>Ein Teil des Roboters fehlt. Rückgängig holt es zurück.</translation></message>
+<message><source>Pause</source><translation>Pause</translation></message>
+<message><source>Sizes, limits and the tool can be changed afterwards.</source><translation>Maße, Grenzen und Werkzeug lassen sich danach ändern.</translation></message>
+<message><source>Cycle time about {}</source><translation>Taktzeit etwa {}</translation></message>
+<message><source>{} of {}, tool at {}</source><translation>{} von {}, Werkzeug mit {}</translation></message>
+<message><source>SCARA</source><translation>SCARA</translation></message>
+<message><source>5 Axes</source><translation>5 Achsen</translation></message>
+<message><source>6 Axes</source><translation>6 Achsen</translation></message>
+<message><source>First arm</source><translation>Erster Arm</translation></message>
+<message><source>Second arm</source><translation>Zweiter Arm</translation></message>
+<message><source>Stroke</source><translation>Hub</translation></message>
+<message><source>Height</source><translation>Höhe</translation></message>
+<message><source>Gripper length</source><translation>Greiferlänge</translation></message>
+<message><source>Height of the shoulder</source><translation>Höhe der Schulter</translation></message>
+<message><source>Upper arm</source><translation>Oberarm</translation></message>
+<message><source>Forearm</source><translation>Unterarm</translation></message>
+<message><source>Wrist to flange</source><translation>Handgelenk bis Flansch</translation></message>
+<message><source>Shoulder offset</source><translation>Versatz der Schulter</translation></message>
+<message><source>Elbow offset</source><translation>Versatz des Ellbogens</translation></message>
 <message><source>Click a flat face of the sheet to sketch on.</source><translation>Klicke auf eine ebene Fläche des Blechs, um darauf zu skizzieren.</translation></message>
 <message><source>A sheet from a sketch: a closed outline becomes a flat sheet, an open line a bent profile. Starts a sketch if there is none</source><translation>Ein Blech aus einer Skizze: Eine geschlossene Kontur wird ein ebenes Blech, eine offene Linie ein gebogenes Profil. Ohne Skizze beginnt eine neue</translation></message>
 <message><source>Flat sheet, angle, channel, box and more by dimensions</source><translation>Tafel, Winkel, U-Profil, Kasten und mehr nach Maßen</translation></message>
@@ -411,7 +503,6 @@ Gleich öffnet sich die Claude-App und fragt, ob sie die FeatureFlow-Erweiterung
 <message><source>Stays stretched</source><translation>Bleibt gedehnt</translation></message>
 <message><source>Mate Force</source><translation>Gelenkkraft</translation></message>
 <message><source>Position</source><translation>Weg</translation></message>
-<message><source>Speed</source><translation>Tempo</translation></message>
 <message><source>This document already has a study.</source><translation>Dieses Dokument hat schon eine Studie.</translation></message>
 <message><source>Click one or more faces of the part (hold Ctrl or Cmd).</source><translation>Klicke eine oder mehrere Flächen des Teils an (Strg oder Cmd halten).</translation></message>
 <message><source>No mate can turn or slide. A concentric mate can, for example.</source><translation>Keine Verknüpfung kann sich drehen oder schieben. Eine konzentrische kann es zum Beispiel.</translation></message>

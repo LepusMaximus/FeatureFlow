@@ -3160,6 +3160,302 @@ def motion_steps():
           panel.verdict.text(), (panel.verdict.text(), panel._message))
 
 
+def robot_steps():
+    """Robots with 4, 5 and 6 axes: by hand, taught points, a program that carries a part."""
+    import numpy as np
+
+    from freecad.FeatureFlow import controller, mates, robot, robotshapes
+    from freecad.FeatureFlow.solver import kinematics
+
+    mw = Gui.getMainWindow()
+    mw.resize(1500, 950)
+    Gui.activateWorkbench("FeatureFlowWorkbench")
+    yield 800
+    c = controller.instance()
+    c.ribbon.show_tab("robot")
+    yield 300
+    panel = c.robots()
+    check("panel opens with its tab", c.guiding() and panel.start_card.isVisible()
+          and c.context() == "robot")
+
+    def row(number, side):
+        return panel.jog_rows[number][3 if side > 0 else 1]
+
+    def bodies(owner):
+        """Where the tool is according to the bodies in the model, not the calculation."""
+        info = robot.data(owner)
+        last = App.ActiveDocument.getObject(info["links"][-1][0])
+        flange = App.Placement(V(*info["flange"][:3]), App.Rotation(*info["flange"][3:]))
+        return last.getGlobalPlacement().multiply(flange).multVec(V(*info["tool"][:3]))
+
+    for kind, count in (("scara", 4), ("five", 5), ("six", 6)):
+        doc = App.newDocument("Robot_" + kind)
+        yield 200
+        panel.refresh()
+        panel.kind_buttons[kind].click()
+        yield 200
+        owner = panel.owner()
+        check(f"{kind}: made", owner and len(robot.data(owner)["axes"]) == count and all(
+            o.Shape.isValid() for o in owner.Group), owner and [
+                o.Label for o in owner.Group if not o.Shape.isValid()])
+        check(f"{kind}: one row for each axis", sum(
+            r[0].isVisible() for r in panel.jog_rows) == count)
+        check(f"{kind}: tool is at the finger tips",
+              (bodies(owner) - robot.tip(owner).Base).Length < 1e-6)
+        before = robot.joints(owner)
+        panel._step = 10.
+        row(0, 1).click()
+        check(f"{kind}: axis moves by the step",
+              abs(robot.joints(owner)[0] - before[0] - 10) < 1e-6)
+        row(0, -1).click()
+        panel.set_mode("space")
+        for number, way in enumerate((V(10, 0, 0), V(0, 10, 0), V(0, 0, 10))):
+            start = robot.tip(owner)
+            row(number, 1).click()
+            end = robot.tip(owner)
+            check(f"{kind}: tool goes straight {number}",
+                  (end.Base - start.Base - way).Length < .01
+                  and (count == 5 or end.Rotation.isSame(start.Rotation, 1e-4))
+                  and (bodies(owner) - end.Base).Length < 1e-6, (start, end, panel._message))
+            row(number, -1).click()
+        start = robot.tip(owner)
+        row(3, 1).click()
+        end = robot.tip(owner)
+        turned = math.degrees((end.Rotation * start.Rotation.inverted()).Angle)
+        check(f"{kind}: tool turns on the spot", (end.Base - start.Base).Length < .01
+              and abs(turned - 10) < .01, turned)
+        row(3, -1).click()
+        row(5, 1).click()
+        check(f"{kind}: tilting", bool(panel._message) == (count != 6), panel._message)
+        if count == 6:
+            row(5, -1).click()
+        shot("robot_" + kind)
+        panel.set_mode("axes")
+        check(f"{kind}: stops at the limit", (robot.set_axis(owner, 0, 999) or robot.joints(
+            owner)[0]) == robot.data(owner)["axes"][0]["high"])
+        panel.go_home()
+
+    # a program with the six axes: fetch a cube and put it down elsewhere
+    cube = doc.addObject("Part::Box", "Cube")
+    cube.Length = cube.Width = cube.Height = 40
+    home = robot.tip(owner).Base
+    cube.Placement.Base = V(home.x - 20, 180, 60)
+    grab = V(home.x, 200, 80)
+    doc.recompute()
+    panel.teach_buttons["ptp"].click()
+
+    def go(place):
+        for number, value in enumerate(place):
+            panel._by_hand(lambda o, n=number, v=value: robot.type_pose(o, n, v, "robot"))
+        check(f"typed place {tuple(place)}", (robot.tip(owner).Base - place).Length < .01,
+              panel._message)
+
+    go(grab + V(0, 0, 120))
+    panel.teach("ptp")
+    go(grab)
+    panel.teach("lin")
+    panel.teach("close")
+    go(grab + V(0, 0, 120))
+    panel.teach("lin")
+    go(V(home.x + 60, 0, 260))
+    panel.teach("circ")
+    check("arc asks for its end", panel._over is not None and "2/2" in panel.teach_buttons[
+        "circ"].text() and len(robot.steps(owner)) == 5)
+    go(grab + V(0, -400, 120))
+    panel.teach("circ")
+    go(grab + V(0, -400, 0))
+    panel.teach("lin")
+    panel.teach("open")
+    panel.teach("wait")
+    go(grab + V(0, -400, 120))
+    panel.teach("lin")
+    yield 200
+    found = robot.steps(owner)
+    check("steps in order", [s["kind"] for s in found] == [
+        "ptp", "ptp", "lin", "close", "lin", "circ", "lin", "open", "wait", "lin"], found)
+    names = [s["name"] for s in found if "name" in s]
+    check("points have their own names", len(set(names)) == len(names), names)
+    plan = robot.plan(owner)
+    check("program works", plan["problems"] == [] and plan["done"] == 10, plan["problems"])
+    tips = plan["tips"][:, :3, 3]
+    down = tips[plan["step"] == 2]
+    check("line is straight", np.abs(down[:, :2] - [grab.x, grab.y]).max() < .05,
+          np.abs(down[:, :2] - [grab.x, grab.y]).max())
+    speed = np.linalg.norm(np.diff(down, axis=0), axis=1).max() / (plan["times"][1])
+    check("speed as wanted", abs(speed - 250) < 3, speed)
+    center, _n, _angle, radius = kinematics.arc(*(np.array(p) for p in (
+        grab + V(0, 0, 120), V(home.x + 60, 0, 260), grab + V(0, -400, 120))))
+    off = np.abs(np.linalg.norm(tips[plan["step"] == 5] - center, axis=1) - radius).max()
+    check("arc is round", off < .1, off)
+
+    takes = robot.carried(owner, plan)
+    check("gripper takes the cube", [t[0] for t in takes] == [cube], takes)
+    end = robot.carried_at(owner, plan, takes, len(plan["times"]) - 1)[cube]
+    check("cube is put down", (end.multVec(cube.Placement.Base) - cube.Placement.Base
+                               - V(0, -400, 0)).Length < .05, end)
+
+    # rounding and speed in the panel
+    slow = plan["times"][-1]
+    panel.list.setCurrentRow(1)
+    check("step is shown for editing", panel.edit_box.isVisible()
+          and panel.speed_field.value() == 50 and panel.kind_box.currentText() == "PTP")
+    panel.change(blend=40.)
+    panel.change(speed=100.)
+    check("rounding and speed save time", robot.plan(owner)["times"][-1] < slow - .2,
+          (slow, robot.plan(owner)["times"][-1]))
+    doc.undo()
+    doc.undo()
+    check("undo", abs(robot.plan(owner)["times"][-1] - slow) < 1e-9)
+    doc.redo()
+    doc.redo()
+    panel.refresh()
+
+    # running
+    panel.pace_box.setCurrentIndex(4)
+    panel._mark_start()
+    panel.play_button.click()
+    yield 1500
+    check("runs", panel.playing() and panel._moment > 10, panel._moment)
+    panel.play_button.click()
+    held = panel._moment
+    yield 300
+    check("pauses", not panel.playing() and panel._moment == held)
+    plan = robot.plan(owner)
+    panel.show_moment(int(np.flatnonzero(plan["step"] == 5).mean()))
+    yield 100
+    node = panel.view._transform(cube)
+    seen = V(*node.translation.getValue().getValue())
+    check("cube travels in the view, not in the model",
+          (seen - cube.Placement.Base).Length > 50
+          and (cube.Placement.Base - V(home.x - 20, 180, 60)).Length < 1e-6, seen)
+    check("robot is where the plan says", np.allclose(
+        robot.joints(owner), robot.shown(owner, plan["axes"][panel._moment])))
+    shot("robot_run")
+    Gui.runCommand("Std_ViewFitAll")
+    panel.go_home()
+    seen = V(*node.translation.getValue().getValue())
+    check("cube is back afterwards", (seen - cube.Placement.Base).Length < 1e-4, seen)
+
+    # what cannot work is said
+    robot.put(owner, [170, 60, -30, 0, 60, 0])
+    panel.teach("lin")
+    yield 100
+    check("impossible line is told", robot.plan(owner)["problems"] and panel.run_note.isVisible(),
+          panel.run_note.text())
+    shot("robot_problem")
+    panel.remove()
+    check("removed again", not robot.plan(owner)["problems"])
+
+    # sizes
+    sizes = dict(robot.data(owner)["sizes"], fore=600., grip=80.)
+    robot.change(owner, sizes)
+    check("new sizes", all(o.Shape.isValid() for o in owner.Group)
+          and (bodies(owner) - robot.tip(owner).Base).Length < 1e-6)
+    from freecad.FeatureFlow.robotpanel import Setup
+    dialog = Setup(mw, owner)
+    dialog.sizes["grip"].setValue(150)
+    check("tool follows the gripper", dialog.tool[2].value() == 150)
+    dialog.show()
+    yield 200
+    dialog.grab().save(os.path.join(OUT, "robot_setup.png"))
+    dialog.accept()
+    check("set up", robot.data(owner)["tool"][2] == 150)
+    panel.go_home()
+    owner.Placement = App.Placement(V(500, 0, 0), App.Rotation(V(0, 0, 1), 90))
+    doc.recompute()
+    check("robot elsewhere", (bodies(owner) - V(*robot.seen_from(owner, "world")[:3])).Length
+          < 1e-6)
+    start = V(*robot.seen_from(owner, "world")[:3])
+    told = robot.jog_space(owner, 0, 10, "world")
+    moved = V(*robot.seen_from(owner, "world")[:3]) - start
+    check("moves along the world's X", (moved - V(10, 0, 0)).Length < .01, (told, moved))
+
+    # saved and opened again
+    path_ = os.path.join(OUT, "robot.FCStd")
+    doc.saveAs(path_)
+    count, where = len(robot.steps(owner)), robot.joints(owner)
+    App.closeDocument(doc.Name)
+    yield 600
+    doc = App.openDocument(path_)
+    yield 600
+    panel.refresh()
+    owner = panel.owner()
+    check("the same after opening", owner.Document == doc and len(robot.steps(owner)) == count
+          and np.allclose(robot.joints(owner), where) and panel.list.count() == count)
+
+    # an assembly with mates as a robot
+    doc = App.newDocument("Arm")
+    assembly = doc.addObject("Assembly::AssemblyObject", "Assembly")
+    assembly.Type = "Assembly"
+    links = {}
+    for label, shape in (
+            ("Post", Part.makeBox(40, 40, 100, V(-20, -20, 0)).cut(
+                Part.makeCylinder(8, 30, V(0, 0, 70)))),
+            ("Boom", Part.makeBox(200, 30, 20, V(-15, -15, 100)).fuse(
+                Part.makeCylinder(8, 30, V(0, 0, 70))).cut(
+                    Part.makeCylinder(8, 20, V(150, 0, 100)))),
+            ("Hand", Part.makeCylinder(8, 60, V(150, 0, 60)))):
+        source = doc.addObject("Part::Feature", label + "Part")
+        source.Shape, source.Visibility = shape, False
+        links[label] = assembly.newObject("App::Link", label)
+        links[label].LinkedObject = source
+    doc.recompute()
+    Gui.ActiveDocument.setEdit(assembly)
+    _joints, utils = mates._modules()
+
+    def pick(label, test):
+        for i, f in enumerate(links[label].LinkedObject.Shape.Faces, 1):
+            if test(f):
+                ref = [links[label], [f"Face{i}", f"Face{i}"]]
+                return mates.Entity(ref, mates._kind(utils, ref))
+        raise ValueError(label)
+
+    def bore(label, x):
+        return pick(label, lambda f: f.Surface.TypeId == "Part::GeomCylinder"
+                    and abs(f.Surface.Center.x - x) < .01)
+
+    def flat(label, z):
+        return pick(label, lambda f: f.Surface.TypeId == "Part::GeomPlane"
+                    and abs(abs(f.normalAt(0, 0).z) - 1) < 1e-6 and abs(f.CenterOfMass.z - z) < .01)
+
+    mates.apply(assembly, "concentric", [bore("Post", 0), bore("Boom", 0)])
+    mates.apply(assembly, "coincident", [flat("Post", 100), flat("Boom", 100)])
+    Gui.ActiveDocument.resetEdit()
+    yield 200
+    c.ribbon.show_tab("robot")
+    yield 200
+    panel = c.robots()
+    panel.refresh()
+    check("offers the assembly", panel.adopt_button.isVisible())
+    panel.adopt()
+    check("one axis is not enough", panel.owner() is None and bool(panel._message), panel._message)
+    Gui.ActiveDocument.setEdit(assembly)
+    mates.apply(assembly, "concentric", [bore("Boom", 150), bore("Hand", 150)])
+    mates.apply(assembly, "coincident", [flat("Boom", 120), flat("Hand", 120)])
+    Gui.ActiveDocument.resetEdit()
+    yield 200
+    c.ribbon.show_tab("robot")
+    yield 200
+    panel.adopt()
+    owner = panel.owner()
+    info = robot.data(owner) if owner else {}
+    check("assembly is a robot", owner == assembly and [a["turn"] for a in info["axes"]] == [
+        True, True] and info["links"] == [["Post"], ["Boom"], ["Hand"]], (panel._message, info))
+    stood = links["Hand"].Placement.multVec(V(150, 0, 60))
+    robot.set_axis(owner, 0, 90)
+    sign = 1 if info["axes"][0]["way"][2] > 0 else -1
+    now = links["Hand"].Placement.multVec(V(150, 0, 60))
+    check("its parts follow", (now - V(-stood.y * sign, stood.x * sign, stood.z)).Length < 1e-6
+          and (robot.tip(owner).Base - now).Length < 61, (stood, now))
+    doc.recompute()
+    check("and stay there", (links["Hand"].Placement.multVec(V(150, 0, 60)) - now).Length < 1e-3)
+    panel.go_home()
+    shot("robot_assembly")
+    c.ribbon.show_tab("features")
+    yield 200
+    check("panel closes with its tab", not c.guiding() and not panel.view.shown())
+
+
 def dims_steps():
     """Ordinates with jogs, dimensions from an edge, spacing and interrupted lines."""
     from freecad.FeatureFlow import catalog, controller, drawdims, drawing, drawlayout, drawtool
@@ -3494,6 +3790,6 @@ QtCore.QTimer.singleShot(2500, lambda: drive(
      "dimension": dimension_steps, "layout": layout_steps, "theme": theme_steps,
      "theme_restart": theme_restart_steps, "drawing": drawing_steps, "dims": dims_steps,
      "simulation": simulation_steps, "studies": studies_steps, "motion": motion_steps,
-             "strength": strength_steps, "sheet": sheet_steps,
+             "strength": strength_steps, "sheet": sheet_steps, "robot": robot_steps,
      "corner": corner_steps, "claude": claude_steps}.get(
         os.environ.get("FEATUREFLOW_TEST"), steps)()))

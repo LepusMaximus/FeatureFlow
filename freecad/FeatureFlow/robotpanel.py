@@ -1,0 +1,762 @@
+# SPDX-License-Identifier: LGPL-2.1-or-later
+"""The panel for robots, like a teach pendant: move the arm, keep points, run the program."""
+import time
+
+import FreeCADGui as Gui
+from PySide import QtCore, QtGui, QtWidgets
+
+from . import icons, robot, robotshapes, robotview, simulation
+from .catalog import N, tr
+from .simpanel import AMBER, RED, WIDTH, Card, Timeline, _button, _quiet, _tool
+
+Qt = QtCore.Qt
+SPACE = ("X", "Y", "Z", "A", "B", "C")
+STEPS = (.1, 1., 10., 50.)
+TIPS = {
+    "ptp": N("PTP: a point that all axes reach together, on the fastest way"),
+    "lin": N("LIN: the tool moves on a straight line to where the robot is now"),
+    "circ": N("CIRC: an arc. Click once at a place on the arc and again at its end"),
+}
+
+
+def _field(unit="", digits=1, low=-1e5, high=1e5):
+    field = QtWidgets.QDoubleSpinBox()
+    field.setDecimals(digits)
+    field.setRange(low, high)
+    field.setSuffix(unit)
+    field.setButtonSymbols(QtWidgets.QAbstractSpinBox.NoButtons)
+    field.setKeyboardTracking(False)
+    field.setAlignment(Qt.AlignRight | Qt.AlignVCenter)
+    return field
+
+
+def _fill(field, value):
+    """New value, unless it is being typed just now."""
+    if not field.hasFocus() or field.property("sent"):
+        field.setProperty("sent", False)
+        field.blockSignals(True)
+        field.setValue(value)
+        field.blockSignals(False)
+
+
+def _on_entry(field, action):
+    def entered():
+        if field.isModified_():
+            field.setProperty("sent", True)
+            action(field.value())
+
+    line = field.lineEdit()
+    field.isModified_ = lambda: line.isModified()
+    field.editingFinished.connect(lambda: (entered(), line.setModified(False)))
+
+
+class Setup(QtWidgets.QDialog):
+    """Sizes, limits and speeds of the axes, and the tool."""
+
+    def __init__(self, parent, owner):
+        super().__init__(parent)
+        self.owner, info = owner, robot.data(owner)
+        self.setWindowTitle(tr("Set Up the Robot"))
+        column = QtWidgets.QVBoxLayout(self)
+        self.sizes = {}
+        if info["sizes"]:
+            box = QtWidgets.QGroupBox(tr("Sizes"))
+            form = QtWidgets.QFormLayout(box)
+            for key, title, _value, low, high in robotshapes.SIZES[info["kind"]]:
+                self.sizes[key] = field = _field(" mm", 1, low, high)
+                field.setValue(info["sizes"][key])
+                form.addRow(tr(title), field)
+            column.addWidget(box)
+        box = QtWidgets.QGroupBox(tr("Axes"))
+        grid = QtWidgets.QGridLayout(box)
+        for at, title in enumerate((tr("From"), tr("To"), tr("Highest speed")), 1):
+            grid.addWidget(_quiet(title, False), 0, at)
+        self.axes = []
+        for row, axis in enumerate(info["axes"], 1):
+            unit = "°" if axis["turn"] else " mm"
+            fields = [_field(unit), _field(unit), _field(unit + "/s", 1, .1)]
+            grid.addWidget(QtWidgets.QLabel(axis["name"]), row, 0)
+            for at, (field, key) in enumerate(zip(fields, ("low", "high", "speed")), 1):
+                field.setValue(axis[key])
+                grid.addWidget(field, row, at)
+            self.axes.append(fields)
+        column.addWidget(box)
+        box = QtWidgets.QGroupBox(tr("Tool (TCP), seen from the flange"))
+        grid = QtWidgets.QGridLayout(box)
+        self.tool = []
+        for at, (name, value) in enumerate(zip(SPACE, info["tool"])):
+            field = _field(" mm" if at < 3 else "°", 2)
+            field.setValue(value)
+            grid.addWidget(QtWidgets.QLabel(name), at % 3, at // 3 * 2)
+            grid.addWidget(field, at % 3, at // 3 * 2 + 1)
+            self.tool.append(field)
+        column.addWidget(box)
+        if "grip" in self.sizes:  # the tool stays at the finger tips
+            self._grip = self.sizes["grip"].value()
+            self.sizes["grip"].valueChanged.connect(self._longer)
+        if "stroke" in self.sizes:
+            self.sizes["stroke"].valueChanged.connect(self.axes[2][1].setValue)
+        buttons = QtWidgets.QDialogButtonBox(
+            QtWidgets.QDialogButtonBox.Ok | QtWidgets.QDialogButtonBox.Cancel)
+        buttons.accepted.connect(self.accept)
+        buttons.rejected.connect(self.reject)
+        column.addWidget(buttons)
+
+    def _longer(self, value):
+        self.tool[2].setValue(self.tool[2].value() + value - self._grip)
+        self._grip = value
+
+    def accept(self):
+        sizes = {k: f.value() for k, f in self.sizes.items()} if self.sizes else None
+        robot.change(self.owner, sizes, [[f.value() for f in row] for row in self.axes],
+                     [f.value() for f in self.tool])
+        super().accept()
+
+
+class Panel(QtWidgets.QDockWidget):
+    def __init__(self, window, controller):
+        super().__init__(tr("Robot"), window)
+        self.setObjectName("FeatureFlow_RobotPanel")
+        self.setFeatures(QtWidgets.QDockWidget.NoDockWidgetFeatures)
+        self.setTitleBarWidget(QtWidgets.QWidget(self))
+        self._controller = controller
+        self.view = robotview.RobotView()
+        self._owner = self._state = self._over = None
+        self._message = ""
+        self._mode, self._frame, self._step = "axes", "robot", 10.
+        self._chosen = None  # number of the step chosen in the list
+        self._moment, self._takes, self._started = None, None, 0.
+        self._timer = QtCore.QTimer(self)
+        self._timer.setInterval(30)
+        self._timer.timeout.connect(self._beat)
+        scroll = QtWidgets.QScrollArea()
+        scroll.setWidgetResizable(True)
+        scroll.setFrameShape(QtWidgets.QFrame.NoFrame)
+        scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        page = QtWidgets.QWidget()
+        column = QtWidgets.QVBoxLayout(page)
+        column.setContentsMargins(8, 6, 8, 6)
+        column.setSpacing(6)
+        scroll.setWidget(page)
+        self.setWidget(scroll)
+        self._scroll = scroll
+        self._build(column)
+        page.installEventFilter(self)
+        self.setMinimumWidth(WIDTH)
+        window.addDockWidget(Qt.RightDockWidgetArea, self)
+        self.hide()
+
+    def eventFilter(self, watched, event):
+        if event.type() in (QtCore.QEvent.LayoutRequest, QtCore.QEvent.Resize):
+            bar = self._scroll.verticalScrollBar()
+            width = self._scroll.widget().minimumSizeHint().width()
+            width += bar.sizeHint().width() if bar.maximum() > 0 else 0
+            self.setMinimumWidth(max(WIDTH, width))
+        return super().eventFilter(watched, event)
+
+    # --- layout -----------------------------------------------------------------------
+    def _build(self, column):
+        self.start_card = card = Card(1, tr("Choose a robot"))
+        self.kind_buttons = {}
+        row = QtWidgets.QHBoxLayout()
+        for kind, title in robotshapes.NAMES.items():
+            button = QtWidgets.QToolButton()
+            button.setText(tr(title))
+            button.setIcon(icons.icon("FeatureFlow_Robot_" + kind))
+            button.setIconSize(QtCore.QSize(48, 48))
+            button.setToolButtonStyle(Qt.ToolButtonTextUnderIcon)
+            button.setAutoRaise(True)
+            button.setFocusPolicy(Qt.NoFocus)
+            button.setSizePolicy(QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Fixed)
+            button.clicked.connect(lambda _=False, k=kind: self.create(k))
+            self.kind_buttons[kind] = button
+            row.addWidget(button)
+        card.body.addLayout(row)
+        self.adopt_button = _button(tr("Use the assembly as a robot"), self.adopt, tip=tr(
+            "Its mates become the axes, from the fixed part to the tool"))
+        card.body.addWidget(self.adopt_button)
+        self.start_note = _quiet()
+        card.body.addWidget(self.start_note)
+        column.addWidget(card)
+
+        self.steps_box = QtWidgets.QWidget()
+        cards = QtWidgets.QVBoxLayout(self.steps_box)
+        cards.setContentsMargins(0, 0, 0, 0)
+        cards.setSpacing(6)
+        column.addWidget(self.steps_box)
+        column.addStretch()
+        self._build_jog(cards)
+        self._build_program(cards)
+        self._build_run(cards)
+
+    def _build_jog(self, cards):
+        self.jog_card = card = Card(1, tr("Move by hand"))
+        self.setup_button = _tool(tr("Set Up…"), self.set_up, tr(
+            "Sizes, limits and speeds of the axes, and the tool"))
+        card.head.addWidget(self.setup_button)
+        self.robot_box = QtWidgets.QComboBox()
+        self.robot_box.activated.connect(self._pick_robot)
+        card.body.addWidget(self.robot_box)
+        row = QtWidgets.QHBoxLayout()
+        row.setSpacing(2)
+        self.mode_buttons = {}
+        for mode, text, tip in (("axes", tr("Axes"), tr("Turn one axis at a time")),
+                                ("space", tr("Space"), tr("Move the tool straight, or turn it on "
+                                                          "the spot"))):
+            button = _tool(text, lambda m=mode: self.set_mode(m), tip, True)
+            self.mode_buttons[mode] = button
+            row.addWidget(button)
+        self.frame_box = QtWidgets.QComboBox()
+        self.frame_box.setToolTip(tr("Whose X, Y and Z the tool follows"))
+        for frame, title in robot.FRAMES.items():
+            self.frame_box.addItem(tr(title), frame)
+        self.frame_box.activated.connect(lambda i: self.set_frame(self.frame_box.itemData(i)))
+        row.addWidget(self.frame_box)
+        row.addStretch(1)
+        self.step_box = QtWidgets.QComboBox()
+        self.step_box.setToolTip(tr("How far one click goes. Hold the button to keep moving"))
+        for step in STEPS:
+            self.step_box.addItem(simulation.text(step, "mm / °"), step)
+        self.step_box.setCurrentIndex(STEPS.index(self._step))
+        self.step_box.activated.connect(self._pick_step)
+        row.addWidget(self.step_box)
+        card.body.addLayout(row)
+        self.jog_grid = QtWidgets.QGridLayout()
+        self.jog_grid.setHorizontalSpacing(4)
+        self.jog_grid.setVerticalSpacing(2)
+        self.jog_grid.setColumnStretch(2, 1)
+        card.body.addLayout(self.jog_grid)
+        self.jog_rows = []
+        for number in range(9):
+            name, field = QtWidgets.QLabel(), _field("°", 2)
+            less, more = (self._holder(t, number, s) for t, s in (("−", -1), ("+", 1)))
+            slider = QtWidgets.QSlider(Qt.Horizontal)
+            slider.setFocusPolicy(Qt.NoFocus)
+            slider.sliderMoved.connect(lambda v, n=number: self._slid(n, v))
+            field.setFixedWidth(84)
+            _on_entry(field, lambda v, n=number: self._typed(n, v))
+            self.jog_rows.append((name, less, slider, more, field))
+            for at, widget in enumerate(self.jog_rows[-1]):
+                self.jog_grid.addWidget(widget, number, at)
+        row = QtWidgets.QHBoxLayout()
+        self.home_button = _tool(tr("Home"), self.go_home, tr("Back to the home position"))
+        row.addWidget(self.home_button)
+        row.addWidget(_tool(tr("Set as Home"), self.set_home, tr(
+            "The position now becomes the home position")))
+        row.addStretch(1)
+        card.body.addLayout(row)
+        self.jog_note = QtWidgets.QLabel()
+        self.jog_note.setWordWrap(True)
+        self.jog_note.setStyleSheet(f"color: {AMBER};")
+        card.body.addWidget(self.jog_note)
+        cards.addWidget(card)
+
+    def _holder(self, text, number, sign):
+        button = _tool(text, lambda: self.jog(number, sign))
+        button.setAutoRepeat(True)
+        button.setAutoRepeatDelay(300)
+        button.setAutoRepeatInterval(40)
+        button.setFixedWidth(28)
+        return button
+
+    def _build_program(self, cards):
+        self.program_card = card = Card(2, tr("Program"))
+        row = QtWidgets.QHBoxLayout()
+        row.setSpacing(2)
+        self.teach_buttons = {}
+        for kind in robot.MOVES:
+            button = _tool("+ " + kind.upper(), lambda k=kind: self.teach(k), tr(TIPS[kind]))
+            self.teach_buttons[kind] = button
+            row.addWidget(button)
+        more = QtWidgets.QToolButton()
+        more.setText("+ …")
+        more.setAutoRaise(True)
+        more.setFocusPolicy(Qt.NoFocus)
+        more.setToolTip(tr("Wait, or open and close the gripper"))
+        more.setPopupMode(QtWidgets.QToolButton.InstantPopup)
+        menu = QtWidgets.QMenu(more)
+        for kind in ("wait", "open", "close"):
+            action = menu.addAction(icons.icon("FeatureFlow_Robot_" + kind), tr(robot.KINDS[kind]))
+            action.triggered.connect(lambda _=False, k=kind: self.teach(k))
+        more.setMenu(menu)
+        row.addWidget(more)
+        row.addStretch(1)
+        card.body.addLayout(row)
+        self.list = QtWidgets.QListWidget()
+        self.list.setFocusPolicy(Qt.NoFocus)
+        self.list.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        self.list.currentRowChanged.connect(self._choose)
+        self.list.itemDoubleClicked.connect(lambda _item: self.go_to())
+        card.body.addWidget(self.list)
+        self.program_note = _quiet()
+        card.body.addWidget(self.program_note)
+        self.edit_box = QtWidgets.QWidget()
+        edit = QtWidgets.QVBoxLayout(self.edit_box)
+        edit.setContentsMargins(0, 0, 0, 0)
+        edit.setSpacing(3)
+        row = QtWidgets.QHBoxLayout()
+        self.kind_box = QtWidgets.QComboBox()
+        for kind in ("ptp", "lin"):
+            self.kind_box.addItem(kind.upper(), kind)
+        self.kind_box.activated.connect(
+            lambda i: self.change(kind=self.kind_box.itemData(i)))
+        row.addWidget(self.kind_box)
+        self.speed_field = _field(" %", 0, 1, 100)
+        self.speed_field.setToolTip(tr("Speed"))
+        _on_entry(self.speed_field, lambda v: self.change(speed=v))
+        row.addWidget(self.speed_field, 1)
+        self.blend_text = _quiet("⌒", False)
+        self.blend_text.setToolTip(tr("Rounding"))
+        row.addWidget(self.blend_text)
+        self.blend_field = _field(" mm", 0, 0, 1000)
+        self.blend_field.setToolTip(tr("Rounding: the robot passes the point at this distance "
+                                       "without stopping. 0 stops exactly there"))
+        _on_entry(self.blend_field, lambda v: self.change(blend=v))
+        row.addWidget(self.blend_field, 1)
+        self.time_field = _field(" s", 1, 0, 3600)
+        _on_entry(self.time_field, lambda v: self.change(time=v))
+        row.addWidget(self.time_field, 1)
+        edit.addLayout(row)
+        row = QtWidgets.QHBoxLayout()
+        row.setSpacing(2)
+        self.go_button = _tool(tr("Go There"), self.go_to, tr("The robot goes to this point"))
+        self.over_button = _tool(tr("Teach Again"), self.teach_again, tr(
+            "The point moves to where the robot is now"))
+        row.addWidget(self.go_button)
+        row.addWidget(self.over_button)
+        row.addStretch(1)
+        for text, action, tip in (("↑", lambda: self.shift(-1), tr("Earlier")),
+                                  ("↓", lambda: self.shift(1), tr("Later")),
+                                  ("✕", self.remove, tr("Delete"))):
+            row.addWidget(_tool(text, action, tip))
+        edit.addLayout(row)
+        card.body.addWidget(self.edit_box)
+        cards.addWidget(card)
+
+    def _build_run(self, cards):
+        self.run_card = card = Card(3, tr("Run"))
+        self.loop_button = _tool("⟳", lambda: None, tr("Again and again"), True)
+        card.head.addWidget(self.loop_button)
+        row = QtWidgets.QHBoxLayout()
+        self.play_button = _button(tr("Run Program"), self.play, primary=True)
+        row.addWidget(self.play_button, 1)
+        self.pace_box = QtWidgets.QComboBox()
+        self.pace_box.setToolTip(tr("Pace of the playback"))
+        for pace in (10, 25, 50, 100, 200):
+            self.pace_box.addItem(f"{pace} %", pace / 100)
+        self.pace_box.setCurrentIndex(3)
+        self.pace_box.activated.connect(lambda _i: self._mark_start())
+        row.addWidget(self.pace_box)
+        card.body.addLayout(row)
+        self.timeline = Timeline(self.show_moment)
+        card.body.addWidget(self.timeline)
+        self.run_note = QtWidgets.QLabel()
+        self.run_note.setWordWrap(True)
+        card.body.addWidget(self.run_note)
+        cards.addWidget(card)
+
+    # --- choosing the robot -------------------------------------------------------------
+    def owner(self):
+        found = robot.robots()
+        if self._owner in found:
+            return self._owner
+        return found[0] if found else None
+
+    def _pick_robot(self, index):
+        found = robot.robots()
+        if index < len(found):
+            self._leave_run()
+            self._owner, self._chosen, self._over = found[index], None, None
+            self.refresh()
+
+    def new_robot(self):
+        """From the command bar: a small menu with the kinds."""
+        menu = QtWidgets.QMenu(self)
+        for kind, title in robotshapes.NAMES.items():
+            action = menu.addAction(icons.icon("FeatureFlow_Robot_" + kind), tr(title))
+            action.triggered.connect(lambda _=False, k=kind: self.create(k))
+        if robot.assemblies():
+            menu.addSeparator()
+            menu.addAction(tr("Use the assembly as a robot")).triggered.connect(self.adopt)
+        menu.popup(QtGui.QCursor.pos())
+        return menu
+
+    def create(self, kind):
+        self._leave_run()
+        self._owner, self._chosen, self._over = robot.create(kind), None, None
+        self._message = ""
+        self.refresh()
+
+    def adopt(self):
+        found = robot.assemblies()
+        chosen = [o for o in Gui.Selection.getSelection() if o in found]
+        found = chosen or found
+        if not found:
+            return
+        try:
+            self._owner = robot.adopt(found[0])
+            self._message = ""
+        except robot.Unfit as error:
+            self._message = str(error)
+        self._chosen = None
+        self.refresh()
+
+    def set_up(self):
+        owner = self.owner()
+        if owner is not None:
+            self._leave_run()
+            Setup(self.window(), owner).exec()
+            self.refresh()
+
+    # --- by hand ------------------------------------------------------------------------
+    def set_mode(self, mode):
+        self._mode = mode
+        self.refresh()
+
+    def set_frame(self, frame):
+        self._frame = frame
+        self.refresh()
+
+    def _pick_step(self, index):
+        self._step = self.step_box.itemData(index)
+
+    def _by_hand(self, action):
+        """Moves the robot; what it says goes below the buttons."""
+        owner = self.owner()
+        if owner is None:
+            return
+        self._leave_run()
+        self._message = action(owner) or ""
+        self._fill_jog(owner)
+        self.view.move()
+
+    def jog(self, number, sign):
+        by = sign * self._step
+        if self._mode == "axes":
+            self._by_hand(lambda o: robot.jog_axis(o, number, by))
+        else:
+            self._by_hand(lambda o: robot.jog_space(o, number, by, self._frame))
+
+    def _slid(self, number, value):
+        self._by_hand(lambda o: robot.set_axis(o, number, value / 10))
+
+    def _typed(self, number, value):
+        if self._mode == "axes":
+            self._by_hand(lambda o: robot.set_axis(o, number, value))
+        else:
+            self._by_hand(lambda o: robot.type_pose(o, number, value, self._frame))
+
+    def go_home(self):
+        self._by_hand(lambda o: robot.put(o, robot.data(o)["home"]))
+
+    def set_home(self):
+        owner = self.owner()
+        if owner is not None:
+            robot.set_home(owner)
+            self.refresh()
+
+    # --- program ------------------------------------------------------------------------
+    def teach(self, kind):
+        owner = self.owner()
+        if owner is None:
+            return
+        self._hold_run()
+        if kind == "circ" and self._over is None:
+            self._over = robot.joints(owner)
+            self._message = tr("Now move to the end of the arc and click CIRC again.")
+            return self.refresh()
+        self._chosen = robot.teach(owner, kind, self._chosen, self._over)
+        self._over, self._message = None, ""
+        self._leave_run()
+        self.refresh()
+
+    def _choose(self, row):
+        if row >= 0 and row != self._chosen:
+            self._chosen = row
+            self.refresh()
+
+    def change(self, **values):
+        owner = self.owner()
+        if owner is not None and self._chosen is not None:
+            self._leave_run()
+            robot.change_step(owner, self._chosen, **values)
+            self.refresh()
+
+    def go_to(self):
+        owner = self.owner()
+        found = robot.steps(owner) if owner else []
+        if self._chosen is not None and self._chosen < len(found) and "joints" in found[
+                self._chosen]:
+            self._by_hand(lambda o: robot.put(o, found[self._chosen]["joints"]))
+
+    def teach_again(self):
+        self.change(joints=robot.joints(self.owner()))
+
+    def shift(self, by):
+        owner = self.owner()
+        if owner is not None and self._chosen is not None:
+            self._leave_run()
+            self._chosen = robot.move_step(owner, self._chosen, by)
+            self.refresh()
+
+    def remove(self):
+        owner = self.owner()
+        if owner is not None and self._chosen is not None:
+            self._leave_run()
+            robot.remove_step(owner, self._chosen)
+            left = len(robot.steps(owner))
+            self._chosen = min(self._chosen, left - 1) if left else None
+            self.refresh()
+
+    # --- running ------------------------------------------------------------------------
+    def playing(self):
+        return self._timer.isActive()
+
+    def _plan(self):
+        owner = self.owner()
+        return robot.plan(owner) if owner is not None else None
+
+    def play(self):
+        if self.playing():
+            self._hold_run()
+            return self.refresh()
+        found = self._plan()
+        if found is None:
+            return
+        if self._moment is None or self._moment >= len(found["times"]) - 1:
+            self._moment = 0
+            self._takes = None
+        self._mark_start()
+        self._timer.start()
+        self.refresh()
+
+    def _mark_start(self):
+        """Time goes on from the moment shown."""
+        found = self._plan()
+        self._started = time.monotonic(), (
+            float(found["times"][self._moment]) if found and self._moment else 0.)
+
+    def _beat(self):
+        found, owner = self._plan(), self.owner()
+        if found is None or not self.isVisible():
+            self._timer.stop()
+            return
+        since, begun = self._started
+        now = begun + (time.monotonic() - since) * self.pace_box.currentData()
+        end = float(found["times"][-1])
+        if now >= end and self.loop_button.isChecked():
+            self._started, now = (time.monotonic(), 0.), 0.
+        self._show(owner, found, robot.moment_of(found, min(now, end)))
+        if now >= end:
+            self._timer.stop()
+            self.refresh()
+
+    def show_moment(self, moment):
+        found, owner = self._plan(), self.owner()
+        if found is not None:
+            self._show(owner, found, moment)
+            self._mark_start()
+
+    def _show(self, owner, found, moment):
+        self._moment = moment = min(moment, len(found["times"]) - 1)
+        if self._takes is None:
+            self._takes = robot.carried(owner, found)
+        robot.put(owner, robot.shown(owner, found["axes"][moment]))
+        self.view.carry(robot.carried_at(owner, found, self._takes, moment))
+        self.view.move()
+        self._fill_jog(owner)
+        self._fill_timeline(found)
+        self._embolden(int(found["step"][moment]))
+
+    def _embolden(self, row):
+        """The step that runs is bold in the list."""
+        for i in range(self.list.count()):
+            font = self.list.item(i).font()
+            if font.bold() != (i == row):
+                font.setBold(i == row)
+                self.list.item(i).setFont(font)
+                if i == row:
+                    self.list.scrollToItem(self.list.item(i))
+
+    def _hold_run(self):
+        self._timer.stop()
+
+    def _leave_run(self):
+        """Ends the playback: the robot stays, the parts are back in their places."""
+        self._timer.stop()
+        if self._moment is not None:
+            self._moment = self._takes = None
+            self.view.carry({})
+            self._embolden(-1)
+
+    # --- showing ------------------------------------------------------------------------
+    def open(self):
+        self.show()
+        self.refresh()
+
+    def close_panel(self):
+        self._leave_run()
+        self.view.hide()
+        self.hide()
+
+    shut_down = close_panel
+
+    def _snapshot(self, owner):
+        if owner is None:
+            return None, [o.Name for o in robot.assemblies()], self._message
+        return (owner.Document.Name, owner.Name, [o.Label for o in robot.robots()],
+                getattr(owner, robot.DATA), tuple(robot.joints(owner)),
+                tuple(getattr(owner, robot.PROGRAM)), str(owner.getGlobalPlacement()), self._mode,
+                self._frame, self._chosen, self._moment, self._over is None, self.playing(),
+                self._message)
+
+    def refresh(self):
+        if not self.isVisible():
+            return
+        owner = self.owner()
+        if owner is not None and not robot.in_place(owner):
+            owner, self._message = None, tr("A part of the robot is missing. Undo brings it back.")
+        if owner != self._owner:
+            self._leave_run()
+            self._owner, self._chosen = owner, None
+        state = self._snapshot(owner)
+        if state == self._state and self.view.shown() == (owner is not None):
+            return
+        self._state = state
+        self.start_card.setVisible(owner is None)
+        self.steps_box.setVisible(owner is not None)
+        if owner is None:
+            self.adopt_button.setVisible(bool(robot.assemblies()))
+            self.start_note.setText(self._message or tr(
+                "Sizes, limits and the tool can be changed afterwards."))
+            return self.view.hide()
+        found = robot.steps(owner)
+        if self._chosen is not None and self._chosen >= len(found):
+            self._chosen = len(found) - 1 if found else None
+        plan = robot.plan(owner)
+        if self._moment is not None and (plan is None or self._moment >= len(plan["times"])):
+            self._leave_run()
+        self._fill_jog(owner)
+        self._fill_program(owner, found, plan)
+        self._fill_run(owner, plan)
+        self.view.update(owner, plan, self._chosen)
+
+    def _fill_jog(self, owner):
+        info = robot.data(owner)
+        many = robot.robots()
+        self.robot_box.setVisible(len(many) > 1)
+        if [self.robot_box.itemText(i) for i in range(self.robot_box.count())] != [
+                o.Label for o in many]:
+            self.robot_box.clear()
+            self.robot_box.addItems([o.Label for o in many])
+        self.robot_box.setCurrentIndex(many.index(owner))
+        for mode, button in self.mode_buttons.items():
+            button.setChecked(mode == self._mode)
+        by_axis = self._mode == "axes"
+        self.frame_box.setVisible(not by_axis)
+        if by_axis:
+            now = robot.joints(owner)
+            rows = [(a["name"], q, "°" if a["turn"] else " mm", a["low"], a["high"])
+                    for a, q in zip(info["axes"], now)]
+        else:
+            rows = [(name, value, " mm" if i < 3 else "°", None, None) for i, (name, value) in
+                    enumerate(zip(SPACE, robot.seen_from(owner, self._frame)))]
+        for i, (name, less, slider, more, field) in enumerate(self.jog_rows):
+            here = i < len(rows)
+            for widget in (name, less, more, field):
+                widget.setVisible(here)
+            slider.setVisible(here and by_axis)
+            if not here:
+                continue
+            title, value, unit, low, high = rows[i]
+            name.setText(title)
+            field.setSuffix(unit)
+            _fill(field, value)
+            if by_axis:
+                if not slider.isSliderDown():
+                    slider.setRange(round(low * 10), round(high * 10))
+                    slider.setValue(round(value * 10))
+                less.setEnabled(value > low + 1e-6)
+                more.setEnabled(value < high - 1e-6)
+            else:
+                less.setEnabled(True)
+                more.setEnabled(True)
+        self.jog_note.setText(self._message)
+        self.jog_note.setVisible(bool(self._message))
+
+    def _fill_program(self, owner, found, plan):
+        problems = {}
+        for problem in plan["problems"] if plan else ():
+            problems.setdefault(problem[0], problem)
+        texts = [robot.describe(s) for s in found]
+        self.list.blockSignals(True)
+        if [self.list.item(i).data(Qt.UserRole) for i in range(self.list.count())] != texts:
+            self.list.clear()
+            for step, text in zip(found, texts):
+                item = QtWidgets.QListWidgetItem(
+                    icons.icon("FeatureFlow_Robot_" + step["kind"]), text)
+                item.setData(Qt.UserRole, text)
+                self.list.addItem(item)
+        for i in range(self.list.count()):
+            item, problem = self.list.item(i), problems.get(i)
+            item.setToolTip(robot.explain(owner, problem) if problem else "")
+            item.setForeground(QtGui.QColor(AMBER if problem[1] == "slow" else RED)
+                               if problem else self.list.palette().color(QtGui.QPalette.Text))
+        self.list.setCurrentRow(-1 if self._chosen is None else self._chosen)
+        self.list.blockSignals(False)
+        self.list.setVisible(bool(found))
+        height = max(self.list.sizeHintForRow(0), 18) if found else 0
+        self.list.setFixedHeight(min(max(len(found), 2), 7) * height + 8)
+        self.program_note.setVisible(not found)
+        self.program_note.setText(tr("Move the robot to a place and keep it with PTP. The next "
+                                     "ones with PTP or LIN."))
+        self.program_card.set_done(any(s["kind"] in robot.MOVES for s in found))
+        self.teach_buttons["circ"].setText("+ CIRC" if self._over is None else "+ CIRC 2/2")
+        step = found[self._chosen] if self._chosen is not None else None
+        self.edit_box.setVisible(step is not None)
+        if step is None:
+            return
+        moves = step["kind"] in robot.MOVES
+        self.kind_box.setVisible(step["kind"] in ("ptp", "lin"))
+        self.kind_box.setCurrentIndex(self.kind_box.findData(step["kind"]))
+        for widget in (self.speed_field, self.blend_field, self.blend_text, self.go_button,
+                       self.over_button):
+            widget.setVisible(moves)
+        self.time_field.setVisible(step["kind"] == "wait")
+        if moves:
+            point = step["kind"] == "ptp"
+            self.speed_field.setRange(1, 100 if point else 10000)
+            self.speed_field.setSuffix(" %" if point else " mm/s")
+            _fill(self.speed_field, step["speed"])
+            _fill(self.blend_field, step["blend"])
+        elif step["kind"] == "wait":
+            _fill(self.time_field, step["time"])
+
+    def _fill_run(self, owner, plan):
+        self.run_card.setVisible(plan is not None)
+        if plan is None:
+            return
+        self.play_button.setText(tr("Pause") if self.playing() else tr("Run Program"))
+        self.play_button.setEnabled(len(plan["times"]) > 2)
+        self._fill_timeline(plan)
+        if plan["problems"]:
+            hard = [p for p in plan["problems"] if p[1] != "slow"]
+            self.run_note.setText("\n".join(robot.explain(owner, p) for p in hard or plan[
+                "problems"][:3]))
+            self.run_note.setStyleSheet(f"color: {RED if hard else AMBER};")
+        self.run_note.setVisible(bool(plan["problems"]))
+        self.run_card.set_done(not plan["problems"])
+
+    def _fill_timeline(self, plan):
+        import numpy as np
+
+        times, tips = plan["times"], plan["tips"][:, :3, 3]
+        speed = np.linalg.norm(np.gradient(tips, axis=0), axis=1) / max(times[1] - times[0], 1e-6)
+        whole = simulation.text(round(float(times[-1]), 2), "s")
+        if self._moment is None:
+            text = tr("Cycle time about {}").format(whole)
+        else:
+            text = tr("{} of {}, tool at {}").format(
+                simulation.text(round(float(times[self._moment]), 2), "s"), whole,
+                simulation.text(float(speed[self._moment]), "mm/s"))
+        self.timeline.fill(times, speed, self._moment, text)

@@ -379,6 +379,23 @@ icon("FeatureFlow_Sheet_flat", rect(6, 16, 52, 32, "N", 4, "B1"), p("M20 16v32M4
 icon("FeatureFlow_Sheet_kfactor", p("M8 14v24a18 18 0 0 0 18 18h30", "N", 4), p("M28 14v18a6 6 0 0 0 6 6h22", "N", 4), p("M18 14v22a12 12 0 0 0 12 12h26", "B", 3.5, "6 5"))
 icon("FeatureFlow_Sheet_dxf", rect(4, 10, 34, 26, "N", 4), p("M14 10v26M28 10v26", "B", 3, "5 4"), arrow(30, 50, 58, 50, "B", 5, 11))
 
+# Robots
+ARM = p("M14 52V34L30 14L48 24", "N", 7)
+JOINTS = c(14, 34, 5, "B", 4, "B1") + c(30, 14, 5, "B", 4, "B1")
+icon("FeatureFlow_Robot_new", ARM, JOINTS, p("M4 57h20", "N", 6), p("M48 24v10M42 34h12M42 34v8M54 34v8", "N", 4))
+icon("FeatureFlow_Robot_setup", ARM, JOINTS, p("M4 57h20", "N", 6), p("M34 40h26M34 54h26", "N", 4), dots([(42, 40), (52, 54)], "B", 5))
+icon("FeatureFlow_Robot_scara", p("M10 57h20", "N", 6), p("M20 54V24", "N", 9), p("M20 20h22", "B", 9), p("M40 12h12", "N", 8), p("M52 8v36", "N", 4), p("M46 44h12M46 44v8M58 44v8", "N", 4))
+icon("FeatureFlow_Robot_five", p("M4 57h24", "N", 6), p("M16 54V36L30 14L48 22", "N", 7), c(16, 36, 5, "B", 4, "B1"), c(30, 14, 5, "B", 4, "B1"), p("M48 22v12M42 34h12M42 34v8M54 34v8", "N", 4))
+icon("FeatureFlow_Robot_six", p("M4 57h24", "N", 6), p("M16 54V38L22 14H46", "N", 7), c(16, 38, 5, "B", 4, "B1"), c(22, 14, 5, "B", 4, "B1"), c(48, 14, 4, "B", 4, "B1"), p("M48 20v14M42 34h12M42 34v8M54 34v8", "N", 4))
+icon("FeatureFlow_Robot_ptp", p("M10 50C10 20 30 8 52 16", "Y", 5, "8 6"), dot(10, 50, "N", 6), dot(53, 16, "B", 7))
+icon("FeatureFlow_Robot_lin", p("M10 50L53 16", "B", 5), dot(10, 50, "N", 6), dot(53, 16, "B", 7))
+icon("FeatureFlow_Robot_circ", p("M8 46A25 25 0 0 1 56 46", "B", 5), dot(8, 46, "N", 6), dot(32, 27, "Y", 5), dot(56, 46, "B", 7))
+icon("FeatureFlow_Robot_wait", c(32, 34, 22, "N", 5), p("M32 20v14l9 6", "B", 5), p("M25 6h14", "N", 5))
+icon("FeatureFlow_Robot_close", p("M32 6v12M18 18h28", "N", 6), p("M18 18v14l6 6v12M46 18v14l-6 6v12", "N", 5), rect(27, 40, 10, 12, "B", 3, "B1", 2))
+icon("FeatureFlow_Robot_open", p("M32 6v12M10 18h44", "N", 6), p("M10 18v16l5 6v12M54 18v16l-5 6v12", "N", 5), rect(26, 46, 12, 12, "B", 3, "B1", 2))
+icon("FeatureFlow_Robot_run", fill("M16 8L54 32L16 56z", "G2"))
+icon("FeatureFlow_Robot_home", p("M8 32L32 10L56 32", "B", 6), p("M16 30v24h32V30", "N", 5), rect(27, 38, 10, 16, "N", 4))
+
 # --- FeatureFlow's own commands ---------------------------------------------
 icon("FeatureFlow_Mate", p("M44 18L24 38a6 6 0 0 0 9 9l19-19A13 13 0 0 0 33 10L13 30a19 19 0 0 0 27 27l12-12", "B", 5))
 icon("FeatureFlow_Drawing", PAGE, box(-8, -8, -7, 16, 16, 13, "B", ox=26, oy=30), p("M36 54V42h22", "N", 3.5))

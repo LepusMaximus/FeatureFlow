@@ -229,6 +229,13 @@ SIM_HEAT = [
     ("FeatureFlow_Sim_convection", N("Air or Liquid")),
 ]
 
+ROBOT_MOVES = [
+    ("FeatureFlow_Robot_ptp", N("Point (PTP)")),
+    ("FeatureFlow_Robot_lin", N("Line (LIN)")),
+    ("FeatureFlow_Robot_circ", N("Arc (CIRC)")),
+]
+ROBOT_RUN = ("FeatureFlow_Robot_run", N("Run Program"))
+
 TABS = [
     (
         "features",
@@ -422,12 +429,27 @@ TABS = [
             ],
         ],
     ),
+    (
+        "robot",
+        N("Robot"),
+        [
+            [("FeatureFlow_Robot_new", N("New Robot")), ("FeatureFlow_Robot_setup", N("Set Up"))],
+            ROBOT_MOVES,
+            [
+                ("FeatureFlow_Robot_wait", N("Wait")),
+                ("FeatureFlow_Robot_close", N("Close Gripper")),
+                ("FeatureFlow_Robot_open", N("Open Gripper")),
+            ],
+            [ROBOT_RUN, ("FeatureFlow_Robot_home", N("Home Position"))],
+        ],
+    ),
 ]
 
 # The bar that the S key opens at the pointer, by context.
 SHORTCUT_BAR = {
     "sheet": [SKETCH, SHEET_BASE, SHEET_FLANGE, ("FeatureFlow_Sheet_hem", N("Hem")), SHEET_CUT,
               SHEET_FLAT, MEASURE],
+    "robot": ROBOT_MOVES + [ROBOT_RUN, ("FeatureFlow_Robot_home", N("Home Position"))],
     "simulation": SIM_LOADS + [SIM_RUN, ("FeatureFlow_Sim_optimize", N("Optimize Shape"))],
     "sketch": [
         SKETCH, LINE, RECTANGLE, CIRCLE, ARC, DIMENSION, RELATION, TRIM,

@@ -595,6 +595,122 @@ DE = {
     "There is no sheet metal part yet.": "Es gibt noch kein Blechteil.",
     "Blank {} × {} mm, {} mm thick, K-factor {}": "Zuschnitt {} × {} mm, {} mm dick, K-Faktor {}",
     "Saved: {}": "Gespeichert: {}",
+    # Robots
+    "Robot": "Roboter",
+    "New Robot": "Neuer Roboter",
+    "Set Up": "Einrichten",
+    "Set Up…": "Einrichten…",
+    "Set Up the Robot": "Roboter einrichten",
+    "SCARA": "SCARA",
+    "5 Axes": "5 Achsen",
+    "6 Axes": "6 Achsen",
+    "First arm": "Erster Arm",
+    "Second arm": "Zweiter Arm",
+    "Stroke": "Hub", "Height": "Höhe",
+    "Gripper length": "Greiferlänge",
+    "Height of the shoulder": "Höhe der Schulter",
+    "Upper arm": "Oberarm",
+    "Forearm": "Unterarm",
+    "Wrist to flange": "Handgelenk bis Flansch",
+    "Shoulder offset": "Versatz der Schulter",
+    "Elbow offset": "Versatz des Ellbogens",
+    "Point (PTP)": "Punkt (PTP)",
+    "Line (LIN)": "Linie (LIN)",
+    "Arc (CIRC)": "Bogen (CIRC)",
+    "Wait": "Warten",
+    "Open Gripper": "Greifer öffnen",
+    "Close Gripper": "Greifer schließen",
+    "Home Position": "Grundstellung",
+    "Run Program": "Programm abspielen",
+    "World": "Welt",
+    "Tool": "Werkzeug",
+    "Foot": "Fuß",
+    "Axis {}": "Achse {}",
+    "Robot Program": "Roboterprogramm",
+    "A SCARA, an arm with 5 or 6 axes, or an assembly as a robot":
+        "Ein SCARA, ein Arm mit 5 oder 6 Achsen oder eine Baugruppe als Roboter",
+    "Sizes, limits and speeds of the axes, and the tool":
+        "Maße, Grenzen und Geschwindigkeiten der Achsen und das Werkzeug",
+    "PTP: a point that all axes reach together, on the fastest way":
+        "PTP: ein Punkt, den alle Achsen gemeinsam erreichen, auf dem schnellsten Weg",
+    "LIN: the tool moves on a straight line to where the robot is now":
+        "LIN: Das Werkzeug fährt auf einer geraden Linie dorthin, wo der Roboter jetzt steht",
+    "CIRC: an arc. Click once at a place on the arc and again at its end":
+        "CIRC: ein Bogen. Klicke einmal an einer Stelle auf dem Bogen und noch einmal an seinem Ende",
+    "The robot waits at this point of the program":
+        "Der Roboter wartet an dieser Stelle des Programms",
+    "The gripper takes the part at the tool and carries it":
+        "Der Greifer nimmt das Teil am Werkzeug und trägt es mit",
+    "The gripper lets go of its part": "Der Greifer lässt sein Teil los",
+    "Run the robot's program or pause it": "Das Programm des Roboters abspielen oder anhalten",
+    "Back to the home position": "Zurück in die Grundstellung",
+    "“{}” and “{}” need a mate that leaves one movement: Concentric with Coincident, Hinge or Slider.":
+        "„{}“ und „{}“ brauchen eine Verknüpfung, die genau eine Bewegung lässt: Konzentrisch mit Deckungsgleich, Scharnier oder Schieber.",
+    "The mates form a closed loop. A robot needs parts that follow one another.":
+        "Die Verknüpfungen bilden einen geschlossenen Kreis. Ein Roboter braucht Teile, die aufeinander folgen.",
+    "A robot needs at least two mates that turn or slide, one after the other, beginning at the fixed part.":
+        "Ein Roboter braucht mindestens zwei Verknüpfungen nacheinander, die drehen oder schieben, vom festen Teil aus.",
+    "The robot cannot reach further there.": "Weiter kommt der Roboter dort nicht.",
+    "With its {} axes the robot cannot turn the tool this way.":
+        "Mit seinen {} Achsen kann der Roboter das Werkzeug so nicht drehen.",
+    "{}: {} is at its limit.": "{}: {} ist am Anschlag.",
+    "{}: the point does not fit this robot.": "{}: Der Punkt passt nicht zu diesem Roboter.",
+    "{}: slower than wanted, because {} cannot turn faster.":
+        "{}: langsamer als gewünscht, weil {} nicht schneller drehen kann.",
+    "{}: the way there leaves the reach of the robot. Use a point move (PTP) or another way.":
+        "{}: Der Weg dorthin verlässt die Reichweite des Roboters. Nimm eine Punktbewegung (PTP) oder einen anderen Weg.",
+    "{}: the arm would have to flip over on the way. Use a point move (PTP) or bend the wrist a little.":
+        "{}: Der Arm müsste unterwegs umschlagen. Nimm eine Punktbewegung (PTP) oder knicke das Handgelenk etwas.",
+    "{}: the three places of the arc are in one line.":
+        "{}: Die drei Stellen des Bogens liegen auf einer Linie.",
+    "Sizes": "Maße",
+    "Axes": "Achsen",
+    "From": "Von",
+    "To": "Bis",
+    "Highest speed": "Höchste Geschwindigkeit",
+    "Tool (TCP), seen from the flange": "Werkzeug (TCP), vom Flansch aus",
+    "Choose a robot": "Roboter wählen",
+    "Use the assembly as a robot": "Baugruppe als Roboter nehmen",
+    "Its mates become the axes, from the fixed part to the tool":
+        "Ihre Verknüpfungen werden zu Achsen, vom festen Teil bis zum Werkzeug",
+    "Move by hand": "Von Hand verfahren",
+    "Turn one axis at a time": "Eine Achse nach der anderen bewegen",
+    "Space": "Raum",
+    "Move the tool straight, or turn it on the spot":
+        "Das Werkzeug gerade verfahren oder auf der Stelle drehen",
+    "Whose X, Y and Z the tool follows": "Wessen X, Y und Z das Werkzeug folgt",
+    "How far one click goes. Hold the button to keep moving":
+        "Wie weit ein Klick geht. Halte die Taste, um weiterzufahren",
+    "Home": "Grundstellung",
+    "Set as Home": "Als Grundstellung",
+    "The position now becomes the home position":
+        "Die jetzige Stellung wird zur Grundstellung",
+    "Program": "Programm",
+    "Wait, or open and close the gripper": "Warten oder den Greifer öffnen und schließen",
+    "Rounding": "Überschleifen",
+    "Rounding: the robot passes the point at this distance without stopping. 0 stops exactly there":
+        "Überschleifen: Der Roboter fährt in diesem Abstand am Punkt vorbei, ohne zu halten. Bei 0 hält er genau dort",
+    "Go There": "Hinfahren",
+    "The robot goes to this point": "Der Roboter fährt zu diesem Punkt",
+    "Teach Again": "Neu teachen",
+    "The point moves to where the robot is now":
+        "Der Punkt kommt dorthin, wo der Roboter jetzt steht",
+    "Earlier": "Früher",
+    "Later": "Später",
+    "Run": "Abspielen",
+    "Again and again": "Immer wieder",
+    "Pace of the playback": "Tempo beim Abspielen",
+    "Now move to the end of the arc and click CIRC again.":
+        "Fahre jetzt ans Ende des Bogens und klicke noch einmal auf CIRC.",
+    "A part of the robot is missing. Undo brings it back.":
+        "Ein Teil des Roboters fehlt. Rückgängig holt es zurück.",
+    "Sizes, limits and the tool can be changed afterwards.":
+        "Maße, Grenzen und Werkzeug lassen sich danach ändern.",
+    "Move the robot to a place and keep it with PTP. The next ones with PTP or LIN.":
+        "Fahre den Roboter an eine Stelle und speichere sie mit PTP. Die nächsten mit PTP oder LIN.",
+    "Pause": "Pause",
+    "Cycle time about {}": "Taktzeit etwa {}",
+    "{} of {}, tool at {}": "{} von {}, Werkzeug mit {}",
 }
 
 
