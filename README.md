@@ -310,6 +310,15 @@ parts around the robot count; hide what should not. *Collisions* turns this off.
 When the gripper closes, it carries the part that is at the tool. In the model the part stays in its
 place.
 
+![A camera beside the gripper, its lines of sight and its picture](docs/robot-camera.png)
+
+**Camera:** *Put a Camera on the Robot* sets one beside the gripper. Its picture appears over the 3D
+view and follows the robot; the violet lines in the model end at the working distance. *Set Up* changes
+its place on the flange, its angle of view and its pixels. The step **Photo** stops the robot and
+takes a picture. *Save All Photos* writes them as PNG files, together with `photos.json`: for each
+photo the time, the axes, where the camera and the robot's foot were (4 × 4 matrices in mm) and the
+camera matrix, as image processing needs them.
+
 **Your own robot:** build an assembly whose parts follow one another with mates that turn or slide,
 and choose *Use the assembly as a robot*. The limits of hinges and sliders become those of the axes.
 
@@ -322,6 +331,8 @@ and choose *Use the assembly as a robot*. The limits of hinges and sliders becom
 - Collisions are looked for at most 8 mm apart along the way. Parts may touch. Links next to each
   other, parts of the arm that overlap with all axes at zero, the foot on its table, and the gripper
   with the part that it takes are not looked at. The search does not replace a safety check.
+- The camera's picture is drawn like the 3D view: without lens distortion, shadows, noise or blur. Its
+  housing does not count as something that can hit other parts.
 - There is no output for a maker's controller yet.
 - Arms with fewer than six axes cannot turn the tool every way. On a line, five axes keep the place
   and turn the tool as closely as they can.

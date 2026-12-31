@@ -1,11 +1,12 @@
 # SPDX-License-Identifier: LGPL-2.1-or-later
 """The panel for robots, like a teach pendant: move the arm, keep points, run the program."""
+import os
 import time
 
 import FreeCADGui as Gui
 from PySide import QtCore, QtGui, QtWidgets
 
-from . import icons, robot, robotclash, robotshapes, robotview, settings, simulation
+from . import icons, robot, robotcamera, robotclash, robotshapes, robotview, settings, simulation
 from .catalog import N, tr
 from .simpanel import AMBER, RED, WIDTH, Card, Timeline, _button, _quiet, _tool
 
@@ -113,6 +114,123 @@ class Setup(QtWidgets.QDialog):
         super().accept()
 
 
+class CameraSetup(QtWidgets.QDialog):
+    """Where the camera is on the flange, and what it is like."""
+
+    def __init__(self, parent, owner):
+        super().__init__(parent)
+        self.owner, found = owner, robotcamera.data(owner)
+        self.setWindowTitle(tr("Set Up the Camera"))
+        column = QtWidgets.QVBoxLayout(self)
+        box = QtWidgets.QGroupBox(tr("Place, seen from the flange"))
+        grid = QtWidgets.QGridLayout(box)
+        self.place = []
+        for at, (name, value) in enumerate(zip(SPACE, found["place"])):
+            field = _field(" mm" if at < 3 else "°", 2)
+            field.setValue(value)
+            grid.addWidget(QtWidgets.QLabel(name), at % 3, at // 3 * 2)
+            grid.addWidget(field, at % 3, at // 3 * 2 + 1)
+            self.place.append(field)
+        column.addWidget(box)
+        box = QtWidgets.QGroupBox(tr("Picture"))
+        form = QtWidgets.QFormLayout(box)
+        self.angle = _field("°", 1, 1, 150)
+        self.angle.setValue(found["angle"])
+        self.angle.setToolTip(tr("The angle between the left and the right edge of the picture"))
+        form.addRow(tr("Angle of view"), self.angle)
+        self.size = QtWidgets.QComboBox()
+        sizes = list(robotcamera.SIZES)
+        if tuple(found["size"]) not in sizes:
+            sizes.append(tuple(found["size"]))
+        for size in sizes:
+            self.size.addItem("{} × {}".format(*size), list(size))
+        self.size.setCurrentIndex(sizes.index(tuple(found["size"])))
+        form.addRow(tr("Pixels"), self.size)
+        self.distance = _field(" mm", 1, 5, 10000)
+        self.distance.setValue(found["distance"])
+        form.addRow(tr("Working distance"), self.distance)
+        column.addWidget(box)
+        self.note = _quiet()
+        column.addWidget(self.note)
+        for signal in (self.angle.valueChanged, self.distance.valueChanged,
+                       self.size.currentIndexChanged):
+            signal.connect(lambda _=None: self._tell())
+        self._tell()
+        buttons = QtWidgets.QDialogButtonBox(
+            QtWidgets.QDialogButtonBox.Ok | QtWidgets.QDialogButtonBox.Cancel)
+        buttons.accepted.connect(self.accept)
+        buttons.rejected.connect(self.reject)
+        column.addWidget(buttons)
+
+    def found(self):
+        return {"place": [f.value() for f in self.place], "angle": self.angle.value(),
+                "size": self.size.currentData(), "distance": self.distance.value()}
+
+    def _tell(self):
+        self.note.setText(_sees(self.found()))
+
+    def accept(self):
+        robotcamera.store(self.owner, self.found())
+        super().accept()
+
+
+def _sees(found):
+    wide, high, per_pixel = robotcamera.field(found)
+    return tr("Sees {} × {} at a distance of {}, {} per pixel.").format(
+        round(wide), simulation.text(round(high), "mm"),
+        simulation.text(found["distance"], "mm"), simulation.text(round(per_pixel, 3), "mm"))
+
+
+class Picture(QtWidgets.QWidget):
+    """What the camera sees, at the lower left over the 3D view."""
+
+    def __init__(self, window):
+        super().__init__(window)
+        self.setObjectName("FeatureFlow_RobotPicture")
+        self.setAttribute(Qt.WA_TransparentForMouseEvents)
+        self.image, self._text, self._taking = None, "", False
+        self.hide()
+
+    def put(self, image, area, text, taking):
+        """area: the widget of the 3D view; taking: whether a photo is taken just now."""
+        self.image, self._text, self._taking = image, text, taking
+        wide = self.wanted(area)
+        high = round(wide * image.height() / image.width())
+        window = self.parentWidget()
+        origin = area.mapTo(window, QtCore.QPoint(0, 0))
+        left = origin.x()
+        for panel in window.findChildren(QtWidgets.QWidget, "OverlayLeft"):
+            if panel.isVisible() and panel.width() > 20:
+                left = max(left, panel.mapTo(window, QtCore.QPoint(0, 0)).x() + panel.width())
+        self.setGeometry(left + 10, origin.y() + area.height() - high - 10, wide, high)
+        self.show()
+        self.raise_()
+        self.update()
+
+    @staticmethod
+    def wanted(area):
+        return int(min(max(area.width() * .32, 180), 400))
+
+    def paintEvent(self, _event):
+        painter = QtGui.QPainter(self)
+        painter.setRenderHint(QtGui.QPainter.SmoothPixmapTransform)
+        painter.drawImage(QtCore.QRectF(self.rect()), self.image)
+        tone = QtGui.QColor("#2f7fe0") if self._taking else QtGui.QColor(60, 66, 74)
+        middle = QtCore.QRectF(self.rect()).center()
+        painter.setPen(QtGui.QPen(QtGui.QColor("#9b72f2"), 1))
+        for x, y in ((9, 0), (0, 9)):
+            painter.drawLine(middle - QtCore.QPointF(x, y), middle + QtCore.QPointF(x, y))
+        width = 5 if self._taking else 1
+        painter.setPen(QtGui.QPen(tone, width))
+        painter.drawRect(QtCore.QRectF(self.rect()).adjusted(width / 2, width / 2, -width / 2,
+                                                             -width / 2))
+        space = painter.fontMetrics().horizontalAdvance(self._text) + 14
+        label = QtCore.QRectF(0, 0, space, painter.fontMetrics().height() + 6)
+        painter.fillRect(label, tone)
+        painter.setPen(QtGui.QColor("white"))
+        painter.drawText(label, Qt.AlignCenter, self._text)
+
+
 class Panel(QtWidgets.QDockWidget):
     def __init__(self, window, controller):
         super().__init__(tr("Robot"), window)
@@ -121,6 +239,9 @@ class Panel(QtWidgets.QDockWidget):
         self.setTitleBarWidget(QtWidgets.QWidget(self))
         self._controller = controller
         self.view = robotview.RobotView()
+        self.picture = Picture(window)
+        self._drawn = 0.  # when the picture was drawn last
+        self._cost = 0.
         self._owner = self._state = self._over = None
         self._message = ""
         self._mode, self._frame, self._step = "axes", "robot", 10.
@@ -197,6 +318,7 @@ class Panel(QtWidgets.QDockWidget):
         self._build_jog(cards)
         self._build_program(cards)
         self._build_run(cards)
+        self._build_camera(cards)
 
     def _build_jog(self, cards):
         self.jog_card = card = Card(1, tr("Move by hand"))
@@ -286,10 +408,10 @@ class Panel(QtWidgets.QDockWidget):
         more.setStyleSheet("QToolButton::menu-indicator { image: none; width: 0; }")
         more.setAutoRaise(True)
         more.setFocusPolicy(Qt.NoFocus)
-        more.setToolTip(tr("Wait, or open and close the gripper"))
+        more.setToolTip(tr("Take a photo, wait, or open and close the gripper"))
         more.setPopupMode(QtWidgets.QToolButton.InstantPopup)
         menu = QtWidgets.QMenu(more)
-        for kind in ("wait", "open", "close"):
+        for kind in ("photo", "wait", "open", "close"):
             action = menu.addAction(icons.icon("FeatureFlow_Robot_" + kind), tr(robot.KINDS[kind]))
             action.triggered.connect(lambda _=False, k=kind: self.teach(k))
         more.setMenu(menu)
@@ -374,6 +496,129 @@ class Panel(QtWidgets.QDockWidget):
         card.body.addWidget(self.timeline)
         cards.addWidget(card)
 
+    def _build_camera(self, cards):
+        self.camera_card = card = Card(4, tr("Camera"))
+        self.camera_setup = _tool(tr("Set Up…"), self.set_up_camera, tr(
+            "Place, angle of view and pixels of the camera"))
+        self.camera_remove = _tool("✕", self.remove_camera, tr("Remove the camera"))
+        card.head.addWidget(self.camera_setup)
+        card.head.addWidget(self.camera_remove)
+        self.camera_add = _button(tr("Put a Camera on the Robot"), self.add_camera, tip=tr(
+            "Beside the gripper; its picture appears over the 3D view"))
+        card.body.addWidget(self.camera_add)
+        self.camera_note = _quiet()
+        card.body.addWidget(self.camera_note)
+        self.camera_row = QtWidgets.QWidget()
+        row = QtWidgets.QHBoxLayout(self.camera_row)
+        row.setContentsMargins(0, 0, 0, 0)
+        self.save_button = _tool(tr("Save Picture…"), self.save_picture, tr(
+            "What the camera sees now, with all its pixels"))
+        self.photos_button = _tool(tr("Save All Photos…"), self.save_photos, tr(
+            "The photos that the program takes, and where the camera was for each of them"))
+        row.addWidget(self.save_button)
+        row.addWidget(self.photos_button)
+        row.addStretch(1)
+        card.body.addWidget(self.camera_row)
+        cards.addWidget(card)
+
+    # --- the camera ---------------------------------------------------------------------
+    def add_camera(self):
+        owner = self.owner()
+        if owner is not None and robotcamera.data(owner) is None:
+            robotcamera.add(owner)
+            self.refresh()
+
+    def set_up_camera(self):
+        owner = self.owner()
+        if owner is None:
+            return
+        self._leave_run()
+        if robotcamera.data(owner) is None:
+            return self.add_camera()
+        CameraSetup(self.window(), owner).exec()
+        self.refresh()
+
+    def remove_camera(self):
+        owner = self.owner()
+        if owner is not None:
+            robotcamera.store(owner, None)
+            self.refresh()
+
+    def _see(self, again=True):
+        """Draws the camera's picture anew; without again only if the last one is old."""
+        owner, now = self.owner(), time.monotonic()
+        found = robotcamera.data(owner) if owner is not None and self.isVisible() else None
+        view = Gui.ActiveDocument.ActiveView if Gui.ActiveDocument else None
+        if found is None or not hasattr(view, "graphicsView"):
+            return self.picture.hide()
+        # A slow picture does not hold up the robot.
+        if now - self._drawn < (3 * self._cost if again else max(1., 20 * self._cost)) and (
+                self.picture.isVisible()):
+            return
+        area = view.graphicsView()
+        image = robotcamera.picture(owner, int(
+            Picture.wanted(area) * area.devicePixelRatioF()))
+        self._drawn = time.monotonic()
+        self._cost = self._drawn - now
+        if image is None:
+            return self.picture.hide()
+        text, taking = tr("Camera"), False
+        plan = self._plan() if self._moment is not None else None
+        if plan is not None:
+            steps, at = robot.steps(owner), int(plan["step"][self._moment])
+            if steps[at]["kind"] == "photo":
+                taking = True
+                text = tr("Photo {}").format(sum(s["kind"] == "photo" for s in steps[:at + 1]))
+        self.picture.put(image, area, text, taking)
+
+    def _failed(self):
+        QtWidgets.QMessageBox.warning(self.window(), tr("Camera"),
+                                      tr("The picture could not be saved."))
+
+    def save_picture(self):
+        owner = self.owner()
+        path = QtWidgets.QFileDialog.getSaveFileName(
+            self.window(), tr("Save Picture"), tr("Camera") + ".png", "PNG (*.png)")[0]
+        if path and robotcamera.save(owner, path if path.lower().endswith(".png")
+                                     else path + ".png") is None:
+            self._failed()
+
+    def save_photos(self):
+        folder = QtWidgets.QFileDialog.getExistingDirectory(
+            self.window(), tr("Save All Photos"))
+        if folder and not self.write_photos(folder):
+            self._failed()
+
+    def write_photos(self, folder):
+        """Goes to each photo of the program and writes it. Returns how many there are now."""
+        owner, plan = self.owner(), self._plan()
+        self._hold_run()
+        before, facts = robot.joints(owner), []
+        for number, moment in enumerate(robotcamera.moments(owner, plan), 1):
+            self._show(owner, plan, moment)
+            found = robotcamera.save(owner, os.path.join(folder, f"photo-{number}.png"),
+                                     plan["times"][moment])
+            if found is None:
+                facts = []
+                break
+            facts.append(found)
+        self._leave_run()
+        robot.put(owner, before)
+        if facts:
+            robotcamera.write_facts(folder, facts)
+        self.refresh()
+        return len(facts)
+
+    def _fill_camera(self, owner, steps):
+        found = robotcamera.data(owner)
+        for widget in (self.camera_setup, self.camera_remove, self.camera_note, self.camera_row):
+            widget.setVisible(found is not None)
+        self.camera_add.setVisible(found is None)
+        self.camera_card.set_done(found is not None)
+        if found is not None:
+            self.camera_note.setText(_sees(found))
+            self.photos_button.setEnabled(any(s["kind"] == "photo" for s in steps))
+
     # --- choosing the robot -------------------------------------------------------------
     def owner(self):
         found = robot.robots()
@@ -448,6 +693,7 @@ class Panel(QtWidgets.QDockWidget):
         self._message = action(owner) or ""
         self._fill_jog(owner)
         self.view.move()
+        self._see()
         if not self._look_timer.isActive():
             self._look_timer.start()
 
@@ -482,6 +728,8 @@ class Panel(QtWidgets.QDockWidget):
         if owner is None:
             return
         self._hold_run()
+        if kind == "photo" and robotcamera.data(owner) is None:
+            robotcamera.add(owner)
         if kind == "circ" and self._over is None:
             self._over = robot.joints(owner)
             self._message = tr("Now move to the end of the arc and click CIRC again.")
@@ -588,6 +836,7 @@ class Panel(QtWidgets.QDockWidget):
         self._fill_jog(owner)
         self._fill_timeline(found)
         self._strike(moment)
+        self._see()
         self._embolden(int(found["step"][moment]))
 
     def _embolden(self, row):
@@ -694,6 +943,8 @@ class Panel(QtWidgets.QDockWidget):
         self._clash.forget()
         self._looked = None
         self.view.hide()
+        self.picture.hide()
+        robotcamera.forget()
         self.hide()
 
     shut_down = close_panel
@@ -702,7 +953,8 @@ class Panel(QtWidgets.QDockWidget):
         if owner is None:
             return None, [o.Name for o in robot.assemblies()], self._message
         return (owner.Document.Name, owner.Name, [o.Label for o in robot.robots()],
-                getattr(owner, robot.DATA), tuple(robot.joints(owner)),
+                getattr(owner, robot.DATA), getattr(owner, robotcamera.CAMERA, ""),
+                tuple(robot.joints(owner)),
                 tuple(getattr(owner, robot.PROGRAM)), str(owner.getGlobalPlacement()), self._mode,
                 self._frame, self._chosen, self._moment, self._over is None, self.playing(),
                 self._message, self._touch, id(self._clash.found), self._clash.busy())
@@ -720,11 +972,13 @@ class Panel(QtWidgets.QDockWidget):
             self._watch(owner, robot.plan(owner))
         state = self._snapshot(owner)
         if state == self._state and self.view.shown() == (owner is not None):
-            return
+            return self._see(False)  # a part may have changed its place or color
         self._state = state
         self.start_card.setVisible(owner is None)
         self.steps_box.setVisible(owner is not None)
         if owner is None:
+            self.picture.hide()
+            robotcamera.forget()
             self.adopt_button.setVisible(bool(robot.assemblies()))
             self.start_note.setText(self._message or tr(
                 "Sizes, limits and the tool can be changed afterwards."))
@@ -738,12 +992,15 @@ class Panel(QtWidgets.QDockWidget):
         self._fill_jog(owner)
         self._fill_program(owner, found, plan)
         self._fill_run(owner, plan)
+        self._fill_camera(owner, found)
         hits = self._hits(plan)
         self.view.update(owner, plan, self._chosen, hits.any if hits else None)
         if self._moment is not None:
             self._strike(self._moment)
         elif self.watching() and self._touch:
             self._look()  # the view may be a new one
+        self._drawn = 0.
+        self._see()
 
     def _fill_jog(self, owner):
         info = robot.data(owner)
@@ -834,14 +1091,14 @@ class Panel(QtWidgets.QDockWidget):
         for widget in (self.speed_field, self.blend_field, self.blend_text, self.go_button,
                        self.over_button):
             widget.setVisible(moves)
-        self.time_field.setVisible(step["kind"] == "wait")
+        self.time_field.setVisible(step["kind"] in ("wait", "photo"))
         if moves:
             point = step["kind"] == "ptp"
             self.speed_field.setRange(1, 100 if point else 10000)
             self.speed_field.setSuffix(" %" if point else " mm/s")
             _fill(self.speed_field, step["speed"])
             _fill(self.blend_field, step["blend"])
-        elif step["kind"] == "wait":
+        elif "time" in step:
             _fill(self.time_field, step["time"])
 
     def _fill_run(self, owner, plan):

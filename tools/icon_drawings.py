@@ -390,6 +390,8 @@ icon("FeatureFlow_Robot_six", p("M4 57h24", "N", 6), p("M16 54V38L22 14H46", "N"
 icon("FeatureFlow_Robot_ptp", p("M10 50C10 20 30 8 52 16", "Y", 5, "8 6"), dot(10, 50, "N", 6), dot(53, 16, "B", 7))
 icon("FeatureFlow_Robot_lin", p("M10 50L53 16", "B", 5), dot(10, 50, "N", 6), dot(53, 16, "B", 7))
 icon("FeatureFlow_Robot_circ", p("M8 46A25 25 0 0 1 56 46", "B", 5), dot(8, 46, "N", 6), dot(32, 27, "Y", 5), dot(56, 46, "B", 7))
+icon("FeatureFlow_Robot_camera", p("M32 4v8", "N", 6), rect(12, 12, 40, 26, "N", 5, "none", 4), c(32, 25, 7, "B", 4, "B1"), p("M22 44L12 58M42 44L52 58", "Y", 4, "6 5"))
+icon("FeatureFlow_Robot_photo", p("M8 20h12l5-8h14l5 8h12v32H8z", "N", 5), c(32, 35, 10, "B", 5, "B1"))
 icon("FeatureFlow_Robot_wait", c(32, 34, 22, "N", 5), p("M32 20v14l9 6", "B", 5), p("M25 6h14", "N", 5))
 icon("FeatureFlow_Robot_close", p("M32 6v12M18 18h28", "N", 6), p("M18 18v14l6 6v12M46 18v14l-6 6v12", "N", 5), rect(27, 40, 10, 12, "B", 3, "B1", 2))
 icon("FeatureFlow_Robot_open", p("M32 6v12M10 18h44", "N", 6), p("M10 18v16l5 6v12M54 18v16l-5 6v12", "N", 5), rect(26, 46, 12, 12, "B", 3, "B1", 2))

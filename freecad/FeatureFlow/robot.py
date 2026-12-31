@@ -18,6 +18,7 @@ from .solver import kinematics
 V = App.Vector
 DATA, JOINTS, PROGRAM = "FeatureFlowRobot", "FeatureFlowJoints", "FeatureFlowProgram"
 KINDS = {"ptp": N("Point"), "lin": N("Line"), "circ": N("Arc"), "wait": N("Wait"),
+         "photo": N("Photo"),
          "open": N("Open Gripper"), "close": N("Close Gripper")}
 MOVES = ("ptp", "lin", "circ")
 FRAMES = {"robot": N("Robot"), "world": N("World"), "tool": N("Tool")}
@@ -452,8 +453,8 @@ def teach(owner, kind, after=None, over=None):
         step["joints"] = joints(owner)
         if kind == "circ":
             step["over"] = list(over)
-    elif kind == "wait":
-        step["time"] = 1.
+    elif kind in ("wait", "photo"):
+        step["time"] = 1. if kind == "wait" else .3
     found.insert(at, step)
     set_steps(owner, found)
     return at
@@ -486,8 +487,8 @@ def move_step(owner, number, by):
 
 def describe(step):
     kind = step["kind"]
-    if kind == "wait":
-        return tr("Wait") + " " + simulation.text(step["time"], "s")
+    if kind in ("wait", "photo"):
+        return tr(KINDS[kind]) + " " + simulation.text(step["time"], "s")
     if kind not in MOVES:
         return tr(KINDS[kind])
     speed = simulation.text(step["speed"], "%" if kind == "ptp" else "mm/s")

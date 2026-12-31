@@ -179,6 +179,8 @@
 <message><source>Save STL</source><translation>STL speichern</translation></message>
 <message><source>New Robot</source><translation>Neuer Roboter</translation></message>
 <message><source>Set Up</source><translation>Einrichten</translation></message>
+<message><source>Camera</source><translation>Kamera</translation></message>
+<message><source>Photo</source><translation>Foto</translation></message>
 <message><source>Wait</source><translation>Warten</translation></message>
 <message><source>Close Gripper</source><translation>Greifer schließen</translation></message>
 <message><source>Open Gripper</source><translation>Greifer öffnen</translation></message>
@@ -241,6 +243,8 @@ Gleich öffnet sich die Claude-App und fragt, ob sie die FeatureFlow-Erweiterung
 <message><source>PTP: a point that all axes reach together, on the fastest way</source><translation>PTP: ein Punkt, den alle Achsen gemeinsam erreichen, auf dem schnellsten Weg</translation></message>
 <message><source>LIN: the tool moves on a straight line to where the robot is now</source><translation>LIN: Das Werkzeug fährt auf einer geraden Linie dorthin, wo der Roboter jetzt steht</translation></message>
 <message><source>CIRC: an arc. Click once at a place on the arc and again at its end</source><translation>CIRC: ein Bogen. Klicke einmal an einer Stelle auf dem Bogen und noch einmal an seinem Ende</translation></message>
+<message><source>Put a camera on the robot, or set it up</source><translation>Eine Kamera an den Roboter setzen oder einrichten</translation></message>
+<message><source>The robot stops and takes a picture with its camera</source><translation>Der Roboter hält an und nimmt mit seiner Kamera ein Bild auf</translation></message>
 <message><source>The robot waits at this point of the program</source><translation>Der Roboter wartet an dieser Stelle des Programms</translation></message>
 <message><source>The gripper takes the part at the tool and carries it</source><translation>Der Greifer nimmt das Teil am Werkzeug und trägt es mit</translation></message>
 <message><source>The gripper lets go of its part</source><translation>Der Greifer lässt sein Teil los</translation></message>
@@ -358,6 +362,14 @@ Gleich öffnet sich die Claude-App und fragt, ob sie die FeatureFlow-Erweiterung
 <message><source>Set Up the Robot</source><translation>Roboter einrichten</translation></message>
 <message><source>Axes</source><translation>Achsen</translation></message>
 <message><source>Tool (TCP), seen from the flange</source><translation>Werkzeug (TCP), vom Flansch aus</translation></message>
+<message><source>Set Up the Camera</source><translation>Kamera einrichten</translation></message>
+<message><source>Place, seen from the flange</source><translation>Lage, vom Flansch aus gesehen</translation></message>
+<message><source>Picture</source><translation>Bild</translation></message>
+<message><source>The angle between the left and the right edge of the picture</source><translation>Der Winkel zwischen linkem und rechtem Bildrand</translation></message>
+<message><source>Angle of view</source><translation>Bildwinkel</translation></message>
+<message><source>Pixels</source><translation>Pixel</translation></message>
+<message><source>Working distance</source><translation>Arbeitsabstand</translation></message>
+<message><source>Sees {} × {} at a distance of {}, {} per pixel.</source><translation>Sieht {} × {} in {} Abstand, {} je Pixel.</translation></message>
 <message><source>Choose a robot</source><translation>Roboter wählen</translation></message>
 <message><source>Use the assembly as a robot</source><translation>Baugruppe als Roboter nehmen</translation></message>
 <message><source>Move by hand</source><translation>Von Hand verfahren</translation></message>
@@ -366,7 +378,7 @@ Gleich öffnet sich die Claude-App und fragt, ob sie die FeatureFlow-Erweiterung
 <message><source>How far one click goes. Hold the button to keep moving</source><translation>Wie weit ein Klick geht. Halte die Taste, um weiterzufahren</translation></message>
 <message><source>Home</source><translation>Grundstellung</translation></message>
 <message><source>Program</source><translation>Programm</translation></message>
-<message><source>Wait, or open and close the gripper</source><translation>Warten oder den Greifer öffnen und schließen</translation></message>
+<message><source>Take a photo, wait, or open and close the gripper</source><translation>Foto aufnehmen, warten oder den Greifer öffnen und schließen</translation></message>
 <message><source>Speed</source><translation>Tempo</translation></message>
 <message><source>Rounding</source><translation>Überschleifen</translation></message>
 <message><source>Rounding: the robot passes the point at this distance without stopping. 0 stops exactly there</source><translation>Überschleifen: Der Roboter fährt in diesem Abstand am Punkt vorbei, ohne zu halten. Bei 0 hält er genau dort</translation></message>
@@ -379,6 +391,15 @@ Gleich öffnet sich die Claude-App und fragt, ob sie die FeatureFlow-Erweiterung
 <message><source>Tell where the robot, or the part in its gripper, hits something</source><translation>Zeigt, wo der Roboter oder das Teil im Greifer anstößt</translation></message>
 <message><source>Again and again</source><translation>Immer wieder</translation></message>
 <message><source>Pace of the playback</source><translation>Tempo beim Abspielen</translation></message>
+<message><source>Place, angle of view and pixels of the camera</source><translation>Lage, Bildwinkel und Pixel der Kamera</translation></message>
+<message><source>Remove the camera</source><translation>Kamera entfernen</translation></message>
+<message><source>Put a Camera on the Robot</source><translation>Kamera an den Roboter setzen</translation></message>
+<message><source>Save Picture…</source><translation>Bild speichern…</translation></message>
+<message><source>What the camera sees now, with all its pixels</source><translation>Was die Kamera gerade sieht, in voller Auflösung</translation></message>
+<message><source>Save All Photos…</source><translation>Alle Fotos speichern…</translation></message>
+<message><source>The photos that the program takes, and where the camera was for each of them</source><translation>Die Fotos aus dem Programm und die Lage der Kamera bei jedem Foto</translation></message>
+<message><source>The picture could not be saved.</source><translation>Das Bild konnte nicht gespeichert werden.</translation></message>
+<message><source>Save All Photos</source><translation>Alle Fotos speichern</translation></message>
 <message><source>Now move to the end of the arc and click CIRC again.</source><translation>Fahre jetzt ans Ende des Bogens und klicke noch einmal auf CIRC.</translation></message>
 <message><source>Move the robot to a place and keep it with PTP. The next ones with PTP or LIN.</source><translation>Fahre den Roboter an eine Stelle und speichere sie mit PTP. Die nächsten mit PTP oder LIN.</translation></message>
 <message><source>Sizes</source><translation>Maße</translation></message>
@@ -393,11 +414,14 @@ Gleich öffnet sich die Claude-App und fragt, ob sie die FeatureFlow-Erweiterung
 <message><source>The position now becomes the home position</source><translation>Die jetzige Stellung wird zur Grundstellung</translation></message>
 <message><source>Earlier</source><translation>Früher</translation></message>
 <message><source>Later</source><translation>Später</translation></message>
+<message><source>Beside the gripper; its picture appears over the 3D view</source><translation>Neben den Greifer. Ihr Bild erscheint über der 3D-Ansicht</translation></message>
+<message><source>Save Picture</source><translation>Bild speichern</translation></message>
 <message><source>A part of the robot is missing. Undo brings it back.</source><translation>Ein Teil des Roboters fehlt. Rückgängig holt es zurück.</translation></message>
 <message><source>Pause</source><translation>Pause</translation></message>
 <message><source>Sizes, limits and the tool can be changed afterwards.</source><translation>Maße, Grenzen und Werkzeug lassen sich danach ändern.</translation></message>
 <message><source>Cycle time about {}</source><translation>Taktzeit etwa {}</translation></message>
 <message><source>{} of {}, tool at {}</source><translation>{} von {}, Werkzeug mit {}</translation></message>
+<message><source>Photo {}</source><translation>Foto {}</translation></message>
 <message><source>Looking for collisions: {} %</source><translation>Kollisionen werden gesucht: {} %</translation></message>
 <message><source>SCARA</source><translation>SCARA</translation></message>
 <message><source>5 Axes</source><translation>5 Achsen</translation></message>

@@ -342,7 +342,7 @@ def plan(chain, steps, start, cache=None):
             radii.append(step.get("blend", 0.))
         else:
             move = Move(number, None, np.array([q]), None,
-                        step.get("time", 1.) if kind == "wait" else GRIP)
+                        step.get("time", 1.) if kind in ("wait", "photo") else GRIP)
             radii.append(0.)
         moves.append(move)
         q = move.last

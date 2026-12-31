@@ -686,7 +686,6 @@ DE = {
     "The position now becomes the home position":
         "Die jetzige Stellung wird zur Grundstellung",
     "Program": "Programm",
-    "Wait, or open and close the gripper": "Warten oder den Greifer öffnen und schließen",
     "Rounding": "Überschleifen",
     "Rounding: the robot passes the point at this distance without stopping. 0 stops exactly there":
         "Überschleifen: Der Roboter fährt in diesem Abstand am Punkt vorbei, ohne zu halten. Bei 0 hält er genau dort",
@@ -711,6 +710,38 @@ DE = {
     "Pause": "Pause",
     "Cycle time about {}": "Taktzeit etwa {}",
     "Collisions": "Kollisionen",
+    "Camera": "Kamera",
+    "Photo": "Foto",
+    "Photo {}": "Foto {}",
+    "Put a camera on the robot, or set it up": "Eine Kamera an den Roboter setzen oder einrichten",
+    "The robot stops and takes a picture with its camera":
+        "Der Roboter hält an und nimmt mit seiner Kamera ein Bild auf",
+    "Set Up the Camera": "Kamera einrichten",
+    "Place, seen from the flange": "Lage, vom Flansch aus gesehen",
+    "Picture": "Bild",
+    "Angle of view": "Bildwinkel",
+    "The angle between the left and the right edge of the picture":
+        "Der Winkel zwischen linkem und rechtem Bildrand",
+    "Pixels": "Pixel",
+    "Working distance": "Arbeitsabstand",
+    "Sees {} × {} at a distance of {}, {} per pixel.":
+        "Sieht {} × {} in {} Abstand, {} je Pixel.",
+    "Take a photo, wait, or open and close the gripper":
+        "Foto aufnehmen, warten oder den Greifer öffnen und schließen",
+    "Place, angle of view and pixels of the camera": "Lage, Bildwinkel und Pixel der Kamera",
+    "Remove the camera": "Kamera entfernen",
+    "Put a Camera on the Robot": "Kamera an den Roboter setzen",
+    "Beside the gripper; its picture appears over the 3D view":
+        "Neben den Greifer. Ihr Bild erscheint über der 3D-Ansicht",
+    "Save Picture…": "Bild speichern…",
+    "Save Picture": "Bild speichern",
+    "What the camera sees now, with all its pixels":
+        "Was die Kamera gerade sieht, in voller Auflösung",
+    "Save All Photos…": "Alle Fotos speichern…",
+    "Save All Photos": "Alle Fotos speichern",
+    "The photos that the program takes, and where the camera was for each of them":
+        "Die Fotos aus dem Programm und die Lage der Kamera bei jedem Foto",
+    "The picture could not be saved.": "Das Bild konnte nicht gespeichert werden.",
     "Tell where the robot, or the part in its gripper, hits something":
         "Zeigt, wo der Roboter oder das Teil im Greifer anstößt",
     "Looking for collisions: {} %": "Kollisionen werden gesucht: {} %",

@@ -3444,6 +3444,98 @@ def robot_steps():
     panel.go_home()
     yield 200
 
+    # a camera beside the gripper
+    from freecad.FeatureFlow import robotcamera
+
+    check("no camera yet", panel.camera_add.isVisible() and not panel.picture.isVisible())
+    panel.camera_add.click()
+    yield 200
+    camera = robotcamera.data(owner)
+    check("camera is there", camera and panel.camera_row.isVisible() and "50" not in
+          panel.camera_note.text()[:3], panel.camera_note.text())
+    look = robotcamera.pose(owner)
+    check("it looks where the gripper points", (look.Rotation.multVec(V(0, 0, 1)) - V(
+        0, 0, -1)).Length < 1e-6 and (look.Rotation.multVec(V(0, -1, 0)) - V(1, 0, 0)).Length < 1e-6,
+        look)
+    robotcamera.store(owner, dict(camera, size=[640, 480], angle=60.))
+    wide = robotcamera.field(dict(camera, angle=60.))[0]
+    check("width of the picture", abs(wide - 2 * camera["distance"] * math.tan(
+        math.radians(30))) < 1e-9, wide)
+    cube.ViewObject.ShapeColor = (1., 0., 0.)
+    stood = App.Placement(cube.Placement)
+    cube.Placement = App.Placement(V(look.Base.x + 10, look.Base.y + 25, look.Base.z - 340),
+                                   App.Rotation())
+    doc.recompute()
+    image = robotcamera.picture(owner)
+    if image is None:
+        check("no picture only without a window", HIDDEN)
+    else:
+        check("size of the picture", (image.width(), image.height()) == (640, 480))
+        red = np.array([[x, y] for x in range(0, 640) for y in range(0, 480)
+                        if (lambda p: p.red() > 25 and p.red() > 3 * max(p.green(), p.blue()))(
+                            image.pixelColor(x, y))])
+        # The corners of the cube, as a pinhole camera sees them.
+        corners = np.array([list(look.inverse().multVec(v.Point)) for v in cube.Shape.Vertexes])
+        spots = corners[:, :2] / corners[:, 2:] * robotcamera.focal(robotcamera.data(owner)) + [
+            320, 240]
+        check("the cube is where a camera would see it", len(red) and np.abs(
+            red.min(axis=0) - spots.min(axis=0)).max() < 2.5 and np.abs(
+                red.max(axis=0) + 1 - spots.max(axis=0)).max() < 2.5,
+              len(red) and (red.min(axis=0), red.max(axis=0), spots.min(axis=0), spots.max(axis=0)))
+        panel.refresh()
+        yield 1300
+        panel.refresh()
+        check("picture over the 3D view", panel.picture.isVisible()
+              and panel.picture.width() >= 180, panel.picture.geometry())
+        shot("robot_camera")
+    cube.Placement = stood
+    doc.recompute()
+    count = len(robot.steps(owner))
+    panel._chosen = 2
+    panel.teach("photo")
+    panel._chosen = count
+    panel.teach("photo")
+    plan = robot.plan(owner)
+    moments = robotcamera.moments(owner, plan)
+    check("two photos in the program", len(moments) == 2 and plan["problems"] == []
+          and [int(plan["step"][m]) for m in moments] == [3, count + 1], (moments, count))
+    panel.show_moment(moments[1])
+    if image is not None:
+        panel._drawn = 0.
+        panel._see()
+        check("photo is shown", panel.picture._taking and panel.picture._text.endswith("2"),
+              panel.picture._text)
+        stood = robot.joints(owner)
+        check("photos are written", panel.write_photos(OUT) == 2 and all(os.path.getsize(
+            os.path.join(OUT, f"photo-{i}.png")) > 1000 for i in (1, 2)))
+        import json
+        with open(os.path.join(OUT, "photos.json"), encoding="utf-8") as file:
+            facts = json.load(file)["photos"]
+        there = robot._matrix(robotcamera.pose(owner, facts[0]["axes"]))
+        check("and where the camera was", np.allclose(there, facts[0]["camera"], atol=1e-4)
+              and facts[0]["time"] < facts[1]["time"], facts)
+        check("robot is back", np.allclose(robot.joints(owner), stood))
+    from freecad.FeatureFlow.robotpanel import CameraSetup
+    dialog = CameraSetup(mw, owner)
+    dialog.angle.setValue(30)
+    dialog.show()
+    yield 200
+    dialog.grab().save(os.path.join(OUT, "robot_camera_setup.png"))
+    dialog.accept()
+    check("camera is set up", robotcamera.data(owner)["angle"] == 30)
+    panel._chosen = count + 1
+    panel.remove()
+    panel._chosen = 3
+    panel.remove()
+    panel.camera_remove.click()
+    yield 100
+    check("camera is gone", robotcamera.data(owner) is None and not panel.picture.isVisible()
+          and len(robot.steps(owner)) == count)
+    doc.undo()
+    panel.refresh()
+    check("undo brings it back", robotcamera.data(owner) is not None)
+    panel.go_home()
+
     # a cell that holds the robot, with a rack made of parts beside it
     cell, rack = doc.addObject("App::Part", "Cell"), doc.addObject("App::Part", "Rack")
     post = doc.addObject("Part::Box", "Post")

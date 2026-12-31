@@ -5,8 +5,9 @@ Nothing of this is stored in the document.
 """
 import FreeCADGui as Gui
 
-from . import robot
+from . import robot, robotcamera
 
+CONE = (.62, .45, .95)
 PTP, LINE, BAD, MARK = (.95, .62, .12), (.18, .52, .95), (.90, .25, .22), (.13, .72, .42)
 
 
@@ -37,6 +38,7 @@ class RobotView:
         if state != self._state:
             self._state = state
             self._draw_way(found, chosen, hit)
+        self._draw_camera(robotcamera.data(owner))
         self.move()
 
     def move(self):
@@ -45,6 +47,44 @@ class RobotView:
             at = robot.tip(self._owner)
             self._tool.translation.setValue(*at.Base)
             self._tool.rotation.setValue(*at.Rotation.Q)
+            if self._eye.whichChild.getValue() >= 0:
+                at = self._owner.getGlobalPlacement().inverse().multiply(
+                    robotcamera.pose(self._owner))
+                self._sight.translation.setValue(*at.Base)
+                self._sight.rotation.setValue(*at.Rotation.Q)
+
+    def _draw_camera(self, found):
+        """The housing, and the lines that go through the corners of the picture."""
+        from pivy import coin
+
+        self._eye.whichChild = 0 if found else -1
+        if not found or found == self._seen:
+            return
+        self._seen = found
+        wide, high, _per_pixel = robotcamera.field(found)
+        a, b, z = wide / 2, high / 2, found["distance"]
+        corners = [(-a, -b, z), (a, -b, z), (a, b, z), (-a, b, z)]
+        lines = [[(0, 0, 0), p] for p in corners] + [corners + corners[:1],
+                                                     [(0, -b, z), (0, -b * .85, z)]]
+        size = max(16., robot.chain(self._owner).reach * .022)
+        self._cone.removeAllChildren()
+        tone, width = coin.SoBaseColor(), coin.SoDrawStyle()
+        tone.rgb.setValue(*CONE)
+        width.lineWidth = 2
+        places, drawn = coin.SoCoordinate3(), coin.SoLineSet()
+        points = [tuple(map(float, p)) for line in lines for p in line]
+        places.point.setValues(0, len(points), points)
+        drawn.numVertices.setValues(0, len(lines), [len(line) for line in lines])
+        for node in (tone, width, places, drawn):
+            self._cone.addChild(node)
+        light, dark, back, box = (coin.SoLightModel(), coin.SoMaterial(), coin.SoTranslation(),
+                                  coin.SoCube())
+        light.model = coin.SoLightModel.PHONG
+        dark.diffuseColor.setValue(.25, .27, .32)
+        back.translation.setValue(0, 0, -size * .9)
+        box.width, box.height, box.depth = size * 1.6, size * 1.2, size * 1.8
+        for node in (light, dark, back, box):
+            self._cone.addChild(node)
 
     def _build(self, view, owner):
         from pivy import coin
@@ -80,6 +120,12 @@ class RobotView:
                 above.addChild(node)
         root.addChild(above)
         root.addChild(self._hits)
+        self._eye = coin.SoSwitch()
+        self._sight, self._cone, self._seen = coin.SoTransform(), coin.SoSeparator(), None
+        self._eye.addChild(coin.SoSeparator())
+        self._eye.getChild(0).addChild(self._sight)
+        self._eye.getChild(0).addChild(self._cone)
+        root.addChild(self._eye)
         view.getSceneGraph().addChild(root)
 
     def _draw_way(self, found, chosen, hit):
