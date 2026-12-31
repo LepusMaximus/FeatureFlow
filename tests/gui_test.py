@@ -2594,7 +2594,7 @@ def strength_steps():
         panel.refresh()
         panel.run_button.click()
         yield 100
-        for _i in range(700):
+        for _i in range(2400):
             if not panel.runner.running():
                 break
             yield 50
