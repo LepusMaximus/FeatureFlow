@@ -161,6 +161,8 @@ The *Simulation* tab leads through the steps in a panel at the right. A tick mar
 - **Large deformations:** a switch for thin and soft parts that bend a lot. The load is then
   followed step by step.
 
+![A crank drive that a motor turns, colored by speed, with the torque of the motor](docs/motion.png)
+
 **Assemblies:** choose the assembly instead of a part. Each component can have its own material.
 
 

@@ -2713,6 +2713,11 @@ def motion_steps():
     yield 300
     check("plays", panel.view.playing() and panel.view.moment > 50)
     panel._play()
+    arrows = simulation.active(study, "force")[0][0].ViewObject.SwitchNode.whichChild
+    away = arrows.getValue() == -1
+    panel.view.hide()
+    check("arrows do not stay behind", away and arrows.getValue() != -1)
+    panel.show_result()
     res = simulation.result(study, "motion")
     check("result is current", not simulation.outdated(study, res))
     motion.change_drive(study, 0, value=90.)

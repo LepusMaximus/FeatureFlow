@@ -203,9 +203,11 @@ class ResultView(QtCore.QObject):
         self._largest = .12 * size / reach
         self._build()
         view.getSceneGraph().addChild(self._root)
+        covered = [simulation.part(target), simulation.shape_mesh(target)]
+        if "turns" in self._data:  # the arrows would stay behind the moving parts
+            covered += [o for o, _kind in simulation.conditions(target)]
         self._hidden = {o: o.ViewObject.SwitchNode.whichChild.getValue()
-                        for o in (simulation.part(target), simulation.shape_mesh(target))
-                        if o is not None}
+                        for o in covered if o is not None}
         self._cover()
         self.recolor(self.field)
         self.deform(self.exaggerate)

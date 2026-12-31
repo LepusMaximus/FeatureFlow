@@ -895,9 +895,11 @@ class Panel(QtWidgets.QDockWidget):
         self._fill_results(target)
         self._count_cards()
         kept = len(simulation.kept_faces(target))
-        self.keep_text.setText(
-            tr("Held and loaded faces stay, and {} more.").format(kept) if kept
-            else tr("Held and loaded faces stay."))
+        text = (tr("Held and loaded faces stay, and {} more.").format(kept) if kept
+                else tr("Held and loaded faces stay."))
+        self.keep_text.setText(text)
+        self.keep_text.setVisible(bool(kept))
+        self.optimize_button.setToolTip(text)
         share = round(getattr(target, simulation.SHARE) * 100)
         self.share.blockSignals(True)
         self.share.setValue(share)
