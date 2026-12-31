@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: LGPL-2.1-or-later
 """Drives FeatureFlow in a real FreeCAD window. Start it with tests/run.sh."""
 import io
+import math
 import os
 import zipfile
 import re
@@ -2346,7 +2347,7 @@ def simulation_steps():
     switch = body.ViewObject.SwitchNode.whichChild
     check("part is covered, but not hidden in the document",
           switch.getValue() == -1 and body.ViewObject.Visibility)
-    for field in simview.FIELDS:
+    for field in simview.fields(data):
         panel.show_field(field)
         check("field " + field, panel.view.field == field and panel.view.shown())
     yield 200
@@ -2444,6 +2445,141 @@ def simulation_steps():
     check("nothing stays outside FeatureFlow", not panel.isVisible())
 
 
+def studies_steps():
+    """An assembly with all kinds of study, compared with formulas."""
+    from freecad.FeatureFlow import controller, simulation
+
+    mw = Gui.getMainWindow()
+    mw.resize(1500, 950)
+    Gui.activateWorkbench("FeatureFlowWorkbench")
+    yield 800
+    c = controller.instance()
+    doc = App.newDocument("Studies")
+    assembly = doc.addObject("Assembly::AssemblyObject", "Assembly")
+    links = []
+    for i, name in enumerate(("Foot", "Arm")):
+        part = doc.addObject("Part::Feature", name)
+        part.Shape = Part.makeBox(50, 20, 20)
+        part.Visibility = False
+        link = assembly.newObject("App::Link", "Link" + name)
+        link.LinkedObject, link.Label = part, name
+        link.Placement = App.Placement(V(50 * i, 0, 0), App.Rotation())
+        links.append(link)
+    foot, arm = links
+    doc.recompute()
+    c.ribbon.show_tab("simulation")
+    yield 300
+    panel = c.simulation()
+    panel.start_button.click()
+    yield 200
+    study = simulation.study()
+    check("assembly", simulation.is_assembly(simulation.part(study))
+          and len(simulation.members(study)) == 2)
+    simulation.set_option(study, simulation.FINE, "fast")
+    simulation.apply(study, "fixed", ["LinkFoot.Face1"])
+    simulation.apply(study, "force", ["LinkArm.Face2"], 1000.)
+    force = simulation.active(study, "force")[0][0]
+    simulation.set_direction(study, force, axis="z", flip=True)
+
+    def run(kind=None):
+        if kind:
+            panel.choose_study(kind)
+        panel.refresh()
+        panel.run_button.click()
+        yield 100
+        for _i in range(900):
+            if not panel.runner.running():
+                break
+            yield 100
+        yield 100
+
+    def found():
+        res = simulation.result(study, simulation.result_kind(study))
+        return res, simulation.load(res) if res else {}
+
+    def fits():
+        page = panel._scroll.widget()
+        return page.sizeHint().height() <= panel._scroll.viewport().height()
+
+    yield from run()
+    res, data = found()
+    theory = 1000 * 100 ** 3 / (3 * 210000 * 20 ** 4 / 12) + 1.2 * 1000 * 100 / (80769 * 400)
+    check("joined parts bend like one", res and abs(res.MaxMove / theory - 1) < .04,
+          (res and res.MaxMove, theory, panel._message))
+    check("both parts in the result", set(data["solid"]) == {0, 1})
+    check("no optimizing of an assembly", panel.light_card.isHidden())
+    static = res.MaxMove
+
+    simulation.set_material(study, "6082", item=arm)
+    check("own material", simulation.material(study, arm)["young"] == 70000
+          and simulation.material(study, foot)["young"] == 210000)
+    check("change is noticed", simulation.outdated(study, res))
+    simulation.set_material(study, "s235")
+    check("one material for all", simulation.material(study, arm)["young"] == 210000)
+
+    yield from run("frequency")
+    res, data = found()
+    # Euler beam: 1.8751^2 / 2 pi * sqrt(E I / (rho A L^4)); shear lowers it a little
+    theory = 1.8751 ** 2 / 2 / math.pi * math.sqrt(
+        210e9 * .02 ** 4 / 12 / (7850 * .02 ** 2 * .1 ** 4))
+    check("natural frequency", res and .9 < res.Frequencies[0] / theory < 1.01,
+          (res and list(res.Frequencies), theory, panel._message))
+    panel.show_mode(2)
+    check("other shape", panel.view.shown() and panel.view.mode == 2)
+    panel._play()
+    yield 200
+    check("swings", panel.view.playing())
+    panel._play()
+
+    yield from run("dynamic")
+    res, data = found()
+    check("sudden load is almost twice as bad", res and 1.8 < res.MaxMove / static < 2.05,
+          (res and res.MaxMove, static, panel._message))
+    check("time curve", panel.timeline.isVisible() and fits())
+    panel.show_moment(10)
+    check("a moment", panel.view.moment == 10 and not panel.highest.isChecked())
+    simulation.set_option(study, simulation.CURVE, "pulse")
+    check("curve is noticed", simulation.outdated(study, res))
+    panel._again()
+    check("panel fits", fits())
+
+    simulation.set_option(study, simulation.LARGE, True)
+    yield from run("static")
+    res, data = found()
+    check("large deformation", res and abs(res.MaxMove / static - 1) < .02,
+          (res and res.MaxMove, static, panel._message))
+    simulation.set_option(study, simulation.LARGE, False)
+
+    panel.choose_study("heat")
+    check("heat needs something", bool(simulation.missing(study)))
+    simulation.apply(study, "temperature", ["LinkFoot.Face1"], 20.)
+    simulation.apply(study, "heat", ["LinkArm.Face2"], 40.)
+    check("force is kept, but not used", len(simulation.conditions(study, "force")) == 1
+          and not simulation.active(study, "force"))
+    yield from run()
+    res, data = found()
+    theory = 20 + 40 * .1 / (50 * .02 ** 2)  # P L / k A
+    check("temperature", res and abs(res.MaxTemperature / theory - 1) < .01,
+          (res and res.MaxTemperature, theory, panel._message))
+    panel.show_field("temperature")
+    check("temperature is shown", panel.view.field == "temperature" and panel.view.shown())
+    final = res.MaxTemperature
+    simulation.set_option(study, simulation.WARMING, True)
+    simulation.set_option(study, simulation.WARM_TIME, 60.)
+    yield from run()
+    warm, data = found()
+    check("still warming up", warm and 25 < warm.MaxTemperature < final,
+          (warm and warm.MaxTemperature, panel._message))
+    check("panel fits with heat", fits())
+
+    panel.choose_study("static")
+    arm.Placement.Base = V(60, 0, 0)
+    doc.recompute()
+    yield from run()
+    check("names the loose part", "Arm" in panel._message, panel._message)
+    check("no result pretends to be new", simulation.outdated(study, simulation.result(study)))
+
+
 def dims_steps():
     """Ordinates with jogs, dimensions from an edge, spacing and interrupted lines."""
     from freecad.FeatureFlow import catalog, controller, drawdims, drawing, drawlayout, drawtool
@@ -2464,6 +2600,11 @@ def dims_steps():
     Gui.Selection.addSelection(plate)
     Gui.runCommand("FeatureFlow_Drawing")
     yield 2500
+    noicon = [b.command for b in c.ribbon.stack.currentWidget().findChildren(QtWidgets.QToolButton)
+              if getattr(b, "command", "").startswith("FeatureFlow_") and not os.path.exists(
+                  os.path.join(os.path.dirname(drawing.__file__), "resources/modern/Dark",
+                               b.command + ".svg"))]
+    check("own icons", not noicon, noicon)
     page = drawing.active_page()
     view = next(v for v in drawing.all_views(page) if (v.Direction - V(0, 0, 1)).Length < 1e-6)
     scale = view.getScale()
@@ -2668,6 +2809,44 @@ def dims_steps():
     check("and back", all(d.ViewObject.RenderingExtent == "Normal" for d in normal)
           and pieces(crossing) == 1)
 
+    # one dimension alone gives way with its dimension line too, also turned ones
+    tall = next(d for d in normal if d.Type == "DistanceY" and round(d.getRawValue()) == 40)
+    beside, tall.X = tall.X.Value, 0
+    doc.recompute()
+    drawlayout.interrupt(page, [tall], True)
+    yield from settle()
+    drawn = lines().get(tall.Name + ":line")
+    check("dimension line is interrupted", drawn is not None
+          and tall.ViewObject.RenderingExtent == "None"
+          and drawn.Symbol.count('stroke="none"') == 2, drawn and drawn.Symbol)
+    turned = [child.rotation() for item in widget.scene().items() if item.data(1) == tall.Name
+              for child in item.childItems() if isinstance(child, QtWidgets.QGraphicsObject)]
+    check("its number still stands upright", -90 in turned, turned)
+    shot("dims_line")
+    dxf = os.path.join(OUT, "plate.dxf")
+    from freecad.FeatureFlow import drawdxf
+    drawdxf.write(page, dxf)
+    items = drawdxf._read(dxf)
+    section, kinds = "", {}
+    for item in items:
+        section = drawdxf._value(item, 2) if item[0][1] == "SECTION" else section
+        if section == "ENTITIES":
+            kinds.setdefault(drawdxf._value(item, 8), []).append(item[0][1])
+    plain = next(d for d in normal if d != tall)
+    check("DXF has the interrupted line", "DIMENSION" not in kinds[tall.Name]
+          and kinds[tall.Name].count("SOLID") == 2 and kinds[tall.Name].count("TEXT") == 1
+          and kinds[tall.Name].count("LINE") >= 4, kinds[tall.Name])
+    check("DXF has ordinates", set(kinds[crossing.Name]) == {"LINE", "TEXT"}, kinds[crossing.Name])
+    check("other dimensions stay dimensions", kinds[plain.Name] == ["DIMENSION"])
+    handles = [v for i in items for c, v in i if c == 5 and i[0][1] != "SECTION" and v.strip()]
+    check("DXF handles are unique", len(handles) == len(set(handles)))
+    drawlayout.interrupt(page, [tall], False)
+    tall.X = beside
+    doc.recompute()
+    yield from settle()
+    check("dimension line is FreeCAD's again", tall.Name + ":line" not in lines()
+          and tall.ViewObject.RenderingExtent == "Normal")
+
     # jog by the menu, a click on a drawn line, opening again
     c.right_click.shown = None
     drawlayout.jog(page, crossing, True)
@@ -2734,6 +2913,6 @@ QtCore.QTimer.singleShot(2500, lambda: drive(
     {"relations": relation_steps, "mates": mate_steps, "mates2": mate2_steps,
      "dimension": dimension_steps, "layout": layout_steps, "theme": theme_steps,
      "theme_restart": theme_restart_steps, "drawing": drawing_steps, "dims": dims_steps,
-     "simulation": simulation_steps,
+     "simulation": simulation_steps, "studies": studies_steps,
      "corner": corner_steps, "claude": claude_steps}.get(
         os.environ.get("FEATUREFLOW_TEST"), steps)()))

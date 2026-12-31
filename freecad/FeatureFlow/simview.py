@@ -12,7 +12,8 @@ from . import simulation
 from .catalog import N, tr
 
 Qt = QtCore.Qt
-FIELDS = {"stress": N("Stress"), "move": N("Deflection"), "safety": N("Safety Factor")}
+FIELDS = {"stress": N("Stress"), "move": N("Deflection"), "safety": N("Safety Factor"),
+          "temperature": N("Temperature"), "shape": N("Movement")}
 # Colors from low to high; safety runs from red over yellow to green.
 _LOAD = ((.19, .21, .60), (.17, .48, .87), (.10, .74, .80), (.35, .85, .44), (.86, .86, .18),
          (.98, .60, .13), (.84, .16, .13))
@@ -33,17 +34,53 @@ def colors(field, count=256):
     return out
 
 
-def values(data, field, strength):
-    """(value per point, lowest, highest, unit) of a field."""
+def fields(data):
+    """The fields that a result has, the most important one first."""
+    if "shapes" in data:
+        return ["shape"]
+    found = ["stress", "move", "safety"] if "mises" in data else []
+    return (["temperature"] if "temperature" in data else []) + found
+
+
+def at_moment(data, name, moment):
+    """A stored field at one of the times: the sum of its shapes and their amounts."""
     import numpy as np
 
+    return np.tensordot(data["amount"][moment].astype(np.float32), data[name], 1)
+
+
+def _mises(stress):
+    import numpy as np
+
+    x, y, z, xy, yz, zx = stress.T
+    return np.sqrt(.5 * ((x - y) ** 2 + (y - z) ** 2 + (z - x) ** 2)
+                   + 3 * (xy ** 2 + yz ** 2 + zx ** 2))
+
+
+def values(data, field, strength, moment=None, mode=0):
+    """(value per point, lowest, highest, unit) of a field.
+
+    strength holds one value for each solid. Without a moment, the highest stress of the
+    whole time at each place. The scale is the same for all moments.
+    """
+    import numpy as np
+
+    if field == "shape":
+        return np.linalg.norm(data["shapes"][mode], axis=1), 0., 1., ""
+    if field == "temperature":
+        now = data["temperature"] if moment is None else at_moment(data, "temperatures", moment)
+        low, high = data.get("history_cold", now).min(), data.get("history_hot", now).max()
+        return now, float(low), float(high), "°C"
     if field == "move":
-        found = np.linalg.norm(data["move"], axis=1)
-        return found, 0., float(found.max()), "mm"
+        move = data["move"] if moment is None else at_moment(data, "moves", moment)
+        found = np.linalg.norm(move, axis=1)
+        return found, 0., float(data.get("history_move", found).max()), "mm"
+    stress = data["mises"] if moment is None else _mises(at_moment(data, "stresses", moment))
     if field == "safety":
-        found = strength / np.maximum(data["mises"], strength * 1e-6)
-        return np.minimum(found, SAFETY_TOP), 0., SAFETY_TOP, ""
-    return data["mises"], 0., float(data["mises"].max()), "MPa"
+        limit = np.asarray(strength, float)
+        limit = limit[np.minimum(data.get("solid", np.zeros(len(stress), int)), len(limit) - 1)]
+        return np.minimum(limit / np.maximum(stress, limit * 1e-6), SAFETY_TOP), 0., SAFETY_TOP, ""
+    return stress, 0., float(data["mises"].max()), "MPa"
 
 
 class Legend(QtWidgets.QWidget):
@@ -111,6 +148,9 @@ class ResultView(QtCore.QObject):
         self.legend = Legend(window)
         self.field, self.kind = "stress", "part"
         self.exaggerate = .5  # of the largest deformation shown, 0 to 1
+        self.moment = None  # number of the time shown, or None for the highest values
+        self.mode = 0  # number of the natural vibration shown
+        self.changed = lambda: None  # called when the moment moves on by itself
         self._root = self._view = self._hidden = None
         self._obj = self._target = None
         self._timer = QtCore.QTimer(self)
@@ -132,9 +172,13 @@ class ResultView(QtCore.QObject):
         if obj is None or not hasattr(view, "getSceneGraph"):
             return False
         self.hide()
-        self.kind = kind
+        self.kind, self.moment = kind, None
         self._target, self._obj, self._view = target, obj, view
         self._data = simulation.load(obj)
+        self.mode = min(self.mode, max(len(obj.Frequencies) - 1, 0)) if hasattr(
+            obj, "Frequencies") else 0
+        if self.field not in fields(self._data):
+            self.field = fields(self._data)[0]
         reach = obj.MaxMove or 1
         size = simulation.part(target).Shape.BoundBox.DiagonalLength
         self._largest = .12 * size / reach
@@ -215,15 +259,46 @@ class ResultView(QtCore.QObject):
             mark.addChild(node)
         root.addChild(mark)
 
+    def times(self):
+        """The moments of a result over time, else None."""
+        return self._data.get("times") if self.shown() else None
+
+    def data(self):
+        return self._data if self.shown() else {}
+
+    def show_moment(self, moment):
+        if self.shown() and self.times() is not None:
+            self.moment = moment
+            self.recolor(self.field)
+            self._set_points(self.scale())
+
+    def show_mode(self, mode):
+        self.mode = mode
+        if self.shown():
+            self.recolor(self.field)
+            self._set_points(self.scale())
+
+    def _move(self):
+        """The movement of each point that is shown now."""
+        import numpy as np
+
+        if "shapes" in self._data:
+            return self._data["shapes"][self.mode]
+        if self.moment is not None and "moves" in self._data:
+            return at_moment(self._data, "moves", self.moment)
+        return self._data.get("move", np.zeros_like(self._data["points"]))
+
     def recolor(self, field):
+        if self.shown() and field not in fields(self._data):
+            return
         self.field = field
         if not self.shown():
             return
         import numpy as np
         from pivy import coin
 
-        strength = simulation.material(self._target)["strength"]
-        found, low, high, unit = values(self._data, field, strength)
+        found, low, high, unit = values(
+            self._data, field, simulation.strengths(self._target, self._obj), self.moment, self.mode)
         at = np.clip((found - low) / ((high - low) or 1), 0, 1)
         # Texture pixels have their centers half a pixel inside.
         across = (at * 255 + .5) / 256
@@ -238,12 +313,17 @@ class ResultView(QtCore.QObject):
 
     def _note(self):
         times = self.scale()
+        if "shapes" in self._data or "move" not in self._data:
+            self._text = ""
+            return
         self._text = (tr("Shape not deformed") if times == 0
                       else tr("Deformation × {}").format(simulation.text(times, "").strip()))
 
     def scale(self):
         """How many times larger than real the deformation is shown."""
         times = self.exaggerate * self._largest if self.shown() else 0
+        if self.shown() and "shapes" in self._data:
+            return times
         if times <= 0:
             return 0
         digits = 10 ** math.floor(math.log10(times))
@@ -258,7 +338,7 @@ class ResultView(QtCore.QObject):
                 self.legend.show_scale(*self.legend.content[:4], self._text)
 
     def _set_points(self, times):
-        self._now = self._data["points"] + self._data["move"] * times
+        self._now = self._data["points"] + self._move() * times
         self._points.point.setValues(0, len(self._now), self._now.tolist())
         self._move_mark()
 
@@ -275,6 +355,9 @@ class ResultView(QtCore.QObject):
             if not self.exaggerate:
                 self.exaggerate = .5
             self._phase = 0.
+            times = self.times()
+            if times is not None and self.moment is not None and self.moment < len(times) - 1:
+                self._phase = self.moment / (len(times) - 1)
             self._timer.start()
         else:
             self._timer.stop()
@@ -283,7 +366,14 @@ class ResultView(QtCore.QObject):
     def _beat(self):
         if not self._alive():
             return self.hide()
+        times = self.times()
+        if times is not None:
+            self._phase = (self._phase + .04 / 6) % 1.05  # rests a little at the end
+            self.show_moment(int(min(self._phase, 1) * (len(times) - 1)))
+            return self.changed()
         self._phase = (self._phase + .04 / 2.4) % 1
+        if "shapes" in self._data:
+            return self._set_points(self.scale() * math.sin(2 * math.pi * self._phase))
         self._set_points(self.scale() * (1 - math.cos(2 * math.pi * self._phase)) / 2)
 
     # --- end --------------------------------------------------------------------------

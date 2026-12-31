@@ -357,7 +357,7 @@ icon("actions/TechDraw_SurfaceFinishSymbols", p("M6 32l14 22L44 8h14", "N", 4.5)
 icon("actions/TechDraw_WeldSymbol", p("M6 54l14-20h38", "N", 4.5), fill("M32 32V14l18 18z", "B2"))
 icon("actions/TechDraw_Hatch actions/TechDraw_GeometricHatch", p("M12 30L30 12M12 48l36-36M20 54l34-34M38 54l16-16", "B", 3.5), rect(10, 10, 44, 44))
 icon("actions/TechDraw_FaceCenterLine", rect(8, 16, 48, 32), p("M2 32h60", "B", 4, "12 5 3 5"))
-icon("actions/TechDraw_ExportPageDXF", SHEET, FOLD, arrow(24, 40, 56, 40, "B", 5, 11))
+icon("actions/TechDraw_ExportPageDXF FeatureFlow_ExportDXF", SHEET, FOLD, arrow(24, 40, 56, 40, "B", 5, 11))
 
 # --- FeatureFlow's own commands ---------------------------------------------
 icon("FeatureFlow_Mate", p("M44 18L24 38a6 6 0 0 0 9 9l19-19A13 13 0 0 0 33 10L13 30a19 19 0 0 0 27 27l12-12", "B", 5))
@@ -384,6 +384,9 @@ icon("FeatureFlow_Sim_study", box(-13, -13, -10, 26, 26, 14, "N", ox=27, oy=38),
 icon("FeatureFlow_Sim_fixed", p("M10 8v48", "G", 6), HATCH, BEAM)
 icon("FeatureFlow_Sim_force", rect(8, 42, 48, 14, "N2", 2, "N2"), arrow(32, 6, 32, 37, "C", 6, 13))
 icon("FeatureFlow_Sim_pressure", rect(8, 42, 48, 14, "N2", 2, "N2"), p("M10 9h44", "C", 4.5), *(arrow(x, 9, x, 36, "C", 4, 9) for x in (12, 32, 52)))
+icon("FeatureFlow_Sim_temperature", p("M25 36V14a7 7 0 0 1 14 0v22a13 13 0 1 1-14 0z", "N", 4.5), p("M32 22v24", "C", 5), dot(32, 47, "C", 7.5))
+icon("FeatureFlow_Sim_heat", p("M32 6c3 12 16 18 16 34a16 16 0 0 1-32 0c0-8 4-12 7-17 2 5 4 7 6 8 2-8-1-16 3-25z", "C", 4.5), p("M32 40c4 4 6 6 6 10", "Y", 4.5))
+icon("FeatureFlow_Sim_convection", p("M6 22h34a8 8 0 1 0-8-8", "B", 5), p("M6 34h44a8 8 0 1 1-8 8", "B", 5), p("M6 46h22a6 6 0 1 1-6 6", "M", 4.5))
 icon("FeatureFlow_Sim_keep", rect(10, 26, 44, 32, "B2", 2, "B2"), p("M20 26v-8a12 12 0 0 1 24 0v8", "N", 5), dot(32, 41, "N1", 5))
 icon("FeatureFlow_Sim_run", p("M8 54L20 34l12 20M20 34l12-20 12 20M32 54l12-20 12 20zM20 34h24M32 54H8", "M", 3), fill("M24 22l24 14-24 14z", "B2"))
 icon("FeatureFlow_Sim_stress", fill("M8 22h16v20H8z", "C2"), fill("M24 22h16v20H24z", "Y2"), fill("M40 22h16v20H40z", "G2"), p("M8 14v36", "N", 4))

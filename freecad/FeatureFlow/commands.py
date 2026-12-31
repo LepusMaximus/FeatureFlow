@@ -4,7 +4,7 @@ import os
 import FreeCAD as App
 import FreeCADGui as Gui
 
-from . import catalog, centers, drawdims, drawing, drawlayout, mates, relations, simulation, workflow
+from . import catalog, centers, drawdims, drawdxf, drawing, drawlayout, mates, relations, simulation, workflow
 from .catalog import N, tr
 
 
@@ -71,11 +71,16 @@ def _simulation(key):
             return target is None
         if target is None or controller.instance().simulation().runner.running():
             return False
+        if key in ("keep", "optimize") and (
+                simulation.study_kind(target) != "static"
+                or simulation.is_assembly(simulation.part(target))):
+            return False
         if key in ("run", "optimize"):
             return not simulation.missing(target)
         if key in ("solid", "stl"):
             return simulation.shape_mesh(target) is not None
-        return key not in ("stress", "move", "safety") or simulation.result(target) is not None
+        found = simulation.result(target, simulation.result_kind(target))
+        return key not in ("stress", "move", "safety") or bool(found and found.MaxStress)
 
     return active
 
@@ -208,9 +213,13 @@ COMMANDS = {
         "TechDraw_ExtensionPosHorizChainDimension", drawlayout.arrange_all, _on_page),
     "FeatureFlow_InterruptLines": _Command(
         N("Interrupt Lines"),
-        N("Interrupt the extension lines where they cross other dimensions. For the selected "
-          "dimensions or for all. Click again to close the lines"),
+        N("Interrupt extension and dimension lines where they cross other dimensions. For the "
+          "selected dimensions or for all. Click again to close the lines"),
         "TechDraw_ExtensionShortenLine", drawlayout.toggle_interrupt, _on_page),
+    "FeatureFlow_ExportDXF": _Command(
+        N("Export DXF"),
+        N("Save the sheet as DXF, with ordinates and interrupted lines as they are shown"),
+        "FeatureFlow_ExportDXF", drawdxf.export, _on_page),
     "FeatureFlow_CenterLines": _Command(
         N("Center Lines"),
         N("Center marks and center lines for all holes and round parts, in the selected "
@@ -240,6 +249,12 @@ for _key, _label, _tip, _pixmap, _run in (
      "FEM_ConstraintForce", _panel("add", "force")),
     ("pressure", N("Pressure"), N("A pressure on the selected faces"),
      "FEM_ConstraintPressure", _panel("add", "pressure")),
+    ("temperature", N("Temperature"), N("The selected faces have this temperature"),
+     "FEM_ConstraintTemperature", _panel("add", "temperature")),
+    ("heat", N("Heating Power"), N("Heat that flows into the selected faces, in watts"),
+     "FEM_ConstraintHeatflux", _panel("add", "heat")),
+    ("convection", N("Air or Liquid"), N("The selected faces give off heat to air or a liquid"),
+     "FEM_ConstraintHeatflux", _panel("add", "convection")),
     ("keep", N("Keep Material"), N("These faces stay when the shape is optimized"),
      "Part_Box_Parametric", _panel("add", "keep")),
     ("run", N("Calculate"), N("Make the mesh and calculate stress, deflection and safety"),

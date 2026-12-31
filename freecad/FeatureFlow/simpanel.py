@@ -3,13 +3,19 @@
 import os
 
 import FreeCADGui as Gui
-from PySide import QtCore, QtWidgets
+from PySide import QtCore, QtGui, QtWidgets
 
 from . import icons, simulation, simview
-from .catalog import tr
+from .catalog import N, tr
 
 Qt = QtCore.Qt
 WIDTH = 310
+STUDY_TIPS = {
+    "static": N("A load that stays: stress, deflection and safety"),
+    "frequency": N("How the part vibrates by itself, and at which frequencies"),
+    "dynamic": N("Loads that change with time: shocks, vibration, sudden loads"),
+    "heat": N("Temperatures, and the stresses that come from them"),
+}
 GREEN, AMBER, RED = "#35ad6e", "#e09a1a", "#e0564a"
 AXES = (("normal", "⟂"), ("x", "X"), ("y", "Y"), ("z", "Z"))
 
@@ -58,6 +64,7 @@ class Card(QtWidgets.QFrame):
         self.setStyleSheet("#FeatureFlow_Card { background: rgba(128, 138, 150, 28);"
                            " border: none; border-radius: 8px; }")
         self.number = str(number)
+        self.done = None
         column = QtWidgets.QVBoxLayout(self)
         column.setContentsMargins(10, 7, 10, 8)
         column.setSpacing(4)
@@ -78,13 +85,12 @@ class Card(QtWidgets.QFrame):
         self.body = QtWidgets.QVBoxLayout()
         self.body.setSpacing(3)
         column.addLayout(self.body)
-        self.done = None
         self.set_done(False)
 
-    def set_done(self, done):
-        if done == self.done:
+    def set_done(self, done, number=None):
+        if done == self.done and number in (None, self.number):
             return
-        self.done = done
+        self.done, self.number = done, number or self.number
         color = GREEN if done else "rgba(128, 138, 150, 110)"
         self.badge.setText("✓" if done else self.number)
         self.badge.setStyleSheet(f"background: {color}; color: white; border-radius: 10px;"
@@ -124,6 +130,76 @@ class Tile(QtWidgets.QFrame):
         self._action()
 
 
+class Timeline(QtWidgets.QWidget):
+    """A value over time; a click or drag chooses the moment shown on the part."""
+
+    def __init__(self, choose):
+        super().__init__()
+        self._choose = choose
+        self._data = None
+        self.setFixedHeight(76)
+        self.setCursor(Qt.PointingHandCursor)
+        self.setToolTip(tr("Click or drag to see a moment"))
+
+    def fill(self, times, values, moment, unit):
+        """unit is the text of the value now; times are in s, or shares of the load."""
+        self._data = (times, values, moment, unit)
+        self.update()
+
+    def _frame(self):
+        return QtCore.QRectF(6, 6, self.width() - 12, self.height() - 26)
+
+    def paintEvent(self, _event):
+        if self._data is None:
+            return
+        times, values, moment, text = self._data
+        painter = QtGui.QPainter(self)
+        painter.setRenderHint(QtGui.QPainter.Antialiasing)
+        frame = self._frame()
+        painter.setPen(Qt.NoPen)
+        painter.setBrush(QtGui.QColor(128, 138, 150, 40))
+        painter.drawRoundedRect(frame.adjusted(-6, -6, 6, 4), 6, 6)
+        low, high = min(0., float(values.min())), float(values.max())
+        if low == 0 and float(values.min()) > .5 * high:  # temperatures around room heat
+            low = float(values.min())
+        end, size = float(times[-1]) or 1, (high - low) or 1
+
+        def at(i):
+            return QtCore.QPointF(
+                frame.left() + float(times[i]) / end * frame.width(),
+                frame.bottom() - (float(values[i]) - low) / size * frame.height())
+
+        # The highest and lowest value of each pixel, so that no peak is lost.
+        step = max(1, len(times) // max(int(frame.width()), 1))
+        line = QtGui.QPolygonF()
+        for start in range(0, len(times), step):
+            part = values[start:start + step]
+            for i in sorted({start + int(part.argmin()), start + int(part.argmax())}):
+                line.append(at(i))
+        painter.setBrush(Qt.NoBrush)
+        painter.setPen(QtGui.QPen(QtGui.QColor("#2f7fe0"), 1.6))
+        painter.drawPolyline(line)
+        if moment is not None:
+            here = at(moment)
+            painter.setPen(QtGui.QPen(self.palette().color(QtGui.QPalette.WindowText), 1))
+            painter.drawLine(QtCore.QPointF(here.x(), frame.top() - 4),
+                             QtCore.QPointF(here.x(), frame.bottom() + 2))
+            painter.setBrush(QtGui.QColor("#2f7fe0"))
+            painter.drawEllipse(here, 3.5, 3.5)
+        painter.setPen(self.palette().color(QtGui.QPalette.WindowText))
+        painter.drawText(QtCore.QRectF(4, self.height() - 17, self.width() - 8, 16),
+                         Qt.AlignLeft | Qt.AlignVCenter, text)
+
+    def _pick(self, event):
+        if self._data is None:
+            return
+        frame, times = self._frame(), self._data[0]
+        share = min(max((event.position().x() - frame.left()) / frame.width(), 0), 1)
+        self._choose(int(round(share * (len(times) - 1))))
+
+    mousePressEvent = mouseMoveEvent = _pick
+
+
 class OwnMaterial(QtWidgets.QDialog):
     def __init__(self, parent, data):
         super().__init__(parent)
@@ -136,10 +212,13 @@ class OwnMaterial(QtWidgets.QDialog):
                 (tr("Young's modulus"), "young", " MPa", 2e6, 0),
                 (tr("Poisson's ratio"), "poisson", "", .49, 3),
                 (tr("Density"), "density", " kg/m³", 3e4, 0),
-                (tr("Yield strength"), "strength", " MPa", 1e5, 1)):
+                (tr("Yield strength"), "strength", " MPa", 1e5, 1),
+                (tr("Heat conductivity"), "conductivity", " W/(m·K)", 1e4, 2),
+                (tr("Thermal expansion"), "expansion", " µm/(m·K)", 1e3, 1),
+                (tr("Specific heat"), "capacity", " J/(kg·K)", 1e5, 0)):
             box = QtWidgets.QDoubleSpinBox()
             box.setDecimals(digits)
-            box.setRange(0 if key == "poisson" else 1, top)
+            box.setRange(0 if key == "poisson" else 10 ** -digits, top)
             box.setValue(data[key])
             box.setSuffix(unit)
             form.addRow(title, box)
@@ -163,10 +242,12 @@ class Panel(QtWidgets.QDockWidget):
         self._controller = controller
         self.runner = simulation.Runner(self)
         self.view = simview.ResultView(window)
+        self.view.changed = self._moved
         self.runner.progress.connect(self._progress)
         self.runner.finished.connect(self._finished)
         self._target = self._state = None
         self._message = ""
+        self._parts = False  # whether an assembly is calculated
         scroll = QtWidgets.QScrollArea()
         scroll.setWidgetResizable(True)
         scroll.setFrameShape(QtWidgets.QFrame.NoFrame)
@@ -212,7 +293,20 @@ class Panel(QtWidgets.QDockWidget):
         column.addWidget(self.steps)
         column.addStretch()
 
+        row = QtWidgets.QHBoxLayout()
+        row.setSpacing(2)
+        self.study_buttons = {}
+        for key, text in simulation.STUDIES.items():
+            button = _tool(tr(text), lambda k=key: self.choose_study(k), tr(STUDY_TIPS[key]), True)
+            button.setSizePolicy(QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Fixed)
+            self.study_buttons[key] = button
+            row.addWidget(button)
+        steps.addLayout(row)
+
         self.material_card = card = Card(1, tr("Material"))
+        self.member_box = QtWidgets.QComboBox()
+        self.member_box.activated.connect(lambda _i: self._again())
+        card.body.addWidget(self.member_box)
         self.material_box = QtWidgets.QComboBox()
         for key, data in simulation.MATERIALS.items():
             self.material_box.addItem(tr(data[0]), key)
@@ -232,16 +326,72 @@ class Panel(QtWidgets.QDockWidget):
         self.load_card = card = Card(3, tr("What acts on it?"))
         self.pressure_button = self._adder(card, "pressure")
         self.force_button = self._adder(card, "force")
+        self.heat_row = QtWidgets.QWidget()
+        row = QtWidgets.QHBoxLayout(self.heat_row)
+        row.setContentsMargins(0, 0, 0, 0)
+        row.setSpacing(0)
+        self.heat_buttons = [self._adder(card, k, row) for k in simulation.LOADS["heat"]]
+        row.addStretch()
+        card.body.addWidget(self.heat_row)
         self.load_rows = QtWidgets.QVBoxLayout()
         card.body.addLayout(self.load_rows)
         steps.addWidget(card)
 
-        self.run_card = card = Card(4, tr("Calculate"))
+        self.time_card = card = Card(4, tr("How does the load change?"))
+        self.curve_box = QtWidgets.QComboBox()
+        for key, text in simulation.CURVES.items():
+            self.curve_box.addItem(tr(text), key)
+        self.curve_box.activated.connect(
+            lambda i: self._option(simulation.CURVE, self.curve_box.itemData(i)))
+        beside = QtWidgets.QHBoxLayout()
+        beside.addWidget(self.curve_box, 1)
+        card.body.addLayout(beside)
+        form = QtWidgets.QGridLayout()
+        form.setHorizontalSpacing(8)
+        form.setVerticalSpacing(3)
+        self.time_fields, self.time_labels = {}, {}
+        for i, (name, title, unit, low, top, digits, factor) in enumerate((
+                (simulation.LENGTH, tr("Length"), " ms", .001, 1e6, 3, 1),
+                (simulation.HERTZ, tr("Frequency"), " Hz", .01, 1e6, 2, 1),
+                (simulation.DAMPING, tr("Damping"), " %", 0, 50, 1, 100),
+                (simulation.DURATION, tr("Look at"), " ms", 0, 1e7, 3, 1))):
+            label = _quiet(title, False)
+            field = self._number(name, unit, low, top, digits, factor)
+            if i < 2:  # what belongs to the curve stands next to it
+                field.setToolTip(title)
+                beside.addWidget(field, 1)
+            else:
+                form.addWidget(label, 0, 2 * (i - 2))
+                form.addWidget(field, 0, 2 * (i - 2) + 1)
+            self.time_fields[name], self.time_labels[name] = field, label
+        self.time_fields[simulation.DURATION].setSpecialValueText(tr("Automatic"))
+        form.setColumnStretch(1, 1)
+        form.setColumnStretch(3, 1)
+        card.body.addLayout(form)
+        steps.addWidget(card)
+
+        self.run_card = card = Card(5, tr("Calculate"))
         self.fine_buttons = {}
         for key, text in (("fast", tr("Fast")), ("normal", tr("Normal")), ("fine", tr("Fine"))):
             button = _tool(text, lambda k=key: self._option(simulation.FINE, k), checkable=True)
             self.fine_buttons[key] = button
             card.head.addWidget(button)
+        self.large_box = QtWidgets.QCheckBox(tr("Large deformations"))
+        self.large_box.setToolTip(tr(
+            "For thin and soft parts that bend a lot: the load is followed step by step. "
+            "Takes much longer"))
+        self.large_box.clicked.connect(lambda on: self._option(simulation.LARGE, bool(on)))
+        card.body.addWidget(self.large_box)
+        self.warm_row = QtWidgets.QWidget()
+        row = QtWidgets.QHBoxLayout(self.warm_row)
+        row.setContentsMargins(0, 0, 0, 0)
+        self.warm_box = QtWidgets.QCheckBox(tr("Over time"))
+        self.warm_box.setToolTip(tr("How the part warms up from 20 °C, instead of the final state"))
+        self.warm_box.clicked.connect(lambda on: self._option(simulation.WARMING, bool(on)))
+        row.addWidget(self.warm_box)
+        self.warm_field = self._number(simulation.WARM_TIME, " s", .001, 1e8, 1, 1)
+        row.addWidget(self.warm_field)
+        card.body.addWidget(self.warm_row)
         self.run_button = _button(tr("Calculate"), self.calculate, primary=True)
         card.body.addWidget(self.run_button)
         self.bar = QtWidgets.QProgressBar()
@@ -265,7 +415,7 @@ class Panel(QtWidgets.QDockWidget):
         card.body.addWidget(self.note)
         steps.addWidget(card)
 
-        self.result_card = card = Card(5, tr("Result"))
+        self.result_card = card = Card(6, tr("Result"))
         self.kind_buttons = {}
         for kind, text in (("part", tr("Part")), ("shape", tr("Optimized"))):
             button = _tool(text, lambda k=kind: self.show_result(k), checkable=True)
@@ -274,17 +424,33 @@ class Panel(QtWidgets.QDockWidget):
         tiles = QtWidgets.QHBoxLayout()
         tiles.setSpacing(6)
         self.tiles = {}
-        for field, title in (("safety", tr("Safety")), ("stress", tr("Stress")),
+        for field, title in (("temperature", tr("Temperature")), ("safety", tr("Safety")),
+                             ("stress", tr("Stress")),
                              ("move", tr("Deflection"))):
             self.tiles[field] = Tile(title, lambda f=field: self.show_field(f))
             tiles.addWidget(self.tiles[field])
         card.body.addLayout(tiles)
+        self.mode_grid = QtWidgets.QWidget()
+        grid = QtWidgets.QGridLayout(self.mode_grid)
+        grid.setContentsMargins(0, 0, 0, 0)
+        grid.setSpacing(6)
+        self.mode_tiles = []
+        for i in range(simulation.MODES):
+            tile = Tile(tr("Shape {}").format(i + 1), lambda k=i: self.show_mode(k))
+            self.mode_tiles.append(tile)
+            grid.addWidget(tile, i // 3, i % 3)
+        card.body.addWidget(self.mode_grid)
+        self.timeline = Timeline(self.show_moment)
+        card.body.addWidget(self.timeline)
         self.verdict = QtWidgets.QLabel()
         self.verdict.setWordWrap(True)
         card.body.addWidget(self.verdict)
         row = QtWidgets.QHBoxLayout()
         self.eye = _tool(tr("Show"), self.toggle_result, checkable=True)
         row.addWidget(self.eye)
+        self.highest = _tool(tr("Highest"), lambda: self.show_moment(None),
+                             tr("The highest value of each place over the whole time"), True)
+        row.addWidget(self.highest)
         self.play = _tool("▶", self._play, tr("Move the deformation"), checkable=True)
         row.addWidget(self.play)
         self.slider = QtWidgets.QSlider(Qt.Horizontal)
@@ -297,7 +463,7 @@ class Panel(QtWidgets.QDockWidget):
         card.body.addLayout(row)
         steps.addWidget(card)
 
-        self.light_card = card = Card(6, tr("Save material"))
+        self.light_card = card = Card(7, tr("Save material"))
         self.keep_button = self._adder(card, "keep")
         self.keep_text = _quiet()
         card.body.addWidget(self.keep_text)
@@ -325,13 +491,32 @@ class Panel(QtWidgets.QDockWidget):
         card.body.addWidget(self.use_row)
         steps.addWidget(card)
 
-    def _adder(self, card, kind):
+    def _number(self, name, unit, low, top, digits, factor):
+        """A field for a setting of the study; factor turns it into what is shown."""
+        field = QtWidgets.QDoubleSpinBox()
+        field.setDecimals(digits)
+        field.setRange(low, top)
+        field.setSuffix(unit)
+        field.setButtonSymbols(QtWidgets.QAbstractSpinBox.NoButtons)
+        field.setKeyboardTracking(False)
+        field.factor = factor
+        field.editingFinished.connect(lambda: self._typed(name, field))
+        return field
+
+    def _typed(self, name, field):
+        if self._target is None:
+            return
+        now = simulation.option(self._target, name)
+        if abs(field.value() - now * field.factor) > 10 ** -field.decimals() / 2:
+            self._option(name, field.value() / field.factor)
+
+    def _adder(self, card, kind, row=None):
         label, pixmap = simulation.TABLE[kind]
         button = _tool("+ " + tr(label), lambda: self.add(kind),
                        tr("For the selected faces, or for the faces you click next"))
         button.setIcon(icons.icon("FeatureFlow_Sim_" + kind, pixmap))
         button.setToolButtonStyle(Qt.ToolButtonTextBesideIcon)
-        card.head.addWidget(button)
+        (card.head if row is None else row).addWidget(button)
         return button
 
     # --- actions ----------------------------------------------------------------------
@@ -359,6 +544,10 @@ class Panel(QtWidgets.QDockWidget):
         if target is None:
             return self.new_study()
         self.view.hide()
+        if kind != "fixed" and kind != "keep" and kind not in simulation.LOADS[
+                simulation.study_kind(target)]:
+            self.choose_study("heat" if kind in simulation.LOADS["heat"] else "static")
+            self.view.hide()
         names = simulation.selected(target)
         if not names:
             self._controller.relation_bar.ask()
@@ -369,18 +558,42 @@ class Panel(QtWidgets.QDockWidget):
         Gui.Selection.clearSelection()
         self.refresh()
 
+    def choose_study(self, kind):
+        target = self.target()
+        if target is None or self.runner.running():
+            self._state = None
+            return self.refresh()
+        self._message = ""
+        self.view.hide()
+        self._controller.relation_bar.dismiss()
+        simulation.set_option(target, simulation.STUDY, kind)
+        self.view.field = "temperature" if kind == "heat" else "stress"
+        if simulation.result(target, simulation.result_kind(target)) is not None:
+            self.show_result(simulation.result_kind(target))
+        self._again()
+
+    def _again(self):
+        self._state = None
+        self.refresh()
+
+    def _member(self):
+        """The component whose material is shown; None for all."""
+        target, name = self.target(), self.member_box.currentData()
+        return target.Document.getObject(name) if name and self._parts else None
+
     def _option(self, name, value):
         simulation.set_option(self.target(), name, value)
         self.refresh()
 
     def _pick_material(self, index):
         target, key = self.target(), self.material_box.itemData(index)
+        item = self._member()
         if key == "own":
-            dialog = OwnMaterial(Gui.getMainWindow(), simulation.material(target))
+            dialog = OwnMaterial(Gui.getMainWindow(), simulation.material(target, item))
             if dialog.exec() == QtWidgets.QDialog.Accepted:
-                simulation.set_material(target, "own", dialog.values())
+                simulation.set_material(target, "own", dialog.values(), item)
         else:
-            simulation.set_material(target, key)
+            simulation.set_material(target, key, item=item)
         self._state = None
         self.refresh()
 
@@ -411,16 +624,26 @@ class Panel(QtWidgets.QDockWidget):
     def _finished(self, message):
         self._message = message
         target = self.target()
-        if target is not None and self.isVisible() and simulation.result(target) is not None and (
-                not message or simulation.shape_mesh(target)) and not (
-                message == tr("Cancelled.")):
+        kind = self.runner._kind
+        if (target is not None and self.isVisible() and message != tr("Cancelled.")
+                and simulation.result(target, kind) is not None
+                and (not message or self.runner._optimize and simulation.shape_mesh(target))):
             checked = self.runner._optimize and simulation.result(target, "shape") is not None
-            self.show_result("shape" if checked else "part")
+            self.show_result("shape" if checked else kind)
         self.refresh()
 
     # --- results ----------------------------------------------------------------------
-    def show_result(self, kind="part"):
+    def _kind(self):
+        """The kind of result on show: that of the study, or the optimized shape."""
+        kind = simulation.result_kind(self._target or self.target())
+        if kind == "part" and self.view.kind == "shape" and simulation.result(
+                self.target(), "shape") is not None:
+            return "shape"
+        return kind
+
+    def show_result(self, kind=None):
         target = self.target()
+        kind = kind or self._kind()
         if target is None or simulation.result(target, kind) is None:
             return
         Gui.Selection.clearSelection()
@@ -432,16 +655,33 @@ class Panel(QtWidgets.QDockWidget):
             self.view.hide()
             self.refresh()
         else:
-            self.show_result(self.view.kind if simulation.result(
-                self.target(), self.view.kind) else "part")
+            self.show_result()
 
     def show_field(self, field):
-        self.view.field = field
         if self.view.shown():
             self.view.recolor(field)
             self.refresh()
         else:
+            self.view.field = field
             self.toggle_result()
+
+    def show_mode(self, mode):
+        self.view.mode = mode
+        if not self.view.shown():
+            self.show_result()
+        self.view.show_mode(mode)
+        self._again()
+
+    def show_moment(self, moment):
+        self.view.play(False)
+        if not self.view.shown():
+            self.show_result()
+        self.view.show_moment(moment)
+        self.refresh()
+
+    def _moved(self):
+        """The playing result has come to another moment."""
+        self._fill_timeline(self._target)
 
     def _play(self):
         if not self.view.shown():
@@ -483,13 +723,17 @@ class Panel(QtWidgets.QDockWidget):
         if target is None:
             return (None, [o.Label for o in simulation.candidates()], self._message)
         found = []
-        for obj, kind in simulation.conditions(target):
+        for obj, kind in simulation.active(target):
             found.append((obj.Name, obj.Label, kind, tuple(simulation.faces(obj)),
                           simulation.value(obj) if kind != "fixed" else 0,
+                          simulation.ambient(obj) if kind == "convection" else 0,
                           getattr(obj, simulation.AXIS, ""), getattr(obj, simulation.FLIP, False)))
         results = [(o.Name, o.Signature) for o in target.Group
                    if simulation.KIND in o.PropertiesList]
-        return (target.Name, simulation.part(target).Label, found, simulation.material(target),
+        return (target.Name, simulation.part(target).Label, found,
+                [(o.Label, simulation.material(target, o)) for o, _s in simulation.members(target)],
+                [simulation.option(target, name) for name in simulation.OPTIONS],
+                self.view.moment, self.view.mode,
                 tuple(simulation.kept_faces(target)), getattr(target, simulation.SHARE),
                 getattr(target, simulation.FINE), results, simulation.signature(target),
                 self.runner.running(), self.view.shown(), self.view.kind, self.view.field,
@@ -500,7 +744,7 @@ class Panel(QtWidgets.QDockWidget):
             return
         self.view.place()
         target = self.target()
-        if target is not None and not simulation.part(target).Shape.Faces:
+        if target is not None and not any(s.Faces for _o, s in simulation.members(target)):
             target = None
         if target is not None:
             simulation.show_directions(target)
@@ -533,24 +777,40 @@ class Panel(QtWidgets.QDockWidget):
                 item.deleteLater()
 
     def _fill(self, target):
-        data = simulation.material(target)
+        kind = simulation.study_kind(target)
+        members = simulation.members(target)
+        self._parts = simulation.is_assembly(simulation.part(target))
+        for key, button in self.study_buttons.items():
+            button.setChecked(key == kind)
+        self._fill_members(members)
+        data = simulation.material(target, self._member())
         index = self.material_box.findData(data["key"]) if data else -1
         self.material_box.setCurrentIndex(index)
         if data and data["key"] == "own":
             self.material_box.setItemText(index, data["name"])
         if data:
-            self.material_text.setText(tr("Yield strength {}, modulus {}").format(
+            text = tr("Yield strength {}, modulus {}").format(
                 simulation.text(data["strength"], "MPa"),
-                simulation.text(data["young"] / 1000, "GPa")))
+                simulation.text(data["young"] / 1000, "GPa"))
+            if kind == "heat":
+                text = tr("Conductivity {}, expansion {}").format(
+                    simulation.text(data["conductivity"], "W/(m·K)"),
+                    simulation.text(data["expansion"], "µm/(m·K)"))
+            others = [o.Label for o, _s in members if self._parts and self._member() is None
+                      and simulation.material(target, o) != data]
+            if others:
+                text = tr("Other material: {}").format(", ".join(others))
+            self.material_text.setText(text)
         self.material_card.set_done(bool(data and data["strength"] > 0 and data["young"] > 0))
         self._clear(self.fixed_rows)
         self._clear(self.load_rows)
-        fixed = simulation.conditions(target, "fixed")
-        loads = [(o, k) for o, k in simulation.conditions(target) if k != "fixed"]
+        fixed = simulation.active(target, "fixed")
+        loads = [(o, k) for o, k in simulation.active(target) if k != "fixed"]
         for obj, _kind in fixed:
             self.fixed_rows.addWidget(self._row(target, obj, "fixed"))
-        for obj, kind in loads:
-            self.load_rows.addWidget(self._row(target, obj, kind))
+        for obj, load in loads:
+            self.load_rows.addWidget(self._row(target, obj, load))
+        self._fill_kind(target, kind)
         self.fixed_card.set_done(bool(fixed))
         self.load_card.set_done(bool(loads))
         for key, button in self.fine_buttons.items():
@@ -565,6 +825,7 @@ class Panel(QtWidgets.QDockWidget):
         self.note.setText(note)
         self.note.setVisible(bool(note) and not busy)
         self._fill_results(target)
+        self._count_cards()
         kept = len(simulation.kept_faces(target))
         self.keep_text.setText(
             tr("Held and loaded faces stay, and {} more.").format(kept) if kept
@@ -574,6 +835,55 @@ class Panel(QtWidgets.QDockWidget):
         self.share.setValue(share)
         self.share.blockSignals(False)
         self.share_text.setText(tr("Keep {} %").format(share))
+
+    def _fill_members(self, members):
+        """The choice between all parts and one of them, for the material."""
+        self.member_box.setVisible(self._parts)
+        wanted = [(tr("All parts"), None)] + [(o.Label, o.Name) for o, _s in members]
+        box = self.member_box
+        if not self._parts or [(box.itemText(i), box.itemData(i))
+                               for i in range(box.count())] == wanted:
+            return
+        now = box.currentData()
+        box.clear()
+        for label, name in wanted:
+            box.addItem(label, name)
+        box.setCurrentIndex(max(box.findData(now), 0))
+
+    def _fill_kind(self, target, kind):
+        """Shows what belongs to this kind of study."""
+        heat, moving = kind == "heat", kind == "dynamic"
+        self.load_card.setVisible(kind != "frequency")
+        self.pressure_button.setVisible(not heat)
+        self.force_button.setVisible(not heat)
+        self.heat_row.setVisible(heat)
+        self.time_card.setVisible(moving)
+        self.time_card.set_done(moving)
+        self.large_box.setVisible(kind in ("static", "dynamic"))
+        self.large_box.setChecked(simulation.option(target, simulation.LARGE))
+        self.warm_row.setVisible(heat)
+        warm = simulation.option(target, simulation.WARMING)
+        self.warm_box.setChecked(warm)
+        self.warm_field.setVisible(warm)
+        self.warm_field.setValue(simulation.option(target, simulation.WARM_TIME))
+        curve = simulation.option(target, simulation.CURVE)
+        self.curve_box.setCurrentIndex(self.curve_box.findData(curve))
+        shown = {simulation.LENGTH: curve in ("ramp", "pulse"), simulation.HERTZ: curve == "sine",
+                 simulation.DAMPING: not simulation.option(target, simulation.LARGE),
+                 simulation.DURATION: True}
+        for name, field in self.time_fields.items():
+            field.setVisible(shown[name])
+            if name in (simulation.DAMPING, simulation.DURATION):
+                self.time_labels[name].setVisible(shown[name])
+            field.setValue(simulation.option(target, name) * field.factor)
+
+    def _count_cards(self):
+        number = 0
+        for card in (self.material_card, self.fixed_card, self.load_card, self.time_card,
+                     self.run_card, self.result_card, self.light_card):
+            if not card.isHidden():
+                number += 1
+                card.set_done(card.done, str(number))
 
     def _row(self, target, obj, kind):
         row = QtWidgets.QWidget()
@@ -591,15 +901,28 @@ class Panel(QtWidgets.QDockWidget):
         if kind != "fixed":
             field = QtWidgets.QDoubleSpinBox()
             field.setDecimals(3 if kind == "pressure" else 1)
-            field.setRange(-1e9, 1e9)
+            field.setRange({"temperature": -273.1, "convection": .1}.get(kind, -1e9), 1e9)
             field.setValue(simulation.value(obj))
-            field.setSuffix(" N" if kind == "force" else " MPa")
+            field.setSuffix(" " + simulation.UNITS[kind])
             field.setButtonSymbols(QtWidgets.QAbstractSpinBox.NoButtons)
             field.setKeyboardTracking(False)
             field.setMinimumWidth(84)
             field.editingFinished.connect(
                 lambda: self._later(lambda: self._change(target, obj, field.value())))
             line.addWidget(field)
+        if kind == "convection":
+            around = QtWidgets.QDoubleSpinBox()
+            around.setDecimals(1)
+            around.setRange(-273.1, 1e5)
+            around.setValue(simulation.ambient(obj))
+            around.setSuffix(" °C")
+            around.setButtonSymbols(QtWidgets.QAbstractSpinBox.NoButtons)
+            around.setKeyboardTracking(False)
+            around.setToolTip(tr("Temperature of the air or liquid"))
+            around.editingFinished.connect(lambda: self._later(
+                lambda: self._change_ambient(target, obj, around.value())))
+            field.setToolTip(tr("Heat transfer: still air about 10, fan 50, flowing water 1000"))
+            line.addWidget(around)
         line.addWidget(name)
         line.addStretch()
         if kind == "force":
@@ -627,22 +950,31 @@ class Panel(QtWidgets.QDockWidget):
 
     @staticmethod
     def _change(target, obj, number):
-        if number and abs(number - simulation.value(obj)) > 1e-9:
+        if (number or simulation.kind_of(obj) == "temperature") and abs(
+                number - simulation.value(obj)) > 1e-9:
             simulation.set_value(target, obj, number)
+
+    @staticmethod
+    def _change_ambient(target, obj, number):
+        if abs(number - simulation.ambient(obj)) > 1e-9:
+            simulation.set_ambient(target, obj, number)
 
     def _mark_faces(self, target, obj):
         self.view.hide()
         Gui.Selection.clearSelection()
         owner = simulation.part(target)
-        for name in simulation.faces(obj):
+        for name in simulation.faces(obj):  # with the component in front in an assembly
             Gui.Selection.addSelection(owner.Document.Name, owner.Name, name)
 
     def _fill_results(self, target):
-        kinds = [k for k in ("part", "shape") if simulation.result(target, k) is not None]
-        kind = self.view.kind if self.view.kind in kinds else "part"
+        main = simulation.result_kind(target)
+        kinds = [k for k in ((main, "shape") if main == "part" else (main,))
+                 if simulation.result(target, k) is not None]
+        kind = self._kind() if self._kind() in kinds else main
         obj = simulation.result(target, kind)
         self.result_card.setVisible(obj is not None)
-        self.light_card.setVisible(obj is not None or simulation.shape_mesh(target) is not None)
+        self.light_card.setVisible(main == "part" and not self._parts and (
+            obj is not None or simulation.shape_mesh(target) is not None))
         if obj is None:
             self.run_card.set_done(False)
             return
@@ -653,30 +985,83 @@ class Panel(QtWidgets.QDockWidget):
             button.setVisible(len(kinds) > 1)
             button.setChecked(key == kind)
         shown = self.view.shown()
+        modes = list(getattr(obj, "Frequencies", ()))
+        self.mode_grid.setVisible(bool(modes))
+        for i, tile in enumerate(self.mode_tiles):
+            tile.setVisible(i < len(modes))
+            if i < len(modes):
+                tile.set(simulation.text(float(f"{modes[i]:.4g}"), "Hz"))
+                tile.mark(shown and i == self.view.mode)
+        hot, strained = kind == "heat", bool(obj.MaxStress)
+        for field, tile in self.tiles.items():
+            tile.setVisible(hot if field == "temperature" else strained and not modes)
+            tile.mark(shown and field == self.view.field)
         safety = simulation.safety(target, obj)
         color = RED if safety < 1 else AMBER if safety < 1.5 else GREEN
         self.tiles["safety"].set(
             "> 100" if safety > 100 else simulation.text(round(safety, 1), "").strip(), color)
         self.tiles["stress"].set(simulation.text(float(f"{obj.MaxStress:.3g}"), "MPa"))
         self.tiles["move"].set(simulation.text(float(f"{obj.MaxMove:.2g}"), "mm"))
-        for field, tile in self.tiles.items():
-            tile.mark(shown and field == self.view.field)
+        if hot:
+            self.tiles["temperature"].set(
+                simulation.text(float(f"{obj.MaxTemperature:.3g}"), "°C"))
         if old:
             text = tr("Something has changed since. Calculate again.")
-        elif safety < 1:
-            text = tr("The part yields: the stress exceeds the yield strength.")
-        elif safety < 1.5:
-            text = tr("It holds, but with little reserve.")
+        elif modes:
+            text = tr("Nothing should shake it near these frequencies. The lowest one is {} "
+                      "turns per minute.").format(simulation.text(round(modes[0] * 60), "").strip())
         else:
-            text = tr("It holds. The part could carry {} times this load before it yields.").format(
-                simulation.text(round(safety, 1), "").strip())
-        if obj.MaxAtSupport and not old:
-            text += " " + tr("The highest stress is at the edge of a fixed face, where the "
-                             "calculation tends to show too much.")
+            text = self._judge(target, obj, kind, safety) if strained else tr(
+                "Fix a face to see the stresses as well.")
+        if hot and not old:
+            text = tr("From {} to {}.").format(
+                simulation.text(round(obj.MinTemperature, 1), "°C"),
+                simulation.text(round(obj.MaxTemperature, 1), "°C")) + " " + text
         self.verdict.setText(text)
         self.eye.setChecked(shown)
         self.play.setChecked(self.view.playing())
-        self._fill_light(target)
+        self.play.setVisible(strained or bool(modes) or self.view.times() is not None)
+        self.slider.setVisible(strained or bool(modes))
+        self._fill_timeline(target)
+        if not self.light_card.isHidden():
+            self._fill_light(target)
+
+    def _judge(self, target, obj, kind, safety):
+        if safety < 1:
+            text = tr("The part yields: the stress exceeds the yield strength.")
+        elif safety < 1.5:
+            text = tr("It holds, but with little reserve.")
+        elif kind in ("part", "shape") and not simulation.option(target, simulation.LARGE):
+            text = tr("It holds. The part could carry {} times this load before it yields.").format(
+                simulation.text(round(safety, 1), "").strip())
+        else:
+            text = tr("It holds.")
+        if obj.MaxAtSupport:
+            text += " " + tr("The highest stress is at the edge of a fixed face, where the "
+                             "calculation tends to show too much.")
+        return text
+
+    def _fill_timeline(self, _target):
+        times = self.view.times()
+        self.timeline.setVisible(times is not None)
+        self.highest.setVisible(times is not None)
+        if times is None:
+            return
+        data, moment = self.view.data(), self.view.moment
+        self.highest.setChecked(moment is None)
+        field = self.view.field
+        name, unit = {"temperature": ("history_hot", "°C"), "move": ("history_move", "mm")}.get(
+            field, ("history_stress", "MPa"))
+        history = data[name]
+        at = int(history.argmax()) if moment is None else moment
+        if "load" in data:
+            when = tr("{} % of the load").format(round(100 * float(times[at])))
+        elif times[-1] < 1:
+            when = simulation.text(float(f"{times[at] * 1000:.3g}"), "ms")
+        else:
+            when = simulation.text(float(f"{times[at]:.3g}"), "s")
+        self.timeline.fill(times, history, at, f"{when}: " + simulation.text(
+            float(f"{history[at]:.3g}"), unit))
 
     def _fill_light(self, target):
         mesh = simulation.shape_mesh(target)

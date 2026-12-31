@@ -25,6 +25,9 @@
 <message><source>Fix</source><translation>Fixieren</translation></message>
 <message><source>Force</source><translation>Kraft</translation></message>
 <message><source>Pressure</source><translation>Druck</translation></message>
+<message><source>Temperature</source><translation>Temperatur</translation></message>
+<message><source>Heating Power</source><translation>Heizleistung</translation></message>
+<message><source>Air or Liquid</source><translation>Luft oder Flüssigkeit</translation></message>
 <message><source>Features</source><translation>Features</translation></message>
 <message><source>Surfaces</source><translation>Oberflächen</translation></message>
 <message><source>Evaluate</source><translation>Evaluieren</translation></message>
@@ -141,6 +144,7 @@
 <message><source>Hatch</source><translation>Schraffur</translation></message>
 <message><source>Export DXF</source><translation>DXF exportieren</translation></message>
 <message><source>New Study</source><translation>Neue Studie</translation></message>
+<message><source>Heat</source><translation>Wärme</translation></message>
 <message><source>Stress</source><translation>Spannung</translation></message>
 <message><source>Deflection</source><translation>Verformung</translation></message>
 <message><source>Safety Factor</source><translation>Sicherheitsfaktor</translation></message>
@@ -180,7 +184,8 @@ Gleich öffnet sich die Claude-App und fragt, ob sie die FeatureFlow-Erweiterung
 <message><source>Click an edge or a zero point, then everything to measure from there. Each number stands at its own line; drag it aside to bend the line</source><translation>Bezugskante oder Nullpunkt anklicken, dann alles, was von dort bemaßt werden soll. Jede Zahl steht an ihrer eigenen Linie. Seitlich ziehen gibt der Linie einen Haken</translation></message>
 <message><source>Click an edge or a zero point, then everything to measure from there with parallel dimensions</source><translation>Bezugskante oder Nullpunkt anklicken, dann alles, was von dort mit parallelen Maßen bemaßt werden soll</translation></message>
 <message><source>Even spacing: the first dimension 10 mm from the outline, each further one 7 mm. For the selected views or dimensions, or for the whole sheet</source><translation>Gleichmäßige Abstände: das erste Maß 10 mm von der Kontur, jedes weitere 7 mm. Für die gewählten Ansichten oder Maße, sonst für das ganze Blatt</translation></message>
-<message><source>Interrupt the extension lines where they cross other dimensions. For the selected dimensions or for all. Click again to close the lines</source><translation>Maßhilfslinien unterbrechen, wo sie andere Maße kreuzen. Für die gewählten Maße oder für alle. Ein zweiter Klick schließt die Linien wieder</translation></message>
+<message><source>Interrupt extension and dimension lines where they cross other dimensions. For the selected dimensions or for all. Click again to close the lines</source><translation>Hilfs- und Maßlinien unterbrechen, wo sie andere Maße kreuzen. Für die gewählten Maße oder für alle. Nochmal klicken schließt die Linien</translation></message>
+<message><source>Save the sheet as DXF, with ordinates and interrupted lines as they are shown</source><translation>Das Blatt als DXF speichern, mit Koordinatenmaßen und unterbrochenen Linien wie angezeigt</translation></message>
 <message><source>Center marks and center lines for all holes and round parts, in the selected views or in all. Click again to remove them</source><translation>Mittelkreuze und Mittellinien für alle Bohrungen und runden Teile, in den ausgewählten Ansichten oder in allen. Noch einmal klicken entfernt sie</translation></message>
 <message><source>Line widths, line types, arrows and lettering of this drawing after DIN EN ISO. New drawings have them from the start</source><translation>Linienbreiten, Linienarten, Pfeile und Schrift dieser Zeichnung nach DIN EN ISO. Neue Zeichnungen haben sie von Anfang an</translation></message>
 <message><source>Parts list with a numbered balloon for each part of the assembly. Click again after a change to add new parts</source><translation>Stückliste mit einer Positionsnummer für jedes Teil der Baugruppe. Nach einer Änderung noch einmal klicken, um neue Teile aufzunehmen</translation></message>
@@ -189,6 +194,9 @@ Gleich öffnet sich die Claude-App und fragt, ob sie die FeatureFlow-Erweiterung
 <message><source>The selected faces cannot move</source><translation>Die gewählten Flächen können sich nicht bewegen</translation></message>
 <message><source>A force on the selected faces, spread evenly</source><translation>Eine Kraft auf die gewählten Flächen, gleichmäßig verteilt</translation></message>
 <message><source>A pressure on the selected faces</source><translation>Ein Druck auf die gewählten Flächen</translation></message>
+<message><source>The selected faces have this temperature</source><translation>Die gewählten Flächen haben diese Temperatur</translation></message>
+<message><source>Heat that flows into the selected faces, in watts</source><translation>Wärme, die in die gewählten Flächen fließt, in Watt</translation></message>
+<message><source>The selected faces give off heat to air or a liquid</source><translation>Die gewählten Flächen geben Wärme an Luft oder eine Flüssigkeit ab</translation></message>
 <message><source>These faces stay when the shape is optimized</source><translation>Diese Flächen bleiben beim Optimieren der Form erhalten</translation></message>
 <message><source>Make the mesh and calculate stress, deflection and safety</source><translation>Netz erzeugen und Spannung, Verformung und Sicherheit berechnen</translation></message>
 <message><source>Show the stress in color on the part</source><translation>Spannung farbig am Teil zeigen</translation></message>
@@ -229,6 +237,7 @@ Gleich öffnet sich die Claude-App und fragt, ob sie die FeatureFlow-Erweiterung
 <message><source>FreeCAD offers no point to measure from here.</source><translation>FreeCAD bietet hier keinen Punkt zum Messen an.</translation></message>
 <message><source>Already there: {}.</source><translation>Schon vorhanden: {}.</translation></message>
 <message><source>Not visible in any view: {}.</source><translation>In keiner Ansicht sichtbar: {}.</translation></message>
+<message><source>Saved: {}</source><translation>Gespeichert: {}</translation></message>
 <message><source>Item</source><translation>Pos.</translation></message>
 <message><source>Part</source><translation>Teil</translation></message>
 <message><source>Quantity</source><translation>Menge</translation></message>
@@ -270,13 +279,26 @@ Gleich öffnet sich die Claude-App und fragt, ob sie die FeatureFlow-Erweiterung
 <message><source>Rebuild</source><translation>Modellneuaufbau</translation></message>
 <message><source>Open the Claude app</source><translation>Claude-App öffnen</translation></message>
 <message><source>Install the extension again</source><translation>Erweiterung erneut installieren</translation></message>
+<message><source>A load that stays: stress, deflection and safety</source><translation>Eine Last, die bleibt: Spannung, Verformung und Sicherheit</translation></message>
+<message><source>How the part vibrates by itself, and at which frequencies</source><translation>Wie das Teil von selbst schwingt und bei welchen Frequenzen</translation></message>
+<message><source>Loads that change with time: shocks, vibration, sudden loads</source><translation>Lasten, die sich mit der Zeit ändern: Stöße, Vibration, plötzliche Lasten</translation></message>
+<message><source>Temperatures, and the stresses that come from them</source><translation>Temperaturen und die Spannungen, die daraus entstehen</translation></message>
+<message><source>Click or drag to see a moment</source><translation>Klicken oder ziehen zeigt einen Zeitpunkt</translation></message>
 <message><source>Own Material</source><translation>Eigenes Material</translation></message>
 <message><source>Name</source><translation>Name</translation></message>
 <message><source>Material</source><translation>Material</translation></message>
 <message><source>Where is it held?</source><translation>Wo ist es fest?</translation></message>
 <message><source>What acts on it?</source><translation>Was wirkt?</translation></message>
+<message><source>How does the load change?</source><translation>Wie verläuft die Last?</translation></message>
+<message><source>Automatic</source><translation>Automatisch</translation></message>
+<message><source>Large deformations</source><translation>Große Verformungen</translation></message>
+<message><source>For thin and soft parts that bend a lot: the load is followed step by step. Takes much longer</source><translation>Für dünne und weiche Teile, die sich stark biegen: Die Last wird schrittweise verfolgt. Dauert deutlich länger</translation></message>
+<message><source>Over time</source><translation>Zeitverlauf</translation></message>
+<message><source>How the part warms up from 20 °C, instead of the final state</source><translation>Wie sich das Teil von 20 °C aus erwärmt, statt des Endzustands</translation></message>
 <message><source>Result</source><translation>Ergebnis</translation></message>
 <message><source>Show</source><translation>Zeigen</translation></message>
+<message><source>Highest</source><translation>Höchstwert</translation></message>
+<message><source>The highest value of each place over the whole time</source><translation>Der höchste Wert jeder Stelle über die ganze Zeit</translation></message>
 <message><source>Move the deformation</source><translation>Verformung bewegen</translation></message>
 <message><source>How strongly the deformation is exaggerated</source><translation>Wie stark die Verformung überhöht wird</translation></message>
 <message><source>Save material</source><translation>Material sparen</translation></message>
@@ -285,10 +307,14 @@ Gleich öffnet sich die Claude-App und fragt, ob sie die FeatureFlow-Erweiterung
 <message><source>1 face</source><translation>1 Fläche</translation></message>
 <message><source>Show the faces in the model</source><translation>Flächen im Modell zeigen</translation></message>
 <message><source>Something has changed since. Calculate again.</source><translation>Seitdem hat sich etwas geändert. Bitte neu berechnen.</translation></message>
+<message><source>The part yields: the stress exceeds the yield strength.</source><translation>Das Teil gibt nach: Die Spannung liegt über der Streckgrenze.</translation></message>
 <message><source>Young's modulus</source><translation>E-Modul</translation></message>
 <message><source>Poisson's ratio</source><translation>Querkontraktionszahl</translation></message>
 <message><source>Density</source><translation>Dichte</translation></message>
 <message><source>Yield strength</source><translation>Streckgrenze</translation></message>
+<message><source>Heat conductivity</source><translation>Wärmeleitfähigkeit</translation></message>
+<message><source>Thermal expansion</source><translation>Wärmeausdehnung</translation></message>
+<message><source>Specific heat</source><translation>Wärmekapazität</translation></message>
 <message><source>Fast</source><translation>Schnell</translation></message>
 <message><source>Normal</source><translation>Normal</translation></message>
 <message><source>Fine</source><translation>Fein</translation></message>
@@ -296,31 +322,52 @@ Gleich öffnet sich die Claude-App und fragt, ob sie die FeatureFlow-Erweiterung
 <message><source>Safety</source><translation>Sicherheit</translation></message>
 <message><source>This document already has a study.</source><translation>Dieses Dokument hat schon eine Studie.</translation></message>
 <message><source>Click one or more faces of the part (hold Ctrl or Cmd).</source><translation>Klicke eine oder mehrere Flächen des Teils an (Strg oder Cmd halten).</translation></message>
+<message><source>Cancelled.</source><translation>Abgebrochen.</translation></message>
 <message><source>Held and loaded faces stay.</source><translation>Feste und belastete Flächen bleiben.</translation></message>
-<message><source>The part yields: the stress exceeds the yield strength.</source><translation>Das Teil gibt nach: Die Spannung liegt über der Streckgrenze.</translation></message>
+<message><source>Temperature of the air or liquid</source><translation>Temperatur der Luft oder Flüssigkeit</translation></message>
+<message><source>Heat transfer: still air about 10, fan 50, flowing water 1000</source><translation>Wärmeübergang: ruhende Luft etwa 10, Lüfter 50, strömendes Wasser 1000</translation></message>
+<message><source>It holds, but with little reserve.</source><translation>Es hält, aber mit wenig Reserve.</translation></message>
 <message><source>The highest stress is at the edge of a fixed face, where the calculation tends to show too much.</source><translation>Die höchste Spannung liegt am Rand einer festen Fläche. Dort zeigt die Rechnung eher zu viel an.</translation></message>
 <message><source>{} instead of {}, so {} % lighter.</source><translation>{} statt {}, also {} % leichter.</translation></message>
+<message><source>Frequency</source><translation>Frequenz</translation></message>
+<message><source>Damping</source><translation>Dämpfung</translation></message>
+<message><source>Look at</source><translation>Zeitraum</translation></message>
 <message><source>Keep {} %</source><translation>{} % behalten</translation></message>
-<message><source>Cancelled.</source><translation>Abgebrochen.</translation></message>
 <message><source>“{}” is in the model tree.</source><translation>„{}“ steht im Modellbaum.</translation></message>
 <message><source>How strong is “{}”, and where can material go?</source><translation>Wie viel hält „{}“ aus, und wo kann Material weg?</translation></message>
+<message><source>Yield strength {}, modulus {}</source><translation>Streckgrenze {}, E-Modul {}</translation></message>
+<message><source>All parts</source><translation>Alle Teile</translation></message>
 <message><source>{} faces</source><translation>{} Flächen</translation></message>
 <message><source>Straight onto the face; for holes downwards</source><translation>Senkrecht auf die Fläche, bei Bohrungen nach unten</translation></message>
 <message><source>Reverse</source><translation>Umkehren</translation></message>
-<message><source>It holds, but with little reserve.</source><translation>Es hält, aber mit wenig Reserve.</translation></message>
-<message><source>Saved: {}</source><translation>Gespeichert: {}</translation></message>
-<message><source>Yield strength {}, modulus {}</source><translation>Streckgrenze {}, E-Modul {}</translation></message>
+<message><source>Fix a face to see the stresses as well.</source><translation>Fixiere eine Fläche, um auch die Spannungen zu sehen.</translation></message>
+<message><source>It holds.</source><translation>Es hält.</translation></message>
+<message><source>{} % of the load</source><translation>{} % der Last</translation></message>
+<message><source>Shape {}</source><translation>Form {}</translation></message>
+<message><source>Conductivity {}, expansion {}</source><translation>Leitfähigkeit {}, Ausdehnung {}</translation></message>
+<message><source>Other material: {}</source><translation>Anderes Material: {}</translation></message>
 <message><source>Held and loaded faces stay, and {} more.</source><translation>Feste und belastete Flächen bleiben, dazu {} weitere.</translation></message>
+<message><source>Nothing should shake it near these frequencies. The lowest one is {} turns per minute.</source><translation>Nahe diesen Frequenzen sollte nichts daran rütteln. Die niedrigste entspricht {} Umdrehungen pro Minute.</translation></message>
 <message><source>Safety factor {}, deflection {}.</source><translation>Sicherheitsfaktor {}, Verformung {}.</translation></message>
 <message><source>Along {}</source><translation>In Richtung {}</translation></message>
+<message><source>From {} to {}.</source><translation>Von {} bis {}.</translation></message>
 <message><source>It holds. The part could carry {} times this load before it yields.</source><translation>Es hält. Das Teil trägt das {}-Fache dieser Last, bevor es nachgibt.</translation></message>
 <message><source>Set here:</source><translation>Hier gesetzt:</translation></message>
+<message><source>Static</source><translation>Statisch</translation></message>
+<message><source>Dynamic</source><translation>Dynamisch</translation></message>
+<message><source>Suddenly, then constant</source><translation>Plötzlich, dann konstant</translation></message>
+<message><source>Rising evenly</source><translation>Gleichmäßig steigend</translation></message>
+<message><source>Shock</source><translation>Stoß</translation></message>
+<message><source>Vibration</source><translation>Vibration</translation></message>
 <message><source>No mesh could be made. Does the part have tiny edges or faces, or gaps?</source><translation>Es ließ sich kein Netz erzeugen. Hat das Teil winzige Kanten oder Flächen oder Lücken?</translation></message>
 <message><source>The solver found no solution. Try a finer or coarser setting.</source><translation>Der Löser hat keine Lösung gefunden. Versuche eine feinere oder gröbere Einstellung.</translation></message>
 <message><source>A load has no effect on the part.</source><translation>Eine Last wirkt nicht auf das Teil.</translation></message>
 <message><source>Fix at least one face.</source><translation>Fixiere mindestens eine Fläche.</translation></message>
+<message><source>“{}” is not connected to anything that is held. Do the parts touch?</source><translation>„{}“ hängt an nichts, das fixiert ist. Berühren sich die Teile?</translation></message>
+<message><source>“{}” has no way to give off heat. Add a temperature, or air or liquid.</source><translation>„{}“ kann die Wärme nicht abgeben. Gib eine Temperatur oder Luft oder Flüssigkeit an.</translation></message>
+<message><source>At {} % of the way no balance was found: the part gives way there, or the deformation is too large for this mesh.</source><translation>Bei {} % des Wegs wurde kein Gleichgewicht gefunden: Das Teil gibt dort nach, oder die Verformung ist zu groß für dieses Netz.</translation></message>
 <message><source>Making the mesh</source><translation>Netz wird erzeugt</translation></message>
-<message><source>Calculating stresses</source><translation>Spannungen werden berechnet</translation></message>
+<message><source>Calculating</source><translation>Wird berechnet</translation></message>
 <message><source>Finding the best shape</source><translation>Beste Form wird gesucht</translation></message>
 <message><source>Smoothing the shape</source><translation>Form wird geglättet</translation></message>
 <message><source>Checking the new shape</source><translation>Neue Form wird nachgerechnet</translation></message>
@@ -338,16 +385,22 @@ Gleich öffnet sich die Claude-App und fragt, ob sie die FeatureFlow-Erweiterung
 <message><source>Plastic ABS</source><translation>Kunststoff ABS</translation></message>
 <message><source>Plastic PETG</source><translation>Kunststoff PETG</translation></message>
 <message><source>Plastic PLA</source><translation>Kunststoff PLA</translation></message>
+<message><source>The parts could not be joined.</source><translation>Die Teile ließen sich nicht verbinden.</translation></message>
+<message><source>Joined Parts</source><translation>Verbundene Teile</translation></message>
 <message><source>Optimized Shape</source><translation>Optimierte Form</translation></message>
-<message><source>The part has no solid body.</source><translation>Das Teil hat keinen einzelnen Volumenkörper.</translation></message>
 <message><source>Add a force or a pressure.</source><translation>Setze eine Kraft oder einen Druck an.</translation></message>
+<message><source>The assembly has no parts to be seen.</source><translation>Die Baugruppe hat keine sichtbaren Teile.</translation></message>
+<message><source>The part has no solid body.</source><translation>Das Teil hat keinen einzelnen Volumenkörper.</translation></message>
+<message><source>Add a temperature or a heating power.</source><translation>Gib eine Temperatur oder eine Heizleistung an.</translation></message>
 <message><source>Choose a material.</source><translation>Wähle ein Material.</translation></message>
 <message><source>Result of the Optimized Shape</source><translation>Ergebnis der optimierten Form</translation></message>
 <message><source>{} (optimized)</source><translation>{} (optimiert)</translation></message>
+<message><source>The heat has to go somewhere: add a temperature, or air or liquid.</source><translation>Die Wärme muss irgendwohin: Gib eine Temperatur oder Luft oder Flüssigkeit an.</translation></message>
 <message><source>“{}” has lost its face. Set it again.</source><translation>„{}“ hat seine Fläche verloren. Bitte neu setzen.</translation></message>
 <message><source>{} was not found. FreeCAD usually brings it along.</source><translation>{} wurde nicht gefunden. Normalerweise bringt FreeCAD es mit.</translation></message>
 <message><source>The new shape is there, but it could not be checked.</source><translation>Die neue Form ist da, ließ sich aber nicht nachrechnen.</translation></message>
 <message><source>The calculation stopped: {}</source><translation>Die Berechnung ist abgebrochen: {}</translation></message>
+<message><source>Movement</source><translation>Bewegung</translation></message>
 <message><source>Shape not deformed</source><translation>Unverformt gezeigt</translation></message>
 <message><source>Deformation × {}</source><translation>Verformung × {}</translation></message>
 <message><source>Several bodies exist. Double-click the one to work on.</source><translation>Es gibt mehrere Körper. Bitte den gewünschten doppelklicken.</translation></message>

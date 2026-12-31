@@ -1,9 +1,9 @@
 # SPDX-License-Identifier: LGPL-2.1-or-later
 """Tidy dimensions on a drawing: even spacing, ordinates with jogs, interrupted lines.
 
-FreeCAD has neither ordinate dimensions nor interrupted extension lines. The numbers stay
-FreeCAD's own dimensions, shown without the lines in question, and those lines are drawn by
-symbols on the sheet. So they are also there in print, PDF and without this addon.
+FreeCAD has neither ordinate dimensions nor interrupted lines. The numbers stay FreeCAD's
+own dimensions, shown without their lines, and those lines and arrows are drawn by symbols
+on the sheet. So they are also there in print, PDF and without this addon.
 
 What a dimension should look like is kept in its property LOOK: "ordinate" (0 measured
 along x, 1 along y), "gap" (interrupt the lines), "at" (where it was placed automatically;
@@ -273,10 +273,61 @@ def _ordinate_line(dim):
     return path if axis == 0 else [(y, x) for x, y in path]
 
 
+def _is_iso(dim):
+    """Whether the number stands along its line, the only style whose lines are drawn here."""
+    return dim.Type in _LINEAR and dim.ViewObject.StandardAndStyle == "ISO Oriented"
+
+
+def full_lines(dim):
+    """The lines of a linear dimension as FreeCAD places them after ISO.
+
+    Returns (extension lines, dimension line, arrowheads): lists of points, and a
+    (tip, direction, size) for each arrowhead.
+    """
+    points = _measured(dim)
+    if dim.Type == "Distance":
+        ux, uy = points[1][0] - points[0][0], points[1][1] - points[0][1]
+        length = math.hypot(ux, uy) or 1
+        ux, uy = ux / length, uy / length
+        if ux < -1e-6 or abs(ux) <= 1e-6 and uy < 0:  # the number reads from below or right
+            ux, uy = -ux, -uy
+    else:
+        ux, uy = (1, 0) if dim.Type == "DistanceX" else (0, 1)
+    x, y, size = dim.X.Value, dim.Y.Value, dim.ViewObject.Arrowsize.Value
+    level = -uy * x + ux * y - _height(dim)
+    middle, half = ux * x + uy * y, _text_size(dim)[0] / 2 + .5
+
+    def at(along):
+        return along * ux - level * uy, along * uy + level * ux
+
+    ends = sorted((ux * px + uy * py, (px, py)) for px, py in points)
+    (low, _p), (high, _q) = ends
+    beside = middle - half < low or middle + half > high
+    flipped = beside != dim.ViewObject.FlipArrowheads
+    tail = 2 * size if flipped else 0
+    line = [at(min(low - tail, middle - half if beside else low)),
+            at(max(high + tail, middle + half if beside else high))]
+    turn = -1 if flipped else 1
+    heads = [(at(low), (-ux * turn, -uy * turn), size), (at(high), (ux * turn, uy * turn), size)]
+    over, extensions = 8 * dim.ViewObject.LineWidth.Value, []
+    for along, point in ends:
+        tip = at(along)
+        reach = math.dist(point, tip)
+        if reach > .01:
+            more = 1 + over / reach
+            extensions.append([point, (point[0] + (tip[0] - point[0]) * more,
+                                       point[1] + (tip[1] - point[1]) * more)])
+    return extensions, line, heads
+
+
 def _parts(dim):
     """(extension lines, other lines) as lists of points; ([], []) if not drawn yet."""
-    if look(dim).get("ordinate") is not None:
+    data = look(dim)
+    if data.get("ordinate") is not None:
         return [_ordinate_line(dim)], []
+    if data.get("gap") and _is_iso(dim):
+        extensions, line, _heads = full_lines(dim)
+        return extensions, [line]
     scale = _view(dim).getScale()
     arrows = [(p.x * scale, p.y * scale) for p in dim.getArrowPositions()]
     if len(arrows) != 2 or math.dist(*arrows) < 1e-6:
@@ -344,11 +395,17 @@ def _inside(p, q, box):
     return (low, high) if low < high else None
 
 
-def _interrupt(path, lines, boxes):
-    """The pieces of a path that remain beside other lines and numbers."""
+def _interrupt(path, lines, boxes, tips=()):
+    """The pieces of a path that remain beside other lines and numbers.
+
+    Lines through one of the tips are not crossings: there, another dimension ends as well.
+    """
     pieces = []
     for p, q in zip(path, path[1:]):
         gaps = [_crossing(p, q, a, b) for line in lines for a, b in zip(line, line[1:])]
+        gaps = [g for g in gaps if g and not any(math.dist(tip, (
+            p[0] + (q[0] - p[0]) * sum(g) / 2, p[1] + (q[1] - p[1]) * sum(g) / 2)) < .3
+            for tip in tips)]
         gaps += [_inside(p, q, box) for box in boxes]
         at = 0
         for low, high in [*sorted(g for g in gaps if g), (1, 1)]:
@@ -367,6 +424,10 @@ def _dimensions(page):
             and _view(d) is not None and not d.References3D]
 
 
+def shifted(path, x, y):
+    return [(px + x, py + y) for px, py in path]
+
+
 def geometry(page):
     """[dimension, extension lines, other lines, number], all on the sheet."""
     found = []
@@ -376,48 +437,88 @@ def geometry(page):
         except (ValueError, IndexError):  # its geometry is gone at the moment
             continue
         x, y = position(_view(dim))
-
-        def there(lines):
-            return [[(px + x, py + y) for px, py in line] for line in lines]
-
         a, b, c, d = _label(dim)
-        found.append((dim, there(extensions), there(others), (a + x, b + y, c + x, d + y)))
+        found.append((dim, [shifted(line, x, y) for line in extensions],
+                      [shifted(line, x, y) for line in others], (a + x, b + y, c + x, d + y)))
     return found
 
 
+def head_shape(head, style):
+    """(filled, points) of an arrowhead: 3 : 1 as in FreeCAD."""
+    (x, y), (dx, dy), size = head
+    back, wide = (x - dx * size, y - dy * size), size / 6
+    one = back[0] - dy * wide, back[1] + dx * wide
+    two = back[0] + dy * wide, back[1] - dx * wide
+    if style == "None":
+        return False, []
+    if style == "Open arrow":
+        return False, [one, (x, y), two]
+    if style == "Tick":
+        slant = (dx - dy) * size * .35, (dy + dx) * size * .35
+        return False, [(x - slant[0], y - slant[1]), (x + slant[0], y + slant[1])]
+    return True, [one, (x, y), two]
+
+
 def _wanted_lines(page):
-    """{key: (pieces, color, width)}: what the symbols have to show."""
+    """{key: (pieces, color, width, filled shapes)}: what the symbols have to show."""
     everything = geometry(page)
     wanted = {}
-    for index, (dim, extensions, _others, _box) in enumerate(everything):
+    for index, (dim, extensions, others, _box) in enumerate(everything):
         data = look(dim)
-        if data.get("ordinate") is None and not data.get("gap"):
+        gap = data.get("gap")
+        if data.get("ordinate") is None and not gap:
             continue
-        lines, boxes = [], []
-        if data.get("gap"):
+        lines, strong, boxes = [], [], []
+        if gap:
             for other, (item, ext, rest, box) in enumerate(everything):
                 if item != dim:
-                    # Of two interrupted lines, only one gives way.
-                    lines += rest if look(item).get("gap") and other > index else rest + ext
+                    # Extension lines give way to dimension lines. Of two interrupted lines
+                    # of the same kind, only one does.
+                    second = look(item).get("gap") and other > index
+                    lines += rest if second else rest + ext
+                    strong += ([] if second else rest) + ([] if look(item).get("gap") else ext)
                     boxes.append((box[0] - .5, box[1] - .3, box[2] + .5, box[3] + .3))
         color = "#%02x%02x%02x" % tuple(round(c * 255) for c in dim.ViewObject.Color[:3])
+        width = dim.ViewObject.LineWidth.Value
         for number, path in enumerate(extensions):
             pieces = _interrupt(path, lines, boxes)
             if pieces:
-                wanted[f"{dim.Name}:{number}"] = pieces, color, dim.ViewObject.LineWidth.Value
+                wanted[f"{dim.Name}:{number}"] = pieces, color, width, []
+        if gap and data.get("ordinate") is None and _is_iso(dim):
+            x, y = position(_view(dim))
+            heads = [((tip[0] + x, tip[1] + y), way, size)
+                     for tip, way, size in full_lines(dim)[2]]
+            pieces, filled = _interrupt(
+                others[0], strong, boxes, [head[0] for head in heads]), []
+            if len(pieces) == 1 and math.dist(*others[0]) - math.dist(
+                    pieces[0][0], pieces[0][-1]) < 1e-6:
+                continue
+            for head in heads:
+                (tx, ty), (dx, dy), size = head
+                # An arrowhead always keeps its bit of line.
+                pieces.append([(tx, ty), (tx - dx * size, ty - dy * size)])
+                solid, shape = head_shape(head, dim.ViewObject.ArrowStyle)
+                if shape:
+                    (filled if solid else pieces).append(shape)
+            wanted[f"{dim.Name}:line"] = pieces, color, width, filled
     return wanted
 
 
-def _svg(pieces, color, line):
+def _svg(pieces, color, line, filled=()):
     """The picture and its center on the sheet."""
-    xs, ys = zip(*(p for piece in pieces for p in piece))
+    xs, ys = zip(*(p for piece in [*pieces, *filled] for p in piece))
     middle = (min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2
     # With a size in mm, FreeCAD rounds, which stretches narrow pictures.
     pixels = [math.ceil((max(v) - min(v) + 2 * line) / _PIXEL) for v in (xs, ys)]
     width, height = (n * _PIXEL for n in pixels)
     left, high = middle[0] - width / 2, middle[1] + height / 2
-    paths = "".join('<path d="M' + "L".join(f"{x - left:.3f} {high - y:.3f}" for x, y in piece)
-                    + '"/>' for piece in pieces)
+
+    def path(piece, more=""):
+        return ('<path d="M' + "L".join(f"{x - left:.3f} {high - y:.3f}" for x, y in piece)
+                + f'"{more}/>')
+
+    paths = "".join(map(path, pieces)) + "".join(
+        path(piece, f' fill="{color}" stroke="none"') for piece in filled)
     return (f'<svg xmlns="http://www.w3.org/2000/svg" version="1.1" width="{pixels[0]}" '
             f'height="{pixels[1]}" viewBox="0 0 {width:.1f} {height:.1f}"><g fill="none" '
             f'stroke="{color}" stroke-width="{line:g}">{paths}</g></svg>'), middle
@@ -433,6 +534,12 @@ def draw(page):
                                for d in _dimensions(page)):
         return
     wanted = _wanted_lines(page)
+    for dim in _dimensions(page):
+        if look(dim).get("gap") and look(dim).get("ordinate") is None:
+            # FreeCAD draws the dimension line as long as nothing interrupts it.
+            extent = "None" if dim.Name + ":line" in wanted else "Confined"
+            if dim.ViewObject.RenderingExtent != extent:
+                dim.ViewObject.RenderingExtent = extent
     for key, symbol in present.items():
         if key not in wanted:
             page.removeView(symbol)
@@ -455,6 +562,36 @@ def draw(page):
             symbol.X, symbol.Y = x, y
         if "Touched" in symbol.State:
             symbol.recompute()
+    _turn_numbers(page, wanted)
+
+
+def line_angle(dim):
+    """Direction of the number in degrees."""
+    if look(dim).get("ordinate") is not None:
+        return 0.
+    (ax, ay), (bx, by) = full_lines(dim)[1]
+    return math.degrees(math.atan2(by - ay, bx - ax))
+
+
+def _turn_numbers(page, wanted):
+    """FreeCAD lays the number of a dimension without lines level; turn it back."""
+    angles = {}
+    for dim in _dimensions(page):
+        if dim.Name + ":line" in wanted and abs(line_angle(dim)) > .01:
+            angles[dim.Name] = -line_angle(dim)
+    shown, widget = drawing.active_page(), drawing.page_widget() if angles else None
+    # The same page comes as another Python object from the view.
+    if widget is None or (shown.Document.Name, shown.Name) != (page.Document.Name, page.Name):
+        return
+    for item in widget.scene().items():
+        angle = angles.get(item.data(1)) if item.data(0) == "QGIV" else None
+        if angle is None:
+            continue
+        for child in item.childItems():
+            if (isinstance(child, QtWidgets.QGraphicsObject)
+                    and not isinstance(child, QtWidgets.QGraphicsTextItem)
+                    and abs(child.rotation() - angle) > .01):
+                child.setRotation(angle)
 
 
 def owner(obj):

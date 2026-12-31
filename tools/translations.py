@@ -86,7 +86,7 @@ DE = {
         "Der Löser hat keine Lösung gefunden. Versuche eine feinere oder gröbere Einstellung.",
     "A load has no effect on the part.": "Eine Last wirkt nicht auf das Teil.",
     "Fix at least one face.": "Fixiere mindestens eine Fläche.",
-    "Making the mesh": "Netz wird erzeugt", "Calculating stresses": "Spannungen werden berechnet",
+    "Making the mesh": "Netz wird erzeugt", "Calculating": "Wird berechnet",
     "Finding the best shape": "Beste Form wird gesucht",
     "Smoothing the shape": "Form wird geglättet",
     "Checking the new shape": "Neue Form wird nachgerechnet",
@@ -142,10 +142,87 @@ DE = {
     "For the selected views or dimensions, or for the whole sheet":
         "Gleichmäßige Abstände: das erste Maß 10 mm von der Kontur, jedes weitere 7 mm. "
         "Für die gewählten Ansichten oder Maße, sonst für das ganze Blatt",
-    "Interrupt the extension lines where they cross other dimensions. For the selected "
-    "dimensions or for all. Click again to close the lines":
-        "Maßhilfslinien unterbrechen, wo sie andere Maße kreuzen. Für die gewählten Maße oder "
-        "für alle. Ein zweiter Klick schließt die Linien wieder",
+    "Interrupt extension and dimension lines where they cross other dimensions. For "
+    "the selected dimensions or for all. Click again to close the lines":
+        "Hilfs- und Maßlinien unterbrechen, wo sie andere Maße kreuzen. Für die gewählten"
+        " Maße oder für alle. Nochmal klicken schließt die Linien",
+    "Save the sheet as DXF, with ordinates and interrupted lines as they are shown":
+        "Das Blatt als DXF speichern, mit Koordinatenmaßen und unterbrochenen Linien wie "
+        "angezeigt",
+    "Temperature": "Temperatur",
+    "Heating Power": "Heizleistung",
+    "Air or Liquid": "Luft oder Flüssigkeit",
+    "Heat": "Wärme",
+    "The selected faces have this temperature": "Die gewählten Flächen haben diese Temperatur",
+    "Heat that flows into the selected faces, in watts":
+        "Wärme, die in die gewählten Flächen fließt, in Watt",
+    "The selected faces give off heat to air or a liquid":
+        "Die gewählten Flächen geben Wärme an Luft oder eine Flüssigkeit ab",
+    "A load that stays: stress, deflection and safety":
+        "Eine Last, die bleibt: Spannung, Verformung und Sicherheit",
+    "How the part vibrates by itself, and at which frequencies":
+        "Wie das Teil von selbst schwingt und bei welchen Frequenzen",
+    "Loads that change with time: shocks, vibration, sudden loads":
+        "Lasten, die sich mit der Zeit ändern: Stöße, Vibration, plötzliche Lasten",
+    "Temperatures, and the stresses that come from them":
+        "Temperaturen und die Spannungen, die daraus entstehen",
+    "Click or drag to see a moment": "Klicken oder ziehen zeigt einen Zeitpunkt",
+    "How does the load change?": "Wie verläuft die Last?",
+    "Automatic": "Automatisch",
+    "Large deformations": "Große Verformungen",
+    "For thin and soft parts that bend a lot: the load is followed step by step. "
+    "Takes much longer":
+        "Für dünne und weiche Teile, die sich stark biegen: Die Last wird schrittweise "
+        "verfolgt. Dauert deutlich länger",
+    "Over time": "Zeitverlauf",
+    "How the part warms up from 20 °C, instead of the final state":
+        "Wie sich das Teil von 20 °C aus erwärmt, statt des Endzustands",
+    "Highest": "Höchstwert",
+    "The highest value of each place over the whole time":
+        "Der höchste Wert jeder Stelle über die ganze Zeit",
+    "Heat conductivity": "Wärmeleitfähigkeit",
+    "Thermal expansion": "Wärmeausdehnung",
+    "Specific heat": "Wärmekapazität",
+    "Temperature of the air or liquid": "Temperatur der Luft oder Flüssigkeit",
+    "Heat transfer: still air about 10, fan 50, flowing water 1000":
+        "Wärmeübergang: ruhende Luft etwa 10, Lüfter 50, strömendes Wasser 1000",
+    "Frequency": "Frequenz",
+    "Damping": "Dämpfung",
+    "Look at": "Zeitraum",
+    "All parts": "Alle Teile",
+    "Fix a face to see the stresses as well.":
+        "Fixiere eine Fläche, um auch die Spannungen zu sehen.",
+    "It holds.": "Es hält.",
+    "{} % of the load": "{} % der Last",
+    "Shape {}": "Form {}",
+    "Conductivity {}, expansion {}": "Leitfähigkeit {}, Ausdehnung {}",
+    "Nothing should shake it near these frequencies. The lowest one is {} turns per "
+    "minute.":
+        "Nahe diesen Frequenzen sollte nichts daran rütteln. Die niedrigste entspricht {}"
+        " Umdrehungen pro Minute.",
+    "From {} to {}.": "Von {} bis {}.",
+    "Static": "Statisch",
+    "Dynamic": "Dynamisch",
+    "Suddenly, then constant": "Plötzlich, dann konstant",
+    "Rising evenly": "Gleichmäßig steigend",
+    "Shock": "Stoß",
+    "Vibration": "Vibration",
+    "“{}” is not connected to anything that is held. Do the parts touch?":
+        "„{}“ hängt an nichts, das fixiert ist. Berühren sich die Teile?",
+    "“{}” has no way to give off heat. Add a temperature, or air or liquid.":
+        "„{}“ kann die Wärme nicht abgeben. Gib eine Temperatur oder Luft oder "
+        "Flüssigkeit an.",
+    "At {} % of the way no balance was found: the part gives way there, or the "
+    "deformation is too large for this mesh.":
+        "Bei {} % des Wegs wurde kein Gleichgewicht gefunden: Das Teil gibt dort nach, "
+        "oder die Verformung ist zu groß für dieses Netz.",
+    "The parts could not be joined.": "Die Teile ließen sich nicht verbinden.",
+    "Joined Parts": "Verbundene Teile",
+    "The assembly has no parts to be seen.": "Die Baugruppe hat keine sichtbaren Teile.",
+    "Add a temperature or a heating power.": "Gib eine Temperatur oder eine Heizleistung an.",
+    "The heat has to go somewhere: add a temperature, or air or liquid.":
+        "Die Wärme muss irgendwohin: Gib eine Temperatur oder Luft oder Flüssigkeit an.",
+    "Movement": "Bewegung", "Other material: {}": "Anderes Material: {}",
     "There are no dimensions with extension lines here.":
         "Hier gibt es keine Maße mit Hilfslinien.",
     "Click the edge or the zero point to measure from.":

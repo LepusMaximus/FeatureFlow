@@ -181,6 +181,11 @@ SIM_LOADS = [
     ("FeatureFlow_Sim_force", N("Force")),
     ("FeatureFlow_Sim_pressure", N("Pressure")),
 ]
+SIM_HEAT = [
+    ("FeatureFlow_Sim_temperature", N("Temperature")),
+    ("FeatureFlow_Sim_heat", N("Heating Power")),
+    ("FeatureFlow_Sim_convection", N("Air or Liquid")),
+]
 
 TABS = [
     (
@@ -331,7 +336,7 @@ TABS = [
                 NOTE,
                 ("TechDraw_Hatch", N("Hatch")),
             ],
-            [("TechDraw_ExportPageDXF", N("Export DXF"))],
+            [("FeatureFlow_ExportDXF", N("Export DXF"))],
         ],
     ),
     (
@@ -340,6 +345,7 @@ TABS = [
         [
             [("FeatureFlow_Sim_study", N("New Study"))],
             SIM_LOADS,
+            [("FeatureFlow_Sim_temperature", N("Heat"), SIM_HEAT)],
             [
                 SIM_RUN,
                 ("FeatureFlow_Sim_stress", N("Stress")),

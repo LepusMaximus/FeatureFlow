@@ -96,14 +96,15 @@ For the matching look, choose *FeatureFlow Dark* or *FeatureFlow Light* under
   button, does it with parallel dimensions. Each one is independent afterwards.
 - **Tidy dimensions:** the first one stands 10 mm from the outline and each further one 7 mm,
   short ones inside. Those you move stay where you put them; *Arrange Dimensions* lines all of
-  them up again. Right-click a dimension, or use *Interrupt Lines*, to break its extension
-  lines where they cross other lines.
+  them up again. Right-click a dimension, or use *Interrupt Lines*, to break its lines
+  where they cross other dimensions.
 - **Center Lines:** center marks and center lines for all holes and round parts at once. They
   follow the model, and a second click removes them.
 - **Parts List:** the list and a numbered balloon for each part of an assembly, together.
 - **Simulation:** choose a material, click the faces that are held and those that carry a force
   or pressure, and press *Calculate*. Mesh and calculation run by themselves, and stress,
-  deflection and safety factor appear in color on the part. See below.
+  deflection and safety factor appear in color on the part. Also for assemblies, natural
+  frequencies, shocks and vibration, large deformations and heat. See below.
 - **Optimize Shape:** takes away the material that carries little and shows how strong the
   lighter part is.
 - **Themes:** *FeatureFlow Dark* and *FeatureFlow Light* for all of FreeCAD, chosen under
@@ -147,6 +148,19 @@ The *Simulation* tab leads through the steps in a panel at the right. A tick mar
 4. The panel says whether the part holds and how much reserve it has. Switch between safety
    factor, stress and deflection, or let the deformation move.
 
+**Other studies**, chosen at the top of the panel:
+
+- **Frequency:** the six lowest natural frequencies, with the shape of each vibration.
+- **Dynamic:** a load that comes suddenly, rises, hits like a shock or vibrates. A curve shows the
+  stress over time. Click it to see the part at that moment.
+- **Heat:** temperatures, heating power, and cooling by air or a liquid. You get the temperatures
+  and, if a face is fixed, the stresses from them, in the end or while the part warms up.
+- **Large deformations:** a switch for thin and soft parts that bend a lot. The load is then
+  followed step by step.
+
+**Assemblies:** choose the assembly instead of a part. Each component can have its own material.
+To see how an assembly moves, without forces, use *Motion Study* in the *Assembly* tab.
+
 **A lighter shape:** set how much material may stay and press **Optimize Shape**. Held and loaded
 faces stay, and *Keep Material* protects others. The smoothed result is calculated again as a part
 of its own, so you see its real reserve. This takes half a minute to a few minutes. Take the shape
@@ -154,9 +168,14 @@ over as a solid body, or save it as STL for 3D printing.
 
 **What to know**
 
-- One part at a time, with loads that stay constant. No contact, impact, vibration, buckling or
-  fatigue, and the material springs back completely: beyond the yield strength the numbers
-  are too high to be true.
+- The parts of an assembly are firmly joined where they touch, as if glued. They cannot slide or
+  lift off, screws have no preload, and parts that do not touch are not connected. Mates do not count.
+- No contact, collision, buckling or fatigue, and the material springs back completely: beyond
+  the yield strength the numbers are too high to be true.
+- *Dynamic* adds up the lowest natural vibrations, which suits small deformations. Together with
+  *Large deformations* it follows each step without damping, and that can take many minutes.
+- *Heat* has no radiation, and material values do not change with temperature.
+- A lighter shape is only offered for a single part with a constant load.
 - Material values are typical ones. Use those of your supplier when it matters. Printed plastic is
   often much weaker between its layers.
 - Directly at the edge of a held face and in sharp inner corners the stress rises the finer the
@@ -235,9 +254,9 @@ create assemblies and add mates. It cannot save or open files.
   assembly drawings, and in section, detail or rotated views, are FreeCAD's own: they can jump
   to another edge after a change, so check them.
 - FreeCAD has no ordinate dimensions or interrupted lines, so FeatureFlow draws these lines
-  itself. They are in print and PDF, but not in a DXF, and follow the model while FeatureFlow
-  is active. Ordinate numbers are always level. Only extension lines are interrupted, not the
-  dimension lines with the arrows, radii or angles.
+  itself. They are in print and PDF, and in a DXF when you save it with FeatureFlow's button, there
+  as plain lines and text. They follow the model while FeatureFlow is active. Ordinate numbers are
+  always level. Radii and angles are not interrupted.
 - The parts list takes in new or renamed parts when you click it again.
 - Results of a simulation are saved in the document and can make it some megabytes larger. The body
   made from an optimized shape has thousands of small faces, so work on it is slower.
@@ -252,7 +271,7 @@ Remove private details, such as file paths, before you post.
 ## Development
 
 `tests/run.sh` (also with `FEATUREFLOW_TEST=relations`, `mates`, `mates2`, `drawing`, `dims`,
-`dimension`, `layout`, `simulation`, `theme`, `corner` or `claude`) drives a real FreeCAD with a throwaway profile
+`dimension`, `layout`, `simulation`, `studies`, `theme`, `corner` or `claude`) drives a real FreeCAD with a throwaway profile
 (macOS paths by default, set `FREECAD` for others). No window opens, but the plain run,
 `dimension`, `theme` and `claude` need one: `VISIBLE=1 tests/run.sh`. `python3 tools/translations.py <lrelease>`
 rebuilds the German texts,
