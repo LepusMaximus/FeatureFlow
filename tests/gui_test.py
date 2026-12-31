@@ -3403,7 +3403,9 @@ def robot_steps():
     yield 200
     check("parts are red at that moment", len(panel.view._struck) >= 2)
     shot("robot_clash")
-    Gui.ActiveDocument.ActiveView.saveImage(os.path.join(OUT, "robot_clash_view.png"), 1200, 800)
+    if not HIDDEN:  # macOS cannot draw an image without a window
+        Gui.ActiveDocument.ActiveView.saveImage(
+            os.path.join(OUT, "robot_clash_view.png"), 1200, 800)
     panel.show_moment(0)
     check("and not before", not panel.view._struck)
     panel._leave_run()
