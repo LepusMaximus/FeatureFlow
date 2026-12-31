@@ -466,6 +466,26 @@ DE = {
     "there a second motor, or a dead center?":
         "Die Bewegung ist nach {} s blockiert: Die Verknüpfungen lassen die Teile nicht "
         "weiter. Gibt es einen zweiten Motor oder einen Totpunkt?",
+    "Collisions": "Zusammenstöße",
+    "Parts push each other away instead of passing through. "
+    "Parts with a mate between them do not collide":
+        "Teile stoßen aneinander, statt durcheinander durchzugleiten. "
+        "Teile mit einer gemeinsamen Verknüpfung stoßen nicht zusammen",
+    "Friction": "Reibung",
+    "Bounce": "Rückprall",
+    "Coefficient of friction: about 0.15 for steel on steel":
+        "Reibungszahl: etwa 0,15 für Stahl auf Stahl",
+    "How much of its speed a part keeps when it bounces: 0 to 1":
+        "Wie viel Tempo ein Teil beim Abprallen behält: 0 bis 1",
+    "Contact": "Kontakt",
+    "“{}” and “{}” overlap from the start, so they do not collide.":
+        "„{}“ und „{}“ stecken von Anfang an ineinander und stoßen deshalb nicht zusammen.",
+    "After {} s “{}” is pressed against “{}” and cannot get out of the way. Use a "
+    "motor with a torque or force instead of a speed, or a shorter duration.":
+        "Nach {} s wird „{}“ gegen „{}“ gedrückt und kann nicht ausweichen. Nimm einen "
+        "Motor mit Drehmoment oder Kraft statt fester Geschwindigkeit, oder eine kürzere Dauer.",
+    "VTK was not found, which FreeCAD usually brings along. Switch off “Collisions”.":
+        "VTK wurde nicht gefunden, das FreeCAD sonst mitbringt. Schalte „Zusammenstöße“ aus.",
 }
 
 

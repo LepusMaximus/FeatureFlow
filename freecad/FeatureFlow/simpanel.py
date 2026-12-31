@@ -418,6 +418,29 @@ class Panel(QtWidgets.QDockWidget):
         self.span_field = self._number(simulation.SPAN, " s", .01, 600, 2, 1)
         row.addWidget(self.span_field, 1)
         card.body.addWidget(self.span_row)
+        self.collide_row = QtWidgets.QWidget()
+        row = QtWidgets.QHBoxLayout(self.collide_row)
+        row.setContentsMargins(0, 0, 0, 0)
+        self.collide_box = QtWidgets.QCheckBox(tr("Collisions"))
+        self.collide_box.setToolTip(tr("Parts push each other away instead of passing through. "
+                                       "Parts with a mate between them do not collide"))
+        self.collide_box.clicked.connect(
+            lambda on: self._option(simulation.COLLIDE, bool(on)))
+        row.addWidget(self.collide_box, 1)
+        self.touch_fields = []
+        for name, title, tip in (
+                (simulation.FRICTION, tr("Friction"),
+                 tr("Coefficient of friction: about 0.15 for steel on steel")),
+                (simulation.BOUNCE, tr("Bounce"),
+                 tr("How much of its speed a part keeps when it bounces: 0 to 1"))):
+            label, field = _quiet(title, False), self._number(name, "", 0, (
+                1 if name == simulation.BOUNCE else 5), 2, 1)
+            label.setToolTip(tip)
+            field.setToolTip(tip)
+            row.addWidget(label)
+            row.addWidget(field, 1)
+            self.touch_fields += [(name, label, field)]
+        card.body.addWidget(self.collide_row)
         self.run_button = _button(tr("Calculate"), self.calculate, primary=True)
         card.body.addWidget(self.run_button)
         self.bar = QtWidgets.QProgressBar()
@@ -929,6 +952,13 @@ class Panel(QtWidgets.QDockWidget):
             simulation.option(target, simulation.GRAVITY)))
         self.span_row.setVisible(runs)
         self.span_field.setValue(simulation.option(target, simulation.SPAN))
+        self.collide_row.setVisible(runs)
+        collide = simulation.option(target, simulation.COLLIDE)
+        self.collide_box.setChecked(collide)
+        for name, label, field in self.touch_fields:
+            field.setValue(simulation.option(target, name))
+            label.setVisible(collide)
+            field.setVisible(collide)
         for button in self.fine_buttons.values():
             button.setVisible(not runs)
         self.load_card.setVisible(kind != "frequency")
@@ -1167,13 +1197,16 @@ class Panel(QtWidgets.QDockWidget):
         names = [target.Document.getObject(str(n)) for n in data["names"]]
         labels = [o.Label if o else "?" for o in names]
         motors = [int(m[1]) for m in data["motors"]]
-        if self._joint is None or self._joint >= len(names):
-            self._joint = motors[0] if motors else int(data["force"].max(axis=0).argmax())
+        touches = motion.touches(data)
+        known = [*range(len(names)), *(number for number, _pair in touches)]
+        if self._joint not in known:
+            self._joint = motors[0] if motors else max(known, key=lambda k: motion.curve(
+                data, "force", k)[0].max(), default=0)
         if motion.curve(data, self._curve, self._joint) is None:
             if self._curve == "motor" and motors:
                 self._joint = motors[0]
             else:
-                self._curve = "force"
+                self._curve = "force" if known else "speed"
         for field, tile in self.curve_tiles.items():
             found = motion.curve(data, field, self._joint)
             if field == "motor" and found is None and motors:
@@ -1194,14 +1227,24 @@ class Panel(QtWidgets.QDockWidget):
                 ends = names[number] and " – ".join(
                     r[0].Label for r in (names[number].Reference1, names[number].Reference2))
                 self.joint_box.addItem(f"{label} ({ends})", number)
+        def label_of(name):
+            obj = target.Document.getObject(str(name))
+            return obj.Label if obj else "?"
+
+        for number, pair in touches if self._curve == "force" else ():
+            self.joint_box.addItem(tr("Contact") + " ({})".format(
+                " – ".join(label_of(n) for n in pair)), number)
         self.joint_box.setCurrentIndex(self.joint_box.findData(self._joint))
         out = []
         if motors:
             number = self._joint if self._joint in motors else motors[0]
             out.append(tr("The motor needs up to {}, on average {}.").format(*(
                 simulation.text(float(f"{p:.3g}"), "W") for p in motion.power(data, number))))
+        for pair in data["inside"][:2] if "inside" in data else ():
+            out.append(tr("“{}” and “{}” overlap from the start, so they do not collide.").format(
+                *(label_of(data["members"][k]) for k in pair)))
         alone = motion.loners(target)
-        if alone:
+        if alone and not simulation.option(target, simulation.COLLIDE):
             out.append(tr("Without mates: {}.").format(", ".join(alone[:3])))
         return " ".join(out)
 

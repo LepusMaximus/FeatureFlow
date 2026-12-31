@@ -2653,7 +2653,8 @@ def motion_steps():
 
     doc, assembly, links, bore, flat, mate = assemble("Crank", {
         "Base": Part.makeBox(40, 10, 40, V(-20, -22, -20)).cut(rod(6, 10, V(0, -22, 0))).fuse(
-            Part.makeBox(140, 44, 8, V(18, -22, -28))).removeSplitter(),
+            Part.makeBox(98, 44, 8, V(60, -22, -28))).fuse(
+                Part.makeBox(50, 10, 8, V(15, -22, -28))).removeSplitter(),  # leaves room for the rod
         "Crank": rod(6, 22, V(0, -22, 0)).fuse(Part.makeBox(30, 6, 16, V(0, -6, -8))).fuse(
             rod(5, 14, V(30, -6, 0))).removeSplitter(),
         "Rod": Part.makeBox(100, 6, 10, V(30, 0, -5)).fuse(rod(9, 6, V(30, 0, 0))).fuse(
@@ -2760,6 +2761,66 @@ def motion_steps():
     data = panel.view.data()
     end = abs(math.degrees(data["axes"][-1, 0] - data["axes"][0, 0]))
     check("rests at its end stop", abs(end - 40) < 1, (end, panel._message))
+
+    # Loose parts that hit each other: a ball, a pin above a hole, and a block that a hammer hits.
+    doc, assembly, links, bore, flat, mate = assemble("Hits", {
+        "Base": Part.makeBox(300, 100, 20, V(-150, -50, -20)).cut(
+            Part.makeCylinder(5.2, 15, V(-60, 0, -15))).fuse(
+                Part.makeBox(10, 10, 130, V(20, 40, 0))).cut(rod(4, 10, V(25, 40, 120))
+                                                            ).removeSplitter(),
+        "Hammer": Part.makeBox(10, 10, 115, V(20, 30, 10)).fuse(
+            Part.makeBox(10, 40, 10, V(20, 0, 10))).fuse(rod(4, 20, V(25, 30, 120))).removeSplitter(),
+        "Ball": Part.makeSphere(10, V(-120, 0, 60)),
+        "Pin": Part.makeCylinder(5, 30, V(-60, 0, 5)),
+        "Block": Part.makeBox(30, 30, 30, V(45, -10, 0))})
+    mate("concentric", bore("Base", 25, 4), bore("Hammer", 25, 4))
+    mate("coincident", flat("Base", 1, 40), flat("Hammer", 1, 40))
+    check("only the base is fixed", motion.grounded(assembly) == {links["Base"].Name})
+    yield from study_of(assembly)
+    study = simulation.study()
+    check("collisions are on", simulation.option(study, simulation.COLLIDE)
+          and panel.collide_box.isVisible() and panel.collide_box.isChecked())
+    simulation.set_option(study, simulation.BOUNCE, .6)
+    simulation.set_option(study, simulation.SPAN, .6)
+    motion.add_drive(study, "force")
+    motion.change_drive(study, 0, value=-.1)
+    yield from run(panel)
+    check("collisions calculated", panel.view.shown() and not panel._message,
+          (panel._message, simulation.missing(study)))
+    data = panel.view.data()
+    order, t = [str(n) for n in data["members"]], data["times"]
+    ball, pin, block = (data["places"][:, order.index(n)] for n in ("Ball", "Pin", "Block"))
+    fall = math.sqrt(2 * 50 / 9810)
+    first = (t > fall + .01) & (t < 2.2 * fall - .01)
+    check("ball bounces as high as in the formula", abs(ball[first, 2].max() - 10 - 18) < 1,
+          ball[first, 2].max() - 10)
+    check("ball does not sink in", ball[:, 2].min() > 9.95, ball[:, 2].min())
+    check("pin falls into its hole", abs(pin[-1, 2]) < .2 and abs(pin[-1, 0] + 60) < .3, pin[-1])
+    check("block is hit and slides", abs(block[-1, 0] - 60) > 1 and abs(block[-1, 2] - 15) < .1,
+          block[-1])
+    push = {tuple(p): k for k, p in motion.touches(data)}
+    check("contacts are listed", ("Base", "Ball") in push and ("Hammer", "Block") in push, push)
+    panel._joint = push["Base", "Ball"]
+    panel.show_curve("force")
+    values, _unit = motion.curve(data, "force", panel._joint)
+    weight = 4 / 3 * math.pi * 1000 * 7850e-12 * 9810
+    check("contact force over time carries the ball", panel.joint_box.currentData() == panel._joint
+          and abs(values.mean() / weight - 1) < .1, (values.mean(), weight))
+    check("panel still fits", page.sizeHint().height() <= panel._scroll.viewport().height(),
+          (page.sizeHint().height(), panel._scroll.viewport().height()))
+    doc.saveAs(OUT + "/hits.FCStd")
+    simulation.set_option(study, simulation.COLLIDE, False)
+    check("switch changes the result", simulation.outdated(study, simulation.result(
+        study, "motion")))
+    yield from run(panel)
+    ball = panel.view.data()["places"][-1, order.index("Ball")]
+    check("without collisions it falls through", ball[2] < -500, ball)
+    simulation.set_option(study, simulation.COLLIDE, True)
+    links["Block"].Placement.Base = V(-180, 0, -5)
+    doc.recompute()
+    yield from run(panel)
+    check("overlap is told", len(panel.view.data()["inside"]) == 1 and "Block" in
+          panel.verdict.text(), (panel.verdict.text(), panel._message))
 
 
 def dims_steps():

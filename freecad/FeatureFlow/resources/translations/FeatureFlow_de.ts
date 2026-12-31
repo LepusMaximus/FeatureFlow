@@ -309,6 +309,8 @@ Gleich öffnet sich die Claude-App und fragt, ob sie die FeatureFlow-Erweiterung
 <message><source>For thin and soft parts that bend a lot: the load is followed step by step. Takes much longer</source><translation>Für dünne und weiche Teile, die sich stark biegen: Die Last wird schrittweise verfolgt. Dauert deutlich länger</translation></message>
 <message><source>Over time</source><translation>Zeitverlauf</translation></message>
 <message><source>How the part warms up from 20 °C, instead of the final state</source><translation>Wie sich das Teil von 20 °C aus erwärmt, statt des Endzustands</translation></message>
+<message><source>Collisions</source><translation>Zusammenstöße</translation></message>
+<message><source>Parts push each other away instead of passing through. Parts with a mate between them do not collide</source><translation>Teile stoßen aneinander, statt durcheinander durchzugleiten. Teile mit einer gemeinsamen Verknüpfung stoßen nicht zusammen</translation></message>
 <message><source>Result</source><translation>Ergebnis</translation></message>
 <message><source>The mate whose values are shown</source><translation>Die Verknüpfung, deren Werte gezeigt werden</translation></message>
 <message><source>Show</source><translation>Zeigen</translation></message>
@@ -319,6 +321,7 @@ Gleich öffnet sich die Claude-App und fragt, ob sie die FeatureFlow-Erweiterung
 <message><source>Save material</source><translation>Material sparen</translation></message>
 <message><source>For the selected faces, or for the faces you click next</source><translation>Für die gewählten Flächen oder für die, die du als Nächstes anklickst</translation></message>
 <message><source>Click the part to calculate first.</source><translation>Klicke zuerst das Teil an, das berechnet werden soll.</translation></message>
+<message><source>Held and loaded faces stay.</source><translation>Feste und belastete Flächen bleiben.</translation></message>
 <message><source>1 face</source><translation>1 Fläche</translation></message>
 <message><source>Show the faces in the model</source><translation>Flächen im Modell zeigen</translation></message>
 <message><source>Something has changed since. Calculate again.</source><translation>Seitdem hat sich etwas geändert. Bitte neu berechnen.</translation></message>
@@ -337,6 +340,10 @@ Gleich öffnet sich die Claude-App und fragt, ob sie die FeatureFlow-Erweiterung
 <message><source>Normal</source><translation>Normal</translation></message>
 <message><source>Fine</source><translation>Fein</translation></message>
 <message><source>Duration</source><translation>Dauer</translation></message>
+<message><source>Friction</source><translation>Reibung</translation></message>
+<message><source>Coefficient of friction: about 0.15 for steel on steel</source><translation>Reibungszahl: etwa 0,15 für Stahl auf Stahl</translation></message>
+<message><source>Bounce</source><translation>Rückprall</translation></message>
+<message><source>How much of its speed a part keeps when it bounces: 0 to 1</source><translation>Wie viel Tempo ein Teil beim Abprallen behält: 0 bis 1</translation></message>
 <message><source>Optimized</source><translation>Optimiert</translation></message>
 <message><source>Safety</source><translation>Sicherheit</translation></message>
 <message><source>Mate Force</source><translation>Gelenkkraft</translation></message>
@@ -346,7 +353,6 @@ Gleich öffnet sich die Claude-App und fragt, ob sie die FeatureFlow-Erweiterung
 <message><source>Click one or more faces of the part (hold Ctrl or Cmd).</source><translation>Klicke eine oder mehrere Flächen des Teils an (Strg oder Cmd halten).</translation></message>
 <message><source>No mate can turn or slide. A concentric mate can, for example.</source><translation>Keine Verknüpfung kann sich drehen oder schieben. Eine konzentrische kann es zum Beispiel.</translation></message>
 <message><source>Cancelled.</source><translation>Abgebrochen.</translation></message>
-<message><source>Held and loaded faces stay.</source><translation>Feste und belastete Flächen bleiben.</translation></message>
 <message><source>Temperature of the air or liquid</source><translation>Temperatur der Luft oder Flüssigkeit</translation></message>
 <message><source>Heat transfer: still air about 10, fan 50, flowing water 1000</source><translation>Wärmeübergang: ruhende Luft etwa 10, Lüfter 50, strömendes Wasser 1000</translation></message>
 <message><source>A given speed, or a given torque or force</source><translation>Feste Geschwindigkeit, oder festes Drehmoment oder feste Kraft</translation></message>
@@ -361,19 +367,21 @@ Gleich öffnet sich die Claude-App und fragt, ob sie die FeatureFlow-Erweiterung
 <message><source>“{}” is in the model tree.</source><translation>„{}“ steht im Modellbaum.</translation></message>
 <message><source>How strong is “{}”, and where can material go?</source><translation>Wie viel hält „{}“ aus, und wo kann Material weg?</translation></message>
 <message><source>Yield strength {}, modulus {}</source><translation>Streckgrenze {}, E-Modul {}</translation></message>
+<message><source>Held and loaded faces stay, and {} more.</source><translation>Feste und belastete Flächen bleiben, dazu {} weitere.</translation></message>
 <message><source>All parts</source><translation>Alle Teile</translation></message>
 <message><source>{} faces</source><translation>{} Flächen</translation></message>
 <message><source>Straight onto the face; for holes downwards</source><translation>Senkrecht auf die Fläche, bei Bohrungen nach unten</translation></message>
 <message><source>Reverse</source><translation>Umkehren</translation></message>
+<message><source>Contact</source><translation>Kontakt</translation></message>
 <message><source>It holds.</source><translation>Es hält.</translation></message>
 <message><source>{} % of the load</source><translation>{} % der Last</translation></message>
 <message><source>Shape {}</source><translation>Form {}</translation></message>
 <message><source>Density {}</source><translation>Dichte {}</translation></message>
 <message><source>Conductivity {}, expansion {}</source><translation>Leitfähigkeit {}, Ausdehnung {}</translation></message>
 <message><source>Other material: {}</source><translation>Anderes Material: {}</translation></message>
-<message><source>Held and loaded faces stay, and {} more.</source><translation>Feste und belastete Flächen bleiben, dazu {} weitere.</translation></message>
 <message><source>Fix a face to see the stresses as well.</source><translation>Fixiere eine Fläche, um auch die Spannungen zu sehen.</translation></message>
 <message><source>The motor needs up to {}, on average {}.</source><translation>Der Motor braucht bis zu {}, im Mittel {}.</translation></message>
+<message><source>“{}” and “{}” overlap from the start, so they do not collide.</source><translation>„{}“ und „{}“ stecken von Anfang an ineinander und stoßen deshalb nicht zusammen.</translation></message>
 <message><source>Without mates: {}.</source><translation>Ohne Verknüpfung: {}.</translation></message>
 <message><source>Safety factor {}, deflection {}.</source><translation>Sicherheitsfaktor {}, Verformung {}.</translation></message>
 <message><source>Gravity {}</source><translation>Schwerkraft {}</translation></message>
@@ -398,6 +406,8 @@ Gleich öffnet sich die Claude-App und fragt, ob sie die FeatureFlow-Erweiterung
 <message><source>At {} % of the way no balance was found: the part gives way there, or the deformation is too large for this mesh.</source><translation>Bei {} % des Wegs wurde kein Gleichgewicht gefunden: Das Teil gibt dort nach, oder die Verformung ist zu groß für dieses Netz.</translation></message>
 <message><source>Nothing can move: the mates hold every part.</source><translation>Nichts kann sich bewegen: Die Verknüpfungen halten alle Teile fest.</translation></message>
 <message><source>The movement is blocked after {} s: the mates do not let the parts go on. Is there a second motor, or a dead center?</source><translation>Die Bewegung ist nach {} s blockiert: Die Verknüpfungen lassen die Teile nicht weiter. Gibt es einen zweiten Motor oder einen Totpunkt?</translation></message>
+<message><source>After {} s “{}” is pressed against “{}” and cannot get out of the way. Use a motor with a torque or force instead of a speed, or a shorter duration.</source><translation>Nach {} s wird „{}“ gegen „{}“ gedrückt und kann nicht ausweichen. Nimm einen Motor mit Drehmoment oder Kraft statt fester Geschwindigkeit, oder eine kürzere Dauer.</translation></message>
+<message><source>VTK was not found, which FreeCAD usually brings along. Switch off “Collisions”.</source><translation>VTK wurde nicht gefunden, das FreeCAD sonst mitbringt. Schalte „Zusammenstöße“ aus.</translation></message>
 <message><source>Making the mesh</source><translation>Netz wird erzeugt</translation></message>
 <message><source>Calculating</source><translation>Wird berechnet</translation></message>
 <message><source>Finding the best shape</source><translation>Beste Form wird gesucht</translation></message>

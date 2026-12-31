@@ -158,6 +158,7 @@ The *Simulation* tab leads through the steps in a panel at the right. A tick mar
 - **Motion:** an assembly moves as its mates allow, with real masses. Add motors with a speed or a
   torque, springs, dampers, forces and gravity. The movement plays in the model, and curves show the
   torque and power a motor needs, the force in each mate, and position and speed.
+  Parts collide, slide with friction, bounce and stack. Loose parts without mates work, too.
 - **Large deformations:** a switch for thin and soft parts that bend a lot. The load is then
   followed step by step.
 
@@ -175,14 +176,19 @@ over as a solid body, or save it as STL for 3D printing.
 
 - The parts of an assembly are firmly joined where they touch, as if glued. They cannot slide or
   lift off, screws have no preload, and parts that do not touch are not connected. Mates do not count.
-- No contact, collision, buckling or fatigue, and the material springs back completely: beyond
+- No buckling or fatigue, contact between parts only in *Motion*, and the material springs back completely: beyond
   the yield strength the numbers are too high to be true.
 - *Dynamic* adds up the lowest natural vibrations, which suits small deformations. Together with
   *Large deformations* it follows each step without damping, and that can take many minutes.
 - *Heat* has no radiation, and material values do not change with temperature.
-- In *Motion* the parts are rigid and pass through each other: only mates hold them, and their
-  limits act as end stops. Mates have no play and no friction of their own; use a damper. When
-  several mates hold the same direction, how they share the force is an assumption.
+- In *Motion* the parts are rigid. Limits of mates act as end stops. Mates have no play and no
+  friction of their own; use a damper. When several mates hold the same direction, how they share
+  the force is an assumption.
+- *Collisions* leave out parts with a mate between them, since a shaft fills its hole, and parts that
+  overlap from the start; the panel names the latter. Friction and bounce are the same for all parts.
+  The force of an impact is averaged over a few milliseconds, because a rigid part has no real peak.
+  Clearances below about 0.1 mm are too small to be certain. Many parts that lie on each other can
+  take minutes.
 - A lighter shape is only offered for a single part with a constant load.
 - Material values are typical ones. Use those of your supplier when it matters. Printed plastic is
   often much weaker between its layers.
@@ -193,7 +199,8 @@ over as a solid body, or save it as STL for 3D printing.
 - It does not replace the check by an engineer where people or property depend on the part.
 
 It uses the mesher Gmsh and the solver CalculiX, which come with FreeCAD's downloads. The study is a
-normal FreeCAD FEM analysis, so the *FEM* workbench can open it. The optimization is FeatureFlow's own.
+normal FreeCAD FEM analysis, so the *FEM* workbench can open it. The optimization and the motion are
+FeatureFlow's own; VTK, which comes with FreeCAD as well, finds where parts touch.
 Everything is calculated on your computer.
 
 ## Build with Claude

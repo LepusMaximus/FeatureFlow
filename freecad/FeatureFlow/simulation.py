@@ -30,11 +30,13 @@ DAMPING, DURATION = "FeatureFlowDamping", "FeatureFlowDuration"
 WARMING, WARM_TIME = "FeatureFlowWarming", "FeatureFlowWarmTime"
 FACES, GEOMETRY, POWER = "FeatureFlowFaces", "FeatureFlowGeometry", "FeatureFlowPower"
 DRIVES, GRAVITY, SPAN = "FeatureFlowDrives", "FeatureFlowGravity", "FeatureFlowSpan"
+COLLIDE, FRICTION, BOUNCE = "FeatureFlowCollide", "FeatureFlowFriction", "FeatureFlowBounce"
 OPTIONS = {  # property: (type, value of a new study); times in ms for LENGTH and DURATION
     STUDY: ("String", "static"), LARGE: ("Bool", False), CURVE: ("String", "step"),
     LENGTH: ("Float", 10.), HERTZ: ("Float", 50.), DAMPING: ("Float", .02),
     DURATION: ("Float", 0.), WARMING: ("Bool", False), WARM_TIME: ("Float", 600.),
-    DRIVES: ("StringList", []), GRAVITY: ("String", "-z"), SPAN: ("Float", 2.)}
+    DRIVES: ("StringList", []), GRAVITY: ("String", "-z"), SPAN: ("Float", 2.),
+    COLLIDE: ("Bool", True), FRICTION: ("Float", .15), BOUNCE: ("Float", .3)}
 STUDIES = {"static": N("Static"), "frequency": N("Frequency"), "dynamic": N("Dynamic"),
            "heat": N("Heat"), "motion": N("Motion")}
 CURVES = {"step": N("Suddenly, then constant"), "ramp": N("Rising evenly"),
@@ -1008,6 +1010,9 @@ ERRORS = {
     "rigid": N("Nothing can move: the mates hold every part."),
     "blocked": N("The movement is blocked after {} s: the mates do not let the parts go on. "
                  "Is there a second motor, or a dead center?"),
+    "jammed": N("After {} s “{}” is pressed against “{}” and cannot get out of the way. Use a "
+                "motor with a torque or force instead of a speed, or a shorter duration."),
+    "vtk": N("VTK was not found, which FreeCAD usually brings along. Switch off “Collisions”."),
 }
 PHASES = {"mesh": N("Making the mesh"), "solve": N("Calculating"),
           "optimize": N("Finding the best shape"), "shape": N("Smoothing the shape"),
@@ -1145,6 +1150,10 @@ class Runner(QtCore.QObject):
         if self._error in ("loose", "cold") and detail.isdigit():
             obj = self._target.Document.getObject(self._names[min(int(detail), len(self._names) - 1)])
             detail = obj.Label if obj else ""
+        if self._error == "jammed":
+            moment, *parts = detail.split("|")
+            parts = [self._target.Document.getObject(self._names[int(k)]) for k in parts]
+            return tr(ERRORS["jammed"]).format(moment, *(o.Label if o else "?" for o in parts))
         return tr(ERRORS[self._error]).format(detail)
 
     def _clean(self):

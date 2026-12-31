@@ -19,10 +19,12 @@ import os
 import numpy as np
 from scipy.integrate import solve_ivp
 
+import collision
 from femcore import Failed, say
 
 KINDS = ("along", "dot", "apart", "drive", "gear", "rack")
 GRAVITY = 9810.
+LOOKS = 10  # for near parts, in each step
 
 
 def _cross(a, b):
@@ -186,14 +188,15 @@ class System:
     def _solver(full, reply):
         """A function that finds the forces in the rows for a wanted acceleration."""
         r = len(full)
-        matrix = full.reshape(r, -1) @ reply.reshape(r, -1).T
+        flat = r, full.size // max(r, 1)  # also right without any row
+        matrix = full.reshape(flat) @ reply.reshape(flat).T
         size = np.sqrt(np.maximum(np.diag(matrix), 1e-300))
         values, vectors = np.linalg.eigh(matrix / size[:, None] / size[None])
-        good = values > 1e-9 * max(values[-1], 1) if r else np.zeros(0, bool)
+        good = values > 1e-9 * max(values.max(initial=0), 1)
         vectors, values = vectors[:, good], values[good]
 
         def solve(wanted):
-            return vectors @ ((vectors.T @ (wanted / size)) / values) / size
+            return ((vectors @ ((vectors.T @ (wanted.T / size).T).T / values).T).T / size).T
 
         solve.rank = int(good.sum())
         return solve
@@ -208,7 +211,7 @@ class System:
         for body, at, force in self.loads:
             out[body, :3] += force
             out[body, 3:] += np.cross(turned[body] @ at, force)
-        if not self.axes.count:
+        if part is None or not self.axes.count:
             return out, np.zeros(0)
         push = self.push - self.spring * (places - self.relaxed) - self.damper * axis
         if self.stops.any():
@@ -221,6 +224,89 @@ class System:
             push = push + np.where(hit * over < 0, hit, 0)  # a stop never pulls
         out += np.einsum("r,rbk->bk", push, full)
         return out, push
+
+    def step(self, state, h, contacts, friction, bounce):
+        """One short step with contacts. Returns (state, forces in the rows, forces along the
+        axes, push between each pair, deepest gap and its pair)."""
+        x, q, v, w, places = self.split(state)
+        turned, speeds = _matrices(q), np.hstack([v, w])
+        part, now = self.rows.look(x, turned)
+        full = self._full(self.rows, part)
+        reply, easy = self._reply(full, turned)
+        solve = self._solver(full, reply)
+        flat, back = (a.reshape(self.rows.count, 6 * self.count) for a in (full, reply))
+
+        def reached(rows):
+            """How the parts answer to a unit push in each row, and the forces in the joints."""
+            own = self._reply(rows, turned)[0].reshape(len(rows), -1)
+            held = -solve(flat @ own.T)
+            return own + held.T @ back, held
+
+        outside, _push = self.forces(turned, w, None, None, None, None)
+        speeds = speeds + h * np.hstack([outside[:, :3] * self.light[:, None],
+                                         np.einsum("bij,bj->bi", easy, outside[:, 3:])])
+        speeds, push, held = speeds.ravel(), np.zeros(self.axes.count), np.zeros(self.rows.count)
+        goal, k = self.goal.copy(), self.rows.held
+        goal[k] += .2 / h * (self.rows.start[k] - now[k])
+        held += solve(goal - flat @ speeds)
+        speeds = speeds + held @ back
+        if self.axes.count:
+            own, _held = self.axes.look(x, turned)
+            across = self._full(self.axes, own)
+            answer, inner = reached(across)
+            rows = across.reshape(self.axes.count, -1)
+            light = np.maximum(np.einsum("ij,ij->i", rows, answer), 0)
+            axis = rows @ speeds
+            # Springs and dampers push with what they will be at the end of the step.
+            over = np.maximum(places + h * axis - self.high, 0) + np.minimum(
+                places + h * axis - self.low, 0)
+            hit = np.where(over != 0, -over / h / h / np.maximum(light, 1e-300), 0)
+            soft = self.damper + h * self.spring
+            push = (self.push - self.spring * (places - self.relaxed) - soft * axis
+                    - h * light * soft * self.push) / (1 + h * light * soft) + hit
+            push = np.where(light > 1e-14, push, self.push)
+            speeds, held = speeds + h * push @ answer, held + h * inner @ push
+        pushed, deepest = np.zeros(len(contacts.pairs)), (np.inf, 0)
+        found = []
+        old = np.hstack([v, w])
+        ways = 1.3 * h * (np.linalg.norm(old[:, :3], axis=1) + np.linalg.norm(old[:, 3:], axis=1)
+                        * [s.reach for s in contacts.surfaces]) + GRAVITY * h * h
+        for number in contacts.close(x, ways + [s.skin for s in contacts.surfaces]):
+            i, j = contacts.pairs[number]
+            reach = ways[i] + ways[j] + .2 * contacts.surfaces[i].skin
+            for gap, at, way in contacts.pair(x, turned, i, j, reach):
+                found.append((number, i, j, gap, at, way))
+                deepest = min(deepest, (gap, number))
+        if found:
+            rows, wanted = np.zeros((3 * len(found), self.count, 6)), np.zeros(len(found))
+            at, way = (np.array([f[k] for f in found]) for k in (4, 5))
+            side = _cross(way, np.eye(3)[np.abs(way).argmin(axis=1)])
+            side /= np.linalg.norm(side, axis=1)[:, None]
+            one, two = (np.array([f[k] for f in found]) for k in (1, 2))
+            number = 3 * np.arange(len(found))
+            for r, line in enumerate((way, side, _cross(way, side))):
+                rows[number + r, one] = np.hstack([line, _cross(at - x[one], line)])
+                rows[number + r, two] = -np.hstack([line, _cross(at - x[two], line)])
+            for c, (_number, _i, _j, gap, _at, _way) in enumerate(found):
+                before = np.einsum("bk,bk->", rows[3 * c], old)
+                wanted[c] = -gap / h if gap > 0 else min(-.2 * gap / h, 100.)
+                if before * h < -max(gap, 0) and before < -20:  # it hits in this step
+                    wanted[c] = max(wanted[c], -bounce * before)
+            answer, inner = reached(rows)
+            loose = np.einsum("rbk,rbk->r", rows, self._reply(rows, turned)[0])
+            rows = rows.reshape(len(rows), -1)
+            hits = collision.impulses(rows @ answer.T, loose, rows @ speeds, wanted, friction)
+            speeds, held = speeds + hits @ answer, held + inner @ hits
+            for c, (number, *_rest) in enumerate(found):
+                pushed[number] += hits[3 * c]
+        speeds = speeds.reshape(self.count, 6)
+        v, w = speeds[:, :3], speeds[:, 3:]
+        q = q + h * _spin(q, w)
+        q = q / np.linalg.norm(q, axis=1)[:, None]
+        if self.axes.count:
+            places = places + h * np.einsum("rbk,bk->r", across, speeds)
+        return (np.concatenate([(x + h * v).ravel(), q.ravel(), v.ravel(), w.ravel(), places]),
+                held / h, push, pushed, deepest)
 
     def look(self, _t, state, more=False):
         """The change of the state; with more, also the forces in the rows and along axes."""
@@ -274,7 +360,31 @@ class System:
                                speeds[:, 3:].ravel(), places]), most
 
 
-def simulate(job, progress=lambda i, n: None):
+def touching(job, shape):
+    """The contacts to look for, and pairs that are inside each other from the start.
+
+    Parts with a mate between them do not collide: a shaft fills its hole."""
+    solid, bodies = shape["hit_solid"], job["bodies"]
+    surfaces = []
+    for number, body in enumerate(bodies):
+        ids = np.flatnonzero(solid == number)
+        own = shape["hit_triangles"][solid[shape["hit_triangles"][:, 0]] == number]
+        surfaces.append(collision.Surface(shape["hit_points"][ids] - body["center"],
+                                          own - ids[0]))
+    joined = {frozenset((r["i"], r["j"])) for r in job["rows"]}
+    pairs = [(i, j) for j in range(len(bodies)) for i in range(j)
+             if not (bodies[i]["fixed"] and bodies[j]["fixed"])
+             and frozenset((i, j)) not in joined]
+    found = collision.Contacts(surfaces, pairs)
+    x = np.array([b["center"] for b in bodies], float)
+    gaps = found.nearest(x, np.tile(np.eye(3), (len(bodies), 1, 1)), 1.)
+    inside = [p for p, gap in zip(pairs, gaps)
+              if gap < -1.5 * min(surfaces[k].skin for k in p)]
+    found.pairs = [p for p in pairs if p not in inside]
+    return found, inside
+
+
+def simulate(job, progress=lambda i, n: None, contacts=None):
     """Dictionary of arrays over time."""
     system = System(job)
     n = system.count
@@ -297,9 +407,12 @@ def simulate(job, progress=lambda i, n: None):
     joints = np.array([r["joint"] for r in job["rows"]], int)
     plain = np.array([k for k, r in enumerate(job["rows"]) if not r.get("motor")], int)
 
-    def note(t):
+    def note(t, mean=None, pushed=None):
         x, q, v, w, axes = system.split(state)
         _change, held, push, part, axis = system.look(t, state, True)
+        if mean is not None:
+            held, push = mean
+        contact.append(np.zeros(pairs) if pushed is None else pushed)
         force, torque = np.zeros((job["joints"], 3)), np.zeros((job["joints"], 3))
         b = system.rows._now[1]
         line, spin = held[:, None] * part[:, 1, :3], held[:, None] * part[:, 1, 3:]
@@ -310,8 +423,52 @@ def simulate(job, progress=lambda i, n: None):
                                       np.linalg.norm(torque, axis=1))):
             keep[name].append(np.array(value))
 
+    pairs = len(contacts.pairs) if contacts else 0
+    contact, wait = [], end / steps
+
+    def free(state, wait):
+        """Whether no parts can meet in this time, however they turn."""
+        x, q, v, w, _places = system.split(state)
+        fast = np.linalg.norm(v, axis=1) + np.linalg.norm(w, axis=1) * [
+            s.reach for s in contacts.surfaces]
+        ways = 1.5 * wait * fast + GRAVITY * wait * wait + [
+            .05 * s.skin for s in contacts.surfaces]
+        return contacts.clear(x, _matrices(q), ways)
+
+    def touch(state, t):
+        """Short steps up to the next moment."""
+        _x, _q, v, w, _places = system.split(state)
+        fast = (np.linalg.norm(v, axis=1) + np.linalg.norm(w, axis=1) * [
+            s.reach for s in contacts.surfaces]).max()
+        parts = int(np.ceil(wait / min(5e-4, max(.02 * size / max(fast, 1), 1e-4))))
+        total = [0., 0., 0.]
+        for _k in range(parts):
+            state, *more, (gap, number) = system.step(state, wait / parts, contacts,
+                                                      job["friction"], job["bounce"])
+            total = [a + b / parts for a, b in zip(total, more)]
+            pair = contacts.pairs[number]
+            if gap < -max(6 * min(contacts.surfaces[k].skin for k in pair), .2):
+                raise Failed("jammed", f"{t:.3g}|{pair[0]}|{pair[1]}")
+        total[2] = total[2] * parts / wait
+        return state, total
+
     note(0)
     for i in range(steps):
+        clear = not pairs or free(state, wait)
+        if not clear and not contact[-1].any() and free(state, wait / LOOKS / 2):
+            # They are near, but perhaps they only pass each other.
+            found = solve_ivp(system.look, times[i:i + 2], state, method="DOP853", rtol=1e-7,
+                              atol=small, max_step=wait, t_eval=np.linspace(*times[i:i + 2],
+                                                                            LOOKS + 1))
+            clear = found.success and all(free(s, wait / LOOKS / 2) for s in found.y.T[1:])
+        if not clear:
+            state, total = touch(state, times[i])
+            state, left = system.settle(state)
+            if left > 1e-3:
+                raise Failed("blocked", f"{times[i]:.3g}")
+            note(times[i + 1], total[:2], total[2])
+            progress(i + 1, steps)
+            continue
         found = solve_ivp(system.look, times[i:i + 2], state, method="DOP853", rtol=1e-7,
                           atol=small, max_step=end / steps)
         if not found.success or not np.isfinite(found.y[:, -1]).all():
@@ -322,6 +479,8 @@ def simulate(job, progress=lambda i, n: None):
         note(times[i + 1])
         progress(i + 1, steps)
     return dict({name: np.array(value) for name, value in keep.items()}, times=times,
+                contact=np.array(contact).reshape(steps + 1, pairs),
+                pairs=np.array(contacts.pairs if contacts else [], int).reshape(-1, 2),
                 center=system.center, freedom=6 * int(system.free.sum()) - system.rank)
 
 
@@ -340,12 +499,19 @@ def _fastest(found, points, solid):
 
 def motion(job, folder):
     say("PHASE solve")
-    found = simulate(job, lambda i, n: say("STEP", i, n))
     with np.load(os.path.join(folder, "bodies.npz")) as shape:
         shape = dict(shape)
+    contacts, inside = None, []
+    if job["collide"]:
+        if not collision.available():
+            raise Failed("vtk")
+        contacts, inside = touching(job, shape)
+    found = simulate(job, lambda i, n: say("STEP", i, n), contacts)
+    shape = {k: v for k, v in shape.items() if not k.startswith("hit_")}
     np.savez(os.path.join(folder, "part_result.npz"), cells=0,
              history_speed=_fastest(found, shape["points"], shape["solid"]),
-             names=np.array(job["names"]), signs=np.array(job["signs"]),
+             names=np.array(job["names"], str), members=np.array(job["members"], str),
+             inside=np.array(inside, int).reshape(-1, 2), signs=np.array(job["signs"]),
              goals=np.array([r.get("goal", 0) for r in job["rows"]], float),
              motors=np.array([[m["row"], m["joint"], m["turn"]] for m in job["motors"]],
                              int).reshape(-1, 3),

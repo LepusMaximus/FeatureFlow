@@ -12,7 +12,7 @@ import FreeCAD as App
 
 from . import mates, simulation
 from .catalog import N, tr
-from .simulation import DRIVES, GRAVITY, SPAN
+from .simulation import BOUNCE, COLLIDE, DRIVES, FRICTION, GRAVITY, SPAN
 
 V = App.Vector
 WAYS = {"": N("No gravity"), "-z": "−Z", "z": "+Z", "-y": "−Y", "y": "+Y", "-x": "−X", "x": "+X"}
@@ -112,7 +112,7 @@ def missing(target):
     out, found = [], joints(owner)
     if not grounded(owner) & set(names):
         out.append(tr("Fix one part of the assembly: Assembly tab, Fix / Float."))
-    if not found:
+    if not found and not simulation.option(target, COLLIDE):
         out.append(tr("The parts have no mates yet."))
     for joint in found:
         for ref in (joint.Reference1, joint.Reference2):
@@ -146,6 +146,9 @@ def signature(target):
     owner = simulation.part(target)
     parts = [sorted(grounded(owner)), simulation.option(target, GRAVITY),
              simulation.option(target, SPAN), drives(target)]
+    if simulation.option(target, COLLIDE):
+        parts += ["collide", simulation.option(target, FRICTION),
+                  simulation.option(target, BOUNCE)]
     for joint in joints(owner):
         parts += [joint.Name, joint.JointType, [
             (r[0].Name, list(r[1])) for r in (joint.Reference1, joint.Reference2)],
@@ -317,7 +320,8 @@ def job(target, folder):
     held, items = grounded(owner), simulation.members(target)
     found, rows, axes = describe(target)
     numbers = {o.Name: i for i, (o, _s) in enumerate(items)}
-    bodies, points, triangles, solid = [], [], [], []
+    collide = simulation.option(target, COLLIDE)
+    bodies, meshes = [], {"": ([], [], []), "hit_": ([], [], [])}
     for i, (item, shape) in enumerate(items):
         density = simulation.material(target, item)["density"] * 1e-12
         mass = sum(s.Volume for s in shape.Solids)
@@ -330,12 +334,16 @@ def job(target, folder):
                 off @ off * np.eye(3) - np.outer(off, off))
         bodies.append({"center": tuple(center), "mass": mass * density, "fixed": item.Name in held,
                        "inertia": (inertia * density).tolist()})
-        own, corners = shape.tessellate(max(shape.BoundBox.DiagonalLength / 500, .01))
-        triangles += [[k + len(points) for k in t] for t in corners]
-        points += [tuple(x) for x in own]
-        solid += [i] * len(own)
-    np.savez(os.path.join(folder, "bodies.npz"), points=np.array(points, float),
-             triangles=np.array(triangles, int), solid=np.array(solid, int))
+        for use, share in (("", 500), ("hit_", 3000)) if collide else (("", 500),):
+            points, triangles, solid = meshes[use]
+            own, corners = shape.copy().tessellate(
+                max(shape.BoundBox.DiagonalLength / share, .01))
+            triangles += [[k + len(points) for k in t] for t in corners]
+            points += [tuple(x) for x in own]
+            solid += [i] * len(own)
+    np.savez(os.path.join(folder, "bodies.npz"), **{
+        use + name: np.array(values, kind) for use, mesh in meshes.items() if mesh[0]
+        for name, values, kind in zip(("points", "triangles", "solid"), mesh, (float, int, int))})
 
     span, fastest = simulation.option(target, SPAN), 0.
     names = [j.Name for j in found]
@@ -373,6 +381,8 @@ def job(target, folder):
     steps = int(min(max(200, 60 * span, 36 * fastest * span), 1500))
     out = {"study": "motion", "bodies": bodies, "rows": rows, "axes": axes, "joints": len(found),
            "gravity": gravity, "forces": forces, "duration": span, "steps": steps,
+           "collide": collide, "friction": simulation.option(target, FRICTION),
+           "bounce": simulation.option(target, BOUNCE), "members": [o.Name for o, _s in items],
            "names": names, "signs": signs, "motors": motors}
     with open(os.path.join(folder, "job.json"), "w", encoding="utf-8") as file:
         json.dump(out, file)
@@ -381,10 +391,26 @@ def job(target, folder):
 
 # --- what the panel shows ---------------------------------------------------------------------
 
+def touches(data):
+    """(number, names of the two parts) for each pair of parts that meets.
+
+    The numbers follow those of the joints, so that curve() takes both.
+    """
+    if "contact" not in data:
+        return []
+    return [(len(data["names"]) + k, [str(data["members"][i]) for i in pair])
+            for k, pair in enumerate(data["pairs"]) if data["contact"][:, k].any()]
+
+
 def curve(data, field, joint):
     """(values over time, unit) for a joint, given by its number; None if there is none."""
     if field == "speed":
         return data["history_speed"] / 1000, "m/s"
+    joints_ = len(data["names"])
+    if joint >= joints_:  # two parts that collide
+        if field != "force" or joint not in [number for number, _pair in touches(data)]:
+            return None
+        return data["contact"][:, joint - joints_], "N"
     if field == "force":
         return data["force"][:, joint], "N"
     if field == "motor":
@@ -401,7 +427,7 @@ def curve(data, field, joint):
 
 
 def power(data, joint):
-    """Highest power in watts, forwards or braking, that the motor at this joint gives, and the mean one."""
+    """Highest and mean power in watts, forwards or braking, of the motor at this joint."""
     for row, own, _turn in data["motors"]:
         if own == joint:
             value = data["held"][:, row] * data["goals"][row] / 1000
