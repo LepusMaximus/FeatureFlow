@@ -1027,7 +1027,7 @@ def print_steps():
     check("better position", report.better is not None and report.better[1] < 10, report.better)
     check("nothing hidden in the part", body.ViewObject.Visibility and panel.view.shown())
     shot("print_all")
-    check("layer height", panel.layer_field.text() == "0.2 mm", panel.layer_field.text())
+    check("layer height", panel.layer_field.text().replace(",", ".") == "0.2 mm", panel.layer_field.text())
 
     camera = Gui.ActiveDocument.ActiveView.getCameraNode()
     start = camera.position.getValue().getValue()
@@ -1184,6 +1184,20 @@ def print_steps():
     panel.check()
     yield from waited()
     check("position is saved", panel.way_box.currentData() == "-x")
+    body = panel.report.piece.obj
+    volume = body.Shape.Volume
+    for o in body.Group:
+        o.touch()
+    doc.recompute()
+    check("repaired features can be calculated anew", abs(body.Shape.Volume - volume) < 1e-6
+          and body.Shape.isValid() and not any("Invalid" in o.State for o in body.Group)
+          and sum(o.TypeId == "PartDesign::Chamfer" for o in body.Group) == 2,
+          [(o.Name, o.State) for o in body.Group])
+    doc.getObject("Box").Width = 32
+    doc.recompute()
+    check("and follow a change", body.Shape.isValid() and body.Shape.Volume > volume
+          and not any("Invalid" in o.State for o in body.Group),
+          [(o.Name, o.State) for o in body.Group])
 
     # an imported part: a recess that faces down, a thin floor, a gap; checked, not repaired
     doc = App.newDocument("Import")
