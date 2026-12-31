@@ -123,10 +123,19 @@ def _select_only(obj):
     Gui.Selection.addSelection(obj)
 
 
+def _use(feature):
+    """Goes on with the selected sketch: a command, or a function."""
+    if callable(feature):
+        feature()
+    else:
+        Gui.runCommand(feature)
+
+
 def sketch_feature(feature):
-    """Run a PartDesign command that consumes a sketch."""
+    """Run a command or function that consumes a sketch."""
     global _pending
-    command(feature)
+    if not callable(feature):
+        command(feature)
     sketch = edited_sketch()
     if sketch:
         _pending = feature
@@ -135,13 +144,13 @@ def sketch_feature(feature):
     _pending = None
     obj, sub = _selection()
     if is_sketch(obj):
-        Gui.runCommand(feature)
+        _use(feature)
         return
     if not _is_support(obj, sub):
         unused = _unused_sketches()
         if unused:
             _select_only(unused[-1])
-            Gui.runCommand(feature)
+            _use(feature)
             return
     _pending = feature
     start_sketch()
@@ -161,7 +170,7 @@ def sketch_left(sketch):
         if obj is None or not obj.GeometryCount or edited_sketch():
             return
         _select_only(obj)
-        Gui.runCommand(feature)
+        _use(feature)
 
     # Let FreeCAD finish leaving edit mode first.
     QtCore.QTimer.singleShot(0, proceed)

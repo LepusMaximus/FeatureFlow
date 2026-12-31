@@ -5,6 +5,11 @@
 <message><source>Sketch</source><translation>Skizze</translation></message>
 <message><source>Smart Dimension</source><translation>Intelligente Bemaßung</translation></message>
 <message><source>Reference Geometry</source><translation>Referenzgeometrie</translation></message>
+<message><source>Base Flange</source><translation>Basisblech</translation></message>
+<message><source>Edge Flange</source><translation>Lasche an Kante</translation></message>
+<message><source>Cutout</source><translation>Ausschnitt</translation></message>
+<message><source>Corner Relief</source><translation>Eckfreistich</translation></message>
+<message><source>Flat Pattern</source><translation>Abwicklung</translation></message>
 <message><source>Center Lines</source><translation>Mittellinien</translation></message>
 <message><source>Parts List</source><translation>Stückliste</translation></message>
 <message><source>Note</source><translation>Bezugshinweis</translation></message>
@@ -31,6 +36,7 @@
 <message><source>Features</source><translation>Features</translation></message>
 <message><source>Surfaces</source><translation>Oberflächen</translation></message>
 <message><source>Evaluate</source><translation>Evaluieren</translation></message>
+<message><source>Sheet Metal</source><translation>Blech</translation></message>
 <message><source>Assembly</source><translation>Baugruppe</translation></message>
 <message><source>Drawing</source><translation>Zeichnung</translation></message>
 <message><source>Simulation</source><translation>Simulation</translation></message>
@@ -46,6 +52,13 @@
 <message><source>Axis</source><translation>Achse</translation></message>
 <message><source>Coordinate System</source><translation>Koordinatensystem</translation></message>
 <message><source>Point</source><translation>Punkt</translation></message>
+<message><source>Standard Profile</source><translation>Standardprofil</translation></message>
+<message><source>Extend Sheet</source><translation>Blech verlängern</translation></message>
+<message><source>Cutout over Bends</source><translation>Ausschnitt über Biegungen</translation></message>
+<message><source>Relief at a Corner</source><translation>Ecke freischneiden</translation></message>
+<message><source>Rip</source><translation>Schlitz</translation></message>
+<message><source>Bend an Edge</source><translation>Kante biegen</translation></message>
+<message><source>K-Factor and Bend Lines</source><translation>K-Faktor und Biegelinien</translation></message>
 <message><source>All Holes</source><translation>Alle Bohrungen</translation></message>
 <message><source>Selected Circles</source><translation>Ausgewählte Kreise</translation></message>
 <message><source>Between Two Lines</source><translation>Zwischen zwei Linien</translation></message>
@@ -92,6 +105,7 @@
 <message><source>Rack and Pinion</source><translation>Zahnstange und Ritzel</translation></message>
 <message><source>Screw</source><translation>Schraube</translation></message>
 <message><source>Gear / Belt</source><translation>Zahnrad / Riemen</translation></message>
+<message><source>Hem</source><translation>Umschlag</translation></message>
 <message><source>Construction Geometry</source><translation>Hilfsgeometrie</translation></message>
 <message><source>Insert Components</source><translation>Komponenten einfügen</translation></message>
 <message><source>Fix / Float</source><translation>Fixieren / Lösen</translation></message>
@@ -133,6 +147,12 @@
 <message><source>Deviation Analysis</source><translation>Abweichungsanalyse</translation></message>
 <message><source>Dependencies</source><translation>Abhängigkeiten</translation></message>
 <message><source>Design Table</source><translation>Tabelle</translation></message>
+<message><source>Install SheetMetal</source><translation>SheetMetal installieren</translation></message>
+<message><source>Convert to Sheet Metal</source><translation>In Blech umwandeln</translation></message>
+<message><source>Tab</source><translation>Ansatz</translation></message>
+<message><source>Sketched Bend</source><translation>Skizzierte Biegung</translation></message>
+<message><source>Forming Tool</source><translation>Formwerkzeug</translation></message>
+<message><source>Save DXF</source><translation>DXF speichern</translation></message>
 <message><source>New Assembly</source><translation>Neue Baugruppe</translation></message>
 <message><source>New Part</source><translation>Neues Teil</translation></message>
 <message><source>Exploded View</source><translation>Explosionsansicht</translation></message>
@@ -206,6 +226,10 @@ Gleich öffnet sich die Claude-App und fragt, ob sie die FeatureFlow-Erweiterung
 <message><source>A solid body for further features, assemblies and drawings</source><translation>Ein Volumenkörper für weitere Features, Baugruppen und Zeichnungen</translation></message>
 <message><source>For 3D printing</source><translation>Für den 3D-Druck</translation></message>
 <message><source>Select faces, edges or points of two parts (hold Ctrl or Cmd).</source><translation>Flächen, Kanten oder Punkte zweier Teile wählen (Strg oder Cmd halten).</translation></message>
+<message><source>The sheet metal tools come from the free addon SheetMetal</source><translation>Die Blechwerkzeuge kommen aus dem freien Addon SheetMetal</translation></message>
+<message><source>Show the part unfolded, up to date with all changes. Click again to see it folded</source><translation>Das Teil abgewickelt zeigen, mit allen Änderungen. Noch ein Klick zeigt es gebogen</translation></message>
+<message><source>Settings of the flat pattern: K-factor or material table, bend lines and their angles</source><translation>Einstellungen der Abwicklung: K-Faktor oder Materialtabelle, Biegelinien und Winkel</translation></message>
+<message><source>Save the flat pattern for cutting, with a layer each for outline, cutouts and bend lines</source><translation>Die Abwicklung zum Schneiden speichern, mit je einer Ebene für Kontur, Ausschnitte und Biegelinien</translation></message>
 <message><source>Structure</source><translation>Struktur</translation></message>
 <message><source>Double-click the assembly to work on first.</source><translation>Bitte zuerst die gewünschte Baugruppe doppelklicken.</translation></message>
 <message><source>Choose theme (FeatureFlow Dark or Light)</source><translation>Theme wählen (FeatureFlow Dark oder Light)</translation></message>
@@ -292,6 +316,39 @@ Gleich öffnet sich die Claude-App und fragt, ob sie die FeatureFlow-Erweiterung
 <message><source>Rebuild</source><translation>Modellneuaufbau</translation></message>
 <message><source>Open the Claude app</source><translation>Claude-App öffnen</translation></message>
 <message><source>Install the extension again</source><translation>Erweiterung erneut installieren</translation></message>
+<message><source>Click a flat face of the sheet to sketch on.</source><translation>Klicke auf eine ebene Fläche des Blechs, um darauf zu skizzieren.</translation></message>
+<message><source>A sheet from a sketch: a closed outline becomes a flat sheet, an open line a bent profile. Starts a sketch if there is none</source><translation>Ein Blech aus einer Skizze: Eine geschlossene Kontur wird ein ebenes Blech, eine offene Linie ein gebogenes Profil. Ohne Skizze beginnt eine neue</translation></message>
+<message><source>Flat sheet, angle, channel, box and more by dimensions</source><translation>Tafel, Winkel, U-Profil, Kasten und mehr nach Maßen</translation></message>
+<message><source>Make a sheet metal part from a solid body: pick the edges to bend and to open</source><translation>Aus einem Volumenkörper ein Blechteil machen: Kanten zum Biegen und zum Öffnen wählen</translation></message>
+<message><source>Click a face of the body to convert.</source><translation>Klicke auf eine Fläche des Körpers.</translation></message>
+<message><source>Bend up a wall at one or more edges</source><translation>An einer oder mehreren Kanten eine Wand hochbiegen</translation></message>
+<message><source>Click an edge of the sheet. For several, select them with Ctrl or Cmd before the tool.</source><translation>Klicke auf eine Kante des Blechs. Für mehrere wähle sie vor dem Werkzeug mit Strg oder Cmd.</translation></message>
+<message><source>Fold the edge over: flat, open or rolled</source><translation>Die Kante umlegen: flach, offen oder gerollt</translation></message>
+<message><source>Click the edge to fold over.</source><translation>Klicke auf die Kante, die umgelegt wird.</translation></message>
+<message><source>Make the sheet longer at an edge face</source><translation>Das Blech an einer Schmalseite verlängern</translation></message>
+<message><source>Click the narrow face at the edge of the sheet.</source><translation>Klicke auf die schmale Fläche am Rand des Blechs.</translation></message>
+<message><source>Add material in the plane of the sheet from a sketch</source><translation>Aus einer Skizze Material in der Blechebene anfügen</translation></message>
+<message><source>Bend the sheet along a line that you draw on it</source><translation>Das Blech an einer Linie biegen, die du daraufzeichnest</translation></message>
+<message><source>Cut a sketch through the sheet, at right angles to it</source><translation>Eine Skizze senkrecht durch das Blech schneiden</translation></message>
+<message><source>Cut a sketch that runs around the bends of the sheet</source><translation>Eine Skizze ausschneiden, die um die Biegungen herumläuft</translation></message>
+<message><source>Stamp the shape of another body into the sheet</source><translation>Die Form eines anderen Körpers in das Blech prägen</translation></message>
+<message><source>Click a face of the sheet, then hold Ctrl or Cmd and click a face of the tool body.</source><translation>Klicke auf eine Fläche des Blechs, dann mit Strg oder Cmd auf eine Fläche des Werkzeugs.</translation></message>
+<message><source>Cut free the corner where two bends meet</source><translation>Die Ecke freischneiden, an der sich zwei Biegungen treffen</translation></message>
+<message><source>Click an edge of one bend, then hold Ctrl or Cmd and click one of the other.</source><translation>Klicke auf eine Kante der einen Biegung, dann mit Strg oder Cmd auf eine der anderen.</translation></message>
+<message><source>Cut free a corner of a solid before it is bent</source><translation>Eine Körperecke freischneiden, bevor gebogen wird</translation></message>
+<message><source>Click the corner point.</source><translation>Klicke auf den Eckpunkt.</translation></message>
+<message><source>Open an edge where two walls meet</source><translation>Eine Kante öffnen, an der zwei Wände zusammenstoßen</translation></message>
+<message><source>Click the edge to open.</source><translation>Klicke auf die Kante, die geöffnet wird.</translation></message>
+<message><source>Turn a sharp edge into a bend with a radius</source><translation>Aus einer scharfen Kante eine Biegung machen</translation></message>
+<message><source>Click the sharp edge.</source><translation>Klicke auf die scharfe Kante.</translation></message>
+<message><source>The sheet metal tools come from the free addon SheetMetal. In the Addon Manager, search for SheetMetal, install it and restart FreeCAD.</source><translation>Die Blechwerkzeuge kommen aus dem freien Addon SheetMetal. Suche im Addon-Manager nach SheetMetal, installiere es und starte FreeCAD neu.</translation></message>
+<message><source>Open Addon Manager</source><translation>Addon-Manager öffnen</translation></message>
+<message><source>The part cannot be unfolded. It needs the same thickness everywhere and an open seam where walls meet.</source><translation>Das Teil lässt sich nicht abwickeln. Es braucht überall dieselbe Dicke und eine offene Naht, wo Wände zusammenstoßen.</translation></message>
+<message><source>The sketch has to lie on a flat face of the sheet.</source><translation>Die Skizze muss auf einer ebenen Fläche des Blechs liegen.</translation></message>
+<message><source>This sketch does not fit the tool.</source><translation>Diese Skizze passt nicht zum Werkzeug.</translation></message>
+<message><source>The part has no flat face.</source><translation>Das Teil hat keine ebene Fläche.</translation></message>
+<message><source>There is no sheet metal part yet.</source><translation>Es gibt noch kein Blechteil.</translation></message>
+<message><source>Blank {} × {} mm, {} mm thick, K-factor {}</source><translation>Zuschnitt {} × {} mm, {} mm dick, K-Faktor {}</translation></message>
 <message><source>A load that stays: stress, deflection and safety</source><translation>Eine Last, die bleibt: Spannung, Verformung und Sicherheit</translation></message>
 <message><source>How the part vibrates by itself, and at which frequencies</source><translation>Wie das Teil von selbst schwingt und bei welchen Frequenzen</translation></message>
 <message><source>Loads that change with time: shocks, vibration, sudden loads</source><translation>Lasten, die sich mit der Zeit ändern: Stöße, Vibration, plötzliche Lasten</translation></message>

@@ -4,7 +4,7 @@ import os
 import FreeCAD as App
 import FreeCADGui as Gui
 
-from . import catalog, centers, drawdims, drawdxf, drawing, drawlayout, mates, relations, simulation, workflow
+from . import catalog, centers, drawdims, drawdxf, drawing, drawlayout, mates, relations, sheet, simulation, workflow
 from .catalog import N, tr
 
 
@@ -21,6 +21,12 @@ class _Command:
 
     def Activated(self, _index=0):
         self.run()
+
+
+def _own(name):
+    """An icon that FreeCAD does not have."""
+    return os.path.join(os.path.dirname(__file__), "resources", "modern", "Light",
+                        f"FeatureFlow_{name}.svg")
 
 
 def _feature(name):
@@ -274,6 +280,26 @@ for _key, _label, _tip, _pixmap, _run in (
     ("stl", N("Save STL"), N("For 3D printing"), "document-save", _panel("save_stl")),
 ):
     COMMANDS["FeatureFlow_Sim_" + _key] = _Command(_label, _tip, _pixmap, _run, _simulation(_key))
+for _key, (_label, _tip, _native, _uses, _question) in sheet.TOOLS.items():
+    COMMANDS["FeatureFlow_Sheet_" + _key] = _Command(
+        _label, _tip, _own("Sheet_" + _key), lambda key=_key: sheet.run(key))
+COMMANDS.update({
+    "FeatureFlow_Sheet_install": _Command(
+        N("Install SheetMetal"), N("The sheet metal tools come from the free addon SheetMetal"),
+        "AddonManager", sheet.install),
+    "FeatureFlow_Sheet_flat": _Command(
+        N("Flat Pattern"), N("Show the part unfolded, up to date with all changes. Click again to "
+                             "see it folded"),
+        _own("Sheet_flat"), sheet.toggle_flat, sheet.ready),
+    "FeatureFlow_Sheet_kfactor": _Command(
+        N("K-Factor and Bend Lines"), N("Settings of the flat pattern: K-factor or material table, "
+                                        "bend lines and their angles"),
+        _own("Sheet_kfactor"), sheet.edit_flat, sheet.ready),
+    "FeatureFlow_Sheet_dxf": _Command(
+        N("Save DXF"), N("Save the flat pattern for cutting, with a layer each for outline, cutouts "
+                         "and bend lines"),
+        _own("Sheet_dxf"), sheet.save_dxf, sheet.ready),
+})
 for _key in ("coincident", "concentric", "tangent", "parallel", "perpendicular", "lock",
              "distance", "angle", "width", "symmetric", "path"):
     _label, _pixmap = mates.TABLE[_key]

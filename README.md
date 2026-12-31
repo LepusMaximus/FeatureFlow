@@ -1,6 +1,6 @@
 # FeatureFlow
 
-**FreeCAD for hands that know other workflows.** A workbench for people coming from
+**FreeCAD for hands that know other workflows. The way to go is FeatureFlow.** A workbench for people coming from
 other CAD programs: it arranges FreeCAD's own commands the way you are used to and adds
 the sketch-and-feature order. Your files stay normal FreeCAD files and open without the addon.
 
@@ -60,8 +60,8 @@ For the matching look, choose *FeatureFlow Dark* or *FeatureFlow Light* under
 
 ## What it does
 
-- **Command bar** with the tabs Features, Sketch, Surfaces, Evaluate, Assembly,
-  Drawing and Simulation. The tab follows what you do. Tooltips show FreeCAD's own command name.
+- **Command bar** with the tabs Features, Sketch, Surfaces, Evaluate, Sheet Metal,
+  Assembly, Drawing and Simulation. The tab follows what you do. Tooltips show FreeCAD's own command name.
 - **Sketch and feature order.** Pick a plane or face and choose *Sketch*. Choose
   *Extruded Boss* inside a sketch and the sketch closes and is extruded. Choose it
   with no sketch and one is started first. A body is created when there is none.
@@ -101,6 +101,8 @@ For the matching look, choose *FeatureFlow Dark* or *FeatureFlow Light* under
 - **Center Lines:** center marks and center lines for all holes and round parts at once. They
   follow the model, and a second click removes them.
 - **Parts List:** the list and a numbered balloon for each part of an assembly, together.
+- **Sheet Metal:** base flange, edge flange, hem, sketched bend, cutout, corner relief and more, the
+  flat pattern with one click, and a DXF for cutting. See below.
 - **Simulation:** choose a material, click the faces that are held and those that carry a force
   or pressure, and press *Calculate*. Mesh and calculation run by themselves, and stress,
   deflection and safety factor appear in color on the part. Also for assemblies, natural
@@ -213,6 +215,28 @@ normal FreeCAD FEM analysis, so the *FEM* workbench can open it. The optimizatio
 FeatureFlow's own; VTK, which comes with FreeCAD as well, finds where parts touch.
 Everything is calculated on your computer.
 
+## Sheet metal
+
+The tab *Sheet Metal* puts the free addon
+[SheetMetal](https://github.com/shaise/FreeCAD_SheetMetal) by Shai Seger and others into the order of
+clicks you are used to. Install it with the Addon Manager (search for *SheetMetal*) and restart
+FreeCAD. Until then, the tab only offers to do that.
+
+1. Draw an outline and choose **Base Flange**. An open line becomes a bent profile.
+2. Choose **Edge Flange** or **Hem** and click an edge. A tool tells you what to click if nothing
+   fitting is selected. *Tab*, *Sketched Bend* and *Cutout* take a sketch on the sheet.
+   *Convert to Sheet Metal* starts from a solid body, *Corner Relief* cuts the corners free.
+3. **Flat Pattern** shows the part unfolded with its bend lines and the size of the blank. Another
+   click folds it again. It always follows the part. *K-Factor and Bend Lines*, in the menu of the
+   same button, sets the K-factor or a material table.
+4. **Save DXF** writes the blank for cutting, with the layers `OUTLINE`, `CUTOUT`, `BEND` and
+   `BEND_TEXT`.
+
+![A bracket unfolded, with bend lines, bend angles and the size of the blank](docs/sheet-metal.png)
+
+The K-factor starts at 0.4. For parts that have to fit, ask your workshop for the right value. A part
+only unfolds if it has the same thickness everywhere and an open seam where walls meet.
+
 ## Build with Claude
 
 ![A plate that Claude built through the connection](docs/claude.png)
@@ -296,7 +320,7 @@ Remove private details, such as file paths, before you post.
 ## Development
 
 `tests/run.sh` (also with `FEATUREFLOW_TEST=relations`, `mates`, `mates2`, `drawing`, `dims`,
-`dimension`, `layout`, `simulation`, `studies`, `motion`, `strength`, `theme`, `corner` or `claude`) drives a real FreeCAD with a throwaway profile
+`dimension`, `layout`, `simulation`, `studies`, `motion`, `strength`, `sheet`, `theme`, `corner` or `claude`) drives a real FreeCAD with a throwaway profile
 (macOS paths by default, set `FREECAD` for others). No window opens, but the plain run,
 `dimension`, `theme` and `claude` need one: `VISIBLE=1 tests/run.sh`. `python3 tools/translations.py <lrelease>`
 rebuilds the German texts,

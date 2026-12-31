@@ -9,7 +9,7 @@ import FreeCADGui as Gui
 from PySide import QtCore, QtWidgets
 
 from . import (claude_link, corner, dimension, drawdims, drawing, drawlayout, drawtool, icons,
-               layout, mates, relationbar, ribbon, settings, simpanel, workflow)
+               layout, mates, relationbar, ribbon, settings, sheet, simpanel, workflow)
 from .catalog import tr
 from .keys import KeyFilter
 
@@ -44,6 +44,7 @@ class Controller:
         self.tool = drawtool.Tool(self.window)
         self.right_click = drawlayout.RightClick(
             lambda: self.tool.running() or self.relation_bar.tool_running())
+        self._sheet = False  # whether the open sketch was started from the sheet metal tab
         self._panel = None  # of the simulation; made when its tab is opened first
         self._page = None
         self._observer = _EditObserver(self)
@@ -108,6 +109,7 @@ class Controller:
         self.keeper.stop()
         self.tool.stop()
         self.right_click.leave(drawing.page_widget())
+        sheet.stop()
         Gui.Selection.removeObserver(self.relation_bar)
         self.relation_bar.dismiss()
         self.corner.hide()
@@ -130,6 +132,7 @@ class Controller:
 
     def tab_changed(self, key):
         """The panel belongs to its tab."""
+        sheet.stop()
         if key == "simulation" and self.running:
             self.simulation().open()
         elif self.simulating():
@@ -151,6 +154,7 @@ class Controller:
     def edit_started(self, obj):
         if workflow.is_sketch(obj):
             self.corner.sketch_opened(obj)
+            self._sheet = self.ribbon is not None and self.ribbon.current() == "sheet"
             self._auto_tab("sketch")
         elif obj is None:  # an assembly does not name its object; ask once it is open
             QtCore.QTimer.singleShot(0, self._assembly_started)
@@ -166,7 +170,7 @@ class Controller:
         self.corner.hide()
         if workflow.is_sketch(obj):
             self.corner.sketch_closed()
-            self._auto_tab("features")
+            self._auto_tab("sheet" if self._sheet else "features")
             workflow.sketch_left(obj)
 
     def _on_page(self):
@@ -182,6 +186,8 @@ class Controller:
         view = Gui.ActiveDocument.ActiveView if Gui.ActiveDocument else None
         if hasattr(view, "getActiveObject") and view.getActiveObject("assembly"):
             return "assembly"
+        if self.ribbon and self.ribbon.current() == "sheet" and sheet.available():
+            return "sheet"
         return "features"
 
     def _tick(self):

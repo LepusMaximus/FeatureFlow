@@ -28,6 +28,48 @@ PLANE = (
         ("PartDesign_Point", N("Point")),
     ],
 )
+SHEET_BASE = (
+    "FeatureFlow_Sheet_base",
+    N("Base Flange"),
+    [
+        ("FeatureFlow_Sheet_base", N("Base Flange")),
+        ("FeatureFlow_Sheet_profile", N("Standard Profile")),
+    ],
+)
+SHEET_FLANGE = (
+    "FeatureFlow_Sheet_flange",
+    N("Edge Flange"),
+    [
+        ("FeatureFlow_Sheet_flange", N("Edge Flange")),
+        ("FeatureFlow_Sheet_extend", N("Extend Sheet")),
+    ],
+)
+SHEET_CUT = (
+    "FeatureFlow_Sheet_cut",
+    N("Cutout"),
+    [
+        ("FeatureFlow_Sheet_cut", N("Cutout")),
+        ("FeatureFlow_Sheet_wrap", N("Cutout over Bends")),
+    ],
+)
+SHEET_CORNER = (
+    "FeatureFlow_Sheet_corner",
+    N("Corner Relief"),
+    [
+        ("FeatureFlow_Sheet_corner", N("Corner Relief")),
+        ("FeatureFlow_Sheet_relief", N("Relief at a Corner")),
+        ("FeatureFlow_Sheet_rip", N("Rip")),
+        ("FeatureFlow_Sheet_round", N("Bend an Edge")),
+    ],
+)
+SHEET_FLAT = (
+    "FeatureFlow_Sheet_flat",
+    N("Flat Pattern"),
+    [
+        ("FeatureFlow_Sheet_flat", N("Flat Pattern")),
+        ("FeatureFlow_Sheet_kfactor", N("K-Factor and Bend Lines")),
+    ],
+)
 CENTERS = (
     "FeatureFlow_CenterLines",
     N("Center Lines"),
@@ -296,6 +338,26 @@ TABS = [
         ],
     ),
     (
+        "sheet",
+        N("Sheet Metal"),
+        [
+            [("FeatureFlow_Sheet_install", N("Install SheetMetal"))],
+            [SKETCH, SHEET_BASE, ("FeatureFlow_Sheet_convert", N("Convert to Sheet Metal"))],
+            [
+                SHEET_FLANGE,
+                ("FeatureFlow_Sheet_hem", N("Hem")),
+                ("FeatureFlow_Sheet_tab", N("Tab")),
+                ("FeatureFlow_Sheet_fold", N("Sketched Bend")),
+            ],
+            [SHEET_CUT, ("FeatureFlow_Sheet_form", N("Forming Tool")), SHEET_CORNER],
+            [
+                SHEET_FLAT,
+                ("FeatureFlow_Sheet_dxf", N("Save DXF")),
+                ("FeatureFlow_Drawing", N("Drawing from Model")),
+            ],
+        ],
+    ),
+    (
         "assembly",
         N("Assembly"),
         [
@@ -364,6 +426,8 @@ TABS = [
 
 # The bar that the S key opens at the pointer, by context.
 SHORTCUT_BAR = {
+    "sheet": [SKETCH, SHEET_BASE, SHEET_FLANGE, ("FeatureFlow_Sheet_hem", N("Hem")), SHEET_CUT,
+              SHEET_FLAT, MEASURE],
     "simulation": SIM_LOADS + [SIM_RUN, ("FeatureFlow_Sim_optimize", N("Optimize Shape"))],
     "sketch": [
         SKETCH, LINE, RECTANGLE, CIRCLE, ARC, DIMENSION, RELATION, TRIM,

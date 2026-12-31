@@ -3,7 +3,7 @@
 import FreeCADGui as Gui
 from PySide import QtCore, QtGui, QtWidgets
 
-from . import catalog, claude_link, claude_tools, icons, settings
+from . import catalog, claude_link, claude_tools, icons, settings, sheet
 from .catalog import tr
 
 Qt = QtCore.Qt
@@ -83,7 +83,11 @@ class CommandButton(QtWidgets.QToolButton):
 
 
 def _buttons(items, labels):
-    return [CommandButton(i, labels) for i in items if catalog.command(i[0])]
+    # Without the addon for sheet metal, its tab only offers to install it.
+    left_out = "FeatureFlow_Sheet_install" if sheet.available() else "FeatureFlow_Sheet_"
+    return [CommandButton(i, labels) for i in items if catalog.command(i[0])
+            and (not i[0].startswith(left_out) or i[0] == "FeatureFlow_Sheet_install"
+                 and not sheet.available())]
 
 
 class ClaudeButton(QtWidgets.QToolButton):
@@ -197,7 +201,11 @@ class Ribbon(QtWidgets.QDockWidget):
         if key not in self._pages:  # built on first use, which loads its module
             if key == "simulation":
                 catalog.load("FEM")
-            self._pages[key] = self._build(catalog.TABS[index][2])
+            if key == "sheet":
+                sheet.load()
+            groups = catalog.TABS[index][2]
+            self._pages[key] = self._build(
+                groups[:1] if key == "sheet" and not sheet.available() else groups)
             self.stack.addWidget(self._pages[key])
         self.stack.setCurrentWidget(self._pages[key])
         self.refresh()

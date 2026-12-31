@@ -9,6 +9,11 @@ out=${1:-$(mktemp -d)}
 profile=$(mktemp -d)
 mkdir -p "$out" "$profile/Mod"
 ln -s "$here" "$profile/Mod/FeatureFlow"
+# The group "sheet" needs the addon SheetMetal and the Python package networkx:
+# SHEETMETAL=<its folder> NETWORKX=<folder with the package> tests/run.sh
+[ -n "$SHEETMETAL" ] && ln -s "$SHEETMETAL" "$profile/Mod/SheetMetal"
+[ -n "$NETWORKX" ] && mkdir -p "$profile/AdditionalPythonPackages" &&
+  for v in 10 11 12 13 14; do ln -s "$NETWORKX" "$profile/AdditionalPythonPackages/py3$v"; done
 [ -n "$PROFILE_CFG" ] && cp "$PROFILE_CFG" "$profile/user.cfg"
 if [ -z "$VISIBLE" ]; then
   # FreeCAD hangs when Qt's warnings about missing windows reach its notification area.

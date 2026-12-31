@@ -1185,8 +1185,10 @@ class Panel(QtWidgets.QDockWidget):
         kind = self._kind() if self._kind() in kinds else main
         obj = simulation.result(target, kind)
         self.result_card.setVisible(obj is not None)
+        # A part that stays bent needs more material first, not less.
         self.light_card.setVisible(main == "part" and not self._parts and (
-            obj is not None or simulation.shape_mesh(target) is not None))
+            simulation.shape_mesh(target) is not None
+            or obj is not None and not getattr(obj, "MaxPlastic", 0)))
         if obj is None:
             self.run_card.set_done(False)
             return

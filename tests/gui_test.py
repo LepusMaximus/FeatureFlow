@@ -2683,7 +2683,10 @@ def strength_steps():
     check("stays longer as in the formula", res and abs(res.MaxStays / stays - 1) < .05,
           (res and res.MaxStays, stays, panel._message))
     check("tells it", panel.tiles["plastic"].isVisible() and not panel.tiles["safety"].isVisible()
-          and "mm" in panel.verdict.text() and fits(), panel.verdict.text())
+          and "mm" in panel.verdict.text(), panel.verdict.text())
+    check("panel fits with the result", fits(), (panel._scroll.widget().sizeHint().height(),
+                                                 panel._scroll.viewport().height()))
+    shot("strength_bent")
     panel.show_field("plastic")
     check("shown in color", panel.view.shown() and panel.view.field == "plastic")
     panel.show_moment(len(panel.view.times()) - 1)
@@ -2692,6 +2695,226 @@ def strength_steps():
     simulation.set_value(study, force, 60000.)
     yield from run()
     check("tells when it gives way", "%" in panel._message, panel._message)
+
+
+def sheet_steps():
+    """Sheet metal with the addon SheetMetal: tools, flat pattern against the formula, DXF."""
+    from freecad.FeatureFlow import controller, ribbon, sheet
+
+    mw = Gui.getMainWindow()
+    mw.resize(1500, 950)
+    Gui.activateWorkbench("FeatureFlowWorkbench")
+    yield 800
+    c = controller.instance()
+    c.ribbon.show_tab("sheet")
+    yield 500
+    if not sheet.available():  # run without SHEETMETAL=<folder>
+        page = c.ribbon.stack.currentWidget()
+        offered = [b.command for b in page.findChildren(ribbon.CommandButton)
+                   if b.command.startswith("FeatureFlow_Sheet_")]
+        check("only offers to install the addon", offered == ["FeatureFlow_Sheet_install"], offered)
+        shot("sheet_missing")
+        return
+    check("addon is there", sheet.available() and sheet.load())
+    check("all tools", all(Gui.Command.get(t[2]) for t in sheet.TOOLS.values()),
+          [t[2] for t in sheet.TOOLS.values() if not Gui.Command.get(t[2])])
+
+    def accept():
+        yield 300
+        for _i in range(20):
+            if Gui.Control.activeDialog():
+                break
+            yield 100
+        shown = bool(Gui.Control.activeDialog())
+        for box in mw.findChildren(QtWidgets.QDialogButtonBox):
+            button = box.button(QtWidgets.QDialogButtonBox.Ok)
+            if button and button.isVisible():
+                button.click()
+                break
+        for _i in range(30):
+            yield 100
+            if not Gui.Control.activeDialog():
+                break
+        yield 300
+        check("panel opened and closed", shown and not Gui.Control.activeDialog())
+
+    doc = App.newDocument("Sheet")
+    body = doc.addObject("PartDesign::Body", "Body")
+    Gui.ActiveDocument.ActiveView.setActiveObject("pdbody", body)
+    sketch = body.newObject("Sketcher::SketchObject", "Outline")
+    rectangle(sketch, 0, 0, 100, 60)
+    doc.recompute()
+    yield 200
+    Gui.runCommand("FeatureFlow_Sheet_base")  # takes the unused sketch by itself
+    yield from accept()
+    base = body.Tip
+    check("base flange", base and base.Shape.isValid() and abs(
+        base.Shape.Volume - 6000 * base.Thickness.Value) < 1, base and base.Shape.Volume)
+    t = base.Thickness.Value
+
+    Gui.Selection.clearSelection()
+    Gui.runCommand("FeatureFlow_Sheet_flange")
+    yield 200
+    check("asks for an edge", sheet.asker().waiting() and sheet.asker().hint.isVisible())
+    top = max(e.CenterOfMass.z for e in base.Shape.Edges)
+    edge = next(f"Edge{i}" for i, e in enumerate(base.Shape.Edges, 1)
+                if abs(e.CenterOfMass.x - 100) < 1e-6 and abs(e.CenterOfMass.z - top) < 1e-6)
+    Gui.Selection.addSelection(doc.Name, body.Name, base.Name + "." + edge)
+    yield from accept()
+    wall = body.Tip
+    check("edge flange", wall != base and wall.Shape.isValid()
+          and wall.Shape.BoundBox.ZLength > 5, wall.Name)
+    check("no longer asking", not sheet.asker().waiting() and not sheet.asker().hint.isVisible())
+
+    Gui.runCommand("FeatureFlow_Sheet_flat")
+    yield 600
+    flat = sheet.flat_of(body)
+    check("flat pattern is shown", flat and flat.Visibility and not body.Visibility)
+    if not flat:
+        return
+    length, width, thick = sheet.size(flat)
+    r, k = wall.radius.Value, flat.KFactor
+    flanks = sum(f.Area for f in wall.Shape.Faces if isinstance(f.Surface, Part.Plane)
+                 and f.Area > 200) / 2 / 60  # both flat parts, seen from the side
+    theory = flanks + math.pi / 2 * (r + k * t)
+    check("blank as in the formula", abs(length - theory) < .01 and abs(width - 60) < 1e-3
+          and abs(thick - t) < 1e-3, (length, theory, width, thick, r, k))
+    lines = {name: sketch.Shape for name, sketch in sheet._sketches(flat)}
+    check("bend lines lie on the flat part", all(
+        max(flat.Shape.distToShape(Part.Vertex(v.Point))[0] for v in s.Vertexes) < 1e-3
+        for n, s in lines.items() if n in ("OUTLINE", "BEND")), list(lines))
+    names = list(flat.UnfoldSketches)
+    check("sketches stay the same", sheet.unfold(body) == flat and flat.UnfoldSketches == names,
+          (names, flat.UnfoldSketches))
+    check("tells the size", "60" in sheet.asker().hint.text(), sheet.asker().hint.text())
+    path = os.path.join(OUT, "flat.dxf")
+    sheet.write_dxf(flat, path)
+    text = open(path).read().split("\n")
+    check("DXF has its layers", text.count("OUTLINE") > 4 and text.count("BEND") > 1,
+          [(n, text.count(n)) for n in sheet.LAYERS])
+    Gui.runCommand("FeatureFlow_Sheet_flat")
+    yield 300
+    check("folded again", body.Visibility and not flat.Visibility)
+
+    # A hole through a sketch on the sheet, then the flat pattern follows.
+    hole = body.newObject("Sketcher::SketchObject", "Hole")
+    face = max((f.Area, f"Face{i}") for i, f in enumerate(wall.Shape.Faces, 1)
+               if isinstance(f.Surface, Part.Plane))[1]
+    hole.AttachmentSupport, hole.MapMode = [(wall, (face,))], "FlatFace"
+    doc.recompute()
+    center = hole.Placement.inverse().multVec(V(40, 30, hole.Placement.Base.z))
+    hole.addGeometry(Part.Circle(V(center.x, center.y, 0), V(0, 0, 1), 8))
+    doc.recompute()
+    before = wall.Shape.Volume
+    Gui.Selection.clearSelection()
+    Gui.Selection.addSelection(hole)
+    Gui.runCommand("FeatureFlow_Sheet_cut")
+    yield from accept()
+    check("cutout", abs(before - body.Tip.Shape.Volume - math.pi * 64 * t) < .5,
+          (before, body.Tip.Shape.Volume, body.Tip.Name))
+    edge = next(f"Edge{i}" for i, e in enumerate(body.Tip.Shape.Edges, 1)
+                if abs(e.CenterOfMass.x) < 1e-6 and e.Length > 50)
+    Gui.Selection.clearSelection()
+    Gui.Selection.addSelection(doc.Name, body.Name, body.Tip.Name + "." + edge)
+    Gui.runCommand("FeatureFlow_Sheet_hem")
+    yield from accept()
+    check("hem", body.Tip.Shape.isValid() and "Hem" in body.Tip.Name, body.Tip.Name)
+    flat = sheet.unfold(body)
+    sheet.write_dxf(flat, path)
+    text = open(path).read().split("\n")
+    check("flat pattern follows", "CIRCLE" in text and "CUTOUT" in text
+          and sheet.size(flat)[0] > length and text.count("BEND") > 2,
+          (sheet.size(flat), [(n, text.count(n)) for n in sheet.LAYERS]))
+    check("one flat pattern", len([o for o in doc.Objects if sheet._is_flat(o)]) == 1)
+    sheet.toggle_flat()
+    yield 200
+    if not HIDDEN:
+        shot("sheet_flat")
+    sheet.toggle_flat()
+
+    doc = App.newDocument("Channel")  # without a body
+    Gui.runCommand("FeatureFlow_Sheet_profile")
+    yield from accept()
+    check("standard profile", any(len(o.Shape.Solids) == 1 for o in doc.Objects
+                                  if hasattr(o, "Shape")), [o.Name for o in doc.Objects])
+    Gui.Selection.clearSelection()
+    sheet.toggle_flat()
+    yield 300
+    owner = sheet.sheet()
+    check("it unfolds, too", owner and sheet.flat_showing(owner), sheet.asker().hint.text())
+    Gui.runCommand("FeatureFlow_Sheet_hem")
+    yield 200
+    QtWidgets.QApplication.sendEvent(mw, QtGui.QKeyEvent(
+        QtCore.QEvent.KeyPress, QtCore.Qt.Key_Escape, QtCore.Qt.NoModifier))
+    check("Esc ends asking", not sheet.asker().waiting())
+
+    def plate(name):
+        """A body with a flat sheet, and a function that makes a sketch on top of it."""
+        new = App.newDocument(name)
+        part = new.addObject("PartDesign::Body", "Body")
+        Gui.ActiveDocument.ActiveView.setActiveObject("pdbody", part)
+        rectangle(part.newObject("Sketcher::SketchObject", "Outline"), 0, 0, 100, 60)
+        new.recompute()
+        Gui.Selection.clearSelection()
+        Gui.runCommand("FeatureFlow_Sheet_base")
+        return new, part
+
+    def drawn(part, geometry, corner):
+        """A sketch on the largest face with lines given by points of the sheet."""
+        on = part.newObject("Sketcher::SketchObject", "On")
+        top = max((f.CenterOfMass.z, f"Face{i}") for i, f in enumerate(part.Tip.Shape.Faces, 1)
+                  if f.Area > 5000)
+        on.AttachmentSupport, on.MapMode = [(part.Tip, (top[1],))], "FlatFace"
+        part.Document.recompute()
+        back = on.Placement.inverse()
+        points = [back.multVec(V(x, y, top[0])) for x, y in geometry]
+        for a, b in zip(points, points[1:] + points[:1] if corner else points[1:]):
+            on.addGeometry(Part.LineSegment(a, b))
+        part.Document.recompute()
+
+    doc, body = plate("Tab")
+    yield from accept()
+    before = body.Tip.Shape.Volume
+    drawn(body, [(100, 20), (120, 20), (120, 40), (100, 40)], True)
+    Gui.runCommand("FeatureFlow_Sheet_tab")  # takes the unused sketch
+    yield from accept()
+    check("tab", abs(body.Tip.Shape.Volume - before - 400) < 1 and len(body.Tip.Shape.Solids) == 1,
+          (body.Tip.Name, body.Tip.Shape.Volume - before, sheet.asker().hint.text()))
+
+    doc, body = plate("Fold")
+    yield from accept()
+    drawn(body, [(60, -5), (60, 65)], False)
+    Gui.runCommand("FeatureFlow_Sheet_fold")
+    yield from accept()
+    check("sketched bend", body.Tip.Shape.BoundBox.ZLength > 30, (
+        body.Tip.Name, body.Tip.Shape.BoundBox, sheet.asker().hint.text()))
+    sheet.toggle_flat()
+    yield 200
+    flat = sheet.flat_of(body)
+    check("its blank is the sheet again", flat and abs(sheet.size(flat)[0] - 100) < .2,
+          flat and sheet.size(flat))
+
+    doc = App.newDocument("Solid")
+    solid = doc.addObject("Part::Feature", "Block")
+    solid.Shape = Part.makeCone(20, 8, 30)
+    doc.recompute()
+    Gui.Selection.clearSelection()
+    Gui.Selection.addSelection(solid)
+    sheet.toggle_flat()
+    yield 300
+    check("tells that a cone does not unfold", sheet.asker().hint.isVisible()
+          and not any(sheet._is_flat(o) for o in doc.Objects) and solid.Visibility,
+          sheet.asker().hint.text())
+    solid.Shape = Part.makeBox(40, 30, 20)
+    doc.recompute()
+    Gui.Selection.clearSelection()
+    Gui.runCommand("FeatureFlow_Sheet_convert")
+    yield 200
+    Gui.Selection.addSelection(solid, "Face6")
+    yield 600
+    check("convert opens", bool(Gui.Control.activeDialog()))
+    Gui.Control.closeDialog()
+    c.ribbon.show_tab("features")
 
 
 def motion_steps():
@@ -3271,6 +3494,6 @@ QtCore.QTimer.singleShot(2500, lambda: drive(
      "dimension": dimension_steps, "layout": layout_steps, "theme": theme_steps,
      "theme_restart": theme_restart_steps, "drawing": drawing_steps, "dims": dims_steps,
      "simulation": simulation_steps, "studies": studies_steps, "motion": motion_steps,
-             "strength": strength_steps,
+             "strength": strength_steps, "sheet": sheet_steps,
      "corner": corner_steps, "claude": claude_steps}.get(
         os.environ.get("FEATUREFLOW_TEST"), steps)()))

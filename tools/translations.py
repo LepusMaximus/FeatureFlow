@@ -508,6 +508,93 @@ DE = {
     "press it on, or join it firmly to its neighbor.":
         "„{}“ rutscht weg oder hebt ab, weil es nur anliegt. Fixiere es, drücke es an "
         "oder verbinde es fest mit seinem Nachbarn.",
+    "Sheet Metal": "Blech",
+    "Install SheetMetal": "SheetMetal installieren",
+    "The sheet metal tools come from the free addon SheetMetal":
+        "Die Blechwerkzeuge kommen aus dem freien Addon SheetMetal",
+    "The sheet metal tools come from the free addon SheetMetal. In the Addon Manager, "
+    "search for SheetMetal, install it and restart FreeCAD.":
+        "Die Blechwerkzeuge kommen aus dem freien Addon SheetMetal. Suche im Addon-Manager nach "
+        "SheetMetal, installiere es und starte FreeCAD neu.",
+    "Open Addon Manager": "Addon-Manager öffnen",
+    "Base Flange": "Basisblech",
+    "A sheet from a sketch: a closed outline becomes a flat sheet, an open line a bent "
+    "profile. Starts a sketch if there is none":
+        "Ein Blech aus einer Skizze: Eine geschlossene Kontur wird ein ebenes Blech, eine offene "
+        "Linie ein gebogenes Profil. Ohne Skizze beginnt eine neue",
+    "Standard Profile": "Standardprofil",
+    "Flat sheet, angle, channel, box and more by dimensions":
+        "Tafel, Winkel, U-Profil, Kasten und mehr nach Maßen",
+    "Convert to Sheet Metal": "In Blech umwandeln",
+    "Make a sheet metal part from a solid body: pick the edges to bend and to open":
+        "Aus einem Volumenkörper ein Blechteil machen: Kanten zum Biegen und zum Öffnen wählen",
+    "Click a face of the body to convert.": "Klicke auf eine Fläche des Körpers.",
+    "Edge Flange": "Lasche an Kante",
+    "Bend up a wall at one or more edges": "An einer oder mehreren Kanten eine Wand hochbiegen",
+    "Click an edge of the sheet. For several, select them with Ctrl or Cmd before the tool.":
+        "Klicke auf eine Kante des Blechs. Für mehrere wähle sie vor dem Werkzeug mit Strg oder Cmd.",
+    "Hem": "Umschlag",
+    "Fold the edge over: flat, open or rolled": "Die Kante umlegen: flach, offen oder gerollt",
+    "Click the edge to fold over.": "Klicke auf die Kante, die umgelegt wird.",
+    "Extend Sheet": "Blech verlängern",
+    "Make the sheet longer at an edge face": "Das Blech an einer Schmalseite verlängern",
+    "Click the narrow face at the edge of the sheet.":
+        "Klicke auf die schmale Fläche am Rand des Blechs.",
+    "Tab": "Ansatz",
+    "Add material in the plane of the sheet from a sketch":
+        "Aus einer Skizze Material in der Blechebene anfügen",
+    "Sketched Bend": "Skizzierte Biegung",
+    "Bend the sheet along a line that you draw on it":
+        "Das Blech an einer Linie biegen, die du daraufzeichnest",
+    "Cutout": "Ausschnitt",
+    "Cut a sketch through the sheet, at right angles to it":
+        "Eine Skizze senkrecht durch das Blech schneiden",
+    "Cutout over Bends": "Ausschnitt über Biegungen",
+    "Cut a sketch that runs around the bends of the sheet":
+        "Eine Skizze ausschneiden, die um die Biegungen herumläuft",
+    "Forming Tool": "Formwerkzeug",
+    "Stamp the shape of another body into the sheet":
+        "Die Form eines anderen Körpers in das Blech prägen",
+    "Click a face of the sheet, then hold Ctrl or Cmd and click a face of the tool body.":
+        "Klicke auf eine Fläche des Blechs, dann mit Strg oder Cmd auf eine Fläche des Werkzeugs.",
+    "Corner Relief": "Eckfreistich",
+    "Cut free the corner where two bends meet":
+        "Die Ecke freischneiden, an der sich zwei Biegungen treffen",
+    "Click an edge of one bend, then hold Ctrl or Cmd and click one of the other.":
+        "Klicke auf eine Kante der einen Biegung, dann mit Strg oder Cmd auf eine der anderen.",
+    "Relief at a Corner": "Ecke freischneiden",
+    "Cut free a corner of a solid before it is bent":
+        "Eine Körperecke freischneiden, bevor gebogen wird",
+    "Click the corner point.": "Klicke auf den Eckpunkt.",
+    "Rip": "Schlitz",
+    "Open an edge where two walls meet": "Eine Kante öffnen, an der zwei Wände zusammenstoßen",
+    "Click the edge to open.": "Klicke auf die Kante, die geöffnet wird.",
+    "Bend an Edge": "Kante biegen",
+    "Turn a sharp edge into a bend with a radius": "Aus einer scharfen Kante eine Biegung machen",
+    "Click the sharp edge.": "Klicke auf die scharfe Kante.",
+    "Click a flat face of the sheet to sketch on.":
+        "Klicke auf eine ebene Fläche des Blechs, um darauf zu skizzieren.",
+    "The sketch has to lie on a flat face of the sheet.":
+        "Die Skizze muss auf einer ebenen Fläche des Blechs liegen.",
+    "This sketch does not fit the tool.": "Diese Skizze passt nicht zum Werkzeug.",
+    "Flat Pattern": "Abwicklung",
+    "Show the part unfolded, up to date with all changes. Click again to see it folded":
+        "Das Teil abgewickelt zeigen, mit allen Änderungen. Noch ein Klick zeigt es gebogen",
+    "K-Factor and Bend Lines": "K-Faktor und Biegelinien",
+    "Settings of the flat pattern: K-factor or material table, bend lines and their angles":
+        "Einstellungen der Abwicklung: K-Faktor oder Materialtabelle, Biegelinien und Winkel",
+    "Save DXF": "DXF speichern",
+    "Save the flat pattern for cutting, with a layer each for outline, cutouts and bend lines":
+        "Die Abwicklung zum Schneiden speichern, mit je einer Ebene für Kontur, Ausschnitte und "
+        "Biegelinien",
+    "The part has no flat face.": "Das Teil hat keine ebene Fläche.",
+    "The part cannot be unfolded. It needs the same thickness everywhere and "
+    "an open seam where walls meet.":
+        "Das Teil lässt sich nicht abwickeln. Es braucht überall dieselbe Dicke und eine offene "
+        "Naht, wo Wände zusammenstoßen.",
+    "There is no sheet metal part yet.": "Es gibt noch kein Blechteil.",
+    "Blank {} × {} mm, {} mm thick, K-factor {}": "Zuschnitt {} × {} mm, {} mm dick, K-Faktor {}",
+    "Saved: {}": "Gespeichert: {}",
 }
 
 
