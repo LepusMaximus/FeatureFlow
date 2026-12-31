@@ -270,6 +270,7 @@ class Panel(QtWidgets.QDockWidget):
             row.addWidget(button)
         more = QtWidgets.QToolButton()
         more.setText("+ …")
+        more.setStyleSheet("QToolButton::menu-indicator { image: none; width: 0; }")
         more.setAutoRaise(True)
         more.setFocusPolicy(Qt.NoFocus)
         more.setToolTip(tr("Wait, or open and close the gripper"))
