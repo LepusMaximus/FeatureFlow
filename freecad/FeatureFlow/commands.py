@@ -4,7 +4,7 @@ import os
 import FreeCAD as App
 import FreeCADGui as Gui
 
-from . import catalog, centers, drawdims, drawing, drawlayout, mates, relations, workflow
+from . import catalog, centers, drawdims, drawing, drawlayout, mates, relations, simulation, workflow
 from .catalog import N, tr
 
 
@@ -48,6 +48,36 @@ def _draw_tool(kind):
         controller.instance().tool.start(kind)
 
     return run
+
+
+def _panel(action, *args):
+    def run():
+        from . import controller
+
+        getattr(controller.instance().simulation(), action)(*args)
+
+    return run
+
+
+def _simulation(key):
+    """Whether the study has what the command needs."""
+    def active():
+        from . import controller
+
+        if App.ActiveDocument is None:
+            return False
+        target = simulation.study()
+        if key == "study":
+            return target is None
+        if target is None or controller.instance().simulation().runner.running():
+            return False
+        if key in ("run", "optimize"):
+            return not simulation.missing(target)
+        if key in ("solid", "stl"):
+            return simulation.shape_mesh(target) is not None
+        return key not in ("stress", "move", "safety") or simulation.result(target) is not None
+
+    return active
 
 
 def _show_relations():
@@ -201,6 +231,34 @@ COMMANDS = {
         N("Show the mates that fit the two selected parts, and the existing ones"),
         "Assembly_CreateJointFixed", _mate, lambda: App.ActiveDocument is not None),
 }
+for _key, _label, _tip, _pixmap, _run in (
+    ("study", N("New Study"), N("Calculate how strong a part is, step by step"),
+     "FEM_Analysis", _panel("new_study")),
+    ("fixed", N("Fix"), N("The selected faces cannot move"), "FEM_ConstraintFixed",
+     _panel("add", "fixed")),
+    ("force", N("Force"), N("A force on the selected faces, spread evenly"),
+     "FEM_ConstraintForce", _panel("add", "force")),
+    ("pressure", N("Pressure"), N("A pressure on the selected faces"),
+     "FEM_ConstraintPressure", _panel("add", "pressure")),
+    ("keep", N("Keep Material"), N("These faces stay when the shape is optimized"),
+     "Part_Box_Parametric", _panel("add", "keep")),
+    ("run", N("Calculate"), N("Make the mesh and calculate stress, deflection and safety"),
+     "FEM_SolverRun", _panel("calculate")),
+    ("stress", N("Stress"), N("Show the stress in color on the part"),
+     "Std_RandomColor", _panel("show_field", "stress")),
+    ("move", N("Deflection"), N("Show in color how far each place moves"),
+     "FEM_ConstraintDisplacement", _panel("show_field", "move")),
+    ("safety", N("Safety Factor"), N("Show in color how much reserve each place has"),
+     "Part_CheckGeometry", _panel("show_field", "safety")),
+    ("optimize", N("Optimize Shape"),
+     N("Take away the material that carries little. The result is checked afterwards"),
+     "Part_Cut", _panel("optimize")),
+    ("solid", N("Use as Body"),
+     N("A solid body for further features, assemblies and drawings"),
+     "Part_Shape_from_Mesh", _panel("make_solid")),
+    ("stl", N("Save STL"), N("For 3D printing"), "document-save", _panel("save_stl")),
+):
+    COMMANDS["FeatureFlow_Sim_" + _key] = _Command(_label, _tip, _pixmap, _run, _simulation(_key))
 for _key in ("coincident", "concentric", "tangent", "parallel", "perpendicular", "lock",
              "distance", "angle", "width", "symmetric", "path"):
     _label, _pixmap = mates.TABLE[_key]

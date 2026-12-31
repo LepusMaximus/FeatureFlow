@@ -74,7 +74,7 @@ def steps():
     for bar in catalog.SHORTCUT_BAR.values():
         missing += [i[0] for i in bar if catalog.command(i[0]) is None]
     check("all commands exist", not missing, sorted(set(missing)))
-    for tab in ("sketch", "surfaces", "evaluate", "assembly", "drawing", "features"):
+    for tab in ("sketch", "surfaces", "evaluate", "assembly", "drawing", "simulation", "features"):
         c.ribbon.show_tab(tab)
         yield 150
         shot("tab_" + tab)
@@ -2249,6 +2249,201 @@ def drawing_steps():
     c.keeper.start()
 
 
+def simulation_steps():
+    """Study, supports and loads, calculation, colored result, optimized shape."""
+    from freecad.FeatureFlow import controller, simulation, simview
+
+    mw = Gui.getMainWindow()
+    mw.resize(1500, 950)
+    Gui.activateWorkbench("FeatureFlowWorkbench")
+    yield 800
+    c = controller.instance()
+    doc = App.newDocument("Beam")
+    body = doc.addObject("PartDesign::Body", "Body")
+    box = body.newObject("PartDesign::AdditiveBox", "Box")
+    box.Length, box.Width, box.Height = 100, 20, 20
+    doc.recompute()
+    c.ribbon.show_tab("simulation")
+    yield 400
+    panel = c.simulation()
+    check("panel opens with the tab", panel.isVisible() and c.simulating())
+    check("context", c.context() == "simulation", c.context())
+    noicon = [b.command for b in c.ribbon.stack.currentWidget().findChildren(QtWidgets.QToolButton)
+              if hasattr(b, "command") and b.icon().isNull()]
+    check("icons", not noicon, noicon)
+    check("offers the only part", panel.start_button.isEnabled())
+    panel.start_button.click()
+    yield 300
+    study = simulation.study()
+    check("study", study is not None and simulation.part(study) == body)
+    check("needs a support", len(simulation.missing(study)) == 2, simulation.missing(study))
+    check("cannot calculate yet", not panel.run_button.isEnabled())
+
+    def face(x=None, z=None):
+        for i, f in enumerate(body.Shape.Faces, 1):
+            at = f.CenterOfMass
+            if (x is not None and abs(at.x - x) < 1e-6) or (z is not None and abs(at.z - z) < 1e-6):
+                return f"Face{i}"
+
+    # the button first, then the face: the bar comes by itself
+    panel.add("fixed")
+    check("asks for a face", bool(panel._message))
+    Gui.Selection.addSelection(doc.Name, "Body", "Box." + face(x=0))
+    yield 300
+    bar = c.relation_bar
+    check("bar", bar.isVisible() and set(bar.add_buttons) == {"fixed", "force", "pressure", "keep"},
+          list(bar.add_buttons))
+    bar.add_buttons["fixed"].click()
+    yield 300
+    check("fixed", simulation.faces(simulation.conditions(study, "fixed")[0][0]) == [face(x=0)])
+    check("bar shows it", len(bar.delete_buttons) == 1 and "fixed" not in bar.add_buttons)
+    Gui.Selection.clearSelection()
+    Gui.Selection.addSelection(doc.Name, "Body", "Box." + face(x=100))
+    yield 300
+    simulation._ask = lambda kind, start: 1000.
+    bar.add_buttons["force"].click()
+    yield 300
+    force = simulation.conditions(study, "force")[0][0]
+    check("force pushes onto the face", (force.DirectionVector - V(-1, 0, 0)).Length < 1e-6)
+    simulation.set_direction(study, force, axis="z", flip=True)
+    check("force downwards", (force.DirectionVector - V(0, 0, -1)).Length < 1e-6)
+    doc.undo()
+    check("undo", (simulation.direction(study, force) - V(-1, 0, 0)).Length < 1e-6)
+    doc.redo()
+    simulation.set_value(study, force, -500)
+    check("negative turns it", simulation.value(force) == 500 and force.DirectionVector.z > .99)
+    simulation.set_value(study, force, -1000)
+    check("nothing missing", not simulation.missing(study), simulation.missing(study))
+    Gui.Selection.clearSelection()
+    panel.refresh()
+    yield 300
+    shot("setup")
+
+    def finish():
+        for _i in range(1000):
+            if not panel.runner.running():
+                break
+            yield 100
+        yield 100
+
+    panel.run_button.click()
+    check("runs beside FreeCAD", panel.runner.running(), panel._message)
+    yield from finish()
+    res = simulation.result(study)
+    check("calculated", res is not None and not panel._message, panel._message)
+    # beam theory with shear: F L3 / 3 E I + 1.2 F L / G A
+    theory = 1000 * 100 ** 3 / (3 * 210000 * 20 ** 4 / 12) + 1.2 * 1000 * 100 / (80769 * 400)
+    check("deflection as in the formula", abs(res.MaxMove / theory - 1) < .03,
+          (res.MaxMove, theory))
+    data = simulation.load(res)
+    p, m = data["points"], data["mises"]
+    at = (abs(p[:, 0] - 50) < 3) & (p[:, 2] > 19.99)
+    stress = float((m[at] / (100 - p[at, 0]) * 50).mean())
+    check("stress as in the formula", abs(stress / (1000 * 50 * 10 / (20 ** 4 / 12)) - 1) < .03,
+          stress)
+    check("safety", abs(simulation.safety(study, res) - 235 / res.MaxStress) < 1e-9)
+    check("result is shown", panel.view.shown() and panel.view.legend.isVisible())
+    switch = body.ViewObject.SwitchNode.whichChild
+    check("part is covered, but not hidden in the document",
+          switch.getValue() == -1 and body.ViewObject.Visibility)
+    for field in simview.FIELDS:
+        panel.show_field(field)
+        check("field " + field, panel.view.field == field and panel.view.shown())
+    yield 200
+    shot("result")
+    panel._play()
+    yield 300
+    check("moves", panel.view.playing())
+    panel._play()
+    panel.toggle_result()
+    check("part is back", not panel.view.shown() and switch.getValue() != -1)
+
+    # pressure on the same face as a pull; a change makes the result old
+    panel._later(lambda: simulation.delete(study, force))
+    yield 300
+    check("deleted", not simulation.conditions(study, "force"))
+    pull = simulation.add(study, "pressure", [face(x=100)], 50)
+    simulation.set_value(study, pull, -50)
+    panel.refresh()
+    check("old result is marked", simulation.outdated(study, res) and not panel.result_card.done)
+    simulation.set_material(study, "6082")
+    panel.run_button.click()
+    yield from finish()
+    res = simulation.result(study)
+    data = simulation.load(res)
+    end = data["move"][data["points"][:, 0] > 99.99][:, 0].mean()
+    check("pull as in the formula", abs(end / (50 * 100 / 70000) - 1) < .02, end)
+    check("aluminum weighs less", abs(simulation.mass(study, 1e6) - 2.7) < 1e-9)
+
+    # cancel
+    study_faces = set(simulation.faces(pull))
+    panel.optimize_button.click()
+    yield 1500
+    folder = panel.runner._folder
+    panel.stop_button.click()
+    yield from finish()
+    check("cancelled", not panel.runner.running() and not os.path.exists(folder), panel._message)
+    check("no shape", simulation.shape_mesh(study) is None and study_faces)
+
+    # a lighter shape for a load across
+    simulation.delete(study, pull)
+    force = simulation.add(study, "force", [face(x=100)], 1000)
+    simulation.set_direction(study, force, axis="z", flip=True)
+    simulation.set_option(study, simulation.FINE, "fast")
+    simulation.set_option(study, simulation.SHARE, .5)
+    simulation.apply(study, "keep", [face(z=20)])
+    check("face to keep", simulation.kept_faces(study) == [face(z=20)])
+    panel.refresh()
+    panel.optimize_button.click()
+    yield from finish()
+    mesh = simulation.shape_mesh(study)
+    check("optimized", mesh is not None and not panel._message, panel._message)
+    share = mesh.Mesh.Volume / body.Shape.Volume
+    check("half of the material", abs(share - .5) < .04, share)
+    check("closed mesh", mesh.Mesh.isSolid() and not mesh.Mesh.hasNonManifolds())
+    top = sum(f.Area for f in mesh.Mesh.Facets if all(abs(q[2] - 20) < 1e-3 for q in f.Points))
+    check("kept face is whole", top > .97 * 2000, top)
+    light = simulation.result(study, "shape")
+    whole = simulation.result(study)
+    page = panel._scroll.widget()
+    check("panel shows everything", page.minimumSizeHint().width() <= panel._scroll.viewport().width()
+          and panel.mapTo(mw, QtCore.QPoint(panel.width(), 0)).x() <= mw.width(),
+          (page.minimumSizeHint().width(), panel.width()))
+    check("checked", light is not None and light.MaxMove > whole.MaxMove,
+          light and (light.MaxMove, whole.MaxMove))
+    check("stiffer than by leaving out at random", light.MaxMove < 2.2 * whole.MaxMove)
+    check("shape is shown", panel.view.shown() and panel.view.kind == "shape")
+    shot("optimized")
+    solid = simulation.make_solid(study)
+    check("solid", solid.Shape.isValid() and len(solid.Shape.Solids) == 1
+          and abs(solid.Shape.Volume / mesh.Mesh.Volume - 1) < .02, solid.Shape.Volume)
+
+    # saved with the document
+    path = os.path.join(OUT, "study.FCStd")
+    doc.saveAs(path)
+    App.closeDocument(doc.Name)
+    yield 600
+    check("nothing left of the closed document", not panel.view.shown())
+    doc = App.openDocument(path)
+    yield 600
+    c.ribbon.show_tab("simulation")
+    yield 300
+    study = simulation.study()
+    check("result still valid", not simulation.outdated(study, simulation.result(study)))
+    panel.show_result("shape")
+    check("shown after reopening", panel.view.shown())
+    c.ribbon.show_tab("features")
+    yield 200
+    check("panel closes with its tab", not panel.isVisible() and not panel.view.shown())
+    doc.getObject("Box").Length = 120
+    doc.recompute()
+    check("changed model is noticed", simulation.outdated(study, simulation.result(study)))
+    c.ribbon.show_tab("simulation")
+    Gui.activateWorkbench("PartDesignWorkbench")
+    yield 500
+    check("nothing stays outside FeatureFlow", not panel.isVisible())
+
+
 def dims_steps():
     """Ordinates with jogs, dimensions from an edge, spacing and interrupted lines."""
     from freecad.FeatureFlow import catalog, controller, drawdims, drawing, drawlayout, drawtool
@@ -2539,5 +2734,6 @@ QtCore.QTimer.singleShot(2500, lambda: drive(
     {"relations": relation_steps, "mates": mate_steps, "mates2": mate2_steps,
      "dimension": dimension_steps, "layout": layout_steps, "theme": theme_steps,
      "theme_restart": theme_restart_steps, "drawing": drawing_steps, "dims": dims_steps,
+     "simulation": simulation_steps,
      "corner": corner_steps, "claude": claude_steps}.get(
         os.environ.get("FEATUREFLOW_TEST"), steps)()))

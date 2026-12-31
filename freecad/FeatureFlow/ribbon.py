@@ -195,10 +195,13 @@ class Ribbon(QtWidgets.QDockWidget):
     def _show_page(self, index):
         key = self.tabs.tabData(index)
         if key not in self._pages:  # built on first use, which loads its module
+            if key == "simulation":
+                catalog.load("FEM")
             self._pages[key] = self._build(catalog.TABS[index][2])
             self.stack.addWidget(self._pages[key])
         self.stack.setCurrentWidget(self._pages[key])
         self.refresh()
+        self._controller.tab_changed(key)
 
     def _build(self, groups):
         page = QtWidgets.QWidget()

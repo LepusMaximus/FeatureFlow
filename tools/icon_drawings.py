@@ -378,6 +378,20 @@ icon("FeatureFlow_Rel_midpoint", p("M8 44L56 20"), p("M17 32l5 10M42 20l5 10", "
 icon("FeatureFlow_Mate_width", rect(4, 10, 10, 44, "N2", 2, "N2"), rect(50, 10, 10, 44, "N2", 2, "N2"),
      rect(24, 18, 16, 28, "B2", 2, "B2"), p("M17 32h4M43 32h4", "G", 5))
 icon("FeatureFlow_Mate_path", p("M8 50C10 16 30 16 32 32s20 14 24-18", "N", 4, "8 6"), dot(32, 33, "G", 9))
+HATCH = p("M8 14L4 20M8 26l-4 6M8 38l-4 6M8 50l-4 6", "N", 3)
+BEAM = rect(12, 26, 44, 12, "N2", 2, "N2")
+icon("FeatureFlow_Sim_study", box(-13, -13, -10, 26, 26, 14, "N", ox=27, oy=38), arrow(27, 4, 27, 20, "C", 5, 10), plus(51, 50))
+icon("FeatureFlow_Sim_fixed", p("M10 8v48", "G", 6), HATCH, BEAM)
+icon("FeatureFlow_Sim_force", rect(8, 42, 48, 14, "N2", 2, "N2"), arrow(32, 6, 32, 37, "C", 6, 13))
+icon("FeatureFlow_Sim_pressure", rect(8, 42, 48, 14, "N2", 2, "N2"), p("M10 9h44", "C", 4.5), *(arrow(x, 9, x, 36, "C", 4, 9) for x in (12, 32, 52)))
+icon("FeatureFlow_Sim_keep", rect(10, 26, 44, 32, "B2", 2, "B2"), p("M20 26v-8a12 12 0 0 1 24 0v8", "N", 5), dot(32, 41, "N1", 5))
+icon("FeatureFlow_Sim_run", p("M8 54L20 34l12 20M20 34l12-20 12 20M32 54l12-20 12 20zM20 34h24M32 54H8", "M", 3), fill("M24 22l24 14-24 14z", "B2"))
+icon("FeatureFlow_Sim_stress", fill("M8 22h16v20H8z", "C2"), fill("M24 22h16v20H24z", "Y2"), fill("M40 22h16v20H40z", "G2"), p("M8 14v36", "N", 4))
+icon("FeatureFlow_Sim_move", p("M10 10v30", "N", 5), p("M10 20h46", "M", 4, "7 5"), p("M10 25c20 0 34 6 44 24", "B", 7))
+icon("FeatureFlow_Sim_safety", p("M32 6l22 8v16c0 14-9 23-22 28C19 53 10 44 10 30V14z", "G", 4), p("M21 31l8 8 15-16", "G", 5.5))
+icon("FeatureFlow_Sim_optimize", p("M8 12v40M8 14l48 18L8 50M8 32h16l16-6M24 32l16 6", "B", 5.5), dot(56, 32, "C", 5))
+icon("FeatureFlow_Sim_solid", box(-17, -17, -14, 34, 34, 28, "B", ox=28, oy=34), plus(52, 52, "G"))
+icon("FeatureFlow_Sim_stl", box(-12, -12, -9, 24, 24, 18, "N", ox=32, oy=20), p("M8 42v14h48V42", "N", 4), arrow(32, 34, 32, 50, "B", 5, 10))
 icon("FeatureFlow_Claude", p("M14 10h36a6 6 0 0 1 6 6v24a6 6 0 0 1-6 6H32L18 57V46h-4a6 6 0 0 1-6-6V16a6 6 0 0 1 6-6z"),
      dots([(20, 28), (32, 28), (44, 28)], "B", 4))
 icon("Inspection_VisualInspection", rect(8, 10, 30, 44, "B2", 2, "B2"), fill("M18 10h20v44H28c-12-14 4-26-10-44z", "G2"),

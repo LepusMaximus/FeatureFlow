@@ -21,11 +21,16 @@
 <message><source>Add Relation</source><translation>Beziehung hinzufügen</translation></message>
 <message><source>Measure</source><translation>Messen</translation></message>
 <message><source>Mate</source><translation>Verknüpfung</translation></message>
+<message><source>Calculate</source><translation>Berechnen</translation></message>
+<message><source>Fix</source><translation>Fixieren</translation></message>
+<message><source>Force</source><translation>Kraft</translation></message>
+<message><source>Pressure</source><translation>Druck</translation></message>
 <message><source>Features</source><translation>Features</translation></message>
 <message><source>Surfaces</source><translation>Oberflächen</translation></message>
 <message><source>Evaluate</source><translation>Evaluieren</translation></message>
 <message><source>Assembly</source><translation>Baugruppe</translation></message>
 <message><source>Drawing</source><translation>Zeichnung</translation></message>
+<message><source>Simulation</source><translation>Simulation</translation></message>
 <message><source>Front</source><translation>Vorderseite</translation></message>
 <message><source>Back</source><translation>Rückseite</translation></message>
 <message><source>Left</source><translation>Links</translation></message>
@@ -73,7 +78,6 @@
 <message><source>Coincident</source><translation>Deckungsgleich</translation></message>
 <message><source>Equal</source><translation>Gleich</translation></message>
 <message><source>Symmetric</source><translation>Symmetrisch</translation></message>
-<message><source>Fix</source><translation>Fixieren</translation></message>
 <message><source>Lock</source><translation>Sperren</translation></message>
 <message><source>Distance</source><translation>Abstand</translation></message>
 <message><source>Angle</source><translation>Winkel</translation></message>
@@ -93,6 +97,7 @@
 <message><source>Section View</source><translation>Schnittansicht</translation></message>
 <message><source>Model Dimensions</source><translation>Modellmaße</translation></message>
 <message><source>Zoom to Fit</source><translation>Einpassen</translation></message>
+<message><source>Optimize Shape</source><translation>Form optimieren</translation></message>
 <message><source>Revolved Boss</source><translation>Rotiert ausgetragen</translation></message>
 <message><source>Swept Boss</source><translation>Ausgetragen</translation></message>
 <message><source>Lofted Boss</source><translation>Ausgeformt</translation></message>
@@ -135,6 +140,13 @@
 <message><source>Break View</source><translation>Bruchkantenansicht</translation></message>
 <message><source>Hatch</source><translation>Schraffur</translation></message>
 <message><source>Export DXF</source><translation>DXF exportieren</translation></message>
+<message><source>New Study</source><translation>Neue Studie</translation></message>
+<message><source>Stress</source><translation>Spannung</translation></message>
+<message><source>Deflection</source><translation>Verformung</translation></message>
+<message><source>Safety Factor</source><translation>Sicherheitsfaktor</translation></message>
+<message><source>Keep Material</source><translation>Material behalten</translation></message>
+<message><source>Use as Body</source><translation>Als Körper übernehmen</translation></message>
+<message><source>Save STL</source><translation>STL speichern</translation></message>
 <message><source>Circular Pattern</source><translation>Kreismuster</translation></message>
 <message><source>Combined Pattern</source><translation>Kombiniertes Muster</translation></message>
 <message><source>Sketch Chamfer</source><translation>Skizze fasen</translation></message>
@@ -173,6 +185,18 @@ Gleich öffnet sich die Claude-App und fragt, ob sie die FeatureFlow-Erweiterung
 <message><source>Line widths, line types, arrows and lettering of this drawing after DIN EN ISO. New drawings have them from the start</source><translation>Linienbreiten, Linienarten, Pfeile und Schrift dieser Zeichnung nach DIN EN ISO. Neue Zeichnungen haben sie von Anfang an</translation></message>
 <message><source>Parts list with a numbered balloon for each part of the assembly. Click again after a change to add new parts</source><translation>Stückliste mit einer Positionsnummer für jedes Teil der Baugruppe. Nach einer Änderung noch einmal klicken, um neue Teile aufzunehmen</translation></message>
 <message><source>Show the mates that fit the two selected parts, and the existing ones</source><translation>Zu den zwei gewählten Teilen passende und vorhandene Verknüpfungen anzeigen</translation></message>
+<message><source>Calculate how strong a part is, step by step</source><translation>Schritt für Schritt berechnen, wie viel ein Teil aushält</translation></message>
+<message><source>The selected faces cannot move</source><translation>Die gewählten Flächen können sich nicht bewegen</translation></message>
+<message><source>A force on the selected faces, spread evenly</source><translation>Eine Kraft auf die gewählten Flächen, gleichmäßig verteilt</translation></message>
+<message><source>A pressure on the selected faces</source><translation>Ein Druck auf die gewählten Flächen</translation></message>
+<message><source>These faces stay when the shape is optimized</source><translation>Diese Flächen bleiben beim Optimieren der Form erhalten</translation></message>
+<message><source>Make the mesh and calculate stress, deflection and safety</source><translation>Netz erzeugen und Spannung, Verformung und Sicherheit berechnen</translation></message>
+<message><source>Show the stress in color on the part</source><translation>Spannung farbig am Teil zeigen</translation></message>
+<message><source>Show in color how far each place moves</source><translation>Farbig zeigen, wie weit sich jede Stelle bewegt</translation></message>
+<message><source>Show in color how much reserve each place has</source><translation>Farbig zeigen, wie viel Reserve jede Stelle hat</translation></message>
+<message><source>Take away the material that carries little. The result is checked afterwards</source><translation>Material wegnehmen, das wenig trägt. Das Ergebnis wird danach nachgerechnet</translation></message>
+<message><source>A solid body for further features, assemblies and drawings</source><translation>Ein Volumenkörper für weitere Features, Baugruppen und Zeichnungen</translation></message>
+<message><source>For 3D printing</source><translation>Für den 3D-Druck</translation></message>
 <message><source>Select faces, edges or points of two parts (hold Ctrl or Cmd).</source><translation>Flächen, Kanten oder Punkte zweier Teile wählen (Strg oder Cmd halten).</translation></message>
 <message><source>Structure</source><translation>Struktur</translation></message>
 <message><source>Double-click the assembly to work on first.</source><translation>Bitte zuerst die gewünschte Baugruppe doppelklicken.</translation></message>
@@ -246,6 +270,86 @@ Gleich öffnet sich die Claude-App und fragt, ob sie die FeatureFlow-Erweiterung
 <message><source>Rebuild</source><translation>Modellneuaufbau</translation></message>
 <message><source>Open the Claude app</source><translation>Claude-App öffnen</translation></message>
 <message><source>Install the extension again</source><translation>Erweiterung erneut installieren</translation></message>
+<message><source>Own Material</source><translation>Eigenes Material</translation></message>
+<message><source>Name</source><translation>Name</translation></message>
+<message><source>Material</source><translation>Material</translation></message>
+<message><source>Where is it held?</source><translation>Wo ist es fest?</translation></message>
+<message><source>What acts on it?</source><translation>Was wirkt?</translation></message>
+<message><source>Result</source><translation>Ergebnis</translation></message>
+<message><source>Show</source><translation>Zeigen</translation></message>
+<message><source>Move the deformation</source><translation>Verformung bewegen</translation></message>
+<message><source>How strongly the deformation is exaggerated</source><translation>Wie stark die Verformung überhöht wird</translation></message>
+<message><source>Save material</source><translation>Material sparen</translation></message>
+<message><source>For the selected faces, or for the faces you click next</source><translation>Für die gewählten Flächen oder für die, die du als Nächstes anklickst</translation></message>
+<message><source>Click the part to calculate first.</source><translation>Klicke zuerst das Teil an, das berechnet werden soll.</translation></message>
+<message><source>1 face</source><translation>1 Fläche</translation></message>
+<message><source>Show the faces in the model</source><translation>Flächen im Modell zeigen</translation></message>
+<message><source>Something has changed since. Calculate again.</source><translation>Seitdem hat sich etwas geändert. Bitte neu berechnen.</translation></message>
+<message><source>Young's modulus</source><translation>E-Modul</translation></message>
+<message><source>Poisson's ratio</source><translation>Querkontraktionszahl</translation></message>
+<message><source>Density</source><translation>Dichte</translation></message>
+<message><source>Yield strength</source><translation>Streckgrenze</translation></message>
+<message><source>Fast</source><translation>Schnell</translation></message>
+<message><source>Normal</source><translation>Normal</translation></message>
+<message><source>Fine</source><translation>Fein</translation></message>
+<message><source>Optimized</source><translation>Optimiert</translation></message>
+<message><source>Safety</source><translation>Sicherheit</translation></message>
+<message><source>This document already has a study.</source><translation>Dieses Dokument hat schon eine Studie.</translation></message>
+<message><source>Click one or more faces of the part (hold Ctrl or Cmd).</source><translation>Klicke eine oder mehrere Flächen des Teils an (Strg oder Cmd halten).</translation></message>
+<message><source>Held and loaded faces stay.</source><translation>Feste und belastete Flächen bleiben.</translation></message>
+<message><source>The part yields: the stress exceeds the yield strength.</source><translation>Das Teil gibt nach: Die Spannung liegt über der Streckgrenze.</translation></message>
+<message><source>The highest stress is at the edge of a fixed face, where the calculation tends to show too much.</source><translation>Die höchste Spannung liegt am Rand einer festen Fläche. Dort zeigt die Rechnung eher zu viel an.</translation></message>
+<message><source>{} instead of {}, so {} % lighter.</source><translation>{} statt {}, also {} % leichter.</translation></message>
+<message><source>Keep {} %</source><translation>{} % behalten</translation></message>
+<message><source>Cancelled.</source><translation>Abgebrochen.</translation></message>
+<message><source>“{}” is in the model tree.</source><translation>„{}“ steht im Modellbaum.</translation></message>
+<message><source>How strong is “{}”, and where can material go?</source><translation>Wie viel hält „{}“ aus, und wo kann Material weg?</translation></message>
+<message><source>{} faces</source><translation>{} Flächen</translation></message>
+<message><source>Straight onto the face; for holes downwards</source><translation>Senkrecht auf die Fläche, bei Bohrungen nach unten</translation></message>
+<message><source>Reverse</source><translation>Umkehren</translation></message>
+<message><source>It holds, but with little reserve.</source><translation>Es hält, aber mit wenig Reserve.</translation></message>
+<message><source>Saved: {}</source><translation>Gespeichert: {}</translation></message>
+<message><source>Yield strength {}, modulus {}</source><translation>Streckgrenze {}, E-Modul {}</translation></message>
+<message><source>Held and loaded faces stay, and {} more.</source><translation>Feste und belastete Flächen bleiben, dazu {} weitere.</translation></message>
+<message><source>Safety factor {}, deflection {}.</source><translation>Sicherheitsfaktor {}, Verformung {}.</translation></message>
+<message><source>Along {}</source><translation>In Richtung {}</translation></message>
+<message><source>It holds. The part could carry {} times this load before it yields.</source><translation>Es hält. Das Teil trägt das {}-Fache dieser Last, bevor es nachgibt.</translation></message>
+<message><source>Set here:</source><translation>Hier gesetzt:</translation></message>
+<message><source>No mesh could be made. Does the part have tiny edges or faces, or gaps?</source><translation>Es ließ sich kein Netz erzeugen. Hat das Teil winzige Kanten oder Flächen oder Lücken?</translation></message>
+<message><source>The solver found no solution. Try a finer or coarser setting.</source><translation>Der Löser hat keine Lösung gefunden. Versuche eine feinere oder gröbere Einstellung.</translation></message>
+<message><source>A load has no effect on the part.</source><translation>Eine Last wirkt nicht auf das Teil.</translation></message>
+<message><source>Fix at least one face.</source><translation>Fixiere mindestens eine Fläche.</translation></message>
+<message><source>Making the mesh</source><translation>Netz wird erzeugt</translation></message>
+<message><source>Calculating stresses</source><translation>Spannungen werden berechnet</translation></message>
+<message><source>Finding the best shape</source><translation>Beste Form wird gesucht</translation></message>
+<message><source>Smoothing the shape</source><translation>Form wird geglättet</translation></message>
+<message><source>Checking the new shape</source><translation>Neue Form wird nachgerechnet</translation></message>
+<message><source>Steel S235</source><translation>Stahl S235</translation></message>
+<message><source>Steel S355</source><translation>Stahl S355</translation></message>
+<message><source>Steel C45, normalized</source><translation>Stahl C45, normalgeglüht</translation></message>
+<message><source>Steel 42CrMo4, tempered</source><translation>Stahl 42CrMo4, vergütet</translation></message>
+<message><source>Stainless steel 1.4301</source><translation>Edelstahl 1.4301</translation></message>
+<message><source>Cast iron GJS-400-15</source><translation>Gusseisen GJS-400-15</translation></message>
+<message><source>Aluminum 6060 T66</source><translation>Aluminium 6060 T66</translation></message>
+<message><source>Aluminum 6082 T6</source><translation>Aluminium 6082 T6</translation></message>
+<message><source>Aluminum 7075 T6</source><translation>Aluminium 7075 T6</translation></message>
+<message><source>Titanium Ti-6Al-4V</source><translation>Titan Ti-6Al-4V</translation></message>
+<message><source>Plastic POM</source><translation>Kunststoff POM</translation></message>
+<message><source>Plastic ABS</source><translation>Kunststoff ABS</translation></message>
+<message><source>Plastic PETG</source><translation>Kunststoff PETG</translation></message>
+<message><source>Plastic PLA</source><translation>Kunststoff PLA</translation></message>
+<message><source>Optimized Shape</source><translation>Optimierte Form</translation></message>
+<message><source>The part has no solid body.</source><translation>Das Teil hat keinen einzelnen Volumenkörper.</translation></message>
+<message><source>Add a force or a pressure.</source><translation>Setze eine Kraft oder einen Druck an.</translation></message>
+<message><source>Choose a material.</source><translation>Wähle ein Material.</translation></message>
+<message><source>Result of the Optimized Shape</source><translation>Ergebnis der optimierten Form</translation></message>
+<message><source>{} (optimized)</source><translation>{} (optimiert)</translation></message>
+<message><source>“{}” has lost its face. Set it again.</source><translation>„{}“ hat seine Fläche verloren. Bitte neu setzen.</translation></message>
+<message><source>{} was not found. FreeCAD usually brings it along.</source><translation>{} wurde nicht gefunden. Normalerweise bringt FreeCAD es mit.</translation></message>
+<message><source>The new shape is there, but it could not be checked.</source><translation>Die neue Form ist da, ließ sich aber nicht nachrechnen.</translation></message>
+<message><source>The calculation stopped: {}</source><translation>Die Berechnung ist abgebrochen: {}</translation></message>
+<message><source>Shape not deformed</source><translation>Unverformt gezeigt</translation></message>
+<message><source>Deformation × {}</source><translation>Verformung × {}</translation></message>
 <message><source>Several bodies exist. Double-click the one to work on.</source><translation>Es gibt mehrere Körper. Bitte den gewünschten doppelklicken.</translation></message>
 </context>
 </TS>

@@ -3,15 +3,23 @@
 import FreeCADGui as Gui
 from PySide import QtCore, QtGui, QtWidgets
 
-from . import drawdims, drawing, drawlayout, icons, mates, relations, settings, workflow
+from . import (drawdims, drawing, drawlayout, icons, mates, relations, settings, simulation,
+               workflow)
 from .catalog import tr
 
 Qt = QtCore.Qt
 
 
 def _drawing(rules, key):
-    prefix = {relations: "FeatureFlow_Rel_", mates: "FeatureFlow_Mate_"}.get(rules)
+    prefix = {relations: "FeatureFlow_Rel_", mates: "FeatureFlow_Mate_",
+              simulation: "FeatureFlow_Sim_"}.get(rules)
     return prefix + key if prefix else rules.TABLE[key][1]
+
+
+def _simulating():
+    from . import controller
+
+    return controller.instance().simulating()
 
 
 class RelationBar(QtWidgets.QFrame):
@@ -74,6 +82,8 @@ class RelationBar(QtWidgets.QFrame):
         page = drawing.active_page()
         if page is not None:
             return drawdims, page
+        if _simulating():
+            return simulation, simulation.study()
         return mates, mates.active_assembly()
 
     @staticmethod
@@ -120,7 +130,7 @@ class RelationBar(QtWidgets.QFrame):
         if not keys and not present:
             return self.dismiss()
         self._armed = False
-        self._fill(rules, keys, present)
+        self._fill(rules, target, keys, present)
         self.adjustSize()
         if fresh:
             self._place()
@@ -128,7 +138,7 @@ class RelationBar(QtWidgets.QFrame):
         self.show()
         self.raise_()
 
-    def _fill(self, rules, keys, present):
+    def _fill(self, rules, target, keys, present):
         if self._content is not None:
             self._layout.removeWidget(self._content)
             self._content.hide()
@@ -176,7 +186,8 @@ class RelationBar(QtWidgets.QFrame):
                 button.setAutoRaise(True)
                 button.setFocusPolicy(Qt.NoFocus)
                 button.setIcon(icons.icon(_drawing(rules, key), icon))
-                button.setText(f"{tr(label)}   ✕")
+                shown = rules.describe(target, index) if rules is simulation else ""
+                button.setText(f"{tr(label)} {shown}".rstrip() + "   ✕")
                 button.setToolTip(tr("Delete"))
                 button.setToolButtonStyle(Qt.ToolButtonTextBesideIcon)
                 button.clicked.connect(lambda _=False, i=index: self._remove(i))
@@ -193,7 +204,7 @@ class RelationBar(QtWidgets.QFrame):
                     turn.clicked.connect(lambda _=False, i=index: self._flip(i))
                     line.addWidget(turn)
                     self.flip_buttons.append(turn)
-                if rules is mates and key in mates.EDITABLE:
+                if rules in (mates, simulation) and key in rules.EDITABLE:
                     pen = QtWidgets.QToolButton()
                     pen.setAutoRaise(True)
                     pen.setFocusPolicy(Qt.NoFocus)

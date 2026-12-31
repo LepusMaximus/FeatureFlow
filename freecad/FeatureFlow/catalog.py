@@ -175,6 +175,13 @@ MATE = (
     ],
 )
 
+SIM_RUN = ("FeatureFlow_Sim_run", N("Calculate"))
+SIM_LOADS = [
+    ("FeatureFlow_Sim_fixed", N("Fix")),
+    ("FeatureFlow_Sim_force", N("Force")),
+    ("FeatureFlow_Sim_pressure", N("Pressure")),
+]
+
 TABS = [
     (
         "features",
@@ -327,10 +334,31 @@ TABS = [
             [("TechDraw_ExportPageDXF", N("Export DXF"))],
         ],
     ),
+    (
+        "simulation",
+        N("Simulation"),
+        [
+            [("FeatureFlow_Sim_study", N("New Study"))],
+            SIM_LOADS,
+            [
+                SIM_RUN,
+                ("FeatureFlow_Sim_stress", N("Stress")),
+                ("FeatureFlow_Sim_move", N("Deflection")),
+                ("FeatureFlow_Sim_safety", N("Safety Factor")),
+            ],
+            [
+                ("FeatureFlow_Sim_keep", N("Keep Material")),
+                ("FeatureFlow_Sim_optimize", N("Optimize Shape")),
+                ("FeatureFlow_Sim_solid", N("Use as Body")),
+                ("FeatureFlow_Sim_stl", N("Save STL")),
+            ],
+        ],
+    ),
 ]
 
 # The bar that the S key opens at the pointer, by context.
 SHORTCUT_BAR = {
+    "simulation": SIM_LOADS + [SIM_RUN, ("FeatureFlow_Sim_optimize", N("Optimize Shape"))],
     "sketch": [
         SKETCH, LINE, RECTANGLE, CIRCLE, ARC, DIMENSION, RELATION, TRIM,
         ("Sketcher_ToggleConstruction", N("Construction Geometry")),
@@ -374,6 +402,7 @@ _MODULES = {
     "Inspection": ["InspectionGui"],
     "Spreadsheet": ["SpreadsheetGui"],
     "TechDraw": ["TechDrawGui"],
+    "FEM": ["FemGui"],  # for its icons
     "Assembly": [
         "AssemblyGui", "Assembly_rc", "CommandCreateAssembly", "CommandInsertLink",
         "CommandInsertNewPart", "CommandCreateJoint", "CommandSolveAssembly",
@@ -383,9 +412,7 @@ _MODULES = {
 _loaded = set()
 
 
-def command(name):
-    """Return the FreeCAD command, loading its module first; None if missing."""
-    prefix = name.split("_")[0]
+def load(prefix):
     if prefix in _MODULES and prefix not in _loaded:
         _loaded.add(prefix)
         for module in _MODULES[prefix]:
@@ -395,4 +422,9 @@ def command(name):
                 App.Console.PrintWarning(f"FeatureFlow: {module}: {err}\n")
         if prefix == "Assembly":
             Gui.addIconPath(":/icons")
+
+
+def command(name):
+    """Return the FreeCAD command, loading its module first; None if missing."""
+    load(name.split("_")[0])
     return Gui.Command.get(name)

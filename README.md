@@ -60,8 +60,8 @@ For the matching look, choose *FeatureFlow Dark* or *FeatureFlow Light* under
 
 ## What it does
 
-- **Command bar** with the tabs Features, Sketch, Surfaces, Evaluate, Assembly and
-  Drawing. The tab follows what you do. Tooltips show FreeCAD's own command name.
+- **Command bar** with the tabs Features, Sketch, Surfaces, Evaluate, Assembly,
+  Drawing and Simulation. The tab follows what you do. Tooltips show FreeCAD's own command name.
 - **Sketch and feature order.** Pick a plane or face and choose *Sketch*. Choose
   *Extruded Boss* inside a sketch and the sketch closes and is extruded. Choose it
   with no sketch and one is started first. A body is created when there is none.
@@ -101,6 +101,11 @@ For the matching look, choose *FeatureFlow Dark* or *FeatureFlow Light* under
 - **Center Lines:** center marks and center lines for all holes and round parts at once. They
   follow the model, and a second click removes them.
 - **Parts List:** the list and a numbered balloon for each part of an assembly, together.
+- **Simulation:** choose a material, click the faces that are held and those that carry a force
+  or pressure, and press *Calculate*. Mesh and calculation run by themselves, and stress,
+  deflection and safety factor appear in color on the part. See below.
+- **Optimize Shape:** takes away the material that carries little and shows how strong the
+  lighter part is.
 - **Themes:** *FeatureFlow Dark* and *FeatureFlow Light* for all of FreeCAD, chosen under
   Preferences > General > Theme. Under-defined sketches are blue, defined ones black
   (white in the dark theme).
@@ -127,6 +132,42 @@ FreeCAD 1.1 can store by mistake, is set back to FreeCAD's defaults. If your tas
 its place in FreeCAD's window layout is changed for that time and then put back. The addon makes no network
 connections. Only the Claude connection, off until you switch it on, opens a port that other
 computers cannot reach.
+
+## Is it strong enough?
+
+![An optimized bracket with its stress in color, and the panel with the steps](docs/simulation.png)
+
+The *Simulation* tab leads through the steps in a panel at the right. A tick marks what is done.
+
+1. Click the part and choose **New Study**, then a **material**. The list has typical values
+   of common steels, aluminum, titanium and plastics, and you can enter your own.
+2. Click a face. The bar beside the pointer offers **Fix**, **Force** and **Pressure**. Set the
+   value and direction of a force in the panel.
+3. Press **Calculate**. A simple part takes a few seconds, and you can go on working.
+4. The panel says whether the part holds and how much reserve it has. Switch between safety
+   factor, stress and deflection, or let the deformation move.
+
+**A lighter shape:** set how much material may stay and press **Optimize Shape**. Held and loaded
+faces stay, and *Keep Material* protects others. The smoothed result is calculated again as a part
+of its own, so you see its real reserve. This takes half a minute to a few minutes. Take the shape
+over as a solid body, or save it as STL for 3D printing.
+
+**What to know**
+
+- One part at a time, with loads that stay constant. No contact, impact, vibration, buckling or
+  fatigue, and the material springs back completely: beyond the yield strength the numbers
+  are too high to be true.
+- Material values are typical ones. Use those of your supplier when it matters. Printed plastic is
+  often much weaker between its layers.
+- Directly at the edge of a held face and in sharp inner corners the stress rises the finer the
+  mesh is. The panel says so when the peak is at such an edge.
+- The optimized shape is the stiffest for exactly these loads and this weight. It knows nothing
+  about other loads, or about how the part is made.
+- It does not replace the check by an engineer where people or property depend on the part.
+
+It uses the mesher Gmsh and the solver CalculiX, which come with FreeCAD's downloads. The study is a
+normal FreeCAD FEM analysis, so the *FEM* workbench can open it. The optimization is FeatureFlow's own.
+Everything is calculated on your computer.
 
 ## Build with Claude
 
@@ -198,6 +239,8 @@ create assemblies and add mates. It cannot save or open files.
   is active. Ordinate numbers are always level. Only extension lines are interrupted, not the
   dimension lines with the arrows, radii or angles.
 - The parts list takes in new or renamed parts when you click it again.
+- Results of a simulation are saved in the document and can make it some megabytes larger. The body
+  made from an optimized shape has thousands of small faces, so work on it is slower.
 - FreeCAD 1.1 can crash when a drawing is closed while a dimension is selected. Save first.
 
 ## Problems and ideas
@@ -209,7 +252,7 @@ Remove private details, such as file paths, before you post.
 ## Development
 
 `tests/run.sh` (also with `FEATUREFLOW_TEST=relations`, `mates`, `mates2`, `drawing`, `dims`,
-`dimension`, `layout`, `theme`, `corner` or `claude`) drives a real FreeCAD with a throwaway profile
+`dimension`, `layout`, `simulation`, `theme`, `corner` or `claude`) drives a real FreeCAD with a throwaway profile
 (macOS paths by default, set `FREECAD` for others). No window opens, but the plain run,
 `dimension`, `theme` and `claude` need one: `VISIBLE=1 tests/run.sh`. `python3 tools/translations.py <lrelease>`
 rebuilds the German texts,

@@ -14,6 +14,104 @@ SOURCE = ROOT / "freecad" / "FeatureFlow"
 TARGET = SOURCE / "resources" / "translations"
 
 DE = {
+    "Calculate": "Berechnen", "Force": "Kraft", "Pressure": "Druck", "Simulation": "Simulation",
+    "Optimize Shape": "Form optimieren", "New Study": "Neue Studie", "Stress": "Spannung",
+    "Deflection": "Verformung", "Safety Factor": "Sicherheitsfaktor",
+    "Keep Material": "Material behalten", "Use as Body": "Als Körper übernehmen",
+    "Save STL": "STL speichern",
+    "Calculate how strong a part is, step by step":
+        "Schritt für Schritt berechnen, wie viel ein Teil aushält",
+    "The selected faces cannot move": "Die gewählten Flächen können sich nicht bewegen",
+    "A force on the selected faces, spread evenly":
+        "Eine Kraft auf die gewählten Flächen, gleichmäßig verteilt",
+    "A pressure on the selected faces": "Ein Druck auf die gewählten Flächen",
+    "These faces stay when the shape is optimized":
+        "Diese Flächen bleiben beim Optimieren der Form erhalten",
+    "Make the mesh and calculate stress, deflection and safety":
+        "Netz erzeugen und Spannung, Verformung und Sicherheit berechnen",
+    "Show the stress in color on the part": "Spannung farbig am Teil zeigen",
+    "Show in color how far each place moves": "Farbig zeigen, wie weit sich jede Stelle bewegt",
+    "Show in color how much reserve each place has":
+        "Farbig zeigen, wie viel Reserve jede Stelle hat",
+    "Take away the material that carries little. The result is checked afterwards":
+        "Material wegnehmen, das wenig trägt. Das Ergebnis wird danach nachgerechnet",
+    "A solid body for further features, assemblies and drawings":
+        "Ein Volumenkörper für weitere Features, Baugruppen und Zeichnungen",
+    "For 3D printing": "Für den 3D-Druck", "Own Material": "Eigenes Material", "Name": "Name",
+    "Material": "Material", "Where is it held?": "Wo ist es fest?",
+    "What acts on it?": "Was wirkt?", "Result": "Ergebnis", "Show": "Zeigen",
+    "Move the deformation": "Verformung bewegen",
+    "How strongly the deformation is exaggerated": "Wie stark die Verformung überhöht wird",
+    "Save material": "Material sparen",
+    "For the selected faces, or for the faces you click next":
+        "Für die gewählten Flächen oder für die, die du als Nächstes anklickst",
+    "Click the part to calculate first.": "Klicke zuerst das Teil an, das berechnet werden soll.",
+    "1 face": "1 Fläche", "{} faces": "{} Flächen",
+    "Show the faces in the model": "Flächen im Modell zeigen",
+    "Something has changed since. Calculate again.":
+        "Seitdem hat sich etwas geändert. Bitte neu berechnen.",
+    "Young's modulus": "E-Modul", "Poisson's ratio": "Querkontraktionszahl",
+    "Density": "Dichte", "Yield strength": "Streckgrenze",
+    "Fast": "Schnell", "Normal": "Normal", "Fine": "Fein", "Optimized": "Optimiert",
+    "Safety": "Sicherheit",
+    "This document already has a study.": "Dieses Dokument hat schon eine Studie.",
+    "Click one or more faces of the part (hold Ctrl or Cmd).":
+        "Klicke eine oder mehrere Flächen des Teils an (Strg oder Cmd halten).",
+    "Held and loaded faces stay.": "Feste und belastete Flächen bleiben.",
+    "Held and loaded faces stay, and {} more.":
+        "Feste und belastete Flächen bleiben, dazu {} weitere.",
+    "The part yields: the stress exceeds the yield strength.":
+        "Das Teil gibt nach: Die Spannung liegt über der Streckgrenze.",
+    "It holds, but with little reserve.": "Es hält, aber mit wenig Reserve.",
+    "It holds. The part could carry {} times this load before it yields.":
+        "Es hält. Das Teil trägt das {}-Fache dieser Last, bevor es nachgibt.",
+    "The highest stress is at the edge of a fixed face, where the calculation tends to show "
+    "too much.":
+        "Die höchste Spannung liegt am Rand einer festen Fläche. Dort zeigt die Rechnung eher "
+        "zu viel an.",
+    "{} instead of {}, so {} % lighter.": "{} statt {}, also {} % leichter.",
+    "Safety factor {}, deflection {}.": "Sicherheitsfaktor {}, Verformung {}.",
+    "Keep {} %": "{} % behalten", "Cancelled.": "Abgebrochen.",
+    "“{}” is in the model tree.": "„{}“ steht im Modellbaum.",
+    "How strong is “{}”, and where can material go?":
+        "Wie viel hält „{}“ aus, und wo kann Material weg?",
+    "Straight onto the face; for holes downwards":
+        "Senkrecht auf die Fläche, bei Bohrungen nach unten",
+    "Reverse": "Umkehren", "Saved: {}": "Gespeichert: {}",
+    "Yield strength {}, modulus {}": "Streckgrenze {}, E-Modul {}", "Along {}": "In Richtung {}",
+    "Set here:": "Hier gesetzt:",
+    "No mesh could be made. Does the part have tiny edges or faces, or gaps?":
+        "Es ließ sich kein Netz erzeugen. Hat das Teil winzige Kanten oder Flächen oder Lücken?",
+    "The solver found no solution. Try a finer or coarser setting.":
+        "Der Löser hat keine Lösung gefunden. Versuche eine feinere oder gröbere Einstellung.",
+    "A load has no effect on the part.": "Eine Last wirkt nicht auf das Teil.",
+    "Fix at least one face.": "Fixiere mindestens eine Fläche.",
+    "Making the mesh": "Netz wird erzeugt", "Calculating stresses": "Spannungen werden berechnet",
+    "Finding the best shape": "Beste Form wird gesucht",
+    "Smoothing the shape": "Form wird geglättet",
+    "Checking the new shape": "Neue Form wird nachgerechnet",
+    "Steel S235": "Stahl S235", "Steel S355": "Stahl S355",
+    "Steel C45, normalized": "Stahl C45, normalgeglüht",
+    "Steel 42CrMo4, tempered": "Stahl 42CrMo4, vergütet",
+    "Stainless steel 1.4301": "Edelstahl 1.4301",
+    "Cast iron GJS-400-15": "Gusseisen GJS-400-15",
+    "Aluminum 6060 T66": "Aluminium 6060 T66", "Aluminum 6082 T6": "Aluminium 6082 T6",
+    "Aluminum 7075 T6": "Aluminium 7075 T6", "Titanium Ti-6Al-4V": "Titan Ti-6Al-4V",
+    "Plastic POM": "Kunststoff POM", "Plastic ABS": "Kunststoff ABS",
+    "Plastic PETG": "Kunststoff PETG", "Plastic PLA": "Kunststoff PLA",
+    "Optimized Shape": "Optimierte Form", "{} (optimized)": "{} (optimiert)",
+    "Result of the Optimized Shape": "Ergebnis der optimierten Form",
+    "The part has no solid body.": "Das Teil hat keinen einzelnen Volumenkörper.",
+    "Add a force or a pressure.": "Setze eine Kraft oder einen Druck an.",
+    "Choose a material.": "Wähle ein Material.",
+    "“{}” has lost its face. Set it again.":
+        "„{}“ hat seine Fläche verloren. Bitte neu setzen.",
+    "{} was not found. FreeCAD usually brings it along.":
+        "{} wurde nicht gefunden. Normalerweise bringt FreeCAD es mit.",
+    "The new shape is there, but it could not be checked.":
+        "Die neue Form ist da, ließ sich aber nicht nachrechnen.",
+    "The calculation stopped: {}": "Die Berechnung ist abgebrochen: {}",
+    "Shape not deformed": "Unverformt gezeigt", "Deformation × {}": "Verformung × {}",
     "Center Lines": "Mittellinien", "All Holes": "Alle Bohrungen",
     "Selected Circles": "Ausgewählte Kreise", "Between Two Lines": "Zwischen zwei Linien",
     "Between Two Points": "Zwischen zwei Punkten", "Of a Face": "Einer Fläche",

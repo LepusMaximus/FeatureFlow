@@ -9,7 +9,7 @@ import FreeCADGui as Gui
 from PySide import QtCore, QtWidgets
 
 from . import (claude_link, corner, dimension, drawdims, drawing, drawlayout, drawtool, icons,
-               layout, mates, relationbar, ribbon, settings, workflow)
+               layout, mates, relationbar, ribbon, settings, simpanel, workflow)
 from .catalog import tr
 from .keys import KeyFilter
 
@@ -44,6 +44,7 @@ class Controller:
         self.tool = drawtool.Tool(self.window)
         self.right_click = drawlayout.RightClick(
             lambda: self.tool.running() or self.relation_bar.tool_running())
+        self._panel = None  # of the simulation; made when its tab is opened first
         self._page = None
         self._observer = _EditObserver(self)
         ctrl, none = Qt.ControlModifier, Qt.NoModifier
@@ -99,6 +100,8 @@ class Controller:
 
     def _stop(self):
         self.claude.stop()
+        if self._panel is not None:
+            self._panel.shut_down()
         self.running = False
         workflow.cancel_pending()
         Gui.removeDocumentObserver(self._observer)
@@ -116,11 +119,29 @@ class Controller:
         if self.ribbon:
             self.ribbon.hide()
 
+    # --- simulation --------------------------------------------------------
+    def simulating(self):
+        return self._panel is not None and self._panel.isVisible()
+
+    def simulation(self):
+        if self._panel is None:
+            self._panel = simpanel.Panel(self.window, self)
+        return self._panel
+
+    def tab_changed(self, key):
+        """The panel belongs to its tab."""
+        if key == "simulation" and self.running:
+            self.simulation().open()
+        elif self.simulating():
+            self._panel.close_panel()
+            self.relation_bar.dismiss()
+
     def _show_ribbon(self):
         if self.ribbon is None:
             self.ribbon = ribbon.Ribbon(self.window, self)
             self.window.addDockWidget(Qt.TopDockWidgetArea, self.ribbon)
         self.ribbon.show()
+        self.tab_changed(self.ribbon.current())
 
     # --- context -----------------------------------------------------------
     def _auto_tab(self, key):
@@ -156,6 +177,8 @@ class Controller:
             return "sketch"
         if self._on_page():
             return "drawing"
+        if self.simulating():
+            return "simulation"
         view = Gui.ActiveDocument.ActiveView if Gui.ActiveDocument else None
         if hasattr(view, "getActiveObject") and view.getActiveObject("assembly"):
             return "assembly"
@@ -188,6 +211,8 @@ class Controller:
             self.keeper.tick(self.relation_bar.tool_running())
         if self.ribbon.icon_variant != icons.variant():  # another theme was chosen
             self._renew_ribbon()
+        if self.simulating():
+            self._panel.refresh()
         self.ribbon.refresh()
         self.corner.refresh()
         if settings.get("Mouse"):
