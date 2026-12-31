@@ -4,7 +4,7 @@ import os
 import FreeCAD as App
 import FreeCADGui as Gui
 
-from . import catalog, centers, drawdims, drawing, mates, relations, workflow
+from . import catalog, centers, drawdims, drawing, drawlayout, mates, relations, workflow
 from .catalog import N, tr
 
 
@@ -39,6 +39,15 @@ def _show_options():
     from . import controller
 
     controller.instance().show_options()
+
+
+def _draw_tool(kind):
+    def run():
+        from . import controller
+
+        controller.instance().tool.start(kind)
+
+    return run
 
 
 def _show_relations():
@@ -152,6 +161,26 @@ COMMANDS = {
         N("Model Dimensions"),
         N("Bring the dimensions of the model's sketches and features onto the sheet"),
         "TechDraw_LandmarkDimension", drawdims.model_items, _on_page),
+    "FeatureFlow_Ordinate": _Command(
+        N("Ordinate Dimensions"),
+        N("Click an edge or a zero point, then everything to measure from there. Each number "
+          "stands at its own line; drag it aside to bend the line"),
+        "TechDraw_ExtensionCreateHorizCoordDimension", _draw_tool("ordinate"), _on_page),
+    "FeatureFlow_Baseline": _Command(
+        N("Dimensions from an Edge"),
+        N("Click an edge or a zero point, then everything to measure from there with "
+          "parallel dimensions"),
+        "TechDraw_ExtensionCreateVertCoordDimension", _draw_tool("baseline"), _on_page),
+    "FeatureFlow_ArrangeDimensions": _Command(
+        N("Arrange Dimensions"),
+        N("Even spacing: the first dimension 10 mm from the outline, each further one 7 mm. "
+          "For the selected views or dimensions, or for the whole sheet"),
+        "TechDraw_ExtensionPosHorizChainDimension", drawlayout.arrange_all, _on_page),
+    "FeatureFlow_InterruptLines": _Command(
+        N("Interrupt Lines"),
+        N("Interrupt the extension lines where they cross other dimensions. For the selected "
+          "dimensions or for all. Click again to close the lines"),
+        "TechDraw_ExtensionShortenLine", drawlayout.toggle_interrupt, _on_page),
     "FeatureFlow_CenterLines": _Command(
         N("Center Lines"),
         N("Center marks and center lines for all holes and round parts, in the selected "

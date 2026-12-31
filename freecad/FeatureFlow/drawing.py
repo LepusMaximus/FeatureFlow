@@ -67,6 +67,13 @@ def make_readable(item):
             owner.Font = "osifont"
 
 
+def end_change(doc, undo=False):
+    """End a transaction. FreeCAD leaves one open in which nothing has changed."""
+    doc.abortTransaction() if undo else doc.commitTransaction()
+    if App.getActiveTransaction() is not None:
+        App.closeActiveTransaction(undo)
+
+
 def all_views(page):
     """Views of the model on a sheet, those inside projection groups included."""
     found = []
@@ -233,9 +240,9 @@ def create():
     try:
         page = _create(doc, sources)
     except Exception:
-        doc.abortTransaction()
+        end_change(doc, undo=True)
         raise
-    doc.commitTransaction()
+    end_change(doc)
     Gui.Selection.clearSelection()
     page.ViewObject.show()
     return page
@@ -388,9 +395,9 @@ def parts_list():
     try:
         hidden = _parts_list(doc, page, view, assembly)
     except Exception:
-        doc.abortTransaction()
+        end_change(doc, undo=True)
         raise
-    doc.commitTransaction()
+    end_change(doc)
     if hidden:
         message(tr("Not visible in this view, so without a balloon:") + " " + ", ".join(hidden), 12000)
 

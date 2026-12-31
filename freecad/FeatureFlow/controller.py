@@ -8,8 +8,8 @@ import FreeCAD as App
 import FreeCADGui as Gui
 from PySide import QtCore, QtWidgets
 
-from . import (claude_link, corner, dimension, drawdims, drawing, icons, layout, mates, relationbar,
-               ribbon, settings, workflow)
+from . import (claude_link, corner, dimension, drawdims, drawing, drawlayout, drawtool, icons,
+               layout, mates, relationbar, ribbon, settings, workflow)
 from .catalog import tr
 from .keys import KeyFilter
 
@@ -41,6 +41,9 @@ class Controller:
         self.layout = layout.Layout(self.window)
         self.claude = claude_link.Link(self.window)
         self.keeper = drawdims.Keeper()
+        self.tool = drawtool.Tool(self.window)
+        self.right_click = drawlayout.RightClick(
+            lambda: self.tool.running() or self.relation_bar.tool_running())
         self._page = None
         self._observer = _EditObserver(self)
         ctrl, none = Qt.ControlModifier, Qt.NoModifier
@@ -100,6 +103,8 @@ class Controller:
         workflow.cancel_pending()
         Gui.removeDocumentObserver(self._observer)
         self.keeper.stop()
+        self.tool.stop()
+        self.right_click.leave(drawing.page_widget())
         Gui.Selection.removeObserver(self.relation_bar)
         self.relation_bar.dismiss()
         self.corner.hide()
@@ -168,6 +173,7 @@ class Controller:
         if self.relation_bar.isVisible() and self.relation_bar.tool_running():
             self.relation_bar.dismiss()
         page = self._on_page()
+        self.tool.check()
         if page != self._page:
             if page:
                 self._auto_tab("drawing")
@@ -176,6 +182,9 @@ class Controller:
                 self._auto_tab("features")
             self._page = page
         if page:
+            widget = drawing.page_widget()
+            if widget is not None:
+                self.right_click.watch(widget)
             self.keeper.tick(self.relation_bar.tool_running())
         if self.ribbon.icon_variant != icons.variant():  # another theme was chosen
             self._renew_ribbon()

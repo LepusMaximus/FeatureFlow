@@ -56,6 +56,23 @@ NOTE = (
         ("TechDraw_WeldSymbol", N("Weld Symbol")),
     ],
 )
+DRAW_DIMENSION = (
+    "TechDraw_Dimension",
+    N("Smart Dimension"),
+    [
+        ("TechDraw_Dimension", N("Smart Dimension")),
+        ("FeatureFlow_ArrangeDimensions", N("Arrange Dimensions")),
+        ("FeatureFlow_InterruptLines", N("Interrupt Lines")),
+    ],
+)
+ORDINATE = (
+    "FeatureFlow_Ordinate",
+    N("Ordinate Dimensions"),
+    [
+        ("FeatureFlow_Ordinate", N("Ordinate Dimensions")),
+        ("FeatureFlow_Baseline", N("Dimensions from an Edge")),
+    ],
+)
 DRAWING = (
     "FeatureFlow_Drawing",
     N("Drawing from Model"),
@@ -297,7 +314,8 @@ TABS = [
                 ("TechDraw_BrokenView", N("Break View")),
             ],
             [
-                ("TechDraw_Dimension", N("Smart Dimension")),
+                DRAW_DIMENSION,
+                ORDINATE,
                 ("FeatureFlow_ModelItems", N("Model Dimensions")),
                 CENTERS,
                 PARTS_LIST,

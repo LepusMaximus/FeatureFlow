@@ -3,7 +3,7 @@
 import FreeCADGui as Gui
 from PySide import QtCore, QtGui, QtWidgets
 
-from . import drawdims, drawing, icons, mates, relations, settings, workflow
+from . import drawdims, drawing, drawlayout, icons, mates, relations, settings, workflow
 from .catalog import tr
 
 Qt = QtCore.Qt
@@ -76,6 +76,20 @@ class RelationBar(QtWidgets.QFrame):
             return drawdims, page
         return mates, mates.active_assembly()
 
+    @staticmethod
+    def _skip():
+        """The dimension tool takes the clicks; a click on a drawn line means its dimension."""
+        from . import controller
+
+        if controller.instance().tool.running():
+            return True
+        for obj in Gui.Selection.getSelection():
+            dim = drawlayout.owner(obj)
+            if dim is not None:
+                Gui.Selection.removeSelection(obj)
+                Gui.Selection.addSelection(dim)
+        return False
+
     def ask(self):
         """Show the bar now, or else at the next fitting selection."""
         self._armed = True
@@ -88,6 +102,8 @@ class RelationBar(QtWidgets.QFrame):
 
     def update_now(self, forced=False):
         rules, target = self._source()
+        if rules is drawdims and self._skip():
+            return self.dismiss()
         if (target is None or self.tool_running()
                 or not (forced or self._armed or settings.get("Relations"))):
             return self.dismiss()

@@ -1922,11 +1922,12 @@ def drawing_steps():
              and abs(sight().ends(n)[0][1] - sight().ends(n)[1][1]) < 1e-6]
     upright = [n for n, e in sight().edges if e.Curve.TypeId == "Part::GeomLine"
                and abs(sight().ends(n)[0][0] - sight().ends(n)[1][0]) < 1e-6]
+    tools = ["ordinate", "baseline"]
     cases = {
-        "line": ([level[0]], ["length"], "Distance"),
+        "line": ([level[0]], ["length", *tools], "Distance"),
         "slanted line": ([line(slanted=True)], ["length", "horizontal", "vertical"], "Distance"),
-        "circle": ([hole], ["diameter", "radius"], "Diameter"),
-        "arc": ([arc], ["radius", "diameter"], "Radius"),
+        "circle": ([hole], ["diameter", "radius", *tools], "Diameter"),
+        "arc": ([arc], ["radius", "diameter", *tools], "Radius"),
         "two holes": ([hole, hole2], ["distance", "horizontal", "vertical"], "Distance"),
         "parallel lines": (level[:2], ["distance"], "Distance"),
         "crossing lines": ([level[0], upright[0]], ["angle"], "Angle"),
@@ -1988,7 +1989,7 @@ def drawing_steps():
     QtTest.QTest.mouseClick(view.viewport(), Qt.LeftButton, Qt.NoModifier, spot(hole))
     yield 500
     check("click on a circle opens the bar", bar.isVisible()
-          and list(bar.add_buttons) == ["diameter", "radius"], Gui.Selection.getSelectionEx("", 0))
+          and list(bar.add_buttons)[:2] == ["diameter", "radius"], Gui.Selection.getSelectionEx("", 0))
     shot("drawing_click")
     before = set(dims())
     bar.dismiss()
@@ -2248,6 +2249,259 @@ def drawing_steps():
     c.keeper.start()
 
 
+def dims_steps():
+    """Ordinates with jogs, dimensions from an edge, spacing and interrupted lines."""
+    from freecad.FeatureFlow import catalog, controller, drawdims, drawing, drawlayout, drawtool
+
+    mw = Gui.getMainWindow()
+    mw.resize(1500, 900)
+    Gui.activateWorkbench("FeatureFlowWorkbench")
+    yield 800
+    c = controller.instance()
+    tool = c.tool
+    doc = App.newDocument("Plate")
+    base = Part.makeBox(80, 50, 12)
+    for x, y, d in ((10, 15, 6), (13, 30, 6), (16, 40, 5), (50, 35, 8)):
+        base = base.cut(Part.makeCylinder(d / 2, 12, V(x, y, 0)))
+    plate = doc.addObject("Part::Feature", "Plate")
+    plate.Shape = base
+    doc.recompute()
+    Gui.Selection.addSelection(plate)
+    Gui.runCommand("FeatureFlow_Drawing")
+    yield 2500
+    page = drawing.active_page()
+    view = next(v for v in drawing.all_views(page) if (v.Direction - V(0, 0, 1)).Length < 1e-6)
+    scale = view.getScale()
+    half = (40 * scale, 25 * scale)
+
+    def sight():
+        return drawdims.Sight(view)
+
+    def edge(x=None, y=None):
+        """The straight edge at this x or y of the part."""
+        s = sight()
+        for name, e in s.edges:
+            if e.Curve.TypeId == "Part::GeomLine":
+                a, b = s.ends(name)
+                axis, at = (0, x - 40) if x is not None else (1, y - 25)
+                if abs(a[axis] - at) < .01 and abs(b[axis] - at) < .01:
+                    return name
+
+    def hole(x, y):
+        return next(n for n, at, _r in sight().rounds()
+                    if abs(at[0] - x + 40) < .01 and abs(at[1] - y + 25) < .01)
+
+    def click(*names):
+        for name in names:
+            Gui.Selection.addSelection(doc.Name, view.Name, name)
+        yield 250
+
+    def found(**wanted):
+        return [d for d in drawdims.dimensions(page) if d.References2D[0][0] == view and all(
+            drawlayout.look(d).get(k) == v for k, v in wanted.items())]
+
+    def values(dims):
+        return sorted(round(d.getRawValue(), 2) for d in dims)
+
+    def lines():
+        return {getattr(v, drawlayout.LINES): v for v in page.Views
+                if drawlayout.LINES in v.PropertiesList}
+
+    def pieces(dim):
+        return sum(v.Symbol.count("<path") for k, v in lines().items()
+                   if k.startswith(dim.Name + ":"))
+
+    def settle():
+        for _i in range(4):
+            yield 400
+            c.keeper.tick(False)
+
+    # ordinates: the edge first, by the bar, then one after the other
+    yield from click(edge(x=0))
+    yield 200
+    check("bar offers the tool", "ordinate" in c.relation_bar.add_buttons)
+    c.relation_bar.add_buttons["ordinate"].click()
+    yield 300
+    check("tool is running", tool.running() and tool.hint.isVisible() and tool.text, tool.text)
+    undo = doc.UndoCount
+    for name in (hole(10, 15), hole(13, 30), hole(16, 40), hole(50, 35), edge(x=80)):
+        yield from click(name)
+    ordinates = found(ordinate=0)
+    check("ordinates along x", values(ordinates) == [0, 10, 13, 16, 50, 80], values(ordinates))
+    check("nothing left open", App.getActiveTransaction() is None)
+    check("one undo step for each click", doc.UndoCount - undo == 5, doc.UndoCount - undo)
+    check("selection is free for the next", not Gui.Selection.getSelection())
+    check("bar stays away", not c.relation_bar.isVisible())
+    yield from click(hole(10, 15))
+    check("not twice", len(found(ordinate=0)) == 6 and tool.text == catalog.tr(
+        "This dimension is already there."), tool.text)
+    yield from click(edge(y=0))
+    check("a level edge does not fit", len(found()) == 6)
+    check("nothing left open by it", App.getActiveTransaction() is None)
+    QtTest.QTest.keyClick(drawing.page_widget(), Qt.Key_Escape)
+    yield 200
+    check("Esc ends the tool", not tool.running() and not tool.hint.isVisible())
+    by_value = {round(d.getRawValue()): d for d in found(ordinate=0)}
+    check("zero is shown", by_value[0].Arbitrary and by_value[0].FormatSpec == "0")
+    check("numbers in one line", len({round(d.Y.Value, 2) for d in by_value.values()}) == 1)
+    xs = [by_value[v].X.Value for v in sorted(by_value)]
+    check("close numbers move apart", all(b - a > 4.5 for a, b in zip(xs, xs[1:])), xs)
+    check("others stay straight", abs(by_value[50].X.Value - 10 * scale) < .01
+          and drawlayout.has_jog(by_value[10]) and not drawlayout.has_jog(by_value[50]))
+    check("one line each", len(lines()) == 6 and all(pieces(d) == 1 for d in by_value.values()))
+
+    def path(dim):
+        text = lines()[dim.Name + ":0"].Symbol
+        return len(re.search(r'd="M([^"]+)"', text).group(1).split("L"))
+
+    check("jog is drawn", path(by_value[10]) == 4 and path(by_value[50]) == 2)
+    shot("dims_ordinate")
+    by_value[50].X = by_value[50].X.Value + 8  # as if dragged
+    yield from settle()
+    check("a dragged number gets a jog and stays", path(by_value[50]) == 4
+          and abs(by_value[50].X.Value - 10 * scale - 8) < .01,
+          (path(by_value[50]), by_value[50].X.Value, App.getActiveTransaction(), c.keeper._stale))
+
+    # the model changes: numbers and lines follow
+    moved = Part.makeBox(80, 50, 12)
+    for x, y, d in ((10, 15, 6), (13, 30, 6), (16, 40, 5), (55, 35, 8)):
+        moved = moved.cut(Part.makeCylinder(d / 2, 12, V(x, y, 0)))
+    before = lines()[by_value[50].Name + ":0"].X.Value
+    plate.Shape = moved
+    doc.recompute()
+    yield 1500
+    yield from settle()
+    check("line follows the model", round(by_value[50].getRawValue()) == 55 and abs(
+        lines()[by_value[50].Name + ":0"].X.Value - before - 5 * scale) < .1,
+          (by_value[50].getRawValue(), before, lines()[by_value[50].Name + ":0"].X.Value))
+    plate.Shape = base
+    doc.recompute()
+    yield 1500
+    yield from settle()
+
+    # parallel dimensions from an edge
+    for d in found():
+        drawdims.remove(page, d.Name)
+    check("lines go with their dimensions", not lines(), list(lines()))
+    Gui.runCommand("FeatureFlow_Baseline")
+    yield 200
+    check("asks for the edge", tool.running() and tool.kind == "baseline")
+    yield from click(edge(x=0))
+    for name in (edge(x=80), hole(50, 35), hole(10, 15)):  # long ones first
+        yield from click(name)
+    tool.stop()
+    level = {round(d.getRawValue()): abs(drawlayout._line_level(d, 0)) - half[1] for d in found()}
+    check("10 mm, then 7 mm each, short ones inside", {k: round(v, 2) for k, v in level.items()}
+          == {10: 10, 50: 17, 80: 24}, level)
+    yield from settle()
+    real = {round(d.getRawValue()): abs(d.getArrowPositions()[0].y) * scale - half[1]
+            for d in found()}
+    check("FreeCAD draws them there", all(abs(real[k] - level[k]) < .2 for k in level), real)
+    long = next(d for d in found() if round(d.getRawValue()) == 80)
+    long.Y = long.Y.Value - 20
+    yield from settle()
+    moved_to = long.Y.Value
+    middle = next(d for d in found() if round(d.getRawValue()) == 50)
+    drawdims.remove(page, middle.Name)
+    yield from settle()
+    check("moved by hand stays", long.Y.Value == moved_to)
+    Gui.runCommand("FeatureFlow_ArrangeDimensions")
+    yield 500
+    check("arrange takes it back", abs(abs(drawlayout._line_level(long, 0)) - half[1] - 17) < .01)
+    doc.undo()
+    check("and can be undone", abs(long.Y.Value - moved_to) < .01, (long.Y.Value, moved_to))
+    doc.redo()
+    yield from settle()
+
+    # a zero point measures both ways; crossing lines
+    corner = sight().vertex((-40, -25))
+    tool.start("baseline", [drawdims.Entity(view.Name, corner, "point")])
+    yield from click(hole(16, 40))  # sets the side
+    yield from click(hole(50, 35))
+    tool.stop()
+    both = sorted((d.Type, round(d.getRawValue())) for d in found())
+    check("a corner measures both ways", ("DistanceX", 50) in both and ("DistanceY", 35) in both, both)
+    yield from settle()
+    tool.start("ordinate", [drawdims.Entity(view.Name, edge(x=0), "line")])
+    yield from click(hole(13, 30))
+    tool.stop()
+    yield from settle()
+    crossing = next(d for d in found(ordinate=0) if d.getRawValue() > 1)
+    others = drawlayout._others(page, view)
+    for d in found():
+        x, y = drawlayout.position(view)
+        a = drawlayout._label(d)
+        a = a[0] + x, a[1] + y, a[2] + x, a[3] + y
+        check("clear of other views", not any(
+            a[0] < o[2] and a[2] > o[0] and a[1] < o[3] and a[3] > o[1] for o in others), a)
+    crossing.Y = -half[1] - 40  # across the line of the 80
+    yield from settle()
+    check("lines are whole at first", pieces(crossing) == 1, pieces(crossing))
+    shot("dims_whole")
+
+    # right click on it
+    widget = drawing.page_widget()
+
+    def right_click(x, y):
+        at = widget.mapFromScene(QtCore.QPointF(x * 10, -y * 10))
+        event = QtGui.QContextMenuEvent(QtGui.QContextMenuEvent.Mouse, at,
+                                        widget.viewport().mapToGlobal(at))
+        return c.right_click.eventFilter(widget.viewport(), event)
+
+    symbol = lines()[crossing.Name + ":0"]
+    c.right_click.shown = None
+    check("menu on a line", right_click(symbol.X.Value, symbol.Y.Value + 1)
+          and c.right_click.shown is not None)
+    actions = {a.text(): a for a in c.right_click.shown.actions() if a.text()}
+    check("menu entries", len(actions) == 3, list(actions))
+    c.right_click.shown.close()
+    actions[catalog.tr("Interrupt lines at crossings")].trigger()
+    yield 800
+    check("interrupted at crossings", pieces(crossing) > 1, pieces(crossing))
+    check("FreeCAD's menu elsewhere", not right_click(5, 5))
+    Gui.runCommand("FeatureFlow_InterruptLines")
+    yield 800
+    normal = [d for d in found() if drawlayout.look(d).get("ordinate") is None]
+    check("for all", all(d.ViewObject.RenderingExtent == "Confined" for d in normal)
+          and all(drawlayout.look(d).get("gap") for d in found()))
+    shot("dims_interrupted")
+    count = len(lines())
+    path_ = os.path.join(OUT, "plate.FCStd")
+    doc.saveCopy(path_)
+    Gui.runCommand("FeatureFlow_InterruptLines")
+    yield 800
+    check("and back", all(d.ViewObject.RenderingExtent == "Normal" for d in normal)
+          and pieces(crossing) == 1)
+
+    # jog by the menu, a click on a drawn line, opening again
+    c.right_click.shown = None
+    drawlayout.jog(page, crossing, True)
+    check("jog on", drawlayout.has_jog(crossing) and path(crossing) == 4)
+    drawlayout.jog(page, crossing, False)
+    check("jog off", not drawlayout.has_jog(crossing) and path(crossing) == 2)
+    Gui.Selection.clearSelection()
+    Gui.Selection.addSelection(lines()[crossing.Name + ":0"])
+    yield 400
+    check("a drawn line stands for its dimension", Gui.Selection.getSelection() == [crossing],
+          [o.Name for o in Gui.Selection.getSelection()])
+    Gui.Selection.clearSelection()
+    again = App.openDocument(path_)
+    next(o for o in again.Objects if o.TypeId == "TechDraw::DrawPage").ViewObject.show()
+    yield 2500
+    page = drawing.active_page()
+    yield from settle()
+    check("the same after opening", page.Document == again and len(lines()) == count,
+          (len(lines()), count))
+
+    # leaving the workbench ends the tool, the lines stay
+    c.tool.start("ordinate")
+    Gui.activateWorkbench("PartDesignWorkbench")
+    yield 800
+    check("tool ends with the workbench", not tool.running() and len(lines()) == count)
+    Gui.activateWorkbench("FeatureFlowWorkbench")
+    yield 600
+
+
 class NoPaint(QtCore.QObject):
     """Without a window there is no OpenGL, and the 3D view crashes when it paints."""
 
@@ -2284,5 +2538,6 @@ def finish():
 QtCore.QTimer.singleShot(2500, lambda: drive(
     {"relations": relation_steps, "mates": mate_steps, "mates2": mate2_steps,
      "dimension": dimension_steps, "layout": layout_steps, "theme": theme_steps,
-     "theme_restart": theme_restart_steps, "drawing": drawing_steps, "corner": corner_steps, "claude": claude_steps}.get(
+     "theme_restart": theme_restart_steps, "drawing": drawing_steps, "dims": dims_steps,
+     "corner": corner_steps, "claude": claude_steps}.get(
         os.environ.get("FEATUREFLOW_TEST"), steps)()))

@@ -28,6 +28,40 @@ DE = {
     "New drawings have them from the start":
         "Linienbreiten, Linienarten, Pfeile und Schrift dieser Zeichnung nach DIN EN ISO. "
         "Neue Zeichnungen haben sie von Anfang an",
+    "Done": "Fertig", "Ordinate Dimensions": "Ordinatenmaße", "Dimensions from an Edge": "Maße ab Bezugskante",
+    "Dimensions from Here": "Maße ab hier", "Arrange Dimensions": "Maße anordnen",
+    "Interrupt Lines": "Linien unterbrechen", "Jog": "Haken", "Dimension line": "Maßhilfslinie",
+    "Interrupt lines at crossings": "Linien an Kreuzungen unterbrechen",
+    "Click an edge or a zero point, then everything to measure from there. Each number "
+    "stands at its own line; drag it aside to bend the line":
+        "Bezugskante oder Nullpunkt anklicken, dann alles, was von dort bemaßt werden soll. "
+        "Jede Zahl steht an ihrer eigenen Linie. Seitlich ziehen gibt der Linie einen Haken",
+    "Click an edge or a zero point, then everything to measure from there with "
+    "parallel dimensions":
+        "Bezugskante oder Nullpunkt anklicken, dann alles, was von dort mit parallelen Maßen "
+        "bemaßt werden soll",
+    "Even spacing: the first dimension 10 mm from the outline, each further one 7 mm. "
+    "For the selected views or dimensions, or for the whole sheet":
+        "Gleichmäßige Abstände: das erste Maß 10 mm von der Kontur, jedes weitere 7 mm. "
+        "Für die gewählten Ansichten oder Maße, sonst für das ganze Blatt",
+    "Interrupt the extension lines where they cross other dimensions. For the selected "
+    "dimensions or for all. Click again to close the lines":
+        "Maßhilfslinien unterbrechen, wo sie andere Maße kreuzen. Für die gewählten Maße oder "
+        "für alle. Ein zweiter Klick schließt die Linien wieder",
+    "There are no dimensions with extension lines here.":
+        "Hier gibt es keine Maße mit Hilfslinien.",
+    "Click the edge or the zero point to measure from.":
+        "Bezugskante oder Nullpunkt anklicken.",
+    "Now click the edges, corners and holes to measure. Esc ends.":
+        "Jetzt Kanten, Ecken und Bohrungen anklicken. Esc beendet.",
+    "Click an edge, a corner or a hole of the same view.":
+        "Eine Kante, Ecke oder Bohrung derselben Ansicht anklicken.",
+    "This needs a level or upright edge, a corner or a hole.":
+        "Das braucht eine waagerechte oder senkrechte Kante, eine Ecke oder eine Bohrung.",
+    "This edge does not fit. Click its end points instead.":
+        "Diese Kante passt nicht. Klick stattdessen ihre Endpunkte an.",
+    "This is at the zero point itself.": "Das liegt am Nullpunkt selbst.",
+    "This dimension is already there.": "Dieses Maß gibt es schon.",
     "Drawing from Model": "Zeichnung aus Modell", "Empty Sheet": "Leeres Blatt",
     "Empty Sheet from Template": "Leeres Blatt aus Vorlage",
     "Model Dimensions": "Modellmaße", "Parts List": "Stückliste",

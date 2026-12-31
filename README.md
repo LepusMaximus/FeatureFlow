@@ -90,6 +90,14 @@ For the matching look, choose *FeatureFlow Dark* or *FeatureFlow Light* under
   beside the pointer offers the dimensions that fit. *Model Dimensions* brings those of your
   sketches and features onto the sheet. When the part changes, they find their edges again.
   One whose edge is gone turns red.
+- **Ordinate Dimensions:** click an edge or a zero point, then everything to measure from it,
+  until `Esc`. Numbers that would touch move apart, with a jog in their line. Drag a number,
+  or right-click it, for a jog of your own. *Dimensions from an Edge*, in the menu of the same
+  button, does it with parallel dimensions. Each one is independent afterwards.
+- **Tidy dimensions:** the first one stands 10 mm from the outline and each further one 7 mm,
+  short ones inside. Those you move stay where you put them; *Arrange Dimensions* lines all of
+  them up again. Right-click a dimension, or use *Interrupt Lines*, to break its extension
+  lines where they cross other lines.
 - **Center Lines:** center marks and center lines for all holes and round parts at once. They
   follow the model, and a second click removes them.
 - **Parts List:** the list and a numbered balloon for each part of an assembly, together.
@@ -185,6 +193,10 @@ create assemblies and add mates. It cannot save or open files.
 - *Model Dimensions* knows sketches, pads, pockets, holes and fillets of a part. Dimensions in
   assembly drawings, and in section, detail or rotated views, are FreeCAD's own: they can jump
   to another edge after a change, so check them.
+- FreeCAD has no ordinate dimensions or interrupted lines, so FeatureFlow draws these lines
+  itself. They are in print and PDF, but not in a DXF, and follow the model while FeatureFlow
+  is active. Ordinate numbers are always level. Only extension lines are interrupted, not the
+  dimension lines with the arrows, radii or angles.
 - The parts list takes in new or renamed parts when you click it again.
 - FreeCAD 1.1 can crash when a drawing is closed while a dimension is selected. Save first.
 
@@ -196,7 +208,7 @@ Remove private details, such as file paths, before you post.
 
 ## Development
 
-`tests/run.sh` (also with `FEATUREFLOW_TEST=relations`, `mates`, `mates2`, `drawing`,
+`tests/run.sh` (also with `FEATUREFLOW_TEST=relations`, `mates`, `mates2`, `drawing`, `dims`,
 `dimension`, `layout`, `theme`, `corner` or `claude`) drives a real FreeCAD with a throwaway profile
 (macOS paths by default, set `FREECAD` for others). No window opens, but the plain run,
 `dimension`, `theme` and `claude` need one: `VISIBLE=1 tests/run.sh`. `python3 tools/translations.py <lrelease>`

@@ -16,7 +16,7 @@ from collections import namedtuple
 import FreeCAD as App
 import FreeCADGui as Gui
 
-from . import centers, drawing, standard
+from . import centers, drawing, drawlayout, drawtool, standard
 from .catalog import N, tr
 
 V = App.Vector
@@ -32,7 +32,10 @@ TABLE = {  # key: (label, icon)
     "radius": (N("Radius"), "TechDraw_RadiusDimension"),
     "angle": (N("Angle"), "TechDraw_AngleDimension"),
     "angle3": (N("Angle"), "TechDraw_AngleDimension"),
+    "ordinate": (N("Ordinate Dimensions"), "TechDraw_ExtensionCreateHorizCoordDimension"),
+    "baseline": (N("Dimensions from Here"), "TechDraw_ExtensionCreateVertCoordDimension"),
 }
+_TOOLS = ("ordinate", "baseline")  # start drawtool.py with the selection
 _TYPES = {"length": "Distance", "distance": "Distance", "horizontal": "DistanceX",
           "vertical": "DistanceY", "diameter": "Diameter", "radius": "Radius",
           "angle": "Angle", "angle3": "Angle3Pt"}
@@ -41,7 +44,7 @@ _KEYS = {"Distance": "distance", "DistanceX": "horizontal", "DistanceY": "vertic
 _DATA = "FeatureFlowGeometry"
 _LOST = (0.85, 0.1, 0.1, 0.0)
 _EPS = 2e-3
-_NEAR, _STEP = 10, 8  # rows of dimensions beside a view, in mm on the sheet
+_NEAR, _STEP = drawlayout.NEAR, drawlayout.STEP  # rows of dimensions beside a view, in mm on the sheet
 
 
 def near(a, b):
@@ -285,6 +288,10 @@ def dimensions(page):
     return [v for v in page.Views if v.isDerivedFrom("TechDraw::DrawViewDimension")]
 
 
+def _of(page, view):
+    return [d for d in dimensions(page) if _references(d)[0] == view]
+
+
 def _references(dim):
     """(view, [names]) of a dimension; (None, []) if it uses several views or none."""
     pairs = [(view, name) for view, names in dim.References2D
@@ -376,16 +383,19 @@ def _reach(dim, scale):
     return max(dim.getRawValue() * scale, 12) / 2
 
 
-def _add(sight, type_name, names, points):
+def _add(sight, type_name, names, points, zero=False):
     page, doc = sight.view.findParentPage(), sight.view.Document
     others = [d for d in dimensions(page) if _references(d)[0] == sight.view]
     dim = doc.addObject("TechDraw::DrawViewDimension", "Dimension")
     dim.Type = type_name
     dim.MeasureType = "Projected"
     standard.style(dim, page)
+    if zero:  # the start of ordinate dimensions
+        dim.Arbitrary, dim.FormatSpec = True, "0"
     dim.References2D = [(sight.view, name) for name in names]
     page.addView(dim)
     _place(dim, sight, points, others)
+    drawlayout.keep_auto(dim)
     _remember(dim, sight, names)
     dim.recompute()
     sight.view.Label = sight.view.Label  # shows the dimension below its view in the tree
@@ -449,6 +459,13 @@ def _span(sight, entities):
 
 
 def applicable(page, entities):
+    keys = _fitting(page, entities)
+    if entities and len(entities) == 1 and drawtool.can_start(_sight(page, entities), entities[0]):
+        keys = [*keys, *_TOOLS]
+    return keys
+
+
+def _fitting(page, entities):
     if not entities or len(entities) > 3:
         return []
     sight = _sight(page, entities)
@@ -481,6 +498,11 @@ def apply(page, key, entities):
     """Create the dimension. Returns a message if that is not possible."""
     if key not in applicable(page, entities):
         return tr("This dimension does not fit the selection.")
+    if key in _TOOLS:
+        from . import controller
+
+        controller.instance().tool.start(key, entities)
+        return ""
     sight = _sight(page, entities)
     names, points = [e.name for e in entities], None
     if key in ("diameter", "radius"):
@@ -505,9 +527,10 @@ def apply(page, key, entities):
     doc.openTransaction("Add dimension")
     dim = _add(sight, _TYPES[key], names, points)
     if dim.getRawValue() < _EPS or math.isnan(dim.getRawValue()):
-        doc.abortTransaction()
+        drawing.end_change(doc, undo=True)
         return tr("This dimension does not fit the selection.")
-    doc.commitTransaction()
+    drawlayout.arrange(sight, _of(page, sight.view))
+    drawing.end_change(doc)
     return ""
 
 
@@ -556,7 +579,8 @@ def remove(page, name):
     doc.openTransaction("Delete dimension")
     page.removeView(dim)
     doc.removeObject(name)
-    doc.commitTransaction()
+    drawlayout.draw(page)
+    drawing.end_change(doc)
     return ""
 
 
@@ -579,10 +603,12 @@ def model_items():
     doc.openTransaction("Add model dimensions")
     try:
         added, present, missing = _model_items(page, sights)
+        for sight in sights:
+            drawlayout.arrange(sight, _of(page, sight.view))
     except Exception:
-        doc.abortTransaction()
+        drawing.end_change(doc, undo=True)
         raise
-    doc.commitTransaction()
+    drawing.end_change(doc)
     doc.recompute()
     text = tr("Dimensions added: {}.").format(added)
     if present:
@@ -810,18 +836,21 @@ def refresh(page):
     for dim in dimensions(page):
         data = _data(dim)
         view, names = _references(dim)
-        if data is None or view is None or not plain(view):
+        if view is None or not plain(view) or (data is None and not drawlayout.look(dim)):
             continue
         if view.Name not in sights:
             sights[view.Name] = Sight(view)
         sight = sights[view.Name]
         if not sight.edges:
             return False
+        if data is None:  # not from a sketch, for example an imported part
+            continue
         if any("Invalid" in body.State for body in
                [b for b, _p in sight.model.bodies] + sight.model.features):
             continue  # the view still shows the model from before the error
         now = [sight.find(reference) for reference in data["refs"]]
         lost = None in now
+        auto = drawlayout.is_auto(dim)
         if not lost and now != names:
             dim.References2D = [(view, name) for name in now]
         scale = view.getScale()
@@ -837,9 +866,20 @@ def refresh(page):
             _follow(dim, data["half"], half)
             data["half"] = half
             setattr(dim, _DATA, json.dumps(data))
+        if auto:
+            drawlayout.keep_auto(dim)
         _mark(dim, data, lost)
         if dim.MustExecute or "Touched" in dim.State:
             dim.recompute()
+    for sight in sights.values():
+        dims = _of(page, sight.view)
+        if not any("color" in (_data(d) or {}) for d in dims):  # else some geometry is gone
+            for dim in dims:
+                drawlayout.follow(dim)
+            drawlayout.arrange(sight, dims)
+            for dim in dims:
+                if "Touched" in dim.State:
+                    dim.recompute()
     drawing.refresh_parts(page)
     return True
 
@@ -924,3 +964,4 @@ class Keeper:
             start = time.monotonic()
             if refresh(page):  # a large model is looked at less often
                 self._left = max(0, self._left - (1 if time.monotonic() - start < .1 else 3))
+        drawlayout.draw(page)  # also follows what was dragged

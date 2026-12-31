@@ -8,6 +8,7 @@
 <message><source>Center Lines</source><translation>Mittellinien</translation></message>
 <message><source>Parts List</source><translation>Stückliste</translation></message>
 <message><source>Note</source><translation>Bezugshinweis</translation></message>
+<message><source>Ordinate Dimensions</source><translation>Ordinatenmaße</translation></message>
 <message><source>Drawing from Model</source><translation>Zeichnung aus Modell</translation></message>
 <message><source>Line</source><translation>Linie</translation></message>
 <message><source>Rectangle</source><translation>Rechteck</translation></message>
@@ -45,6 +46,9 @@
 <message><source>Balloon</source><translation>Stücklistensymbol</translation></message>
 <message><source>Surface Finish</source><translation>Oberflächenangabe</translation></message>
 <message><source>Weld Symbol</source><translation>Schweißsymbol</translation></message>
+<message><source>Arrange Dimensions</source><translation>Maße anordnen</translation></message>
+<message><source>Interrupt Lines</source><translation>Linien unterbrechen</translation></message>
+<message><source>Dimensions from an Edge</source><translation>Maße ab Bezugskante</translation></message>
 <message><source>Empty Sheet</source><translation>Leeres Blatt</translation></message>
 <message><source>Empty Sheet from Template</source><translation>Leeres Blatt aus Vorlage</translation></message>
 <message><source>Apply DIN EN ISO</source><translation>DIN EN ISO anwenden</translation></message>
@@ -161,6 +165,10 @@ Gleich öffnet sich die Claude-App und fragt, ob sie die FeatureFlow-Erweiterung
 <message><source>Show the relations that fit the selected sketch entities, and the existing ones</source><translation>Zur Auswahl passende und vorhandene Beziehungen anzeigen</translation></message>
 <message><source>Sheet with front, top, side and isometric view of the selected part or assembly</source><translation>Blatt mit Vorder-, Drauf-, Seiten- und 3D-Ansicht des ausgewählten Teils oder der Baugruppe</translation></message>
 <message><source>Bring the dimensions of the model's sketches and features onto the sheet</source><translation>Maße aus den Skizzen und Features des Modells auf das Blatt übernehmen</translation></message>
+<message><source>Click an edge or a zero point, then everything to measure from there. Each number stands at its own line; drag it aside to bend the line</source><translation>Bezugskante oder Nullpunkt anklicken, dann alles, was von dort bemaßt werden soll. Jede Zahl steht an ihrer eigenen Linie. Seitlich ziehen gibt der Linie einen Haken</translation></message>
+<message><source>Click an edge or a zero point, then everything to measure from there with parallel dimensions</source><translation>Bezugskante oder Nullpunkt anklicken, dann alles, was von dort mit parallelen Maßen bemaßt werden soll</translation></message>
+<message><source>Even spacing: the first dimension 10 mm from the outline, each further one 7 mm. For the selected views or dimensions, or for the whole sheet</source><translation>Gleichmäßige Abstände: das erste Maß 10 mm von der Kontur, jedes weitere 7 mm. Für die gewählten Ansichten oder Maße, sonst für das ganze Blatt</translation></message>
+<message><source>Interrupt the extension lines where they cross other dimensions. For the selected dimensions or for all. Click again to close the lines</source><translation>Maßhilfslinien unterbrechen, wo sie andere Maße kreuzen. Für die gewählten Maße oder für alle. Ein zweiter Klick schließt die Linien wieder</translation></message>
 <message><source>Center marks and center lines for all holes and round parts, in the selected views or in all. Click again to remove them</source><translation>Mittelkreuze und Mittellinien für alle Bohrungen und runden Teile, in den ausgewählten Ansichten oder in allen. Noch einmal klicken entfernt sie</translation></message>
 <message><source>Line widths, line types, arrows and lettering of this drawing after DIN EN ISO. New drawings have them from the start</source><translation>Linienbreiten, Linienarten, Pfeile und Schrift dieser Zeichnung nach DIN EN ISO. Neue Zeichnungen haben sie von Anfang an</translation></message>
 <message><source>Parts list with a numbered balloon for each part of the assembly. Click again after a change to add new parts</source><translation>Stückliste mit einer Positionsnummer für jedes Teil der Baugruppe. Nach einer Änderung noch einmal klicken, um neue Teile aufzunehmen</translation></message>
@@ -190,6 +198,7 @@ Gleich öffnet sich die Claude-App und fragt, ob sie die FeatureFlow-Erweiterung
 <message><source>Length</source><translation>Länge</translation></message>
 <message><source>Diameter</source><translation>Durchmesser</translation></message>
 <message><source>Radius</source><translation>Radius</translation></message>
+<message><source>Dimensions from Here</source><translation>Maße ab hier</translation></message>
 <message><source>This dimension does not fit the selection.</source><translation>Dieses Maß passt nicht zur Auswahl.</translation></message>
 <message><source>This needs a drawing of a part with sketches.</source><translation>Dafür braucht es die Zeichnung eines Teils mit Skizzen.</translation></message>
 <message><source>Dimensions added: {}.</source><translation>Maße hinzugefügt: {}.</translation></message>
@@ -202,6 +211,18 @@ Gleich öffnet sich die Claude-App und fragt, ob sie die FeatureFlow-Erweiterung
 <message><source>Select the part or assembly to draw first.</source><translation>Wähle zuerst das Teil oder die Baugruppe für die Zeichnung aus.</translation></message>
 <message><source>Open a drawing of an assembly first.</source><translation>Öffne zuerst die Zeichnung einer Baugruppe.</translation></message>
 <message><source>Not visible in this view, so without a balloon:</source><translation>In dieser Ansicht nicht sichtbar, deshalb ohne Positionsnummer:</translation></message>
+<message><source>Interrupt lines at crossings</source><translation>Linien an Kreuzungen unterbrechen</translation></message>
+<message><source>Dimension line</source><translation>Maßhilfslinie</translation></message>
+<message><source>There are no dimensions with extension lines here.</source><translation>Hier gibt es keine Maße mit Hilfslinien.</translation></message>
+<message><source>Jog</source><translation>Haken</translation></message>
+<message><source>Done</source><translation>Fertig</translation></message>
+<message><source>Click the edge or the zero point to measure from.</source><translation>Bezugskante oder Nullpunkt anklicken.</translation></message>
+<message><source>Click an edge, a corner or a hole of the same view.</source><translation>Eine Kante, Ecke oder Bohrung derselben Ansicht anklicken.</translation></message>
+<message><source>Now click the edges, corners and holes to measure. Esc ends.</source><translation>Jetzt Kanten, Ecken und Bohrungen anklicken. Esc beendet.</translation></message>
+<message><source>This needs a level or upright edge, a corner or a hole.</source><translation>Das braucht eine waagerechte oder senkrechte Kante, eine Ecke oder eine Bohrung.</translation></message>
+<message><source>This edge does not fit. Click its end points instead.</source><translation>Diese Kante passt nicht. Klick stattdessen ihre Endpunkte an.</translation></message>
+<message><source>This is at the zero point itself.</source><translation>Das liegt am Nullpunkt selbst.</translation></message>
+<message><source>This dimension is already there.</source><translation>Dieses Maß gibt es schon.</translation></message>
 <message><source>Existing mates</source><translation>Vorhandene Verknüpfungen</translation></message>
 <message><source>Mechanical Mate</source><translation>Mechanische Verknüpfung</translation></message>
 <message><source>This mate does not fit the selection.</source><translation>Diese Verknüpfung passt nicht zur Auswahl.</translation></message>

@@ -132,9 +132,9 @@ def toggle():
             _draw(view, [] if done else lines)
         doc.recompute([view for view, _lines in wanted])
     except Exception:
-        doc.abortTransaction()
+        drawing.end_change(doc, undo=True)
         raise
-    doc.commitTransaction()
+    drawing.end_change(doc)
 
 
 def apply_standard():
@@ -157,9 +157,9 @@ def apply_standard():
             view.touch()
         doc.recompute()
     except Exception:
-        doc.abortTransaction()
+        drawing.end_change(doc, undo=True)
         raise
-    doc.commitTransaction()
+    drawing.end_change(doc)
 
 
 def _same_lines(a, b):
