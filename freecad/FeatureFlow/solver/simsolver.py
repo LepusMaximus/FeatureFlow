@@ -18,6 +18,7 @@ import numpy as np
 from scipy.spatial import cKDTree
 
 import femcore
+import multibody
 import studies
 import toposolver as topo
 from femcore import (Failed, check_held, mesh_part, mesh_shape, mises, nodal_loads, on_faces,
@@ -56,6 +57,8 @@ def solve(job, folder, name, mesh):
 
 
 def solve_part(job, folder):
+    if job.get("study") == "motion":
+        return multibody.motion(job, folder)
     task = studies.TASKS.get(job.get("study"), solve)
     say("PHASE mesh")
     mesh = mesh_part(job, folder)

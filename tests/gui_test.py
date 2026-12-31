@@ -2580,6 +2580,183 @@ def studies_steps():
     check("no result pretends to be new", simulation.outdated(study, simulation.result(study)))
 
 
+def motion_steps():
+    """A slider crank and a pendulum made with mates, compared with formulas."""
+    import numpy as np
+
+    from freecad.FeatureFlow import controller, mates, motion, simulation
+
+    mw = Gui.getMainWindow()
+    mw.resize(1500, 950)
+    Gui.activateWorkbench("FeatureFlowWorkbench")
+    yield 800
+    c = controller.instance()
+
+    def rod(radius, height, at):
+        return Part.makeCylinder(radius, height, at, V(0, 1, 0))
+
+    def assemble(name, shapes):
+        doc = App.newDocument(name)
+        assembly = doc.addObject("Assembly::AssemblyObject", "Assembly")
+        assembly.Type = "Assembly"
+        links = {}
+        for label, shape in shapes.items():
+            source = doc.addObject("Part::Feature", label + "Part")
+            source.Shape, source.Visibility = shape, False
+            links[label] = assembly.newObject("App::Link", label)
+            links[label].LinkedObject = source
+        doc.recompute()
+        Gui.ActiveDocument.setEdit(assembly)
+        _joints, utils = mates._modules()
+
+        def pick(label, test):
+            for i, f in enumerate(links[label].LinkedObject.Shape.Faces, 1):
+                if test(f):
+                    ref = [links[label], [f"Face{i}", f"Face{i}"]]
+                    return mates.Entity(ref, mates._kind(utils, ref))
+            raise ValueError(label)
+
+        def bore(label, x, radius):
+            return pick(label, lambda f: f.Surface.TypeId == "Part::GeomCylinder"
+                        and abs(f.Surface.Radius - radius) < .01
+                        and abs(f.Surface.Center.x - x) < .01)
+
+        def flat(label, axis, place):
+            return pick(label, lambda f: f.Surface.TypeId == "Part::GeomPlane"
+                        and abs(abs(f.normalAt(0, 0)[axis]) - 1) < 1e-6
+                        and abs(f.CenterOfMass[axis] - place) < .01)
+
+        def mate(key, one, two):
+            found = mates.apply(assembly, key, [one, two])
+            check(f"mate {key}", len(list(mates._real_joints(assembly))) > 0, found)
+
+        return doc, assembly, links, bore, flat, mate
+
+    def study_of(assembly):
+        Gui.ActiveDocument.resetEdit()
+        c.ribbon.show_tab("simulation")
+        yield 300
+        panel = c.simulation()
+        panel.start_button.click()
+        yield 200
+        panel.choose_study("motion")
+
+    def run(panel):
+        panel.refresh()
+        panel.run_button.click()
+        yield 50
+        for _i in range(900):
+            if not panel.runner.running():
+                break
+            yield 50
+        yield 100
+
+    doc, assembly, links, bore, flat, mate = assemble("Crank", {
+        "Base": Part.makeBox(40, 10, 40, V(-20, -22, -20)).cut(rod(6, 10, V(0, -22, 0))).fuse(
+            Part.makeBox(140, 44, 8, V(18, -22, -28))).removeSplitter(),
+        "Crank": rod(6, 22, V(0, -22, 0)).fuse(Part.makeBox(30, 6, 16, V(0, -6, -8))).fuse(
+            rod(5, 14, V(30, -6, 0))).removeSplitter(),
+        "Rod": Part.makeBox(100, 6, 10, V(30, 0, -5)).fuse(rod(9, 6, V(30, 0, 0))).fuse(
+            rod(9, 6, V(130, 0, 0))).cut(rod(5, 6, V(30, 0, 0))).cut(
+                rod(5, 6, V(130, 0, 0))).removeSplitter(),
+        "Piston": Part.makeBox(20, 10, 40, V(120, 8, -20)).fuse(
+            rod(5, 20, V(130, -10, 0))).removeSplitter()})
+    mate("concentric", bore("Base", 0, 6), bore("Crank", 0, 6))
+    mate("coincident", flat("Base", 1, -22), flat("Crank", 1, -22))
+    mate("concentric", bore("Crank", 30, 5), bore("Rod", 30, 5))
+    mate("coincident", flat("Crank", 1, 0), flat("Rod", 1, 0))
+    mate("concentric", bore("Rod", 130, 5), bore("Piston", 130, 5))
+    mate("coincident", flat("Base", 2, -20), flat("Piston", 2, -20))
+    yield from study_of(assembly)
+    panel, study = c.simulation(), simulation.study()
+    check("chosen", simulation.study_kind(study) == "motion" and panel.fixed_card.isHidden())
+    check("gravity is enough", not simulation.missing(study), simulation.missing(study))
+    simulation.set_option(study, simulation.GRAVITY, "")
+    check("something has to drive it", bool(simulation.missing(study)))
+    panel.add_drive("speed")
+    check("motor at the fixed part", len(motion.drives(study)) == 1 and motion.drives(study)[0][
+        "joint"] == next(mates._real_joints(assembly)).Name, motion.drives(study))
+    simulation.apply(study, "force", ["Piston." + flat("Piston", 0, 140).ref[1][0]], 200.)
+    yield 200
+    yield from run(panel)
+    check("calculated", panel.view.shown() and not panel._message, panel._message)
+    data = panel.view.data()
+    turned = 2 * np.pi * data["times"]
+    want = 30 * np.cos(turned) + np.sqrt(100 ** 2 - (30 * np.sin(turned)) ** 2) - 130
+    move = data["places"][:, 3, 0] - data["places"][0, 3, 0]
+    check("piston moves as in the formula", abs(move - want).max() < 1e-6, abs(move - want).max())
+    # The energy that comes from the motor and the force is that of the moving parts.
+    energy = 0
+    for i, (item, shape) in enumerate(simulation.members(study)):
+        rho = 7850e-12
+        spin = np.einsum("kji,kj->ki", data["turns"][:, i], data["spins"][:, i])
+        inertia = np.array(shape.Solids[0].MatrixOfInertia.A).reshape(4, 4)[:3, :3] * rho
+        energy = energy + .5 * rho * shape.Volume * (data["speeds"][:, i] ** 2).sum(1) + .5 * (
+            np.einsum("ki,ij,kj->k", spin, inertia, spin))
+    torque = data["held"][:, data["motors"][0][0]]
+    given = torque * 2 * np.pi - 200 * data["speeds"][:, 3, 0]
+    change = np.gradient(energy, data["times"])
+    check("motor torque fits the energy", abs(given - change)[2:-2].max() < .01 * abs(
+        torque * 2 * np.pi).max(), abs(given - change)[2:-2].max())
+    for field in ("motor", "force", "travel", "speed"):
+        panel.show_curve(field)
+        check("curve " + field, panel._curve == field and panel.timeline.isVisible())
+    panel.show_moment(50)
+    points = panel.view._now[data["solid"] == 3]
+    check("the piston is shown where it is",
+          abs(points[:, 0].min() - 120 - want[50]) < 1e-3, points[:, 0].min())
+    page = panel._scroll.widget()
+    check("panel fits", page.sizeHint().height() <= panel._scroll.viewport().height()
+          and page.minimumSizeHint().width() <= panel._scroll.viewport().width(),
+          (page.sizeHint().height(), page.minimumSizeHint().width()))
+    panel._play()
+    yield 300
+    check("plays", panel.view.playing() and panel.view.moment > 50)
+    panel._play()
+    res = simulation.result(study, "motion")
+    check("result is current", not simulation.outdated(study, res))
+    motion.change_drive(study, 0, value=90.)
+    check("changed motor is noticed", simulation.outdated(study, res))
+    doc.undo()
+    check("undo", motion.drives(study)[0]["value"] == 60)
+    motion.add_drive(study, "speed", motion.drivable(assembly)[1])
+    yield from run(panel)
+    check("two motors block each other", bool(panel._message), panel._message)
+    check("model stays where it was", links["Piston"].Placement.Base.Length < 1e-6)
+
+    doc, assembly, links, bore, flat, mate = assemble("Pendulum", {
+        "Base": Part.makeBox(20, 10, 20, V(-10, -10, -10)).cut(rod(4, 10, V(0, -10, 0))),
+        "Arm": Part.makeBox(100, 5, 10, V(0, 0, -5)).fuse(rod(4, 15, V(0, -10, 0))).removeSplitter()})
+    mate("concentric", bore("Base", 0, 4), bore("Arm", 0, 4))
+    mate("coincident", flat("Base", 1, 0), flat("Arm", 1, 0))
+    yield from study_of(assembly)
+    study = simulation.study()
+    joint = next(mates._real_joints(assembly))
+    yield from run(panel)
+    data = panel.view.data()
+    arm = links["Arm"].LinkedObject.Shape.Solids[0]
+    center = arm.CenterOfMass
+    reach = math.hypot(center.x, center.z)
+    inertia = arm.MatrixOfInertia.A22 / arm.Volume + reach ** 2
+    fast = math.sqrt(2 * 9810 * reach / inertia)  # at the lowest point
+    found = abs(data["spins"][:, 1, 1]).max()
+    check("pendulum is as fast as in the formula", abs(found / fast - 1) < .002, (found, fast))
+    weight = arm.Volume * 7850e-12
+    load = weight * (9810 + fast ** 2 * reach)
+    check("force in its bearing", abs(data["force"][:, 0].max() / load - 1) < .005,
+          (data["force"][:, 0].max(), load))
+    joint.EnableAngleMax, joint.EnableAngleMin = True, True
+    joint.AngleMax, joint.AngleMin = 40, -40
+    doc.recompute()
+    check("limits are noticed", simulation.outdated(study, simulation.result(study, "motion")))
+    motion.add_drive(study, "damper")
+    motion.change_drive(study, 0, value=.001)
+    yield from run(panel)
+    data = panel.view.data()
+    end = abs(math.degrees(data["axes"][-1, 0] - data["axes"][0, 0]))
+    check("rests at its end stop", abs(end - 40) < 1, (end, panel._message))
+
+
 def dims_steps():
     """Ordinates with jogs, dimensions from an edge, spacing and interrupted lines."""
     from freecad.FeatureFlow import catalog, controller, drawdims, drawing, drawlayout, drawtool
@@ -2913,6 +3090,6 @@ QtCore.QTimer.singleShot(2500, lambda: drive(
     {"relations": relation_steps, "mates": mate_steps, "mates2": mate2_steps,
      "dimension": dimension_steps, "layout": layout_steps, "theme": theme_steps,
      "theme_restart": theme_restart_steps, "drawing": drawing_steps, "dims": dims_steps,
-     "simulation": simulation_steps, "studies": studies_steps,
+     "simulation": simulation_steps, "studies": studies_steps, "motion": motion_steps,
      "corner": corner_steps, "claude": claude_steps}.get(
         os.environ.get("FEATUREFLOW_TEST"), steps)()))

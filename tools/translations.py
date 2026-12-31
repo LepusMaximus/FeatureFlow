@@ -419,6 +419,53 @@ DE = {
     "Show text below icons": "Text unter Symbolen anzeigen",
     "These settings apply only while FeatureFlow is active.":
         "Diese Einstellungen gelten nur, solange FeatureFlow aktiv ist.",
+    "No gravity": "Keine Schwerkraft",
+    "Motor": "Motor",
+    "rpm": "U/min",
+    "Spring": "Feder",
+    "Damper": "Dämpfer",
+    "Only an assembly can move.": "Nur eine Baugruppe kann sich bewegen.",
+    "Fix one part of the assembly: Assembly tab, Fix / Float.":
+        "Fixiere ein Teil der Baugruppe: Tab Baugruppe, Fixieren / Lösen.",
+    "The parts have no mates yet.": "Die Teile haben noch keine Verknüpfungen.",
+    "Add a motor, a force or gravity.":
+        "Füge einen Motor, eine Kraft oder die Schwerkraft hinzu.",
+    "A motor, spring or damper has lost its mate. Choose another one.":
+        "Ein Motor, eine Feder oder ein Dämpfer hat seine Verknüpfung verloren. Wähle "
+        "eine andere.",
+    "“{}” cannot be calculated as a movement.":
+        "„{}“ lässt sich nicht als Bewegung berechnen.",
+    "“{}” is hidden, but a mate needs it.":
+        "„{}“ ist ausgeblendet, wird aber für eine Verknüpfung gebraucht.",
+    "How an assembly moves with motors, springs, forces and weight":
+        "Wie sich eine Baugruppe mit Motoren, Federn, Kräften und Gewicht bewegt",
+    "The mate whose values are shown": "Die Verknüpfung, deren Werte gezeigt werden",
+    "Turns or pushes a mate, with a speed or a force":
+        "Dreht oder schiebt eine Verknüpfung, mit Geschwindigkeit oder Kraft",
+    "Pulls a mate back to where it stands now":
+        "Zieht eine Verknüpfung dorthin zurück, wo sie jetzt steht",
+    "Slows a mate down, like friction": "Bremst eine Verknüpfung, ähnlich wie Reibung",
+    "Duration": "Dauer",
+    "Mate Force": "Gelenkkraft",
+    "Position": "Weg",
+    "Speed": "Tempo",
+    "No mate can turn or slide. A concentric mate can, for example.":
+        "Keine Verknüpfung kann sich drehen oder schieben. Eine konzentrische kann es zum"
+        " Beispiel.",
+    "A given speed, or a given torque or force":
+        "Feste Geschwindigkeit, oder festes Drehmoment oder feste Kraft",
+    "Play the movement": "Bewegung abspielen",
+    "Density {}": "Dichte {}",
+    "The motor needs up to {}, on average {}.": "Der Motor braucht bis zu {}, im Mittel {}.",
+    "Without mates: {}.": "Ohne Verknüpfung: {}.",
+    "Gravity {}": "Schwerkraft {}",
+    "Motion": "Bewegung",
+    "Nothing can move: the mates hold every part.":
+        "Nichts kann sich bewegen: Die Verknüpfungen halten alle Teile fest.",
+    "The movement is blocked after {} s: the mates do not let the parts go on. Is "
+    "there a second motor, or a dead center?":
+        "Die Bewegung ist nach {} s blockiert: Die Verknüpfungen lassen die Teile nicht "
+        "weiter. Gibt es einen zweiten Motor oder einen Totpunkt?",
 }
 
 

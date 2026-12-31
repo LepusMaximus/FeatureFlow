@@ -13,7 +13,8 @@ from .catalog import N, tr
 
 Qt = QtCore.Qt
 FIELDS = {"stress": N("Stress"), "move": N("Deflection"), "safety": N("Safety Factor"),
-          "temperature": N("Temperature"), "shape": N("Movement")}
+          "temperature": N("Temperature"), "shape": N("Movement"),
+          "speed": N("Speed")}
 # Colors from low to high; safety runs from red over yellow to green.
 _LOAD = ((.19, .21, .60), (.17, .48, .87), (.10, .74, .80), (.35, .85, .44), (.86, .86, .18),
          (.98, .60, .13), (.84, .16, .13))
@@ -38,6 +39,8 @@ def fields(data):
     """The fields that a result has, the most important one first."""
     if "shapes" in data:
         return ["shape"]
+    if "turns" in data:
+        return ["speed"]
     found = ["stress", "move", "safety"] if "mises" in data else []
     return (["temperature"] if "temperature" in data else []) + found
 
@@ -47,6 +50,17 @@ def at_moment(data, name, moment):
     import numpy as np
 
     return np.tensordot(data["amount"][moment].astype(np.float32), data[name], 1)
+
+
+def moved(data, moment):
+    """The points of parts that move as a whole, and the speed of each."""
+    import numpy as np
+
+    solid = data["solid"]
+    at = data["points"] - data["center"][solid]
+    at = np.einsum("nij,nj->ni", data["turns"][moment][solid], at)
+    speed = data["speeds"][moment][solid] + np.cross(data["spins"][moment][solid], at)
+    return at + data["places"][moment][solid], np.linalg.norm(speed, axis=1)
 
 
 def _mises(stress):
@@ -65,6 +79,9 @@ def values(data, field, strength, moment=None, mode=0):
     """
     import numpy as np
 
+    if field == "speed":
+        return (moved(data, moment or 0)[1] / 1000, 0.,
+                float(data["history_speed"].max()) / 1000, "m/s")
     if field == "shape":
         return np.linalg.norm(data["shapes"][mode], axis=1), 0., 1., ""
     if field == "temperature":
@@ -179,6 +196,8 @@ class ResultView(QtCore.QObject):
             obj, "Frequencies") else 0
         if self.field not in fields(self._data):
             self.field = fields(self._data)[0]
+        if "turns" in self._data:
+            self.moment = 0
         reach = obj.MaxMove or 1
         size = simulation.part(target).Shape.BoundBox.DiagonalLength
         self._largest = .12 * size / reach
@@ -284,6 +303,8 @@ class ResultView(QtCore.QObject):
 
         if "shapes" in self._data:
             return self._data["shapes"][self.mode]
+        if "turns" in self._data:
+            return moved(self._data, self.moment)[0] - self._data["points"]
         if self.moment is not None and "moves" in self._data:
             return at_moment(self._data, "moves", self.moment)
         return self._data.get("move", np.zeros_like(self._data["points"]))
@@ -321,6 +342,8 @@ class ResultView(QtCore.QObject):
 
     def scale(self):
         """How many times larger than real the deformation is shown."""
+        if self.shown() and "turns" in self._data:
+            return 1
         times = self.exaggerate * self._largest if self.shown() else 0
         if self.shown() and "shapes" in self._data:
             return times
@@ -368,7 +391,9 @@ class ResultView(QtCore.QObject):
             return self.hide()
         times = self.times()
         if times is not None:
-            self._phase = (self._phase + .04 / 6) % 1.05  # rests a little at the end
+            # A movement runs in real time if that can be watched well.
+            length = min(max(float(times[-1]), 1.5), 20) if "turns" in self._data else 6
+            self._phase = (self._phase + .04 / length) % 1.05  # rests a little at the end
             self.show_moment(int(min(self._phase, 1) * (len(times) - 1)))
             return self.changed()
         self._phase = (self._phase + .04 / 2.4) % 1

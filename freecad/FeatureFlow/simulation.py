@@ -29,12 +29,14 @@ CURVE, LENGTH, HERTZ = "FeatureFlowCurve", "FeatureFlowLength", "FeatureFlowHert
 DAMPING, DURATION = "FeatureFlowDamping", "FeatureFlowDuration"
 WARMING, WARM_TIME = "FeatureFlowWarming", "FeatureFlowWarmTime"
 FACES, GEOMETRY, POWER = "FeatureFlowFaces", "FeatureFlowGeometry", "FeatureFlowPower"
+DRIVES, GRAVITY, SPAN = "FeatureFlowDrives", "FeatureFlowGravity", "FeatureFlowSpan"
 OPTIONS = {  # property: (type, value of a new study); times in ms for LENGTH and DURATION
     STUDY: ("String", "static"), LARGE: ("Bool", False), CURVE: ("String", "step"),
     LENGTH: ("Float", 10.), HERTZ: ("Float", 50.), DAMPING: ("Float", .02),
-    DURATION: ("Float", 0.), WARMING: ("Bool", False), WARM_TIME: ("Float", 600.)}
+    DURATION: ("Float", 0.), WARMING: ("Bool", False), WARM_TIME: ("Float", 600.),
+    DRIVES: ("StringList", []), GRAVITY: ("String", "-z"), SPAN: ("Float", 2.)}
 STUDIES = {"static": N("Static"), "frequency": N("Frequency"), "dynamic": N("Dynamic"),
-           "heat": N("Heat")}
+           "heat": N("Heat"), "motion": N("Motion")}
 CURVES = {"step": N("Suddenly, then constant"), "ramp": N("Rising evenly"),
           "pulse": N("Shock"), "sine": N("Vibration")}
 MODES = 6
@@ -78,7 +80,7 @@ UNITS = {"force": "N", "pressure": "MPa", "temperature": "°C", "heat": "W",
 START = {"force": 1000., "pressure": 1., "temperature": 100., "heat": 10., "convection": 10.}
 EDITABLE = tuple(UNITS)
 LOADS = {"static": ("force", "pressure"), "dynamic": ("force", "pressure"), "frequency": (),
-         "heat": ("temperature", "heat", "convection")}
+         "heat": ("temperature", "heat", "convection"), "motion": ("force",)}
 _TYPES = {"Fem::ConstraintFixed": "fixed", "Fem::ConstraintForce": "force",
           "Fem::ConstraintPressure": "pressure", "Fem::ConstraintTemperature": "temperature",
           "Fem::ConstraintHeatflux": "heat"}
@@ -90,6 +92,12 @@ def kind_of(obj):
     if kind == "heat" and obj.ConstraintType == "Convection":
         return "convection"
     return kind
+
+
+def _motion():
+    from . import motion  # needs this module itself
+
+    return motion
 
 
 def _fem():
@@ -125,7 +133,8 @@ def part(target):
 
 def option(target, name):
     """A setting of the study; studies of earlier versions do not have all of them."""
-    return getattr(target, name, OPTIONS[name][1]) if name in OPTIONS else getattr(target, name)
+    found = getattr(target, name, OPTIONS[name][1]) if name in OPTIONS else getattr(target, name)
+    return list(found) if isinstance(found, (list, tuple)) else found
 
 
 def study_kind(target):
@@ -382,7 +391,8 @@ def conditions(target, kind=None):
 
 def active(target, kind=None):
     """Those that count in the chosen kind of study."""
-    kinds = ("fixed",) + LOADS[study_kind(target)]
+    chosen = study_kind(target)
+    kinds = (() if chosen == "motion" else ("fixed",)) + LOADS[chosen]
     return [(o, k) for o, k in conditions(target, kind) if k in kinds]
 
 
@@ -683,13 +693,17 @@ def delete(target, obj):
 def missing(target):
     """What the study still needs before it can be calculated: a list of texts."""
     out, kind = [], study_kind(target)
+    if kind == "motion":
+        out = _motion().missing(target)
+        if out:
+            return out
     if is_assembly(part(target)):
         if not members(target):
             return [tr("The assembly has no parts to be seen.")]
     elif not _solid(part(target)):
         return [tr("The part has no solid body.")]
     given = [k for _o, k in active(target)]
-    if kind != "heat" and "fixed" not in given:
+    if kind not in ("heat", "motion") and "fixed" not in given:
         out.append(tr("Fix at least one face."))
     if kind in ("static", "dynamic") and not set(given) & {"force", "pressure"}:
         out.append(tr("Add a force or a pressure."))
@@ -702,8 +716,8 @@ def missing(target):
     for obj, _kind in active(target):
         if not _has_faces(target, obj):
             out.append(tr("“{}” has lost its face. Set it again.").format(obj.Label))
-    needed = ["young", "strength"]
-    if kind in ("frequency", "dynamic"):
+    needed = ["young", "strength"] if kind != "motion" else []
+    if kind in ("frequency", "dynamic", "motion"):
         needed.append("density")
     if kind == "heat":
         needed += ["conductivity", "expansion", "density", "capacity"]
@@ -742,7 +756,7 @@ def selected(target):
 def applicable(target, names):
     held = {n for o, _k in conditions(target, "fixed") for n in faces(o)}
     kind = study_kind(target)
-    offered = ("fixed",) + LOADS[kind]
+    offered = (("fixed",) if kind != "motion" else ()) + LOADS[kind]
     if kind == "static" and not is_assembly(part(target)):
         offered += ("keep",)
     return [k for k in offered if not (k == "fixed" and set(names) <= held)
@@ -845,8 +859,9 @@ def signature(target, kind=None):
     for item, shape in members(target):
         data = material(target, item) or {}
         parts += ([item.Name] if whole_ else []) + _shape_facts(shape)
-        parts += [data.get("young"), data.get("poisson")]
-        if kind in ("frequency", "dynamic"):
+        if kind != "motion":
+            parts += [data.get("young"), data.get("poisson")]
+        if kind in ("frequency", "dynamic", "motion"):
             parts.append(data.get("density"))
         if kind == "heat":
             parts += [data.get(k) for k in ("conductivity", "expansion")]
@@ -861,10 +876,12 @@ def signature(target, kind=None):
         parts += [curve, option(target, DAMPING), option(target, DURATION),
                   option(target, HERTZ) if curve == "sine" else
                   option(target, LENGTH) if curve != "step" else 0]
+    if kind == "motion":
+        parts += _motion().signature(target)
     if kind == "heat" and option(target, WARMING):
         parts.append(option(target, WARM_TIME))
     for obj, name in conditions(target):
-        if name != "fixed" and name not in LOADS[kind]:
+        if name not in LOADS[kind] and (name != "fixed" or kind == "motion"):
             continue
         parts += [name, sorted(faces(obj))]
         if name != "fixed":
@@ -900,6 +917,8 @@ def job(target, folder, optimize):
     import numpy as np
 
     kind = "static" if optimize else study_kind(target)
+    if kind == "motion":
+        return _motion().job(target, folder)
     factor, cells, steps = FINENESS[getattr(target, FINE)]
     items = members(target)
     if is_assembly(part(target)):
@@ -986,6 +1005,9 @@ ERRORS = {
     "cold": N("“{}” has no way to give off heat. Add a temperature, or air or liquid."),
     "gives": N("At {} % of the way no balance was found: the part gives way there, or the "
                "deformation is too large for this mesh."),
+    "rigid": N("Nothing can move: the mates hold every part."),
+    "blocked": N("The movement is blocked after {} s: the mates do not let the parts go on. "
+                 "Is there a second motor, or a dead center?"),
 }
 PHASES = {"mesh": N("Making the mesh"), "solve": N("Calculating"),
           "optimize": N("Finding the best shape"), "shape": N("Smoothing the shape"),
@@ -1021,9 +1043,10 @@ class Runner(QtCore.QObject):
         python = get_python_exe()
         for name, path in (("Gmsh", program("gmsh")), ("CalculiX", program("ccx")),
                            ("Python", python)):
-            if not path:
+            if not path and (name == "Python" or study_kind(target) != "motion"):
                 return tr("{} was not found. FreeCAD usually brings it along.").format(name)
-        settle(target)
+        if study_kind(target) != "motion":
+            settle(target)
         self._target, self._optimize = target, optimize
         self._kind = "part" if optimize else result_kind(target)
         self._signature = signature(target, _study_of(self._kind))
@@ -1207,6 +1230,7 @@ def _store_result(target, kind, path, mark, volume):
         if obj.ViewObject:
             obj.ViewObject.Proxy = 0
     for sort, name in (("Float", "MaxTemperature"), ("Float", "MinTemperature"),
+                       ("Float", "MaxSpeed"),
                        ("FloatList", "Frequencies"), ("FloatList", "PartStress"),
                        ("StringList", "Members")):  # not in results of version 0.10
         _add(obj, sort, name)
@@ -1227,6 +1251,8 @@ def _store_result(target, kind, path, mark, volume):
             obj.MaxTemperature, obj.MinTemperature = float(hot.max()), float(cold.min())
         obj.Frequencies = [float(f) for f in data["frequencies"]] if "frequencies" in data else []
         obj.Elements = int(data["cells"])
+        if "history_speed" in data:
+            obj.MaxSpeed = float(data["history_speed"].max())
     obj.Data = path
     obj.Volume = volume
     obj.Signature = mark

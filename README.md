@@ -104,7 +104,7 @@ For the matching look, choose *FeatureFlow Dark* or *FeatureFlow Light* under
 - **Simulation:** choose a material, click the faces that are held and those that carry a force
   or pressure, and press *Calculate*. Mesh and calculation run by themselves, and stress,
   deflection and safety factor appear in color on the part. Also for assemblies, natural
-  frequencies, shocks and vibration, large deformations and heat. See below.
+  frequencies, shocks and vibration, large deformations, heat and moving mechanisms. See below.
 - **Optimize Shape:** takes away the material that carries little and shows how strong the
   lighter part is.
 - **Themes:** *FeatureFlow Dark* and *FeatureFlow Light* for all of FreeCAD, chosen under
@@ -155,11 +155,14 @@ The *Simulation* tab leads through the steps in a panel at the right. A tick mar
   stress over time. Click it to see the part at that moment.
 - **Heat:** temperatures, heating power, and cooling by air or a liquid. You get the temperatures
   and, if a face is fixed, the stresses from them, in the end or while the part warms up.
+- **Motion:** an assembly moves as its mates allow, with real masses. Add motors with a speed or a
+  torque, springs, dampers, forces and gravity. The movement plays in the model, and curves show the
+  torque and power a motor needs, the force in each mate, and position and speed.
 - **Large deformations:** a switch for thin and soft parts that bend a lot. The load is then
   followed step by step.
 
 **Assemblies:** choose the assembly instead of a part. Each component can have its own material.
-To see how an assembly moves, without forces, use *Motion Study* in the *Assembly* tab.
+
 
 **A lighter shape:** set how much material may stay and press **Optimize Shape**. Held and loaded
 faces stay, and *Keep Material* protects others. The smoothed result is calculated again as a part
@@ -175,6 +178,9 @@ over as a solid body, or save it as STL for 3D printing.
 - *Dynamic* adds up the lowest natural vibrations, which suits small deformations. Together with
   *Large deformations* it follows each step without damping, and that can take many minutes.
 - *Heat* has no radiation, and material values do not change with temperature.
+- In *Motion* the parts are rigid and pass through each other: only mates hold them, and their
+  limits act as end stops. Mates have no play and no friction of their own; use a damper. When
+  several mates hold the same direction, how they share the force is an assumption.
 - A lighter shape is only offered for a single part with a constant load.
 - Material values are typical ones. Use those of your supplier when it matters. Printed plastic is
   often much weaker between its layers.
@@ -271,7 +277,7 @@ Remove private details, such as file paths, before you post.
 ## Development
 
 `tests/run.sh` (also with `FEATUREFLOW_TEST=relations`, `mates`, `mates2`, `drawing`, `dims`,
-`dimension`, `layout`, `simulation`, `studies`, `theme`, `corner` or `claude`) drives a real FreeCAD with a throwaway profile
+`dimension`, `layout`, `simulation`, `studies`, `motion`, `theme`, `corner` or `claude`) drives a real FreeCAD with a throwaway profile
 (macOS paths by default, set `FREECAD` for others). No window opens, but the plain run,
 `dimension`, `theme` and `claude` need one: `VISIBLE=1 tests/run.sh`. `python3 tools/translations.py <lrelease>`
 rebuilds the German texts,

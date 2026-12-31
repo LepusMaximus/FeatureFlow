@@ -5,7 +5,7 @@ import os
 import FreeCADGui as Gui
 from PySide import QtCore, QtGui, QtWidgets
 
-from . import icons, simulation, simview
+from . import icons, motion, simulation, simview
 from .catalog import N, tr
 
 Qt = QtCore.Qt
@@ -15,6 +15,7 @@ STUDY_TIPS = {
     "frequency": N("How the part vibrates by itself, and at which frequencies"),
     "dynamic": N("Loads that change with time: shocks, vibration, sudden loads"),
     "heat": N("Temperatures, and the stresses that come from them"),
+    "motion": N("How an assembly moves with motors, springs, forces and weight"),
 }
 GREEN, AMBER, RED = "#35ad6e", "#e09a1a", "#e0564a"
 AXES = (("normal", "⟂"), ("x", "X"), ("y", "Y"), ("z", "Z"))
@@ -248,6 +249,7 @@ class Panel(QtWidgets.QDockWidget):
         self._target = self._state = None
         self._message = ""
         self._parts = False  # whether an assembly is calculated
+        self._curve, self._joint = "force", None  # what is drawn over time in a motion
         scroll = QtWidgets.QScrollArea()
         scroll.setWidgetResizable(True)
         scroll.setFrameShape(QtWidgets.QFrame.NoFrame)
@@ -333,6 +335,23 @@ class Panel(QtWidgets.QDockWidget):
         self.heat_buttons = [self._adder(card, k, row) for k in simulation.LOADS["heat"]]
         row.addStretch()
         card.body.addWidget(self.heat_row)
+        self.motion_row = QtWidgets.QWidget()
+        row = QtWidgets.QHBoxLayout(self.motion_row)
+        row.setContentsMargins(0, 0, 0, 0)
+        row.setSpacing(2)
+        for kind, tip in (("speed", tr("Turns or pushes a mate, with a speed or a force")),
+                          ("spring", tr("Pulls a mate back to where it stands now")),
+                          ("damper", tr("Slows a mate down, like friction"))):
+            button = _tool("+ " + tr(motion.KINDS[kind][0]), lambda k=kind: self.add_drive(k), tip)
+            row.addWidget(button)
+        row.addStretch()
+        self.way_box = QtWidgets.QComboBox()
+        for way, text in motion.WAYS.items():
+            self.way_box.addItem(tr("Gravity {}").format(text) if way else tr(text), way)
+        self.way_box.activated.connect(
+            lambda i: self._option(simulation.GRAVITY, self.way_box.itemData(i)))
+        row.addWidget(self.way_box)
+        card.body.addWidget(self.motion_row)
         self.load_rows = QtWidgets.QVBoxLayout()
         card.body.addLayout(self.load_rows)
         steps.addWidget(card)
@@ -392,6 +411,13 @@ class Panel(QtWidgets.QDockWidget):
         self.warm_field = self._number(simulation.WARM_TIME, " s", .001, 1e8, 1, 1)
         row.addWidget(self.warm_field)
         card.body.addWidget(self.warm_row)
+        self.span_row = QtWidgets.QWidget()
+        row = QtWidgets.QHBoxLayout(self.span_row)
+        row.setContentsMargins(0, 0, 0, 0)
+        row.addWidget(_quiet(tr("Duration"), False))
+        self.span_field = self._number(simulation.SPAN, " s", .01, 600, 2, 1)
+        row.addWidget(self.span_field, 1)
+        card.body.addWidget(self.span_row)
         self.run_button = _button(tr("Calculate"), self.calculate, primary=True)
         card.body.addWidget(self.run_button)
         self.bar = QtWidgets.QProgressBar()
@@ -440,6 +466,20 @@ class Panel(QtWidgets.QDockWidget):
             self.mode_tiles.append(tile)
             grid.addWidget(tile, i // 3, i % 3)
         card.body.addWidget(self.mode_grid)
+        self.curve_tiles = {}
+        self.curves = QtWidgets.QWidget()
+        row = QtWidgets.QHBoxLayout(self.curves)
+        row.setContentsMargins(0, 0, 0, 0)
+        row.setSpacing(6)
+        for field, title in (("motor", tr("Motor")), ("force", tr("Mate Force")),
+                             ("travel", tr("Position")), ("speed", tr("Speed"))):
+            self.curve_tiles[field] = Tile(title, lambda f=field: self.show_curve(f))
+            row.addWidget(self.curve_tiles[field])
+        card.body.addWidget(self.curves)
+        self.joint_box = QtWidgets.QComboBox()
+        self.joint_box.setToolTip(tr("The mate whose values are shown"))
+        self.joint_box.activated.connect(lambda i: self._pick_joint(self.joint_box.itemData(i)))
+        card.body.addWidget(self.joint_box)
         self.timeline = Timeline(self.show_moment)
         card.body.addWidget(self.timeline)
         self.verdict = QtWidgets.QLabel()
@@ -459,7 +499,8 @@ class Panel(QtWidgets.QDockWidget):
         self.slider.setFocusPolicy(Qt.NoFocus)
         self.slider.setToolTip(tr("How strongly the deformation is exaggerated"))
         self.slider.valueChanged.connect(lambda v: self.view.deform(v / 100))
-        row.addWidget(self.slider)
+        row.addWidget(self.slider, 1000)
+        row.addStretch(1)
         card.body.addLayout(row)
         steps.addWidget(card)
 
@@ -544,6 +585,8 @@ class Panel(QtWidgets.QDockWidget):
         if target is None:
             return self.new_study()
         self.view.hide()
+        if kind == "fixed" and simulation.study_kind(target) == "motion":
+            return self._say(tr("Fix one part of the assembly: Assembly tab, Fix / Float."))
         if kind != "fixed" and kind != "keep" and kind not in simulation.LOADS[
                 simulation.study_kind(target)]:
             self.choose_study("heat" if kind in simulation.LOADS["heat"] else "static")
@@ -558,6 +601,24 @@ class Panel(QtWidgets.QDockWidget):
         Gui.Selection.clearSelection()
         self.refresh()
 
+    def add_drive(self, kind):
+        """On the mate selected in the model tree, else on the next free one."""
+        target = self.target()
+        can = {j.Name: j for j in motion.drivable(simulation.part(target))}
+        chosen = next((can[o.Name] for o in Gui.Selection.getSelection() if o.Name in can), None)
+        if not motion.add_drive(target, kind, chosen):
+            return self._say(tr("No mate can turn or slide. A concentric mate can, for example."))
+        self._message = ""
+        self.refresh()
+
+    def show_curve(self, field):
+        self._curve = field
+        self._again()
+
+    def _pick_joint(self, number):
+        self._joint = number
+        self._again()
+
     def choose_study(self, kind):
         target = self.target()
         if target is None or self.runner.running():
@@ -567,7 +628,7 @@ class Panel(QtWidgets.QDockWidget):
         self.view.hide()
         self._controller.relation_bar.dismiss()
         simulation.set_option(target, simulation.STUDY, kind)
-        self.view.field = "temperature" if kind == "heat" else "stress"
+        self.view.field = {"heat": "temperature", "motion": "speed"}.get(kind, "stress")
         if simulation.result(target, simulation.result_kind(target)) is not None:
             self.show_result(simulation.result_kind(target))
         self._again()
@@ -782,6 +843,7 @@ class Panel(QtWidgets.QDockWidget):
         self._parts = simulation.is_assembly(simulation.part(target))
         for key, button in self.study_buttons.items():
             button.setChecked(key == kind)
+            button.setVisible(key != "motion" or self._parts)
         self._fill_members(members)
         data = simulation.material(target, self._member())
         index = self.material_box.findData(data["key"]) if data else -1
@@ -792,6 +854,8 @@ class Panel(QtWidgets.QDockWidget):
             text = tr("Yield strength {}, modulus {}").format(
                 simulation.text(data["strength"], "MPa"),
                 simulation.text(data["young"] / 1000, "GPa"))
+            if kind == "motion":
+                text = tr("Density {}").format(simulation.text(data["density"], "kg/m³"))
             if kind == "heat":
                 text = tr("Conductivity {}, expansion {}").format(
                     simulation.text(data["conductivity"], "W/(m·K)"),
@@ -810,9 +874,13 @@ class Panel(QtWidgets.QDockWidget):
             self.fixed_rows.addWidget(self._row(target, obj, "fixed"))
         for obj, load in loads:
             self.load_rows.addWidget(self._row(target, obj, load))
+        drives = motion.drives(target) if kind == "motion" else []
+        for number, drive in enumerate(drives):
+            self.load_rows.addWidget(self._drive_row(target, number, drive))
         self._fill_kind(target, kind)
         self.fixed_card.set_done(bool(fixed))
-        self.load_card.set_done(bool(loads))
+        self.load_card.set_done(bool(loads or drives or (
+            kind == "motion" and simulation.option(target, simulation.GRAVITY))))
         for key, button in self.fine_buttons.items():
             button.setChecked(key == getattr(target, simulation.FINE))
         lacking = simulation.missing(target)
@@ -852,9 +920,17 @@ class Panel(QtWidgets.QDockWidget):
 
     def _fill_kind(self, target, kind):
         """Shows what belongs to this kind of study."""
-        heat, moving = kind == "heat", kind == "dynamic"
+        heat, moving, runs = kind == "heat", kind == "dynamic", kind == "motion"
+        self.fixed_card.setVisible(not runs)
+        self.motion_row.setVisible(runs)
+        self.way_box.setCurrentIndex(self.way_box.findData(
+            simulation.option(target, simulation.GRAVITY)))
+        self.span_row.setVisible(runs)
+        self.span_field.setValue(simulation.option(target, simulation.SPAN))
+        for button in self.fine_buttons.values():
+            button.setVisible(not runs)
         self.load_card.setVisible(kind != "frequency")
-        self.pressure_button.setVisible(not heat)
+        self.pressure_button.setVisible(not heat and not runs)
         self.force_button.setVisible(not heat)
         self.heat_row.setVisible(heat)
         self.time_card.setVisible(moving)
@@ -940,6 +1016,53 @@ class Panel(QtWidgets.QDockWidget):
             lambda: simulation.delete(target, obj)), tr("Delete")))
         return row
 
+    def _drive_row(self, target, number, drive):
+        """A motor, spring or damper: its value, unit and mate."""
+        row = QtWidgets.QWidget()
+        line = QtWidgets.QHBoxLayout(row)
+        line.setContentsMargins(0, 0, 0, 0)
+        line.setSpacing(2)
+        kind = drive["kind"]
+        joint = target.Document.getObject(drive["joint"])
+        field = QtWidgets.QDoubleSpinBox()
+        field.setDecimals(3)
+        field.setRange(-1e9 if kind in ("speed", "force") else 0, 1e9)
+        field.setValue(drive["value"])
+        field.setButtonSymbols(QtWidgets.QAbstractSpinBox.NoButtons)
+        field.setKeyboardTracking(False)
+        field.setMinimumWidth(70)
+        field.setToolTip(tr(motion.KINDS[kind][0]))
+
+        def change(**values):
+            self._later(lambda: motion.change_drive(target, number, **values))
+
+        field.editingFinished.connect(
+            lambda: abs(field.value() - drive["value"]) > 1e-9 and change(value=field.value()))
+        line.addWidget(field)
+        if kind in ("speed", "force"):
+            units = QtWidgets.QComboBox()
+            for key in ("speed", "force"):
+                units.addItem(motion.unit(key, joint), key)
+            units.setCurrentIndex(units.findData(kind))
+            units.setToolTip(tr("A given speed, or a given torque or force"))
+            units.activated.connect(lambda i: change(kind=units.itemData(i)))
+            line.addWidget(units)
+        else:
+            field.setSuffix(" " + motion.unit(kind, joint))
+        where = QtWidgets.QComboBox()
+        for one in motion.drivable(simulation.part(target)):
+            ends = " – ".join(r[0].Label for r in (one.Reference1, one.Reference2))
+            where.addItem(f"{one.Label} ({ends})", one.Name)
+        where.setCurrentIndex(where.findData(drive["joint"]))
+        where.setToolTip(where.currentText())
+        where.setSizeAdjustPolicy(QtWidgets.QComboBox.AdjustToMinimumContentsLengthWithIcon)
+        where.setMinimumContentsLength(8)
+        where.activated.connect(lambda i: change(joint=where.itemData(i)))
+        line.addWidget(where, 1)
+        line.addWidget(_tool("✕", lambda: self._later(
+            lambda: motion.remove_drive(target, number)), tr("Delete")))
+        return row
+
     def _later(self, action):
         # The row that was clicked is rebuilt; let its signal finish first.
         def run():
@@ -1005,8 +1128,12 @@ class Panel(QtWidgets.QDockWidget):
         if hot:
             self.tiles["temperature"].set(
                 simulation.text(float(f"{obj.MaxTemperature:.3g}"), "°C"))
+        self.curves.setVisible(kind == "motion")
+        self.joint_box.setVisible(False)
         if old:
             text = tr("Something has changed since. Calculate again.")
+        elif kind == "motion":
+            text = ""
         elif modes:
             text = tr("Nothing should shake it near these frequencies. The lowest one is {} "
                       "turns per minute.").format(simulation.text(round(modes[0] * 60), "").strip())
@@ -1017,14 +1144,64 @@ class Panel(QtWidgets.QDockWidget):
             text = tr("From {} to {}.").format(
                 simulation.text(round(obj.MinTemperature, 1), "°C"),
                 simulation.text(round(obj.MaxTemperature, 1), "°C")) + " " + text
+        if kind == "motion":
+            text = " ".join(t for t in (self._fill_motion(target, obj), text) if t)
         self.verdict.setText(text)
+        self.verdict.setVisible(bool(text))
         self.eye.setChecked(shown)
         self.play.setChecked(self.view.playing())
         self.play.setVisible(strained or bool(modes) or self.view.times() is not None)
+        self.play.setToolTip(tr("Play the movement") if kind == "motion"
+                             else tr("Move the deformation"))
         self.slider.setVisible(strained or bool(modes))
         self._fill_timeline(target)
         if not self.light_card.isHidden():
             self._fill_light(target)
+
+    def _fill_motion(self, target, obj):
+        """The highest values of a movement. Returns what is worth saying about it."""
+        shown = self.view.shown()
+        data = self.view.data() if shown else simulation.load(obj)
+        names = [target.Document.getObject(str(n)) for n in data["names"]]
+        labels = [o.Label if o else "?" for o in names]
+        motors = [int(m[1]) for m in data["motors"]]
+        if self._joint is None or self._joint >= len(names):
+            self._joint = motors[0] if motors else int(data["force"].max(axis=0).argmax())
+        if motion.curve(data, self._curve, self._joint) is None:
+            if self._curve == "motor" and motors:
+                self._joint = motors[0]
+            else:
+                self._curve = "force"
+        for field, tile in self.curve_tiles.items():
+            found = motion.curve(data, field, self._joint)
+            if field == "motor" and found is None and motors:
+                found = motion.curve(data, field, motors[0])
+            tile.setVisible(found is not None)
+            tile.mark(shown and field == self._curve)
+            if found is not None:
+                values, unit = found
+                most = float(values[abs(values).argmax()])
+                if field == "travel":
+                    most = float(values.max() - values.min())
+                tile.set(simulation.text(float(f"{most:.3g}"), unit))
+        self.joint_box.setVisible(shown and self._curve != "speed")
+        self.joint_box.clear()
+        for number, label in enumerate(labels):
+            found = motion.curve(data, self._curve, number)
+            if found is not None:
+                ends = names[number] and " – ".join(
+                    r[0].Label for r in (names[number].Reference1, names[number].Reference2))
+                self.joint_box.addItem(f"{label} ({ends})", number)
+        self.joint_box.setCurrentIndex(self.joint_box.findData(self._joint))
+        out = []
+        if motors:
+            number = self._joint if self._joint in motors else motors[0]
+            out.append(tr("The motor needs up to {}, on average {}.").format(*(
+                simulation.text(float(f"{p:.3g}"), "W") for p in motion.power(data, number))))
+        alone = motion.loners(target)
+        if alone:
+            out.append(tr("Without mates: {}.").format(", ".join(alone[:3])))
+        return " ".join(out)
 
     def _judge(self, target, obj, kind, safety):
         if safety < 1:
@@ -1050,6 +1227,13 @@ class Panel(QtWidgets.QDockWidget):
         data, moment = self.view.data(), self.view.moment
         self.highest.setChecked(moment is None)
         field = self.view.field
+        if "turns" in data:
+            self.highest.setVisible(False)
+            values, unit = motion.curve(data, self._curve, self._joint or 0)
+            self.timeline.fill(times, values, moment, "{}: {}".format(
+                simulation.text(float(f"{times[moment]:.3g}"), "s"),
+                simulation.text(float(f"{values[moment]:.3g}"), unit)))
+            return
         name, unit = {"temperature": ("history_hot", "°C"), "move": ("history_move", "mm")}.get(
             field, ("history_stress", "MPa"))
         history = data[name]

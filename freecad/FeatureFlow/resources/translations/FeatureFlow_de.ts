@@ -265,6 +265,19 @@ Gleich öffnet sich die Claude-App und fragt, ob sie die FeatureFlow-Erweiterung
 <message><source>Delete mate</source><translation>Verknüpfung löschen</translation></message>
 <message><source>Flip alignment</source><translation>Ausrichtung umkehren</translation></message>
 <message><source>Fixed as the first part:</source><translation>Als erstes Teil fixiert:</translation></message>
+<message><source>No gravity</source><translation>Keine Schwerkraft</translation></message>
+<message><source>Motor</source><translation>Motor</translation></message>
+<message><source>rpm</source><translation>U/min</translation></message>
+<message><source>Spring</source><translation>Feder</translation></message>
+<message><source>Damper</source><translation>Dämpfer</translation></message>
+<message><source>Only an assembly can move.</source><translation>Nur eine Baugruppe kann sich bewegen.</translation></message>
+<message><source>The assembly has no parts to be seen.</source><translation>Die Baugruppe hat keine sichtbaren Teile.</translation></message>
+<message><source>Fix one part of the assembly: Assembly tab, Fix / Float.</source><translation>Fixiere ein Teil der Baugruppe: Tab Baugruppe, Fixieren / Lösen.</translation></message>
+<message><source>The parts have no mates yet.</source><translation>Die Teile haben noch keine Verknüpfungen.</translation></message>
+<message><source>Add a motor, a force or gravity.</source><translation>Füge einen Motor, eine Kraft oder die Schwerkraft hinzu.</translation></message>
+<message><source>A motor, spring or damper has lost its mate. Choose another one.</source><translation>Ein Motor, eine Feder oder ein Dämpfer hat seine Verknüpfung verloren. Wähle eine andere.</translation></message>
+<message><source>“{}” cannot be calculated as a movement.</source><translation>„{}“ lässt sich nicht als Bewegung berechnen.</translation></message>
+<message><source>“{}” is hidden, but a mate needs it.</source><translation>„{}“ ist ausgeblendet, wird aber für eine Verknüpfung gebraucht.</translation></message>
 <message><source>Delete</source><translation>Löschen</translation></message>
 <message><source>Change value</source><translation>Wert ändern</translation></message>
 <message><source>Existing relations</source><translation>Vorhandene Beziehungen</translation></message>
@@ -283,6 +296,7 @@ Gleich öffnet sich die Claude-App und fragt, ob sie die FeatureFlow-Erweiterung
 <message><source>How the part vibrates by itself, and at which frequencies</source><translation>Wie das Teil von selbst schwingt und bei welchen Frequenzen</translation></message>
 <message><source>Loads that change with time: shocks, vibration, sudden loads</source><translation>Lasten, die sich mit der Zeit ändern: Stöße, Vibration, plötzliche Lasten</translation></message>
 <message><source>Temperatures, and the stresses that come from them</source><translation>Temperaturen und die Spannungen, die daraus entstehen</translation></message>
+<message><source>How an assembly moves with motors, springs, forces and weight</source><translation>Wie sich eine Baugruppe mit Motoren, Federn, Kräften und Gewicht bewegt</translation></message>
 <message><source>Click or drag to see a moment</source><translation>Klicken oder ziehen zeigt einen Zeitpunkt</translation></message>
 <message><source>Own Material</source><translation>Eigenes Material</translation></message>
 <message><source>Name</source><translation>Name</translation></message>
@@ -296,6 +310,7 @@ Gleich öffnet sich die Claude-App und fragt, ob sie die FeatureFlow-Erweiterung
 <message><source>Over time</source><translation>Zeitverlauf</translation></message>
 <message><source>How the part warms up from 20 °C, instead of the final state</source><translation>Wie sich das Teil von 20 °C aus erwärmt, statt des Endzustands</translation></message>
 <message><source>Result</source><translation>Ergebnis</translation></message>
+<message><source>The mate whose values are shown</source><translation>Die Verknüpfung, deren Werte gezeigt werden</translation></message>
 <message><source>Show</source><translation>Zeigen</translation></message>
 <message><source>Highest</source><translation>Höchstwert</translation></message>
 <message><source>The highest value of each place over the whole time</source><translation>Der höchste Wert jeder Stelle über die ganze Zeit</translation></message>
@@ -315,17 +330,27 @@ Gleich öffnet sich die Claude-App und fragt, ob sie die FeatureFlow-Erweiterung
 <message><source>Heat conductivity</source><translation>Wärmeleitfähigkeit</translation></message>
 <message><source>Thermal expansion</source><translation>Wärmeausdehnung</translation></message>
 <message><source>Specific heat</source><translation>Wärmekapazität</translation></message>
+<message><source>Turns or pushes a mate, with a speed or a force</source><translation>Dreht oder schiebt eine Verknüpfung, mit Geschwindigkeit oder Kraft</translation></message>
+<message><source>Pulls a mate back to where it stands now</source><translation>Zieht eine Verknüpfung dorthin zurück, wo sie jetzt steht</translation></message>
+<message><source>Slows a mate down, like friction</source><translation>Bremst eine Verknüpfung, ähnlich wie Reibung</translation></message>
 <message><source>Fast</source><translation>Schnell</translation></message>
 <message><source>Normal</source><translation>Normal</translation></message>
 <message><source>Fine</source><translation>Fein</translation></message>
+<message><source>Duration</source><translation>Dauer</translation></message>
 <message><source>Optimized</source><translation>Optimiert</translation></message>
 <message><source>Safety</source><translation>Sicherheit</translation></message>
+<message><source>Mate Force</source><translation>Gelenkkraft</translation></message>
+<message><source>Position</source><translation>Weg</translation></message>
+<message><source>Speed</source><translation>Tempo</translation></message>
 <message><source>This document already has a study.</source><translation>Dieses Dokument hat schon eine Studie.</translation></message>
 <message><source>Click one or more faces of the part (hold Ctrl or Cmd).</source><translation>Klicke eine oder mehrere Flächen des Teils an (Strg oder Cmd halten).</translation></message>
+<message><source>No mate can turn or slide. A concentric mate can, for example.</source><translation>Keine Verknüpfung kann sich drehen oder schieben. Eine konzentrische kann es zum Beispiel.</translation></message>
 <message><source>Cancelled.</source><translation>Abgebrochen.</translation></message>
 <message><source>Held and loaded faces stay.</source><translation>Feste und belastete Flächen bleiben.</translation></message>
 <message><source>Temperature of the air or liquid</source><translation>Temperatur der Luft oder Flüssigkeit</translation></message>
 <message><source>Heat transfer: still air about 10, fan 50, flowing water 1000</source><translation>Wärmeübergang: ruhende Luft etwa 10, Lüfter 50, strömendes Wasser 1000</translation></message>
+<message><source>A given speed, or a given torque or force</source><translation>Feste Geschwindigkeit, oder festes Drehmoment oder feste Kraft</translation></message>
+<message><source>Play the movement</source><translation>Bewegung abspielen</translation></message>
 <message><source>It holds, but with little reserve.</source><translation>Es hält, aber mit wenig Reserve.</translation></message>
 <message><source>The highest stress is at the edge of a fixed face, where the calculation tends to show too much.</source><translation>Die höchste Spannung liegt am Rand einer festen Fläche. Dort zeigt die Rechnung eher zu viel an.</translation></message>
 <message><source>{} instead of {}, so {} % lighter.</source><translation>{} statt {}, also {} % leichter.</translation></message>
@@ -340,21 +365,26 @@ Gleich öffnet sich die Claude-App und fragt, ob sie die FeatureFlow-Erweiterung
 <message><source>{} faces</source><translation>{} Flächen</translation></message>
 <message><source>Straight onto the face; for holes downwards</source><translation>Senkrecht auf die Fläche, bei Bohrungen nach unten</translation></message>
 <message><source>Reverse</source><translation>Umkehren</translation></message>
-<message><source>Fix a face to see the stresses as well.</source><translation>Fixiere eine Fläche, um auch die Spannungen zu sehen.</translation></message>
 <message><source>It holds.</source><translation>Es hält.</translation></message>
 <message><source>{} % of the load</source><translation>{} % der Last</translation></message>
 <message><source>Shape {}</source><translation>Form {}</translation></message>
+<message><source>Density {}</source><translation>Dichte {}</translation></message>
 <message><source>Conductivity {}, expansion {}</source><translation>Leitfähigkeit {}, Ausdehnung {}</translation></message>
 <message><source>Other material: {}</source><translation>Anderes Material: {}</translation></message>
 <message><source>Held and loaded faces stay, and {} more.</source><translation>Feste und belastete Flächen bleiben, dazu {} weitere.</translation></message>
-<message><source>Nothing should shake it near these frequencies. The lowest one is {} turns per minute.</source><translation>Nahe diesen Frequenzen sollte nichts daran rütteln. Die niedrigste entspricht {} Umdrehungen pro Minute.</translation></message>
+<message><source>Fix a face to see the stresses as well.</source><translation>Fixiere eine Fläche, um auch die Spannungen zu sehen.</translation></message>
+<message><source>The motor needs up to {}, on average {}.</source><translation>Der Motor braucht bis zu {}, im Mittel {}.</translation></message>
+<message><source>Without mates: {}.</source><translation>Ohne Verknüpfung: {}.</translation></message>
 <message><source>Safety factor {}, deflection {}.</source><translation>Sicherheitsfaktor {}, Verformung {}.</translation></message>
+<message><source>Gravity {}</source><translation>Schwerkraft {}</translation></message>
 <message><source>Along {}</source><translation>In Richtung {}</translation></message>
+<message><source>Nothing should shake it near these frequencies. The lowest one is {} turns per minute.</source><translation>Nahe diesen Frequenzen sollte nichts daran rütteln. Die niedrigste entspricht {} Umdrehungen pro Minute.</translation></message>
 <message><source>From {} to {}.</source><translation>Von {} bis {}.</translation></message>
 <message><source>It holds. The part could carry {} times this load before it yields.</source><translation>Es hält. Das Teil trägt das {}-Fache dieser Last, bevor es nachgibt.</translation></message>
 <message><source>Set here:</source><translation>Hier gesetzt:</translation></message>
 <message><source>Static</source><translation>Statisch</translation></message>
 <message><source>Dynamic</source><translation>Dynamisch</translation></message>
+<message><source>Motion</source><translation>Bewegung</translation></message>
 <message><source>Suddenly, then constant</source><translation>Plötzlich, dann konstant</translation></message>
 <message><source>Rising evenly</source><translation>Gleichmäßig steigend</translation></message>
 <message><source>Shock</source><translation>Stoß</translation></message>
@@ -366,6 +396,8 @@ Gleich öffnet sich die Claude-App und fragt, ob sie die FeatureFlow-Erweiterung
 <message><source>“{}” is not connected to anything that is held. Do the parts touch?</source><translation>„{}“ hängt an nichts, das fixiert ist. Berühren sich die Teile?</translation></message>
 <message><source>“{}” has no way to give off heat. Add a temperature, or air or liquid.</source><translation>„{}“ kann die Wärme nicht abgeben. Gib eine Temperatur oder Luft oder Flüssigkeit an.</translation></message>
 <message><source>At {} % of the way no balance was found: the part gives way there, or the deformation is too large for this mesh.</source><translation>Bei {} % des Wegs wurde kein Gleichgewicht gefunden: Das Teil gibt dort nach, oder die Verformung ist zu groß für dieses Netz.</translation></message>
+<message><source>Nothing can move: the mates hold every part.</source><translation>Nichts kann sich bewegen: Die Verknüpfungen halten alle Teile fest.</translation></message>
+<message><source>The movement is blocked after {} s: the mates do not let the parts go on. Is there a second motor, or a dead center?</source><translation>Die Bewegung ist nach {} s blockiert: Die Verknüpfungen lassen die Teile nicht weiter. Gibt es einen zweiten Motor oder einen Totpunkt?</translation></message>
 <message><source>Making the mesh</source><translation>Netz wird erzeugt</translation></message>
 <message><source>Calculating</source><translation>Wird berechnet</translation></message>
 <message><source>Finding the best shape</source><translation>Beste Form wird gesucht</translation></message>
@@ -389,7 +421,6 @@ Gleich öffnet sich die Claude-App und fragt, ob sie die FeatureFlow-Erweiterung
 <message><source>Joined Parts</source><translation>Verbundene Teile</translation></message>
 <message><source>Optimized Shape</source><translation>Optimierte Form</translation></message>
 <message><source>Add a force or a pressure.</source><translation>Setze eine Kraft oder einen Druck an.</translation></message>
-<message><source>The assembly has no parts to be seen.</source><translation>Die Baugruppe hat keine sichtbaren Teile.</translation></message>
 <message><source>The part has no solid body.</source><translation>Das Teil hat keinen einzelnen Volumenkörper.</translation></message>
 <message><source>Add a temperature or a heating power.</source><translation>Gib eine Temperatur oder eine Heizleistung an.</translation></message>
 <message><source>Choose a material.</source><translation>Wähle ein Material.</translation></message>
