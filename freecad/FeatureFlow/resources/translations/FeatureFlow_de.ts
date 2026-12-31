@@ -307,6 +307,12 @@ Gleich öffnet sich die Claude-App und fragt, ob sie die FeatureFlow-Erweiterung
 <message><source>Automatic</source><translation>Automatisch</translation></message>
 <message><source>Large deformations</source><translation>Große Verformungen</translation></message>
 <message><source>For thin and soft parts that bend a lot: the load is followed step by step. Takes much longer</source><translation>Für dünne und weiche Teile, die sich stark biegen: Die Last wird schrittweise verfolgt. Dauert deutlich länger</translation></message>
+<message><source>Permanent bending</source><translation>Bleibende Verformung</translation></message>
+<message><source>Beyond the yield strength the material stays bent. The load is put on and taken away again, to see what remains</source><translation>Über der Streckgrenze bleibt das Material verformt. Die Last wird aufgebracht und wieder weggenommen, damit du siehst, was bleibt</translation></message>
+<message><source>Contact</source><translation>Kontakt</translation></message>
+<message><source>Parts that touch can slide on each other and lift off. Without this they are joined firmly</source><translation>Teile, die sich berühren, können aufeinander gleiten und abheben. Sonst sind sie fest verbunden</translation></message>
+<message><source>Friction</source><translation>Reibung</translation></message>
+<message><source>Parts that are welded, glued or screwed together, so that they cannot slide</source><translation>Teile, die verschweißt, verklebt oder verschraubt sind und deshalb nicht gleiten</translation></message>
 <message><source>Over time</source><translation>Zeitverlauf</translation></message>
 <message><source>How the part warms up from 20 °C, instead of the final state</source><translation>Wie sich das Teil von 20 °C aus erwärmt, statt des Endzustands</translation></message>
 <message><source>Collisions</source><translation>Zusammenstöße</translation></message>
@@ -340,12 +346,12 @@ Gleich öffnet sich die Claude-App und fragt, ob sie die FeatureFlow-Erweiterung
 <message><source>Normal</source><translation>Normal</translation></message>
 <message><source>Fine</source><translation>Fein</translation></message>
 <message><source>Duration</source><translation>Dauer</translation></message>
-<message><source>Friction</source><translation>Reibung</translation></message>
 <message><source>Coefficient of friction: about 0.15 for steel on steel</source><translation>Reibungszahl: etwa 0,15 für Stahl auf Stahl</translation></message>
 <message><source>Bounce</source><translation>Rückprall</translation></message>
 <message><source>How much of its speed a part keeps when it bounces: 0 to 1</source><translation>Wie viel Tempo ein Teil beim Abprallen behält: 0 bis 1</translation></message>
 <message><source>Optimized</source><translation>Optimiert</translation></message>
 <message><source>Safety</source><translation>Sicherheit</translation></message>
+<message><source>Stays stretched</source><translation>Bleibt gedehnt</translation></message>
 <message><source>Mate Force</source><translation>Gelenkkraft</translation></message>
 <message><source>Position</source><translation>Weg</translation></message>
 <message><source>Speed</source><translation>Tempo</translation></message>
@@ -372,7 +378,9 @@ Gleich öffnet sich die Claude-App und fragt, ob sie die FeatureFlow-Erweiterung
 <message><source>{} faces</source><translation>{} Flächen</translation></message>
 <message><source>Straight onto the face; for holes downwards</source><translation>Senkrecht auf die Fläche, bei Bohrungen nach unten</translation></message>
 <message><source>Reverse</source><translation>Umkehren</translation></message>
-<message><source>Contact</source><translation>Kontakt</translation></message>
+<message><source>Firmly joined: {}</source><translation>Fest verbunden: {}</translation></message>
+<message><source>The material yields at the highest place and stretches by {}. When the load is gone, {} of the deflection stay.</source><translation>Das Material fließt an der höchsten Stelle und dehnt sich um {}. Ist die Last weg, bleiben {} der Durchbiegung.</translation></message>
+<message><source>So much stretch can tear it.</source><translation>Bei so viel Dehnung kann es reißen.</translation></message>
 <message><source>It holds.</source><translation>Es hält.</translation></message>
 <message><source>{} % of the load</source><translation>{} % der Last</translation></message>
 <message><source>Shape {}</source><translation>Form {}</translation></message>
@@ -402,6 +410,7 @@ Gleich öffnet sich die Claude-App und fragt, ob sie die FeatureFlow-Erweiterung
 <message><source>A load has no effect on the part.</source><translation>Eine Last wirkt nicht auf das Teil.</translation></message>
 <message><source>Fix at least one face.</source><translation>Fixiere mindestens eine Fläche.</translation></message>
 <message><source>“{}” is not connected to anything that is held. Do the parts touch?</source><translation>„{}“ hängt an nichts, das fixiert ist. Berühren sich die Teile?</translation></message>
+<message><source>“{}” slides away or lifts off, because nothing but contact holds it. Fix it, press it on, or join it firmly to its neighbor.</source><translation>„{}“ rutscht weg oder hebt ab, weil es nur anliegt. Fixiere es, drücke es an oder verbinde es fest mit seinem Nachbarn.</translation></message>
 <message><source>“{}” has no way to give off heat. Add a temperature, or air or liquid.</source><translation>„{}“ kann die Wärme nicht abgeben. Gib eine Temperatur oder Luft oder Flüssigkeit an.</translation></message>
 <message><source>At {} % of the way no balance was found: the part gives way there, or the deformation is too large for this mesh.</source><translation>Bei {} % des Wegs wurde kein Gleichgewicht gefunden: Das Teil gibt dort nach, oder die Verformung ist zu groß für dieses Netz.</translation></message>
 <message><source>Nothing can move: the mates hold every part.</source><translation>Nichts kann sich bewegen: Die Verknüpfungen halten alle Teile fest.</translation></message>
@@ -442,6 +451,7 @@ Gleich öffnet sich die Claude-App und fragt, ob sie die FeatureFlow-Erweiterung
 <message><source>The new shape is there, but it could not be checked.</source><translation>Die neue Form ist da, ließ sich aber nicht nachrechnen.</translation></message>
 <message><source>The calculation stopped: {}</source><translation>Die Berechnung ist abgebrochen: {}</translation></message>
 <message><source>Movement</source><translation>Bewegung</translation></message>
+<message><source>Permanent Stretch</source><translation>Bleibende Dehnung</translation></message>
 <message><source>Shape not deformed</source><translation>Unverformt gezeigt</translation></message>
 <message><source>Deformation × {}</source><translation>Verformung × {}</translation></message>
 <message><source>Several bodies exist. Double-click the one to work on.</source><translation>Es gibt mehrere Körper. Bitte den gewünschten doppelklicken.</translation></message>

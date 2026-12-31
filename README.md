@@ -104,7 +104,7 @@ For the matching look, choose *FeatureFlow Dark* or *FeatureFlow Light* under
 - **Simulation:** choose a material, click the faces that are held and those that carry a force
   or pressure, and press *Calculate*. Mesh and calculation run by themselves, and stress,
   deflection and safety factor appear in color on the part. Also for assemblies, natural
-  frequencies, shocks and vibration, large deformations, heat and moving mechanisms. See below.
+  frequencies, shocks and vibration, large deformations, contact, permanent bending, heat and moving mechanisms. See below.
 - **Optimize Shape:** takes away the material that carries little and shows how strong the
   lighter part is.
 - **Themes:** *FeatureFlow Dark* and *FeatureFlow Light* for all of FreeCAD, chosen under
@@ -162,6 +162,11 @@ The *Simulation* tab leads through the steps in a panel at the right. A tick mar
 - **Large deformations:** a switch for thin and soft parts that bend a lot. The load is then
   followed step by step.
 
+- **Contact:** a switch for the strength of assemblies. Parts that touch then slide on each other,
+  rub and lift off. Pairs that are welded or screwed can stay firmly joined.
+- **Permanent bending:** beyond the yield strength the material yields and gets stronger. The load is
+  put on and taken away again, and you see what stays bent and how far the material is stretched.
+
 ![A crank drive that a motor turns, colored by speed, with the torque of the motor](docs/motion.png)
 
 **Assemblies:** choose the assembly instead of a part. Each component can have its own material.
@@ -174,10 +179,15 @@ over as a solid body, or save it as STL for 3D printing.
 
 **What to know**
 
-- The parts of an assembly are firmly joined where they touch, as if glued. They cannot slide or
-  lift off, screws have no preload, and parts that do not touch are not connected. Mates do not count.
-- No buckling or fatigue, contact between parts only in *Motion*, and the material springs back completely: beyond
-  the yield strength the numbers are too high to be true.
+- Without *Contact* the parts of an assembly are firmly joined where they touch, as if glued. Screws
+  have no preload, and parts that do not touch are not connected. Mates do not count.
+- *Contact* is for the strength study and for faces that touch from the start, not for gaps that
+  close under load. A part that nothing but contact holds has to be pressed on. Several loose
+  layers can take minutes.
+- Without *Permanent bending* the material springs back completely: beyond the yield strength the
+  numbers are too high to be true. With it, tensile strength and stretch are usual values for the
+  material, a part does not tear, and materials of your own yield without getting stronger.
+- No buckling or fatigue.
 - *Dynamic* adds up the lowest natural vibrations, which suits small deformations. Together with
   *Large deformations* it follows each step without damping, and that can take many minutes.
 - *Heat* has no radiation, and material values do not change with temperature.
@@ -286,7 +296,7 @@ Remove private details, such as file paths, before you post.
 ## Development
 
 `tests/run.sh` (also with `FEATUREFLOW_TEST=relations`, `mates`, `mates2`, `drawing`, `dims`,
-`dimension`, `layout`, `simulation`, `studies`, `motion`, `theme`, `corner` or `claude`) drives a real FreeCAD with a throwaway profile
+`dimension`, `layout`, `simulation`, `studies`, `motion`, `strength`, `theme`, `corner` or `claude`) drives a real FreeCAD with a throwaway profile
 (macOS paths by default, set `FREECAD` for others). No window opens, but the plain run,
 `dimension`, `theme` and `claude` need one: `VISIBLE=1 tests/run.sh`. `python3 tools/translations.py <lrelease>`
 rebuilds the German texts,

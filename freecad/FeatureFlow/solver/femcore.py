@@ -201,6 +201,63 @@ def outward(mesh):
     mesh.faces[turn] = mesh.faces[turn][:, [0, 2, 1, 5, 4, 3]]
 
 
+def separate(mesh, group):
+    """Gives each group of solids its own nodes where it touches another one.
+
+    group holds a number for each solid. Returns the places of contact: a dictionary from
+    two groups to (cells, sides) of the first and of the second one. Needs outward().
+    """
+    group = np.asarray(group, int)
+    of = group[mesh.solids]
+    size = len(mesh.nodes)
+    pairs = np.unique(np.column_stack([np.repeat(of, 10), mesh.cells.ravel()]), axis=0)
+    _nodes, first = np.unique(pairs[:, 1][np.argsort(pairs[:, 1], kind="stable")],
+                              return_index=True)
+    order = np.argsort(pairs[:, 1], kind="stable")
+    again = np.ones(len(pairs), bool)
+    again[order[first]] = False  # the first group keeps the node, the others get a copy
+    new = pairs[:, 1].copy()
+    new[again] = size + np.arange(again.sum())
+    keys = pairs[:, 0] * size + pairs[:, 1]
+
+    def own(groups, nodes):
+        return new[np.searchsorted(keys, groups * size + nodes)]
+
+    old = mesh.cells.copy()
+    mesh.nodes = np.concatenate([mesh.nodes, mesh.nodes[pairs[again, 1]]])
+    mesh.cells = own(np.repeat(of, 10), old.ravel()).reshape(-1, 10)
+    # The other cell at each inner face.
+    corners = np.sort(mesh.faces[:, :3], axis=1)
+    sides = np.sort(np.concatenate([old[:, s] for s in SIDES]), axis=1)
+    both = np.unique(np.concatenate([corners, sides]), axis=0, return_inverse=True)[1].ravel()
+    mine, theirs = both[:len(corners)], both[len(corners):]
+    order = np.argsort(theirs, kind="stable")
+    at = np.searchsorted(theirs[order], mine)
+    inner = np.flatnonzero(mesh.between)
+    number = mesh.side[:, 1] * len(old) + mesh.side[:, 0]
+    other = order[at[inner]]
+    other = np.where(other == number[inner], order[np.minimum(at[inner] + 1, len(order) - 1)],
+                     other)
+    other = np.column_stack([other % len(old), other // len(old)])
+    apart = of[mesh.side[inner, 0]] != of[other[:, 0]]
+    inner, other = inner[apart], other[apart]
+    before = mesh.faces.copy()
+    mesh.faces = own(np.repeat(of[mesh.side[:, 0]], 6), before.ravel()).reshape(-1, 6)
+    more = own(np.repeat(of[other[:, 0]], 6),
+               before[inner][:, [0, 2, 1, 5, 4, 3]].ravel()).reshape(-1, 6)
+    found = {}
+    for a, b, one, two in zip(of[mesh.side[inner, 0]], of[other[:, 0]], mesh.side[inner], other):
+        place = found.setdefault((min(a, b), max(a, b)), ([], []))
+        place[0].append(tuple(one if a < b else two))
+        place[1].append(tuple(two if a < b else one))
+    mesh.between[inner] = False
+    mesh.faces = np.concatenate([mesh.faces, more])
+    mesh.tags = np.concatenate([mesh.tags, np.zeros(len(more), int)])
+    mesh.side = np.concatenate([mesh.side, other])
+    mesh.between = np.concatenate([mesh.between, np.zeros(len(more), bool)])
+    return found
+
+
 def on_faces(mesh, faces):
     """The nodes on these faces of the part."""
     return np.unique(mesh.faces[np.isin(mesh.tags, faces)])
@@ -241,6 +298,8 @@ def write_model(file, job, mesh, heat=False):
         for i, row in zip((mine + 1).tolist(), cells[mine].tolist()):
             file.write(f"{i}, {', '.join(map(str, row))}\n")
         file.write(f"*MATERIAL, NAME=M{number}\n*ELASTIC\n{one['young']}, {one['poisson']}\n")
+        if one.get("curve"):  # stress over plastic strain
+            file.write("*PLASTIC\n" + "".join(f"{s:.8g}, {e:.8g}\n" for s, e in one["curve"]))
         if one.get("density"):
             file.write(f"*DENSITY\n{one['density']:.10g}\n")
         if heat:
@@ -278,7 +337,7 @@ def reached(folder, name):
     try:
         with open(os.path.join(folder, name + ".sta"), encoding="utf-8") as file:
             rows = [line.split() for line in file]
-        return float([r for r in rows if len(r) >= 7 and r[0].isdigit()][-1][5])
+        return float([r for r in rows if len(r) >= 7 and r[0].isdigit()][-1][4])
     except (OSError, IndexError, ValueError):
         return 0.
 
@@ -322,7 +381,7 @@ def read_frd(path, count):
         if not line.startswith(b" -4"):
             continue
         name = line.split()[1].decode()
-        number = {"DISP": 3, "STRESS": 6, "NDTEMP": 1}.get(name)
+        number = {"DISP": 3, "STRESS": 6, "NDTEMP": 1, "PE": 1}.get(name)
         if number is None:
             continue
         first = start

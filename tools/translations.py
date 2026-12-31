@@ -486,6 +486,28 @@ DE = {
         "Motor mit Drehmoment oder Kraft statt fester Geschwindigkeit, oder eine kürzere Dauer.",
     "VTK was not found, which FreeCAD usually brings along. Switch off “Collisions”.":
         "VTK wurde nicht gefunden, das FreeCAD sonst mitbringt. Schalte „Zusammenstöße“ aus.",
+    "Permanent bending": "Bleibende Verformung",
+    "Beyond the yield strength the material stays bent. The load is put on and taken "
+    "away again, to see what remains":
+        "Über der Streckgrenze bleibt das Material verformt. Die Last wird aufgebracht und "
+        "wieder weggenommen, damit du siehst, was bleibt",
+    "Parts that touch can slide on each other and lift off. Without this they are joined firmly":
+        "Teile, die sich berühren, können aufeinander gleiten und abheben. "
+        "Sonst sind sie fest verbunden",
+    "Parts that are welded, glued or screwed together, so that they cannot slide":
+        "Teile, die verschweißt, verklebt oder verschraubt sind und deshalb nicht gleiten",
+    "Firmly joined: {}": "Fest verbunden: {}",
+    "Stays stretched": "Bleibt gedehnt",
+    "Permanent Stretch": "Bleibende Dehnung",
+    "The material yields at the highest place and stretches by {}. When the load "
+    "is gone, {} of the deflection stay.":
+        "Das Material fließt an der höchsten Stelle und dehnt sich um {}. Ist die Last weg, "
+        "bleiben {} der Durchbiegung.",
+    "So much stretch can tear it.": "Bei so viel Dehnung kann es reißen.",
+    "“{}” slides away or lifts off, because nothing but contact holds it. Fix it, "
+    "press it on, or join it firmly to its neighbor.":
+        "„{}“ rutscht weg oder hebt ab, weil es nur anliegt. Fixiere es, drücke es an "
+        "oder verbinde es fest mit seinem Nachbarn.",
 }
 
 

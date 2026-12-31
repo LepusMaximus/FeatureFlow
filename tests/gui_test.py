@@ -2580,6 +2580,120 @@ def studies_steps():
     check("no result pretends to be new", simulation.outdated(study, simulation.result(study)))
 
 
+def strength_steps():
+    """Parts that only touch, and material that stays bent, compared with formulas."""
+    from freecad.FeatureFlow import controller, simulation
+
+    mw = Gui.getMainWindow()
+    mw.resize(1500, 950)
+    Gui.activateWorkbench("FeatureFlowWorkbench")
+    yield 800
+    c = controller.instance()
+
+    def run():
+        panel.refresh()
+        panel.run_button.click()
+        yield 100
+        for _i in range(700):
+            if not panel.runner.running():
+                break
+            yield 50
+        yield 100
+
+    def fits():
+        page = panel._scroll.widget()
+        return page.sizeHint().height() <= panel._scroll.viewport().height()
+
+    doc = App.newDocument("Beams")
+    assembly = doc.addObject("Assembly::AssemblyObject", "Assembly")
+    for i, name in enumerate(("Lower", "Upper")):
+        part = doc.addObject("Part::Feature", name + "Part")
+        part.Shape, part.Visibility = Part.makeBox(100, 10, 5), False
+        link = assembly.newObject("App::Link", name)
+        link.LinkedObject, link.Placement.Base = part, V(0, 0, 5 * i)
+    doc.recompute()
+    c.ribbon.show_tab("simulation")
+    yield 300
+    panel = c.simulation()
+    panel.start_button.click()
+    yield 200
+    study = simulation.study()
+    simulation.set_option(study, simulation.FINE, "fast")
+    simulation.apply(study, "fixed", ["Lower.Face1", "Upper.Face1"])
+    simulation.apply(study, "force", ["Upper.Face2"], 100.)
+    simulation.set_direction(study, simulation.active(study, "force")[0][0], axis="z", flip=True)
+    one = 100 * 100 ** 3 / (3 * 210000 * 10 * 5 ** 3 / 12)  # a single beam
+    yield from run()
+    res = simulation.result(study)
+    check("joined beams bend like one", res and abs(res.MaxMove / (one / 8) - 1) < .05,
+          (res and res.MaxMove, one / 8, panel._message))
+    panel.contact_box.click()
+    yield 200
+    check("contact is chosen", simulation.option(study, simulation.CONTACT)
+          and simulation.outdated(study, res) and panel.rub_field.isVisible())
+    check("touching parts are known", simulation.touching(study) == [("Lower", "Upper")]
+          and len(panel.glued_menu.actions()) == 1, simulation.touching(study))
+    yield from run()
+    res = simulation.result(study)
+    check("loose beams slide on each other", res and abs(res.MaxMove / (one / 2) - 1) < .05,
+          (res and res.MaxMove, one / 2, panel._message))
+    check("panel fits with contact", fits())
+    panel.glued_menu.actions()[0].trigger()
+    yield 200
+    check("joined all the same", simulation.option(study, simulation.GLUED) == ["Lower|Upper"]
+          and "1" in panel.glued_button.text(), panel.glued_button.text())
+    yield from run()
+    res = simulation.result(study)
+    check("they bend like one again", res and abs(res.MaxMove / (one / 8) - 1) < .05,
+          (res and res.MaxMove, one / 8, panel._message))
+    simulation.set_glued(study, ("Lower", "Upper"), False)
+    simulation.set_direction(study, simulation.active(study, "force")[0][0], flip=False)
+    fixed = simulation.active(study, "fixed")[0][0]
+    simulation._take_faces(study, fixed, ["Upper.Face1"])
+    yield from run()
+    check("names the part that lifts off", "Upper" in panel._message, panel._message)
+
+    doc = App.newDocument("Bar")
+    bar = doc.addObject("Part::Feature", "Bar")
+    bar.Shape = Part.makeBox(60, 10, 10)
+    doc.recompute()
+    Gui.Selection.addSelection(bar)
+    yield 200
+    panel.start_button.click()
+    yield 200
+    study = simulation.study()
+    simulation.set_option(study, simulation.FINE, "fast")
+    simulation.apply(study, "fixed", ["Face1"])
+    simulation.apply(study, "force", ["Face2"], 20000.)
+    simulation.set_direction(study, simulation.active(study, "force")[0][0], axis="x", flip=False)
+    panel.refresh()
+    check("no contact for a single part", panel.touch_row.isHidden())
+    panel.bent_box.click()
+    yield 100
+    yield from run()
+    res = simulation.result(study)
+    check("springs back below the yield strength", res and res.MaxStays < 1e-4,
+          (res and (res.MaxPlastic, res.MaxStays), panel._message))
+    force = simulation.active(study, "force")[0][0]
+    simulation.set_value(study, force, 30000.)
+    yield from run()
+    res = simulation.result(study)
+    (low, _zero), (high, end) = simulation._curve(simulation.material(study))
+    stays = 60 * (300 - low) / (high - low) * end
+    check("stays longer as in the formula", res and abs(res.MaxStays / stays - 1) < .05,
+          (res and res.MaxStays, stays, panel._message))
+    check("tells it", panel.tiles["plastic"].isVisible() and not panel.tiles["safety"].isVisible()
+          and "mm" in panel.verdict.text() and fits(), panel.verdict.text())
+    panel.show_field("plastic")
+    check("shown in color", panel.view.shown() and panel.view.field == "plastic")
+    panel.show_moment(len(panel.view.times()) - 1)
+    check("without load at the end", panel.timeline._data[3].startswith("0 %"),
+          panel.timeline._data[3])
+    simulation.set_value(study, force, 60000.)
+    yield from run()
+    check("tells when it gives way", "%" in panel._message, panel._message)
+
+
 def motion_steps():
     """A slider crank and a pendulum made with mates, compared with formulas."""
     import numpy as np
@@ -3157,5 +3271,6 @@ QtCore.QTimer.singleShot(2500, lambda: drive(
      "dimension": dimension_steps, "layout": layout_steps, "theme": theme_steps,
      "theme_restart": theme_restart_steps, "drawing": drawing_steps, "dims": dims_steps,
      "simulation": simulation_steps, "studies": studies_steps, "motion": motion_steps,
+             "strength": strength_steps,
      "corner": corner_steps, "claude": claude_steps}.get(
         os.environ.get("FEATUREFLOW_TEST"), steps)()))

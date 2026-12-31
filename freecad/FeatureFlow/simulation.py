@@ -9,6 +9,7 @@ solver folder), which uses the Gmsh and CalculiX that come with FreeCAD.
 """
 import hashlib
 import json
+import math
 import os
 import shutil
 import tempfile
@@ -31,12 +32,14 @@ WARMING, WARM_TIME = "FeatureFlowWarming", "FeatureFlowWarmTime"
 FACES, GEOMETRY, POWER = "FeatureFlowFaces", "FeatureFlowGeometry", "FeatureFlowPower"
 DRIVES, GRAVITY, SPAN = "FeatureFlowDrives", "FeatureFlowGravity", "FeatureFlowSpan"
 COLLIDE, FRICTION, BOUNCE = "FeatureFlowCollide", "FeatureFlowFriction", "FeatureFlowBounce"
+CONTACT, GLUED, BENT = "FeatureFlowContact", "FeatureFlowGlued", "FeatureFlowBent"
 OPTIONS = {  # property: (type, value of a new study); times in ms for LENGTH and DURATION
     STUDY: ("String", "static"), LARGE: ("Bool", False), CURVE: ("String", "step"),
     LENGTH: ("Float", 10.), HERTZ: ("Float", 50.), DAMPING: ("Float", .02),
     DURATION: ("Float", 0.), WARMING: ("Bool", False), WARM_TIME: ("Float", 600.),
     DRIVES: ("StringList", []), GRAVITY: ("String", "-z"), SPAN: ("Float", 2.),
-    COLLIDE: ("Bool", True), FRICTION: ("Float", .15), BOUNCE: ("Float", .3)}
+    COLLIDE: ("Bool", True), FRICTION: ("Float", .15), BOUNCE: ("Float", .3),
+    CONTACT: ("Bool", False), GLUED: ("StringList", []), BENT: ("Bool", False)}
 STUDIES = {"static": N("Static"), "frequency": N("Frequency"), "dynamic": N("Dynamic"),
            "heat": N("Heat"), "motion": N("Motion")}
 CURVES = {"step": N("Suddenly, then constant"), "ramp": N("Rising evenly"),
@@ -64,6 +67,12 @@ MATERIALS = {
     "petg": (N("Plastic PETG"), 2000, .38, 1270, 45, .2, 68, 1200),
     "pla": (N("Plastic PLA"), 3300, .35, 1240, 45, .13, 68, 1800),
 }
+# Tensile strength in MPa and how far the material stretches evenly before it narrows; usual
+# values. Beyond the yield strength the stress rises towards this point. Materials that are
+# not listed yield without getting stronger.
+TOUGH = {"s235": (360, .15), "s355": (470, .13), "c45": (580, .1), "42crmo4": (900, .07),
+         "1.4301": (520, .35), "gjs400": (400, .1), "6060": (195, .06), "6082": (290, .06),
+         "7075": (525, .06), "tial6v4": (900, .06)}
 FINENESS = {  # factor on the element size, cells and steps of the optimization
     "fast": (1.7, 14000, 30), "normal": (1.0, 40000, 40), "fine": (.6, 110000, 50)}
 
@@ -476,6 +485,53 @@ def _member_of(solid, shapes):
     raise ValueError(tr("The parts could not be joined."))
 
 
+_near = {}
+
+
+def touching(target):
+    """Pairs (name, name) of the components that touch each other."""
+    items, mark = members(target), _geometry_mark(target)
+    if _near.get("mark") != mark:
+        found = []
+        for k, (one, shape) in enumerate(items):
+            box = shape.BoundBox
+            box.enlarge(1e-3)
+            found += [(one.Name, other.Name) for other, near in items[k + 1:]
+                      if box.intersect(near.BoundBox) and shape.distToShape(near)[0] < 1e-3]
+        _near.update(mark=mark, pairs=found)
+    return _near["pairs"]
+
+
+def set_glued(target, pair, on):
+    """Whether two parts are joined firmly although the others only touch."""
+    text = "|".join(pair)
+    now = [p for p in option(target, GLUED) if p != text]
+    set_option(target, GLUED, now + [text] if on else now)
+
+
+def _groups(target):
+    """A number for each member; those joined firmly have the same one."""
+    names = [o.Name for o, _s in members(target)]
+    group = list(range(len(names)))
+    if not option(target, CONTACT):
+        return [0] * len(names)
+    for pair in option(target, GLUED):
+        one, two = pair.split("|")
+        if one in names and two in names:
+            old, new = group[names.index(two)], group[names.index(one)]
+            group = [new if g == old else g for g in group]
+    return group
+
+
+def _curve(data):
+    """Stress over plastic strain: from the yield strength to the tensile strength."""
+    start = data["strength"]
+    top, stretch = TOUGH.get(data["key"], (0, 0))
+    if top * (1 + stretch) <= start:
+        return [(start, 0.), (start * 1.01, .2)]
+    return [(start, 0.), (top * (1 + stretch), math.log(1 + stretch))]
+
+
 def _geometry(target):
     """The hidden joined body that carries the symbols of an assembly's loads."""
     mark = _geometry_mark(target)
@@ -873,6 +929,11 @@ def signature(target, kind=None):
         parts.append(kind)
     if kind in ("static", "dynamic") and option(target, LARGE):
         parts.append("large")
+    if kind == "static" and whole_ and option(target, CONTACT):
+        parts += ["contact", _groups(target), option(target, FRICTION)]
+    if kind == "static" and option(target, BENT):
+        parts.append("bent")
+        parts += [_curve(material(target, o)) for o, _s in members(target) if material(target, o)]
     if kind == "dynamic":
         curve = option(target, CURVE)
         parts += [curve, option(target, DAMPING), option(target, DURATION),
@@ -957,7 +1018,15 @@ def job(target, folder, optimize):
                [ids(kept_faces(target))] if kept_faces(target) else [])}
     out["poisson"] = out["materials"][0]["poisson"]
     large = option(target, LARGE) and kind in ("static", "dynamic") and not optimize
-    out["study"] = "large" if large and kind == "static" else kind
+    group = _groups(target) if is_assembly(part(target)) else [0]
+    bent = kind == "static" and option(target, BENT) and not optimize
+    out["study"] = kind
+    if kind == "static" and not optimize and (large or bent or len(set(group)) > 1):
+        out.update(study="gradual", large=large, group=[group[k] for k in owner],
+                   friction=option(target, FRICTION))
+        for data, k in zip(out["materials"], owner):
+            if bent:
+                data["curve"] = _curve(material(target, items[k][0]))
     if kind == "frequency":
         out["modes"] = MODES
     elif kind == "dynamic":
@@ -1004,6 +1073,8 @@ ERRORS = {
     "load": N("A load has no effect on the part."),
     "fixed": N("Fix at least one face."),
     "loose": N("“{}” is not connected to anything that is held. Do the parts touch?"),
+    "slides": N("“{}” slides away or lifts off, because nothing but contact holds it. Fix it, "
+                "press it on, or join it firmly to its neighbor."),
     "cold": N("“{}” has no way to give off heat. Add a temperature, or air or liquid."),
     "gives": N("At {} % of the way no balance was found: the part gives way there, or the "
                "deformation is too large for this mesh."),
@@ -1147,7 +1218,7 @@ class Runner(QtCore.QObject):
         if self._error not in ERRORS:
             return ""
         detail = self._detail
-        if self._error in ("loose", "cold") and detail.isdigit():
+        if self._error in ("loose", "cold", "slides") and detail.isdigit():
             obj = self._target.Document.getObject(self._names[min(int(detail), len(self._names) - 1)])
             detail = obj.Label if obj else ""
         if self._error == "jammed":
@@ -1239,7 +1310,7 @@ def _store_result(target, kind, path, mark, volume):
         if obj.ViewObject:
             obj.ViewObject.Proxy = 0
     for sort, name in (("Float", "MaxTemperature"), ("Float", "MinTemperature"),
-                       ("Float", "MaxSpeed"),
+                       ("Float", "MaxSpeed"), ("Float", "MaxPlastic"), ("Float", "MaxStays"),
                        ("FloatList", "Frequencies"), ("FloatList", "PartStress"),
                        ("StringList", "Members")):  # not in results of version 0.10
         _add(obj, sort, name)
@@ -1251,6 +1322,9 @@ def _store_result(target, kind, path, mark, volume):
             solid = data["solid"]
             obj.PartStress = [float(data["mises"][solid == i].max()) if (solid == i).any() else 0.
                               for i in range(int(solid.max()) + 1)]
+        obj.MaxPlastic = float(data["plastic"].max()) if "plastic" in data else 0.
+        obj.MaxStays = (float(np.linalg.norm(data["stays"], axis=1).max())
+                        if "stays" in data else 0.)
         if "move" in data:
             obj.MaxMove = float(np.linalg.norm(data["move"], axis=1).max())
         if "temperature" in data:

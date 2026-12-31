@@ -14,7 +14,7 @@ from .catalog import N, tr
 Qt = QtCore.Qt
 FIELDS = {"stress": N("Stress"), "move": N("Deflection"), "safety": N("Safety Factor"),
           "temperature": N("Temperature"), "shape": N("Movement"),
-          "speed": N("Speed")}
+          "speed": N("Speed"), "plastic": N("Permanent Stretch")}
 # Colors from low to high; safety runs from red over yellow to green.
 _LOAD = ((.19, .21, .60), (.17, .48, .87), (.10, .74, .80), (.35, .85, .44), (.86, .86, .18),
          (.98, .60, .13), (.84, .16, .13))
@@ -41,7 +41,8 @@ def fields(data):
         return ["shape"]
     if "turns" in data:
         return ["speed"]
-    found = ["stress", "move", "safety"] if "mises" in data else []
+    found = ["stress", "move", "plastic" if "plastic" in data else "safety"] if (
+        "mises" in data) else []
     return (["temperature"] if "temperature" in data else []) + found
 
 
@@ -88,6 +89,8 @@ def values(data, field, strength, moment=None, mode=0):
         now = data["temperature"] if moment is None else at_moment(data, "temperatures", moment)
         low, high = data.get("history_cold", now).min(), data.get("history_hot", now).max()
         return now, float(low), float(high), "°C"
+    if field == "plastic":  # what is left at the end
+        return data["plastic"] * 100, 0., max(float(data["plastic"].max()) * 100, 1e-3), "%"
     if field == "move":
         move = data["move"] if moment is None else at_moment(data, "moves", moment)
         found = np.linalg.norm(move, axis=1)

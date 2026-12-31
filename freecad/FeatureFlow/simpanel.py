@@ -400,7 +400,37 @@ class Panel(QtWidgets.QDockWidget):
             "For thin and soft parts that bend a lot: the load is followed step by step. "
             "Takes much longer"))
         self.large_box.clicked.connect(lambda on: self._option(simulation.LARGE, bool(on)))
-        card.body.addWidget(self.large_box)
+        self.bent_box = QtWidgets.QCheckBox(tr("Permanent bending"))
+        self.bent_box.setToolTip(tr(
+            "Beyond the yield strength the material stays bent. The load is put on and taken "
+            "away again, to see what remains"))
+        self.bent_box.clicked.connect(lambda on: self._option(simulation.BENT, bool(on)))
+        row = QtWidgets.QHBoxLayout()
+        row.addWidget(self.large_box)
+        row.addWidget(self.bent_box)
+        row.addStretch(1)
+        card.body.addLayout(row)
+        self.touch_row = QtWidgets.QWidget()
+        row = QtWidgets.QHBoxLayout(self.touch_row)
+        row.setContentsMargins(0, 0, 0, 0)
+        self.contact_box = QtWidgets.QCheckBox(tr("Contact"))
+        self.contact_box.setToolTip(tr("Parts that touch can slide on each other and lift off. "
+                                       "Without this they are joined firmly"))
+        self.contact_box.clicked.connect(lambda on: self._option(simulation.CONTACT, bool(on)))
+        row.addWidget(self.contact_box)
+        self.rub_text = _quiet(tr("Friction"), False)
+        row.addWidget(self.rub_text)
+        self.rub_field = self._number(simulation.FRICTION, "", 0, 5, 2, 1)
+        self.rub_field.setMaximumWidth(60)
+        row.addWidget(self.rub_field)
+        row.addStretch(1)
+        self.glued_button = _tool("", lambda: None, tr("Parts that are welded, glued or screwed "
+                                                       "together, so that they cannot slide"))
+        self.glued_button.setPopupMode(QtWidgets.QToolButton.InstantPopup)
+        self.glued_menu = QtWidgets.QMenu(self.glued_button)
+        self.glued_button.setMenu(self.glued_menu)
+        row.addWidget(self.glued_button)
+        card.body.addWidget(self.touch_row)
         self.warm_row = QtWidgets.QWidget()
         row = QtWidgets.QHBoxLayout(self.warm_row)
         row.setContentsMargins(0, 0, 0, 0)
@@ -475,7 +505,7 @@ class Panel(QtWidgets.QDockWidget):
         self.tiles = {}
         for field, title in (("temperature", tr("Temperature")), ("safety", tr("Safety")),
                              ("stress", tr("Stress")),
-                             ("move", tr("Deflection"))):
+                             ("move", tr("Deflection")), ("plastic", tr("Stays stretched"))):
             self.tiles[field] = Tile(title, lambda f=field: self.show_field(f))
             tiles.addWidget(self.tiles[field])
         card.body.addLayout(tiles)
@@ -969,6 +999,11 @@ class Panel(QtWidgets.QDockWidget):
         self.time_card.set_done(moving)
         self.large_box.setVisible(kind in ("static", "dynamic"))
         self.large_box.setChecked(simulation.option(target, simulation.LARGE))
+        self.bent_box.setVisible(kind == "static")
+        self.bent_box.setChecked(simulation.option(target, simulation.BENT))
+        self.touch_row.setVisible(kind == "static" and self._parts)
+        if kind == "static" and self._parts:
+            self._fill_touch(target)
         self.warm_row.setVisible(heat)
         warm = simulation.option(target, simulation.WARMING)
         self.warm_box.setChecked(warm)
@@ -1121,6 +1156,28 @@ class Panel(QtWidgets.QDockWidget):
         for name in simulation.faces(obj):  # with the component in front in an assembly
             Gui.Selection.addSelection(owner.Document.Name, owner.Name, name)
 
+    def _fill_touch(self, target):
+        """Contact between the parts, and which of them are joined firmly all the same."""
+        on = simulation.option(target, simulation.CONTACT)
+        self.contact_box.setChecked(on)
+        self.rub_field.setValue(simulation.option(target, simulation.FRICTION))
+        for item in (self.rub_text, self.rub_field, self.glued_button):
+            item.setVisible(on)
+        self.glued_menu.clear()
+        if not on:
+            return
+        pairs, chosen = simulation.touching(target), simulation.option(target, simulation.GLUED)
+        for pair in pairs:
+            action = self.glued_menu.addAction(" – ".join(
+                target.Document.getObject(n).Label for n in pair))
+            action.setCheckable(True)
+            action.setChecked("|".join(pair) in chosen)
+            action.triggered.connect(lambda checked, p=pair: self._later(
+                lambda: simulation.set_glued(target, p, checked)))
+        count = sum("|".join(p) in chosen for p in pairs)
+        self.glued_button.setText(tr("Firmly joined: {}").format(count))
+        self.glued_button.setEnabled(bool(pairs))
+
     def _fill_results(self, target):
         main = simulation.result_kind(target)
         kinds = [k for k in ((main, "shape") if main == "part" else (main,))
@@ -1148,8 +1205,14 @@ class Panel(QtWidgets.QDockWidget):
                 tile.set(simulation.text(float(f"{modes[i]:.4g}"), "Hz"))
                 tile.mark(shown and i == self.view.mode)
         hot, strained = kind == "heat", bool(obj.MaxStress)
+        bent = getattr(obj, "MaxPlastic", 0) > 0
+        if bent:
+            self.tiles["plastic"].set(simulation.text(
+                float(f"{obj.MaxPlastic * 100:.2g}"), "%"), RED if obj.MaxPlastic > .01 else AMBER)
         for field, tile in self.tiles.items():
-            tile.setVisible(hot if field == "temperature" else strained and not modes)
+            there = strained and not modes and (field not in ("safety", "plastic")
+                                                or (field == "plastic") == bent)
+            tile.setVisible(hot if field == "temperature" else there)
             tile.mark(shown and field == self.view.field)
         safety = simulation.safety(target, obj)
         color = RED if safety < 1 else AMBER if safety < 1.5 else GREEN
@@ -1249,6 +1312,16 @@ class Panel(QtWidgets.QDockWidget):
         return " ".join(out)
 
     def _judge(self, target, obj, kind, safety):
+        if getattr(obj, "MaxPlastic", 0) > 0:
+            text = tr("The material yields at the highest place and stretches by {}. When the load "
+                      "is gone, {} of the deflection stay.").format(
+                simulation.text(float(f"{obj.MaxPlastic * 100:.2g}"), "%"),
+                simulation.text(float(f"{obj.MaxStays:.2g}"), "mm"))
+            limits = [simulation.TOUGH.get((simulation.material(target, o) or {}).get("key"),
+                                           (0, .02))[1] for o, _s in simulation.members(target)]
+            if obj.MaxPlastic > min(limits):
+                text += " " + tr("So much stretch can tear it.")
+            return text
         if safety < 1:
             text = tr("The part yields: the stress exceeds the yield strength.")
         elif safety < 1.5:
@@ -1284,7 +1357,8 @@ class Panel(QtWidgets.QDockWidget):
         history = data[name]
         at = int(history.argmax()) if moment is None else moment
         if "load" in data:
-            when = tr("{} % of the load").format(round(100 * float(times[at])))
+            share = float(times[at])  # beyond 1 the load goes away again
+            when = tr("{} % of the load").format(round(100 * min(share, 2 - share)))
         elif times[-1] < 1:
             when = simulation.text(float(f"{times[at] * 1000:.3g}"), "ms")
         else:

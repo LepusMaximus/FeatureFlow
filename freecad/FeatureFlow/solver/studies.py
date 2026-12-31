@@ -1,8 +1,8 @@
 # SPDX-License-Identifier: LGPL-2.1-or-later
 """Studies beyond the linear static one, each written to name_result.npz.
 
-large      static with large deformations: the load grows step by step, and each step sees
-           the shape as it is then
+gradual    static, with the load growing step by step: large deformations, parts that touch
+           without being joined, and material that stays bent
 frequency  how a part vibrates by itself
 dynamic    loads that change with time. For small deformations from the natural vibrations:
            each follows the load exactly, and what the higher ones would add is taken from
@@ -16,8 +16,9 @@ import os
 
 import numpy as np
 
-from femcore import (Failed, check_held, mises, nodal_loads, on_faces, outward, reached,
-                     say, solve_file, surface, write_fixed, write_forces, write_model)
+from femcore import (Failed, check_held, materials, mises, nodal_loads, on_faces, outward,
+                     reached, say, separate, solve_file, surface, write_fixed, write_forces,
+                     write_model)
 
 MODES = 16  # natural vibrations that a time study is made of
 FRAMES = 25  # stored pictures of a calculation that goes step by step
@@ -212,24 +213,116 @@ def _progress(folder, name, end):
     return lambda: say("STEP", int(1000 * min(reached(folder, name) / end, 1)), 1000)
 
 
-def large(job, folder, name, mesh):
+def _springs(file, job, mesh, group, fixed):
+    """Very soft springs to the ground, so that a part that only lies on another one has a
+    place before it is pressed on. Returns (nodes, stiffness, group) of each."""
+    size = float(np.ptp(mesh.nodes, axis=0).max())
+    young = min(m["young"] for m in materials(job))
+    of, number, found = group[mesh.solids], len(mesh.cells) + 1, []
+    for one in np.unique(of):
+        nodes = np.unique(mesh.cells[of == one][:, :4])
+        if np.isin(nodes, fixed).any():
+            continue
+        nodes = nodes[np.unique(np.linspace(0, len(nodes) - 1, 40).astype(int))]
+        stiff = 1e-7 * young * size / len(nodes)
+        for axis in (1, 2, 3):
+            file.write(f"*ELEMENT, TYPE=SPRING1, ELSET=G{one}A{axis}\n")
+            for node in nodes:
+                file.write(f"{number}, {node + 1}\n")
+                number += 1
+            file.write(f"*SPRING, ELSET=G{one}A{axis}\n{axis}\n{stiff:.8g}\n")
+        found.append((one, nodes, stiff))
+    return found
+
+
+def _contacts(file, job, mesh, places):
+    """The surfaces that touch, and how they behave."""
+    if not places:
+        return
+    edge = np.linalg.norm(mesh.nodes[mesh.cells[:, 0]] - mesh.nodes[mesh.cells[:, 1]], axis=1)
+    data = materials(job)
+    for number, sides in enumerate(places.values()):
+        young, size = [], []
+        for which, rows in enumerate(sides):
+            file.write(f"*SURFACE, NAME=C{number}S{which}, TYPE=ELEMENT\n")
+            for cell, side in rows:
+                file.write(f"{cell + 1}, S{side + 1}\n")
+            cells = np.array(rows)[:, 0]
+            size.append(float(np.median(edge[cells])))
+            young.append(max(data[k if len(data) > 1 else 0]["young"]
+                             for k in np.unique(mesh.solids[cells])))
+        stiff = 2 * min(young) / min(size)
+        file.write(f"*SURFACE INTERACTION, NAME=I{number}\n"
+                   f"*SURFACE BEHAVIOR, PRESSURE-OVERCLOSURE=LINEAR\n"
+                   f"{stiff:.8g}, .001\n"  # hardly any pull when the surfaces part
+                   # Always a trace of friction, else rounding pushes pressed parts sideways.
+                   f"*FRICTION\n{max(job.get('friction', 0), .002):.6g}, {stiff / 4:.8g}\n")
+        file.write(f"*CONTACT PAIR, INTERACTION=I{number}, TYPE=NODE TO SURFACE\n"
+                   f"C{number}S0, C{number}S1\n")
+
+
+def gradual(job, folder, name, mesh):
+    """Static, but the load grows step by step: for large deformations, for parts that touch
+    and may slide or lift off, and for material that stays bent. In the last case the load
+    goes away again at the end, to see what remains."""
     fixed = _held(job, mesh)
-    nodal_loads(mesh, job["loads"])  # checks that each load has its faces
+    group = np.array(job.get("group") or [0] * (int(mesh.solids.max()) + 1))
+    places = separate(mesh, group) if len(set(group.tolist())) > 1 else {}
+    if places:
+        fixed = on_faces(mesh, job["fixed"])
+    forces = nodal_loads(mesh, job["loads"])  # also checks that each load has its faces
+    bends = any(m.get("curve") for m in materials(job))
+    pace = "1., 1., .01" if places and not (bends or job["large"]) else ".1, 1., 1e-6, .125"
+    step = f"*STEP{', NLGEOM' if job['large'] else ''}, INC=600\n*STATIC\n{pace}\n"
+    follow = _follow(job, mesh)
     with open(os.path.join(folder, name + ".inp"), "w", encoding="utf-8") as file:
         write_model(file, job, mesh)
+        springs = _springs(file, job, mesh, group, fixed) if places else []
+        _contacts(file, job, mesh, places)
         write_fixed(file, fixed)
-        file.write("*STEP, NLGEOM, INC=400\n*STATIC\n.1, 1., 1e-4, .125\n" + _follow(job, mesh)
-                   + _OUTPUT.format("", "") + "*END STEP\n")
-    frames = solve_file(job, folder, name, len(mesh.nodes), _progress(folder, name, 1.))
+        if places:  # more patience, since the places that touch change a few times
+            file.write("*CONTROLS, PARAMETERS=TIME INCREMENTATION\n10, 20, 9, 40, 10, 4, , 5\n")
+        out = _OUTPUT.format("", "").replace("S\n", "S, PEEQ\n" if bends else "S\n")
+        file.write(step + follow + out + "*END STEP\n")
+        if bends:
+            file.write(step + _without(follow) + out + "*END STEP\n")
+    end = 2. if bends else 1.
+    frames = solve_file(job, folder, name, len(mesh.nodes), _progress(folder, name, end))
     done = reached(folder, name)
     used, shown = surface(mesh, job)
-    if not frames or done < .02:
-        raise Failed("solve" if not frames else "gives", int(done * 100))
+    push = max(np.linalg.norm(forces, axis=1).sum(), 1e-9)
+    # A load that is not reached with bodies that nothing but contact holds: they slide.
+    slips = done < .999 and not bends and not job["large"]
+    worst = 0. if slips else .01, None
+    for one, nodes, stiff in springs:
+        if frames and "DISP" in frames[-1]:
+            # The part of the load that only the springs carry, while the load grows.
+            pull = max(np.linalg.norm(f["DISP"][nodes].sum(axis=0)) * stiff / (push * f["value"])
+                       for f in frames if "DISP" in f and 0 < f["value"] < 1.001)
+            if not pull < worst[0]:
+                worst = pull, one
+    if worst[1] is not None:
+        raise Failed("slides", int(np.flatnonzero(group == worst[1])[0]))
+    if not frames:
+        raise Failed("solve")
     if done < .999:
-        raise Failed("gives", int(done * 100))
+        raise Failed("solve" if slips else "gives", int(done * 100))
+    if done < end - .001:
+        raise Failed("solve")
     times, moves, stresses = _stored(frames, used)
-    np_times, amount = _between(times, 101)
-    _over_time(folder, name, shown, np_times, amount, moves, stresses, load=True)
+    np_times, amount = _between(times, 101 if end == 1 else 161)
+    more = {}
+    if bends:
+        strain = [f["PE"][used, 0] for f in frames if "PE" in f]
+        last = [f for f in frames if "DISP" in f][-1]["DISP"][used]
+        more = {"plastic": np.maximum(strain[-1], 0), "stays": last}
+    _over_time(folder, name, shown, np_times, amount, moves, stresses, load=True, **more)
+
+
+def _without(loads):
+    """The same loads with the value zero."""
+    return "\n".join(line if line.startswith("*") or not line else
+                     line.rsplit(",", 1)[0] + ", 0." for line in loads.split("\n"))
 
 
 def _dynamic_large(job, folder, name, mesh, fixed, forces):
@@ -340,4 +433,4 @@ def heat(job, folder, name, mesh):
     _save(folder, name, **data, **shown)
 
 
-TASKS = {"large": large, "frequency": frequency, "dynamic": dynamic, "heat": heat}
+TASKS = {"gradual": gradual, "frequency": frequency, "dynamic": dynamic, "heat": heat}
