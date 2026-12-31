@@ -3336,6 +3336,137 @@ def robot_steps():
     seen = V(*node.translation.getValue().getValue())
     check("cube is back afterwards", (seen - cube.Placement.Base).Length < 1e-4, seen)
 
+    # collisions: on the program's way, by the carried part, of the arm with itself, by hand
+    from freecad.FeatureFlow import robotclash, settings
+
+    def searched():
+        """Waits for the answer; the longest time that the window stood still."""
+        panel._clash.look(owner, True)
+        panel.refresh()
+        begun = clock.monotonic()
+        longest = 0.
+        while panel._clash.busy() and clock.monotonic() - begun < 60:
+            before = clock.monotonic()
+            panel._search_on()
+            longest = max(longest, clock.monotonic() - before)
+        return clock.monotonic() - begun, longest
+
+    def overlap(moment, one, two):
+        """How much two parts of the scene share at a moment, measured by FreeCAD itself."""
+        found, shapes = panel._clash.found, []
+        for k in (one, two):
+            _key, bare, place = found.scene.pieces[k][0]
+            shape = bare.copy()
+            pose = robot._from_matrix(found.ways[k][moment])
+            shape.Placement = pose.multiply(place)
+            shapes.append(shape)
+        return shapes[0].common(shapes[1]).Volume
+
+    import time as clock
+    panel._leave_run()
+    table = doc.addObject("Part::Box", "Table")
+    table.Length, table.Width, table.Height = 200, 560, 40
+    table.Placement.Base = V(home.x - 60, -280, 20)
+    doc.recompute()
+    took = searched()
+    found = panel._clash.found
+    check("nothing hit; the cube may lie on the table", found and not found.hits
+          and not panel.run_note.isVisible(), found and [
+              (found.scene.names[i], found.scene.names[j]) for i, j, _m in found.hits])
+    check("quick enough", took[0] < 20 and took[1] < 1.5, took)
+    wall = doc.addObject("Part::Box", "Wall")
+    wall.Length, wall.Width, wall.Height = 160, 10, 190
+    wall.Placement.Base = V(home.x - 20, 30, 60)
+    doc.recompute()
+    took = searched()
+    found, plan = panel._clash.found, robot.plan(owner)
+    names = [(found.scene.names[i], found.scene.names[j]) for i, j, _m in found.hits]
+    check("wall is hit", any("Wall" in n for n in names) and all("Table" not in n for n in names),
+          names)
+    check("the carried cube hits it", any(set(n) == {"Cube", "Wall"} for n in names), names)
+    right = []
+    for i, j, moments in found.hits:
+        for k in range(0, len(moments), 4):
+            real = overlap(k, i, j)
+            # Within 8 mm of way and the skin both answers are right.
+            if (real > 200) != bool(moments[k]) and (real > 200 or not real and not moments[
+                    max(k - 1, 0):k + 2].all()) and not moments[max(k - 2, 0):k + 3].any():
+                right.append((names, k, real))
+        middle = int(np.flatnonzero(moments).mean())
+        check("really overlaps there", not moments[middle] or overlap(middle, i, j) > 0,
+              (found.scene.names[i], found.scene.names[j]))
+    check("the same as FreeCAD's own answer", not right, right)
+    check("told in the panel", "Wall" in panel.run_note.text() and panel.list.item(5).toolTip(),
+          panel.run_note.text())
+    moment = int(np.flatnonzero(next(m for i, j, m in found.hits)).mean())
+    panel.show_moment(moment)
+    yield 200
+    check("parts are red at that moment", len(panel.view._struck) >= 2)
+    shot("robot_clash")
+    Gui.ActiveDocument.ActiveView.saveImage(os.path.join(OUT, "robot_clash_view.png"), 1200, 800)
+    panel.show_moment(0)
+    check("and not before", not panel.view._struck)
+    panel._leave_run()
+    robot.put(owner, robot.shown(owner, plan["axes"][moment]))
+    panel._look()
+    check("by hand the cube is in its place", not panel.touch_note.isVisible())
+    wall.Height, wall.Placement.Base = 900, V(250, -5, 0)
+    doc.recompute()
+    searched()
+    panel.go_home()
+    yield 100
+    check("told by hand, too", panel.touch_note.isVisible() and "Wall" in panel.touch_note.text()
+          and panel.view._struck, panel.touch_note.text())
+    wall.Visibility = False
+    searched()
+    check("hidden parts do not count", not panel._clash.found.hits)
+    panel.go_home()
+    panel._look()
+    check("nothing at home", not panel.touch_note.isVisible() and not panel.view._struck,
+          panel.touch_note.text())
+    robot.put(owner, [0, -60, -200, 0, 90, 0])
+    panel._look()
+    folded = panel.touch_note.text()
+    robot.put(owner, [0, 0, 75, 0, 125, 0])
+    panel._look()
+    check("the arm can hit itself", folded or panel.touch_note.text(), (folded,
+                                                                       panel.touch_note.text()))
+    wall.Visibility = True
+    panel.clash_button.click()
+    yield 100
+    check("can be turned off", not settings.get("Clashes") and panel._clash.found is None
+          and not panel.run_note.isVisible() and not panel.touch_note.isVisible())
+    panel.clash_button.click()
+    doc.removeObject(wall.Name)
+    doc.removeObject(table.Name)
+    panel.go_home()
+    yield 200
+
+    # a cell that holds the robot, with a rack made of parts beside it
+    cell, rack = doc.addObject("App::Part", "Cell"), doc.addObject("App::Part", "Rack")
+    post = doc.addObject("Part::Box", "Post")
+    post.Length, post.Width, post.Height = 20, 20, 900
+    rack.addObject(post)
+    rack.Placement.Base = V(250, -10, 0)
+    cell.addObjects([owner, rack])
+    cell.Placement = App.Placement(V(300, 100, 50), App.Rotation(V(0, 0, 1), 30))
+    doc.recompute()
+    searched()
+    panel._look()
+    check("a group in the robot's cell is hit", "Rack" in panel.touch_note.text(),
+          panel.touch_note.text())
+    rack.Placement.Base = V(250, 400, 0)
+    doc.recompute()
+    searched()
+    panel._look()
+    check("and is not when it stands beside", not panel.touch_note.isVisible(),
+          panel.touch_note.text())
+    cell.removeObject(owner)
+    for name in (post.Name, rack.Name, cell.Name):
+        doc.removeObject(name)
+    doc.recompute()
+    yield 200
+
     # what cannot work is said
     robot.put(owner, [170, 60, -30, 0, 60, 0])
     panel.teach("lin")
@@ -3450,6 +3581,10 @@ def robot_steps():
     doc.recompute()
     check("and stay there", (links["Hand"].Placement.multVec(V(150, 0, 60)) - now).Length < 1e-3)
     panel.go_home()
+    searched()
+    panel._look()
+    check("the assembly hits nothing at home", panel._clash.scene.built()
+          and not panel.touch_note.isVisible(), panel.touch_note.text())
     shot("robot_assembly")
     c.ribbon.show_tab("features")
     yield 200

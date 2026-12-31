@@ -19,8 +19,11 @@ class RobotView:
     def shown(self):
         return self._root is not None
 
-    def update(self, owner, found, chosen=None):
-        """found: the plan or None; chosen: number of the step that is marked."""
+    def update(self, owner, found, chosen=None, hit=None):
+        """found: the plan or None; chosen: number of the step that is marked.
+
+        hit: for each moment of the plan whether the robot hits something, if known.
+        """
         view = Gui.ActiveDocument.ActiveView if Gui.ActiveDocument else None
         if owner is None or not hasattr(view, "getSceneGraph"):
             return self.hide()
@@ -30,10 +33,10 @@ class RobotView:
         place = owner.getGlobalPlacement()
         self._foot.translation.setValue(*place.Base)
         self._foot.rotation.setValue(*place.Rotation.Q)
-        state = (id(found), chosen, getattr(owner, robot.DATA), tuple(getattr(owner, robot.PROGRAM)))
+        state = (id(found), id(hit), chosen, getattr(owner, robot.DATA), tuple(getattr(owner, robot.PROGRAM)))
         if state != self._state:
             self._state = state
-            self._draw_way(found, chosen)
+            self._draw_way(found, chosen, hit)
         self.move()
 
     def move(self):
@@ -60,6 +63,7 @@ class RobotView:
         root.addChild(light)
         self._way = coin.SoSeparator()
         root.addChild(self._way)
+        self._hits, self._struck = coin.SoSeparator(), []
         above = coin.SoAnnotation()
         self._tool = coin.SoTransform()
         above.addChild(self._tool)
@@ -75,9 +79,10 @@ class RobotView:
             for node in (tone, ends, line):
                 above.addChild(node)
         root.addChild(above)
+        root.addChild(self._hits)
         view.getSceneGraph().addChild(root)
 
-    def _draw_way(self, found, chosen):
+    def _draw_way(self, found, chosen, hit):
         from pivy import coin
 
         way = self._way
@@ -102,6 +107,23 @@ class RobotView:
             places.point.setValues(0, len(line), line)
             for node in (tone, places, drawn):
                 way.addChild(node)
+        if hit is not None and hit.any():
+            front = coin.SoAnnotation()  # also where the way is inside a part
+            way.addChild(front)
+            wide = coin.SoDrawStyle()
+            wide.lineWidth = 5
+            tone = coin.SoBaseColor()
+            tone.rgb.setValue(*BAD)
+            front.addChild(wide)
+            front.addChild(tone)
+            edges = [i for i in range(len(hit) + 1)
+                     if (i < len(hit) and hit[i]) != (i > 0 and hit[i - 1])]
+            for begin, end in zip(edges[::2], edges[1::2]):
+                line = [tuple(map(float, p)) for p in tips[max(begin - 1, 0):end + 1]]
+                places, drawn = coin.SoCoordinate3(), coin.SoLineSet()
+                places.point.setValues(0, len(line), line)
+                front.addChild(places)
+                front.addChild(drawn)
         bad = {p[0] for p in found["problems"] if p[1] != "slow"}
         above, labels = coin.SoAnnotation(), {}
         for number, step in enumerate(steps):
@@ -134,6 +156,47 @@ class RobotView:
             text.string = "  " + ", ".join(names)
             above.addChild(spot)
         way.addChild(above)
+
+    # --- parts that hit each other ------------------------------------------------------
+    def strike(self, struck):
+        """struck: [(body, its pose in the document)], shown red over the parts themselves."""
+        from pivy import coin
+
+        if not self.shown():
+            return
+        if [b for b, _p in struck] != [b for b, _p, _n in self._struck]:
+            self._hits.removeAllChildren()
+            self._struck = []
+            if struck:
+                own = coin.SoTransform()  # back from the robot's foot to the document
+                place = self._owner.getGlobalPlacement().inverse()
+                own.translation.setValue(*place.Base)
+                own.rotation.setValue(*place.Rotation.Q)
+                light, look = coin.SoLightModel(), coin.SoMaterial()
+                light.model = coin.SoLightModel.PHONG
+                look.diffuseColor.setValue(*BAD)
+                look.emissiveColor.setValue(.35, .05, .04)
+                look.transparency = .25
+                front = coin.SoPolygonOffset()
+                front.factor, front.units = -2., -2.
+                for node in (own, light, look, front):
+                    self._hits.addChild(node)
+            for body, _pose in struck:
+                one, move = coin.SoSeparator(), coin.SoMatrixTransform()
+                hints = coin.SoShapeHints()
+                hints.creaseAngle = .5
+                hints.vertexOrdering = coin.SoShapeHints.COUNTERCLOCKWISE
+                places, faces = coin.SoCoordinate3(), coin.SoIndexedFaceSet()
+                places.point.setValues(0, len(body.points), body.points.tolist())
+                corners = [k for t in body.triangles.tolist() for k in (*t, -1)]
+                faces.coordIndex.setValues(0, len(corners), corners)
+                for node in (move, hints, places, faces):
+                    one.addChild(node)
+                self._hits.addChild(one)
+                self._struck.append((body, None, move))
+        for (_body, _old, move), (_same, pose) in zip(self._struck, struck):
+            # Coin's matrices are the other way round.
+            move.matrix.setValue(coin.SbMatrix(*(float(x) for x in pose.T.ravel())))
 
     # --- parts in the gripper ---------------------------------------------------------
     @staticmethod

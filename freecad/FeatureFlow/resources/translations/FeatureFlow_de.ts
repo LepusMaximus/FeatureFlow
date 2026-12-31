@@ -353,6 +353,8 @@ Gleich öffnet sich die Claude-App und fragt, ob sie die FeatureFlow-Erweiterung
 <message><source>{}: the three places of the arc are in one line.</source><translation>{}: Die drei Stellen des Bogens liegen auf einer Linie.</translation></message>
 <message><source>Axis {}</source><translation>Achse {}</translation></message>
 <message><source>“{}” and “{}” need a mate that leaves one movement: Concentric with Coincident, Hinge or Slider.</source><translation>„{}“ und „{}“ brauchen eine Verknüpfung, die genau eine Bewegung lässt: Konzentrisch mit Deckungsgleich, Scharnier oder Schieber.</translation></message>
+<message><source>“{}” hits “{}”.</source><translation>„{}“ stößt an „{}“.</translation></message>
+<message><source>{}, {}: “{}” hits “{}”.</source><translation>{}, {}: „{}“ stößt an „{}“.</translation></message>
 <message><source>Set Up the Robot</source><translation>Roboter einrichten</translation></message>
 <message><source>Axes</source><translation>Achsen</translation></message>
 <message><source>Tool (TCP), seen from the flange</source><translation>Werkzeug (TCP), vom Flansch aus</translation></message>
@@ -373,6 +375,8 @@ Gleich öffnet sich die Claude-App und fragt, ob sie die FeatureFlow-Erweiterung
 <message><source>Teach Again</source><translation>Neu teachen</translation></message>
 <message><source>The point moves to where the robot is now</source><translation>Der Punkt kommt dorthin, wo der Roboter jetzt steht</translation></message>
 <message><source>Run</source><translation>Abspielen</translation></message>
+<message><source>Collisions</source><translation>Kollisionen</translation></message>
+<message><source>Tell where the robot, or the part in its gripper, hits something</source><translation>Zeigt, wo der Roboter oder das Teil im Greifer anstößt</translation></message>
 <message><source>Again and again</source><translation>Immer wieder</translation></message>
 <message><source>Pace of the playback</source><translation>Tempo beim Abspielen</translation></message>
 <message><source>Now move to the end of the arc and click CIRC again.</source><translation>Fahre jetzt ans Ende des Bogens und klicke noch einmal auf CIRC.</translation></message>
@@ -394,6 +398,7 @@ Gleich öffnet sich die Claude-App und fragt, ob sie die FeatureFlow-Erweiterung
 <message><source>Sizes, limits and the tool can be changed afterwards.</source><translation>Maße, Grenzen und Werkzeug lassen sich danach ändern.</translation></message>
 <message><source>Cycle time about {}</source><translation>Taktzeit etwa {}</translation></message>
 <message><source>{} of {}, tool at {}</source><translation>{} von {}, Werkzeug mit {}</translation></message>
+<message><source>Looking for collisions: {} %</source><translation>Kollisionen werden gesucht: {} %</translation></message>
 <message><source>SCARA</source><translation>SCARA</translation></message>
 <message><source>5 Axes</source><translation>5 Achsen</translation></message>
 <message><source>6 Axes</source><translation>6 Achsen</translation></message>
@@ -464,7 +469,6 @@ Gleich öffnet sich die Claude-App und fragt, ob sie die FeatureFlow-Erweiterung
 <message><source>Parts that are welded, glued or screwed together, so that they cannot slide</source><translation>Teile, die verschweißt, verklebt oder verschraubt sind und deshalb nicht gleiten</translation></message>
 <message><source>Over time</source><translation>Zeitverlauf</translation></message>
 <message><source>How the part warms up from 20 °C, instead of the final state</source><translation>Wie sich das Teil von 20 °C aus erwärmt, statt des Endzustands</translation></message>
-<message><source>Collisions</source><translation>Zusammenstöße</translation></message>
 <message><source>Parts push each other away instead of passing through. Parts with a mate between them do not collide</source><translation>Teile stoßen aneinander, statt durcheinander durchzugleiten. Teile mit einer gemeinsamen Verknüpfung stoßen nicht zusammen</translation></message>
 <message><source>Result</source><translation>Ergebnis</translation></message>
 <message><source>The mate whose values are shown</source><translation>Die Verknüpfung, deren Werte gezeigt werden</translation></message>

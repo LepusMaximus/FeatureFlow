@@ -300,6 +300,13 @@ The *Robot* tab works like a teach pendant.
 4. **Run** the program. A curve shows the speed of the tool; click it to see that moment. Points
    that cannot be reached that way are red, and the panel says why.
 
+![The gripper and a post, both red where they hit each other](docs/robot-collision.png)
+
+**Collisions:** the panel tells at which point and time the arm, or the part in its gripper, hits
+something, and what. That stretch is red on the way and on the curve, and at such a moment the parts
+that hit each other are red, too. You are also warned when you move the robot by hand. All visible
+parts around the robot count; hide what should not. *Collisions* turns this off.
+
 When the gripper closes, it carries the part that is at the tool. In the model the part stays in its
 place.
 
@@ -312,7 +319,10 @@ and choose *Use the assembly as a robot*. The limits of hinges and sliders becom
 - The robots have usual proportions but are not those of a maker. Enter the sizes, limits and speeds
   of yours.
 - The cycle time is an estimate. Every controller speeds up and rounds corners in its own way.
-- The robot does not notice collisions yet, and there is no output for a maker's controller.
+- Collisions are looked for at most 8 mm apart along the way. Parts may touch. Links next to each
+  other, parts of the arm that overlap with all axes at zero, the foot on its table, and the gripper
+  with the part that it takes are not looked at. The search does not replace a safety check.
+- There is no output for a maker's controller yet.
 - Arms with fewer than six axes cannot turn the tool every way. On a line, five axes keep the place
   and turn the tool as closely as they can.
 

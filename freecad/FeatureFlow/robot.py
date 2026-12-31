@@ -545,22 +545,52 @@ def moment_of(found, time):
 
 
 def loose_parts(owner):
-    """[(object, shape in the document)] of visible parts that a gripper could take."""
+    """[(object, shape in the document)] of visible parts around the robot.
+
+    Assemblies and groups count as one part, but not those that the robot itself is in.
+    """
+    import Part
+
     own = {owner.Name} | {n for names in data(owner)["links"] for n in names}
     own |= {o.Name for o in owner.OutListRecursive}
+    around = {o.Name for o in owner.InListRecursive}
     out = []
     for obj in owner.Document.Objects:
+        if obj.Name in own or obj.Name in around or not hasattr(obj, "Placement") or (
+                not obj.Visibility):
+            continue
+        if any(p.Name not in around and (
+                p.isDerivedFrom("PartDesign::Body") or p.isDerivedFrom("App::Part")
+                or simulation.is_assembly(p)) for p in obj.InList):
+            continue
         shape = getattr(obj, "Shape", None)
-        if obj.Name in own or shape is None or not hasattr(obj, "Placement") or (
-                not obj.Visibility) or shape.isNull() or not shape.Solids:
+        if shape is None:
+            shape = Part.getShape(obj)
+        if shape.isNull() or not shape.Solids:
             continue
-        if any(p.isDerivedFrom("PartDesign::Body") or p.isDerivedFrom("App::Part")
-               or simulation.is_assembly(p) for p in obj.InList):
-            continue
-        if obj.isDerivedFrom("App::Part") or simulation.is_assembly(obj):
-            continue
+        outer = obj.getGlobalPlacement().multiply(obj.Placement.inverse())
+        if not outer.isIdentity():
+            shape = Part.Shape(shape)
+            shape.Placement = outer.multiply(shape.Placement)
         out.append((obj, shape))
     return out
+
+
+def in_reach(parts, place):
+    """The key of the part that a gripper at the place takes, or None. parts: {key: shape}."""
+    import Part
+
+    near, tip_ = [], Part.Vertex(place)
+    for key, shape in parts.items():
+        box = App.BoundBox(shape.BoundBox)
+        box.enlarge(NEAR)
+        if not box.isInside(place):
+            continue
+        gap = 0. if any(s.isInside(place, 1e-3, True) for s in shape.Solids) else (
+            shape.distToShape(tip_)[0])
+        if gap <= NEAR:
+            near.append((gap, key))
+    return min(near)[1] if near else None
 
 
 def carried(owner, found):
@@ -568,29 +598,15 @@ def carried(owner, found):
 
     Each part starts where it stands in the model and stays where it was put down.
     """
-    import Part
-
     foot = owner.getGlobalPlacement()
     parts = {o.Name: (o, s.copy(), App.Placement()) for o, s in loose_parts(owner)}
     out, held = [], None
     for time, closes in found["grips"]:
         at = foot.multiply(_from_matrix(found["tips"][moment_of(found, time)]))
         if closes and held is None:
-            near = []
-            for name, (_obj, shape, _moved) in parts.items():
-                if shape.BoundBox.isInside(at.Base):
-                    gap = 0. if any(s.isInside(at.Base, 1e-3, True) for s in shape.Solids) else (
-                        shape.distToShape(Part.Vertex(at.Base))[0])
-                else:
-                    box = App.BoundBox(shape.BoundBox)
-                    box.enlarge(NEAR)
-                    if not box.isInside(at.Base):
-                        continue
-                    gap = shape.distToShape(Part.Vertex(at.Base))[0]
-                if gap <= NEAR:
-                    near.append((gap, name))
-            if near:
-                held = (min(near)[1], time + kinematics.GRIP, at)
+            name = in_reach({n: p[1] for n, p in parts.items()}, at.Base)
+            if name is not None:
+                held = (name, time + kinematics.GRIP, at)
         elif not closes and held is not None:
             name, begin, was = held
             obj, shape, moved = parts[name]

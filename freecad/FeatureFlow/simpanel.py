@@ -137,14 +137,18 @@ class Timeline(QtWidgets.QWidget):
     def __init__(self, choose):
         super().__init__()
         self._choose = choose
-        self._data = None
+        self._data = self._bad = None
         self.setFixedHeight(76)
         self.setCursor(Qt.PointingHandCursor)
         self.setToolTip(tr("Click or drag to see a moment"))
 
-    def fill(self, times, values, moment, unit):
-        """unit is the text of the value now; times are in s, or shares of the load."""
+    def fill(self, times, values, moment, unit, bad=None):
+        """unit is the text of the value now; times are in s, or shares of the load.
+
+        bad: for each time whether it is marked red.
+        """
         self._data = (times, values, moment, unit)
+        self._bad = bad
         self.update()
 
     def _frame(self):
@@ -170,6 +174,17 @@ class Timeline(QtWidgets.QWidget):
                 frame.left() + float(times[i]) / end * frame.width(),
                 frame.bottom() - (float(values[i]) - low) / size * frame.height())
 
+        if self._bad is not None:
+            painter.setBrush(QtGui.QColor(RED))
+            edges = [i for i in range(len(times) + 1) if (i < len(times) and self._bad[i]) != (
+                i > 0 and self._bad[i - 1])]
+            for begin, stop in zip(edges[::2], edges[1::2]):
+                left, right = at(begin).x(), at(stop - 1).x()
+                band = QtCore.QRectF(left - 1, frame.top() - 4, max(right - left, 1) + 2,
+                                     frame.height() + 6)
+                painter.setOpacity(.35)
+                painter.drawRect(band)
+                painter.setOpacity(1)
         # The highest and lowest value of each pixel, so that no peak is lost.
         step = max(1, len(times) // max(int(frame.width()), 1))
         line = QtGui.QPolygonF()

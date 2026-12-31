@@ -5,7 +5,7 @@ import time
 import FreeCADGui as Gui
 from PySide import QtCore, QtGui, QtWidgets
 
-from . import icons, robot, robotshapes, robotview, simulation
+from . import icons, robot, robotclash, robotshapes, robotview, settings, simulation
 from .catalog import N, tr
 from .simpanel import AMBER, RED, WIDTH, Card, Timeline, _button, _quiet, _tool
 
@@ -129,6 +129,15 @@ class Panel(QtWidgets.QDockWidget):
         self._timer = QtCore.QTimer(self)
         self._timer.setInterval(30)
         self._timer.timeout.connect(self._beat)
+        self._clash = robotclash.Watcher()
+        self._touch, self._looked = "", None  # what the robot hits now, and where that was
+        self._clash_timer = QtCore.QTimer(self)
+        self._clash_timer.setInterval(5)
+        self._clash_timer.timeout.connect(self._search_on)
+        self._look_timer = QtCore.QTimer(self)
+        self._look_timer.setSingleShot(True)
+        self._look_timer.setInterval(20)
+        self._look_timer.timeout.connect(self._look)
         scroll = QtWidgets.QScrollArea()
         scroll.setWidgetResizable(True)
         scroll.setFrameShape(QtWidgets.QFrame.NoFrame)
@@ -249,6 +258,10 @@ class Panel(QtWidgets.QDockWidget):
         self.jog_note.setWordWrap(True)
         self.jog_note.setStyleSheet(f"color: {AMBER};")
         card.body.addWidget(self.jog_note)
+        self.touch_note = QtWidgets.QLabel()
+        self.touch_note.setWordWrap(True)
+        self.touch_note.setStyleSheet(f"color: {RED};")
+        card.body.addWidget(self.touch_note)
         cards.addWidget(card)
 
     def _holder(self, text, number, sign):
@@ -336,6 +349,11 @@ class Panel(QtWidgets.QDockWidget):
 
     def _build_run(self, cards):
         self.run_card = card = Card(3, tr("Run"))
+        self.clash_button = _tool(tr("Collisions"), self.toggle_clashes, tr(
+            "Tell where the robot, or the part in its gripper, hits something"), True)
+        self.clash_button.setChecked(settings.get("Clashes"))
+        self.clash_button.setVisible(robotclash.available())
+        card.head.addWidget(self.clash_button)
         self.loop_button = _tool("⟳", lambda: None, tr("Again and again"), True)
         card.head.addWidget(self.loop_button)
         row = QtWidgets.QHBoxLayout()
@@ -349,11 +367,11 @@ class Panel(QtWidgets.QDockWidget):
         self.pace_box.activated.connect(lambda _i: self._mark_start())
         row.addWidget(self.pace_box)
         card.body.addLayout(row)
-        self.timeline = Timeline(self.show_moment)
-        card.body.addWidget(self.timeline)
         self.run_note = QtWidgets.QLabel()
         self.run_note.setWordWrap(True)
         card.body.addWidget(self.run_note)
+        self.timeline = Timeline(self.show_moment)
+        card.body.addWidget(self.timeline)
         cards.addWidget(card)
 
     # --- choosing the robot -------------------------------------------------------------
@@ -430,6 +448,8 @@ class Panel(QtWidgets.QDockWidget):
         self._message = action(owner) or ""
         self._fill_jog(owner)
         self.view.move()
+        if not self._look_timer.isActive():
+            self._look_timer.start()
 
     def jog(self, number, sign):
         by = sign * self._step
@@ -567,6 +587,7 @@ class Panel(QtWidgets.QDockWidget):
         self.view.move()
         self._fill_jog(owner)
         self._fill_timeline(found)
+        self._strike(moment)
         self._embolden(int(found["step"][moment]))
 
     def _embolden(self, row):
@@ -588,7 +609,79 @@ class Panel(QtWidgets.QDockWidget):
         if self._moment is not None:
             self._moment = self._takes = None
             self.view.carry({})
+            self.view.strike([])
+            self._looked = None
             self._embolden(-1)
+
+    # --- collisions -----------------------------------------------------------------------
+    def watching(self):
+        return settings.get("Clashes") and robotclash.available()
+
+    def toggle_clashes(self):
+        settings.put("Clashes", self.clash_button.isChecked())
+        self._clash.forget()
+        self._clash_timer.stop()
+        self._touch, self._looked = "", None
+        self.view.strike([])
+        self.refresh()
+
+    def _watch(self, owner, plan):
+        """Starts to look for collisions if anything has changed since the last time."""
+        if not self.watching():
+            return
+        if not self.playing():  # nothing else changes meanwhile
+            self._clash.begin(owner, plan)
+        if self._clash.busy() and not self._clash_timer.isActive():
+            self._clash_timer.start()
+        if self._moment is None and self._looked != (
+                self._clash.scene, tuple(robot.joints(owner))):
+            self._look()
+
+    def _search_on(self):
+        if not self.isVisible() or not self._clash.busy():
+            self._clash_timer.stop()
+        elif self._clash.scene.owner != self.owner():  # another document, or this one is closed
+            self._clash_timer.stop()
+            self._clash.forget()
+        elif self._clash.work():
+            self._clash_timer.stop()
+            self._looked = None  # now it is known which parts the gripper takes
+            if self._moment is not None:
+                self._strike(self._moment)
+            self.refresh()
+        elif self._plan() is not None:
+            self._fill_run_note(self.owner(), self._plan())
+
+    def _look(self):
+        """Whether the robot hits something where it stands now."""
+        owner = self.owner()
+        if owner is None or self._moment is not None or not self.watching() or (
+                not self.isVisible() or not robot.in_place(owner)):
+            return
+        scene, now = self._clash.look(owner), robot.joints(owner)
+        if not scene.built():
+            return  # looks again as soon as the surfaces are there
+        self._looked = scene, tuple(now)
+        found = self._clash.found
+        hits, poses = scene.here(now, found.taken if found and found.scene is scene else ())
+        self._touch = robotclash.told(scene, hits)
+        self.view.strike([(scene.bodies[k], poses[k]) for k in sorted({k for h in hits for k in h})])
+        self._fill_touch()
+
+    def _fill_touch(self):
+        text = self._touch if self._moment is None else ""
+        self.touch_note.setText(text)
+        self.touch_note.setVisible(bool(text))
+
+    def _hits(self, plan):
+        """What the program hits, if that is known by now."""
+        found = self._clash.found
+        return found if found is not None and plan is not None and (
+            len(found.any) == len(plan["times"])) else None
+
+    def _strike(self, moment):
+        found = self._hits(self._plan())
+        self.view.strike(found.at(moment) if found is not None else [])
 
     # --- showing ------------------------------------------------------------------------
     def open(self):
@@ -597,6 +690,9 @@ class Panel(QtWidgets.QDockWidget):
 
     def close_panel(self):
         self._leave_run()
+        self._clash_timer.stop()
+        self._clash.forget()
+        self._looked = None
         self.view.hide()
         self.hide()
 
@@ -609,7 +705,7 @@ class Panel(QtWidgets.QDockWidget):
                 getattr(owner, robot.DATA), tuple(robot.joints(owner)),
                 tuple(getattr(owner, robot.PROGRAM)), str(owner.getGlobalPlacement()), self._mode,
                 self._frame, self._chosen, self._moment, self._over is None, self.playing(),
-                self._message)
+                self._message, self._touch, id(self._clash.found), self._clash.busy())
 
     def refresh(self):
         if not self.isVisible():
@@ -620,6 +716,8 @@ class Panel(QtWidgets.QDockWidget):
         if owner != self._owner:
             self._leave_run()
             self._owner, self._chosen = owner, None
+        if owner is not None:
+            self._watch(owner, robot.plan(owner))
         state = self._snapshot(owner)
         if state == self._state and self.view.shown() == (owner is not None):
             return
@@ -640,7 +738,12 @@ class Panel(QtWidgets.QDockWidget):
         self._fill_jog(owner)
         self._fill_program(owner, found, plan)
         self._fill_run(owner, plan)
-        self.view.update(owner, plan, self._chosen)
+        hits = self._hits(plan)
+        self.view.update(owner, plan, self._chosen, hits.any if hits else None)
+        if self._moment is not None:
+            self._strike(self._moment)
+        elif self.watching() and self._touch:
+            self._look()  # the view may be a new one
 
     def _fill_jog(self, owner):
         info = robot.data(owner)
@@ -684,11 +787,14 @@ class Panel(QtWidgets.QDockWidget):
                 more.setEnabled(True)
         self.jog_note.setText(self._message)
         self.jog_note.setVisible(bool(self._message))
+        self._fill_touch()
 
     def _fill_program(self, owner, found, plan):
         problems = {}
         for problem in plan["problems"] if plan else ():
             problems.setdefault(problem[0], problem)
+        hits = self._hits(plan)
+        hits = robotclash.problems(hits, plan) if hits else {}
         texts = [robot.describe(s) for s in found]
         self.list.blockSignals(True)
         if [self.list.item(i).data(Qt.UserRole) for i in range(self.list.count())] != texts:
@@ -700,9 +806,14 @@ class Panel(QtWidgets.QDockWidget):
                 self.list.addItem(item)
         for i in range(self.list.count()):
             item, problem = self.list.item(i), problems.get(i)
-            item.setToolTip(robot.explain(owner, problem) if problem else "")
-            item.setForeground(QtGui.QColor(AMBER if problem[1] == "slow" else RED)
-                               if problem else self.list.palette().color(QtGui.QPalette.Text))
+            item.setToolTip("\n".join(([robot.explain(owner, problem)] if problem else [])
+                                      + ([hits[i]] if i in hits else [])))
+            color = self.list.palette().color(QtGui.QPalette.Text)
+            if i in hits or problem and problem[1] != "slow":
+                color = QtGui.QColor(RED)
+            elif problem:
+                color = QtGui.QColor(AMBER)
+            item.setForeground(color)
         self.list.setCurrentRow(-1 if self._chosen is None else self._chosen)
         self.list.blockSignals(False)
         self.list.setVisible(bool(found))
@@ -740,13 +851,25 @@ class Panel(QtWidgets.QDockWidget):
         self.play_button.setText(tr("Pause") if self.playing() else tr("Run Program"))
         self.play_button.setEnabled(len(plan["times"]) > 2)
         self._fill_timeline(plan)
-        if plan["problems"]:
-            hard = [p for p in plan["problems"] if p[1] != "slow"]
-            self.run_note.setText("\n".join(robot.explain(owner, p) for p in hard or plan[
-                "problems"][:3]))
-            self.run_note.setStyleSheet(f"color: {RED if hard else AMBER};")
-        self.run_note.setVisible(bool(plan["problems"]))
-        self.run_card.set_done(not plan["problems"])
+        self._fill_run_note(owner, plan)
+
+    def _fill_run_note(self, owner, plan):
+        hits = self._hits(plan)
+        lines = list(robotclash.problems(hits, plan).values()) if hits else []
+        hard = [p for p in plan["problems"] if p[1] != "slow"]
+        bad = bool(hard or lines)
+        lines = [robot.explain(owner, p) for p in hard] + lines[:4]
+        if not lines:
+            lines = [robot.explain(owner, p) for p in plan["problems"][:3]]
+        busy = self.watching() and self._clash.busy()
+        if busy:
+            lines.append(tr("Looking for collisions: {} %").format(
+                int(100 * (self._clash.share or 0))))
+        self.run_note.setText("\n".join(lines))
+        self.run_note.setStyleSheet(
+            f"color: {RED if bad else AMBER};" if bad or plan["problems"] else "")
+        self.run_note.setVisible(bool(lines))
+        self.run_card.set_done(not bad and not busy and not plan["problems"])
 
     def _fill_timeline(self, plan):
         import numpy as np
@@ -760,4 +883,5 @@ class Panel(QtWidgets.QDockWidget):
             text = tr("{} of {}, tool at {}").format(
                 simulation.text(round(float(times[self._moment]), 2), "s"), whole,
                 simulation.text(float(speed[self._moment]), "mm/s"))
-        self.timeline.fill(times, speed, self._moment, text)
+        hits = self._hits(plan)
+        self.timeline.fill(times, speed, self._moment, text, hits.any if hits else None)

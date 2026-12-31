@@ -710,6 +710,12 @@ DE = {
         "Fahre den Roboter an eine Stelle und speichere sie mit PTP. Die nächsten mit PTP oder LIN.",
     "Pause": "Pause",
     "Cycle time about {}": "Taktzeit etwa {}",
+    "Collisions": "Kollisionen",
+    "Tell where the robot, or the part in its gripper, hits something":
+        "Zeigt, wo der Roboter oder das Teil im Greifer anstößt",
+    "Looking for collisions: {} %": "Kollisionen werden gesucht: {} %",
+    "{}, {}: “{}” hits “{}”.": "{}, {}: „{}“ stößt an „{}“.",
+    "“{}” hits “{}”.": "„{}“ stößt an „{}“.",
     "{} of {}, tool at {}": "{} von {}, Werkzeug mit {}",
 }
 

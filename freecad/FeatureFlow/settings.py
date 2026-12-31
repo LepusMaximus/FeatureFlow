@@ -6,6 +6,7 @@ _GROUP = App.ParamGet("User parameter:BaseApp/Preferences/Mod/FeatureFlow")
 DEFAULTS = {"Keys": True, "Mouse": False, "AutoTab": True, "Labels": True,
             "Relations": True, "Corner": True, "Dimension": True, "Icons": True,
             "Toolbars": True, "Tasks": True,
+            "Clashes": True,
             "ClaudeReady": False}
 
 
