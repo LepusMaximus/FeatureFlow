@@ -121,6 +121,9 @@ For the matching look, choose *FeatureFlow Dark* or *FeatureFlow Light* under
 - **One tidy window:** FreeCAD's toolbars that the command bar replaces are out of the way,
   also while editing. Tasks open on the left at full height, beside the model tree. Both can
   be turned off in the options, and everything returns to its place when you leave FeatureFlow.
+  New, open, save, undo, redo and the choice of the workbench sit at the left of the command
+  bar. The arrows beside them show recent files and the steps you can undo. Small toolbars of
+  other addons, with up to three buttons, move into the bar too.
 - **Claude builds with you:** connect the Claude app and write what you need, see below.
 - **Confirmation corner** at the top right of the 3D view: exit the sketch or discard
   its changes, accept or cancel a feature or joint.

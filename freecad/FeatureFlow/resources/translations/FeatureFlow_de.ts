@@ -441,12 +441,20 @@ Gleich öffnet sich die Claude-App und fragt, ob sie die FeatureFlow-Erweiterung
 <message><source>This relation does not fit the selection.</source><translation>Diese Beziehung passt nicht zur Auswahl.</translation></message>
 <message><source>Delete relation</source><translation>Beziehung löschen</translation></message>
 <message><source>Not added: the sketch would be over-defined.</source><translation>Nicht hinzugefügt: Die Skizze wäre überdefiniert.</translation></message>
+<message><source>Examples</source><translation>Beispiele</translation></message>
+<message><source>Recent files</source><translation>Zuletzt verwendet</translation></message>
 <message><source>View Orientation (Space)</source><translation>Ansichtsausrichtung (Leertaste)</translation></message>
+<message><source>Change the workbench</source><translation>Arbeitsbereich wechseln</translation></message>
 <message><source>Claude connected</source><translation>Claude verbunden</translation></message>
 <message><source>Claude can see and change your open models. Click to disconnect.</source><translation>Claude kann deine offenen Modelle sehen und ändern. Zum Trennen klicken.</translation></message>
 <message><source>Build with the Claude app in this FreeCAD window</source><translation>Mit der Claude-App in diesem FreeCAD-Fenster bauen</translation></message>
 <message><source>Display Style</source><translation>Anzeigeart</translation></message>
 <message><source>Rebuild</source><translation>Modellneuaufbau</translation></message>
+<message><source>New</source><translation>Neu</translation></message>
+<message><source>Open</source><translation>Öffnen</translation></message>
+<message><source>Save</source><translation>Speichern</translation></message>
+<message><source>Undo</source><translation>Rückgängig</translation></message>
+<message><source>Redo</source><translation>Wiederholen</translation></message>
 <message><source>Open the Claude app</source><translation>Claude-App öffnen</translation></message>
 <message><source>Install the extension again</source><translation>Erweiterung erneut installieren</translation></message>
 <message><source>World</source><translation>Welt</translation></message>

@@ -18,12 +18,15 @@ Qt = QtCore.Qt
 WIDTH = 390  # of the task panel, so that FreeCAD's texts are not cut off
 LIST_HEIGHT = 90  # the least for the lists in the sketch panel
 DOUBLES = {
+    "File", "Edit", "Workbench",
     "View", "Individual Views", "Structure", "Help", "Sketcher", "Edit Mode", "Geometries",
     "Constraints", "Sketcher Tools", "B-Spline Tools", "Visual Helpers", "Sketcher Edit Tools",
     "Part Design Helper Features", "Part Design Modeling Features",
     "Part Design Dress-Up Features", "Part Design Transformation Features",
     "Assembly", "Assembly Joints",
 }
+FREECAD = {"Macro", "Clipboard", "Navigation", "Measure"}  # shown only when the user wants them
+GUESTS = 3  # other addons' bars with up to this many buttons move into the command bar
 _FLOATING = App.ParamGet("User parameter:BaseApp/MainWindow/DockWindows/OverlayRight")
 _OWN = App.ParamGet("User parameter:BaseApp/Preferences/Mod/FeatureFlow")
 _KEY = "FloatingPanels"  # the original list while the task panel is moved
@@ -51,6 +54,7 @@ class Layout(QtCore.QObject):
         super().__init__(window)
         self._window = window
         self._shrunk = []  # (toolbar, minimum size, maximum size)
+        self._adopted = []  # toolbars of other addons, whose buttons the command bar shows
         self._corner = None
         self._busy = self._widened = False
         self._width = None  # of the left panels, before the session
@@ -100,6 +104,7 @@ class Layout(QtCore.QObject):
 
     def refresh(self):
         """The model tree returns when a task ends, as FreeCAD does not always do itself."""
+        self._adopt()  # some addons add their bar late
         busy = bool(Gui.Control.activeDialog())
         if self._busy and not busy:
             self.show_model()
@@ -155,8 +160,43 @@ class Layout(QtCore.QObject):
         done = [bar for bar, _low, _high in self._shrunk]
         for bar in self._window.findChildren(QtWidgets.QToolBar):
             if bar.objectName() in DOUBLES and bar not in done:
-                self._shrunk.append((bar, bar.minimumSize(), bar.maximumSize()))
-                bar.setFixedSize(0, 0)
+                self._shrink(bar)
+        self._adopt()
+
+    def _shrink(self, bar):
+        self._shrunk.append((bar, bar.minimumSize(), bar.maximumSize()))
+        bar.setFixedSize(0, 0)
+
+    def _adopt(self):
+        """Other addons' small bars would keep a whole row above the command bar."""
+        if not self._running or not settings.get("Toolbars"):
+            return
+        try:
+            native = Gui.activeWorkbench().listToolbars()
+        except Exception:
+            return
+        for bar in self._window.findChildren(
+                QtWidgets.QToolBar, options=Qt.FindDirectChildrenOnly):
+            name = bar.objectName()
+            if (not name or name in DOUBLES or name in native or name in FREECAD
+                    or bar in self._adopted or bar.isHidden()):
+                continue
+            actions = [a for a in bar.actions() if not a.isSeparator()]
+            if 0 < len(actions) <= GUESTS and not any(
+                    isinstance(a, QtWidgets.QWidgetAction) for a in actions):
+                self._adopted.append(bar)
+                self._shrink(bar)
+
+    def guests(self):
+        """The buttons of the adopted bars, without those that are switched off."""
+        found = []
+        for bar in list(self._adopted):
+            try:
+                if not bar.isHidden():
+                    found += [a for a in bar.actions() if a.isVisible() and not a.isSeparator()]
+            except RuntimeError:  # its addon has deleted it
+                self._adopted.remove(bar)
+        return found
 
     def _restore_toolbars(self):
         for bar, low, high in self._shrunk:
@@ -165,7 +205,7 @@ class Layout(QtCore.QObject):
                 bar.setMaximumSize(high)
             except RuntimeError:  # deleted meanwhile
                 pass
-        self._shrunk = []
+        self._shrunk, self._adopted = [], []
         self._window.layout().activate()  # FreeCAD may save the layout right away
 
     # --- task panel --------------------------------------------------------

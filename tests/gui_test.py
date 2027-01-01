@@ -1535,12 +1535,52 @@ def layout_steps():
     Gui.activateWorkbench("FeatureFlowWorkbench")
     yield 1000
     check("only one bar above", not doubles(), bars())
-    check("file, edit and workbench stay", {"File", "Edit", "Workbench"} <= set(bars()))
+    ribbon = controller.instance().ribbon
+    check("no row of toolbars above", not bars(), bars())
+    check("file and undo in the command bar", all(
+        b.isVisible() and not b.icon().isNull() for b in [ribbon.bench, *ribbon.quick.values()]))
+    menu = ribbon.bench.menu()
+    menu.aboutToShow.emit()
+    names = [a.objectName() for a in menu.actions()]
+    check("workbenches", "PartDesignWorkbench" in names and "TestWorkbench" not in names
+          and [a.objectName() for a in menu.actions() if a.isChecked()] == ["FeatureFlowWorkbench"],
+          names)
+    check("commands have their icons", not [n for n in Gui.listCommands() if n.startswith(
+        "FeatureFlow_") and n.startswith(("FeatureFlow_Sim", "FeatureFlow_Export"))
+        and not os.path.exists(Gui.Command.get(n).getInfo()["pixmap"])
+        and Gui.Command.get(n).getInfo()["pixmap"].startswith("F")])
+    extra = mw.addToolBar("Other addon")  # the small bar of another addon, added late
+    extra.setObjectName("OtherAddon")
+    clicks = []
+    button = extra.addAction("Other")
+    button.triggered.connect(lambda: clicks.append(1))
+    extra.show()
+    controller.instance().layout.refresh()
+    ribbon.show_guests(controller.instance().layout.guests())
+    yield 300
+    check("other addon's button moves along", not bars() and [
+        a for a, _b in ribbon._guests] == [button], bars())
+    ribbon._guests[0][1].click()
+    check("and works", clicks == [1])
     if was_floating:
         check("tasks beside the model", dock("Tasks") in mw.tabifiedDockWidgets(dock("Model")))
         check("model tree in front", not dock("Model").visibleRegion().isEmpty())
     doc, pad, hole = theme_scene()
     yield 600
+    doc.UndoMode = 1
+    for name in ("One", "Two"):
+        doc.openTransaction(name)
+        doc.addObject("App::VarSet", name)
+        doc.commitTransaction()
+    ribbon.refresh()
+    undo = ribbon.quick["Std_Undo"]
+    undo.menu().aboutToShow.emit()
+    steps = [a.text() for a in undo.menu().actions()]
+    check("undo names its steps", undo.isEnabled() and steps[:2] == ["Two", "One"], steps)
+    undo.menu().actions()[1].trigger()
+    yield 300
+    check("undo goes back two steps", not doc.getObject("One") and not doc.getObject("Two")
+          and doc.RedoCount == 2, doc.RedoNames)
     Gui.ActiveDocument.setEdit(pad)
     yield 1000
     check("no doubles in a feature", not doubles(), doubles())
@@ -1573,7 +1613,11 @@ def layout_steps():
         settings.put(name, False)
     c.apply_settings()
     yield 700
-    check("options bring the toolbars back", "View" in bars())
+    check("options bring the toolbars back", {"View", "File", "Edit", "Workbench",
+                                              "OtherAddon"} <= set(bars()), bars())
+    check("nothing twice then", not hasattr(c.ribbon, "quick") and not c.ribbon._guests)
+    mw.removeToolBar(extra)
+    extra.deleteLater()
     check("options bring the panel back", floating.GetString("Widgets") == list_before)
     for name in ("Toolbars", "Tasks"):
         settings.put(name, True)
@@ -2270,7 +2314,7 @@ def drawing_steps():
     # with the mouse, and FreeCAD's own tool
     view = drawing.page_widget()
     fits = view.transform().m11()
-    fit = c.ribbon._head_buttons[0]
+    fit = next(b for b in c.ribbon._head_buttons if b.command == "Std_ViewFitAll")
     check("fit button shows its name", fit.isVisible() and fit.text() == catalog.tr("Zoom to Fit"),
           fit.text())
     for title, act in (("button", fit.click), ("F key", lambda: QtTest.QTest.keyClick(view, Qt.Key_F))):

@@ -1,5 +1,8 @@
 # SPDX-License-Identifier: LGPL-2.1-or-later
 """Command bar with tabs, and the pop-ups for the S key and the space bar."""
+import os
+
+import FreeCAD as App
 import FreeCADGui as Gui
 from PySide import QtCore, QtGui, QtWidgets
 
@@ -135,6 +138,87 @@ class ClaudeButton(QtWidgets.QToolButton):
                         if on else tr("Build with the Claude app in this FreeCAD window"))
 
 
+EXAMPLES = os.path.join(os.path.dirname(__file__), "..", "..", "examples")  # optional folder
+
+
+def _open_file(path):
+    def run():
+        try:
+            Gui.loadFile(path)
+        except Exception as err:
+            App.Console.PrintError(f"FeatureFlow: {path}: {err}\n")
+
+    QtCore.QTimer.singleShot(0, run)
+
+
+def _fill_open(menu):
+    """Examples, if there are any, and FreeCAD's list of recent files."""
+    try:
+        names = sorted(n for n in os.listdir(EXAMPLES) if n.lower().endswith(".fcstd"))
+    except OSError:
+        names = []
+    if names:
+        menu.addSection(tr("Examples"))
+        for name in names:
+            path = os.path.join(os.path.realpath(EXAMPLES), name)
+            menu.addAction(os.path.splitext(name)[0]).triggered.connect(
+                lambda _=False, p=path: _open_file(p))
+        menu.addSection(tr("Recent files"))
+    recent = catalog.command("Std_RecentFiles")
+    for action in recent.getAction() if recent else []:
+        if action.isVisible() and (action.text() or action.isSeparator()):
+            menu.addAction(action)
+
+
+def _fill_steps(command, attribute):
+    """The names of the steps; a click goes back or forward up to that one."""
+    def go(count):
+        for _i in range(count):
+            Gui.runCommand(command)
+
+    def fill(menu):
+        doc = App.ActiveDocument
+        for count, name in enumerate(getattr(doc, attribute)[:20] if doc else [], 1):
+            menu.addAction(name or "...").triggered.connect(
+                lambda _=False, n=count: QtCore.QTimer.singleShot(0, lambda: go(n)))
+
+    return fill
+
+
+def _fill_workbenches(menu):
+    """FreeCAD's own list, without the workbenches that are switched off in its preferences."""
+    off = App.ParamGet("User parameter:BaseApp/Preferences/Workbenches").GetString(
+        "Disabled", "NoneWorkbench,TestWorkbench,InspectionWorkbench,RobotWorkbench,"
+        "OpenSCADWorkbench").split(",")
+    command = catalog.command("Std_Workbench")
+    for action in command.getAction() if command else []:
+        if action.isChecked() or action.objectName() not in off:
+            menu.addAction(action)
+
+
+def _small(button):
+    button.setAutoRaise(True)
+    button.setFocusPolicy(Qt.NoFocus)
+    button.setIconSize(QtCore.QSize(18, 18))
+    return button
+
+
+def _with_menu(button, fill, mode=QtWidgets.QToolButton.MenuButtonPopup):
+    """A menu that is filled when it opens."""
+    menu = QtWidgets.QMenu(button)
+
+    def renew():
+        menu.clear()
+        fill(menu)
+
+    menu.aboutToShow.connect(renew)
+    button.setMenu(menu)
+    button.setPopupMode(mode)
+    button.ensurePolished()
+    button.setMinimumWidth(button.sizeHint().width() + 14)  # the arrow must not cover the icon
+    return button
+
+
 class Ribbon(QtWidgets.QDockWidget):
     def __init__(self, main_window, controller):
         super().__init__("FeatureFlow", main_window)
@@ -151,17 +235,24 @@ class Ribbon(QtWidgets.QDockWidget):
         layout.setSpacing(0)
 
         head = QtWidgets.QHBoxLayout()
+        head.setSpacing(1)
+        self._head_buttons = []
+        self._guests = []  # (action, button) of other addons
+        if settings.get("Toolbars"):  # else FreeCAD's own bars have all this
+            self._quick(head)
         self.tabs = QtWidgets.QTabBar()
         self.tabs.setExpanding(False)
         self.tabs.setDrawBase(False)
-        self.tabs.setUsesScrollButtons(False)
+        self.tabs.setUsesScrollButtons(True)  # only in narrow windows
         self.tabs.setElideMode(Qt.ElideNone)
         self.tabs.setFocusPolicy(Qt.NoFocus)
         for key, title, _groups in catalog.TABS:
             self.tabs.setTabData(self.tabs.addTab(tr(title)), key)
         head.addWidget(self.tabs)
         head.addStretch()
-        self._head_buttons = []
+        self._guest_row = QtWidgets.QHBoxLayout()
+        self._guest_row.setSpacing(1)
+        head.addLayout(self._guest_row)
         for name, title in (
             ("Std_ViewFitAll", catalog.N("Zoom to Fit")),
             ("FeatureFlow_NormalTo", catalog.N("Normal To")),
@@ -195,6 +286,48 @@ class Ribbon(QtWidgets.QDockWidget):
         self.setWidget(body)
         self.tabs.currentChanged.connect(self._show_page)
         self._show_page(0)
+
+    def _quick(self, head):
+        """Workbench, file and undo, so that no toolbar of FreeCAD is needed above."""
+        bench = _small(QtWidgets.QToolButton())
+        bench.setIcon(QtGui.QIcon(
+            os.path.join(os.path.dirname(__file__), "resources", "icons", "FeatureFlow.svg")))
+        bench.setToolTip(tr("Change the workbench"))
+        bench.setAccessibleName(tr("Change the workbench"))
+        self.bench = _with_menu(bench, _fill_workbenches, QtWidgets.QToolButton.InstantPopup)
+        head.addWidget(bench)
+        self.quick = {}
+        for name, title, fill in (
+            ("Std_New", catalog.N("New"), None),
+            ("Std_Open", catalog.N("Open"), _fill_open),
+            ("Std_Save", catalog.N("Save"), None),
+            ("Std_Undo", catalog.N("Undo"), _fill_steps("Std_Undo", "UndoNames")),
+            ("Std_Redo", catalog.N("Redo"), _fill_steps("Std_Redo", "RedoNames")),
+        ):
+            button = _small(CommandButton((name, title), labels=False))
+            if fill:
+                _with_menu(button, fill)
+            head.addWidget(button)
+            self.quick[name] = button
+            self._head_buttons.append(button)
+        line = QtWidgets.QFrame()
+        line.setFrameShape(QtWidgets.QFrame.VLine)
+        line.setFrameShadow(QtWidgets.QFrame.Sunken)
+        head.addWidget(line)
+
+    def show_guests(self, actions):
+        """Buttons of other addons whose small toolbar the command bar replaces."""
+        if [a for a, _b in self._guests] == actions:
+            return
+        for _action, button in self._guests:
+            self._guest_row.removeWidget(button)
+            button.deleteLater()
+        self._guests = []
+        for action in actions:
+            button = _small(QtWidgets.QToolButton())
+            button.setDefaultAction(action)
+            self._guest_row.addWidget(button)
+            self._guests.append((action, button))
 
     def _show_page(self, index):
         key = self.tabs.tabData(index)

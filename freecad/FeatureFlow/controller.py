@@ -86,6 +86,7 @@ class Controller:
                 self.dimension.start()
         self._show_ribbon()
         self.layout.start()
+        self.ribbon.show_guests(self.layout.guests())
 
     def deactivate(self):
         self.workbench_active = False
@@ -269,6 +270,7 @@ class Controller:
             self._robots.refresh()
         if self.preparing():
             self._printing.refresh()
+        self.ribbon.show_guests(self.layout.guests())
         self.ribbon.refresh()
         self.corner.refresh()
         if settings.get("Mouse"):
