@@ -6,7 +6,7 @@ import time
 import FreeCADGui as Gui
 from PySide import QtCore, QtGui, QtWidgets
 
-from . import (cell, cellpanel, icons, robot, robotcamera, robotclash, robotdrag, robotshapes,
+from . import (cell, cellpanel, cellplan, icons, robot, robotcamera, robotclash, robotdrag, robotshapes,
                robotview, settings, simulation)
 from .catalog import N, tr
 from .simpanel import AMBER, RED, WIDTH, Card, Timeline, _button, _quiet, _tool
@@ -309,13 +309,6 @@ class Panel(QtWidgets.QDockWidget):
         self.adopt_button = _button(tr("Use the assembly as a robot"), self.adopt, tip=tr(
             "Its mates become the axes, from the fixed part to the tool"))
         card.body.addWidget(self.adopt_button)
-        self.cell_button = _button(tr("Stacking Cell"), self.create_cell, tip=tr(
-            "A SCARA that takes parts from one belt and stacks them on carriers on another, guided "
-            "by two fixed cameras"))
-        card.body.addWidget(self.cell_button)
-        self.own_button = _button(tr("Build a Cell"), self.build_cell, tip=tr(
-            "A cell of your own, from standard parts and parts of your model, step by step"))
-        card.body.addWidget(self.own_button)
         self.start_note = _quiet()
         card.body.addWidget(self.start_note)
         column.addWidget(card)
@@ -331,7 +324,7 @@ class Panel(QtWidgets.QDockWidget):
         self._build_run(cards)
         self._build_camera(cards)
         self.cell = cellpanel.CellCard(self)
-        cards.addWidget(self.cell.build.card)
+        cards.addWidget(self.cell.belts.card)
         cards.addWidget(self.cell.card)
 
     def _build_jog(self, cards):
@@ -657,10 +650,6 @@ class Panel(QtWidgets.QDockWidget):
         for kind, title in robotshapes.NAMES.items():
             action = menu.addAction(icons.icon("FeatureFlow_Robot_" + kind), tr(title))
             action.triggered.connect(lambda _=False, k=kind: self.create(k))
-        menu.addAction(icons.icon("FeatureFlow_Robot_cell"), tr("Stacking Cell")).triggered.connect(
-            self.create_cell)
-        menu.addAction(icons.icon("FeatureFlow_Robot_build"), tr("Build a Cell")).triggered.connect(
-            self.build_cell)
         if robot.assemblies():
             menu.addSeparator()
             menu.addAction(tr("Use the assembly as a robot")).triggered.connect(self.adopt)
@@ -673,28 +662,9 @@ class Panel(QtWidgets.QDockWidget):
         self._message = ""
         self.refresh()
 
-    def create_cell(self):
-        """Two belts, two cameras and a SCARA that stacks parts."""
-        self._leave_run()
-        self._owner, self._chosen, self._over = cell.create(), None, None
-        QtCore.QTimer.singleShot(50, cell.view_all)
-        self._message = ""
-        self.refresh()
-
-    def build_cell(self):
-        """The robot gets a card that says what its cell still needs."""
-        self._leave_run()
-        owner = self.owner()
-        if owner is None:
-            owner = robot.create("scara", {"arm1": 350., "arm2": 300., "height": 330., "cups": 150.})
-            QtCore.QTimer.singleShot(50, cell.view_all)
-        if cell.data(owner) is None:
-            cell.begin(owner)
-        self._owner, self._chosen, self._over, self._message = owner, None, None, ""
-        self.refresh()
-
     def open_vision(self):
-        if cell.data(self.owner()) is not None:
+        owner = self.owner()
+        if cellpanel.has(owner) and cellplan.standard(owner.Document, "camera"):
             self.cell.open_vision()
 
     def adopt(self):
@@ -798,6 +768,12 @@ class Panel(QtWidgets.QDockWidget):
         if owner is None:
             return
         self._hold_run()
+        if cellpanel.has(owner):  # there it is a step among others
+            if kind in ("ptp", "lin"):
+                self.cell.steps.add("move", line=kind == "lin")
+            elif kind in cell.STEPS:
+                self.cell.steps.add(kind)
+            return
         if kind == "photo" and robotcamera.data(owner) is None:
             robotcamera.add(owner)
         if kind == "circ" and self._over is None:
@@ -856,8 +832,8 @@ class Panel(QtWidgets.QDockWidget):
         return robot.plan(owner) if owner is not None else None
 
     def start(self):
-        """Runs or pauses the program, or the cell."""
-        return self.cell.play() if cell.data(self.owner()) is not None else self.play()
+        """Runs or pauses the program, or the sequence."""
+        return self.cell.play() if cellpanel.has(self.owner()) else self.play()
 
     def play(self):
         if self.playing():
@@ -1033,7 +1009,7 @@ class Panel(QtWidgets.QDockWidget):
             return None, [o.Name for o in robot.assemblies()], self._message
         return (owner.Document.Name, owner.Name, [o.Label for o in robot.robots()],
                 getattr(owner, robot.DATA), getattr(owner, robotcamera.CAMERA, ""),
-                getattr(owner, cell.CELL, ""), self.cell.state(),
+                getattr(owner, cellplan.CELL, ""), self.cell.state(),
                 tuple(robot.joints(owner)),
                 tuple(getattr(owner, robot.PROGRAM)), str(owner.getGlobalPlacement()), self._mode,
                 self._frame, self._chosen, self._moment, self._over is None, self.playing(),
@@ -1076,7 +1052,7 @@ class Panel(QtWidgets.QDockWidget):
         self._fill_program(owner, found, plan)
         self._fill_run(owner, plan)
         self._fill_camera(owner, found)
-        alone = not self.cell.refresh(owner)  # a cell has its own program and cameras
+        alone = not self.cell.refresh(owner)  # a sequence has its own steps and cameras
         self.program_card.setVisible(alone)
         self.camera_card.setVisible(alone)
         hits = self._hits(plan)

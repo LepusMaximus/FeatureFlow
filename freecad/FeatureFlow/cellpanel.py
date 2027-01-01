@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: LGPL-2.1-or-later
-"""The card for a stacking cell in the robot panel, and what it shows in the 3D view."""
+"""The card for the sequence in the robot panel, and what its runs show in the 3D view."""
 import html
 import math
 import os
@@ -9,7 +9,7 @@ import time
 import FreeCADGui as Gui
 from PySide import QtCore, QtGui, QtWidgets
 
-from . import (cell, cellbuild, cellplan, cellvision, robot, robotclash, settings,
+from . import (cell, cellbelts, cellplan, cellsteps, cellvision, robot, robotclash, settings,
                simulation, video)
 from .catalog import tr
 from .simpanel import RED, Card, Timeline, _button, _quiet, _tool
@@ -19,10 +19,18 @@ FREE, BROKEN, SIGHT, WAY = (.20, .80, .35), (.95, .22, .18), (.62, .45, .95), (.
 PACES = (25, 50, 100, 200, 400)
 
 
+def has(owner):
+    """Whether the robot works with a sequence: it has one, or belts, sensors, cameras or things
+    stand around it and no points were taught."""
+    if owner is None:
+        return False
+    return bool(cell.steps(owner)) or cellplan.anything(owner.Document) and not robot.steps(owner)
+
+
 class Setup(QtWidgets.QDialog):
     def __init__(self, parent, numbers):
         super().__init__(parent)
-        self.setWindowTitle(tr("Set Up the Cell"))
+        self.setWindowTitle(tr("Robot and Cameras"))
         form, self.fields = QtWidgets.QFormLayout(self), {}
         for key, title, unit, value, low, high in cell.NUMBERS:
             whole = isinstance(value, int)
@@ -45,13 +53,13 @@ class Setup(QtWidgets.QDialog):
 
 
 class Photos(QtWidgets.QWidget):
-    """The last photo of both cameras with what was found, at the upper left of the 3D view."""
+    """The last photo of each camera with what was found, at the upper left of the 3D view."""
 
     def __init__(self, window):
         super().__init__(window)
         self.setObjectName("FeatureFlow_CellPhotos")
         self.setAttribute(Qt.WA_TransparentForMouseEvents)
-        self.shown = (None, None)
+        self.shown = []
         self.hide()
 
     def put(self, area, photos):
@@ -62,9 +70,10 @@ class Photos(QtWidgets.QWidget):
             if panel.isVisible() and panel.width() > 20:
                 left = max(left, panel.mapTo(window, QtCore.QPoint(0, 0)).x() + panel.width())
         wide = int(min(max(area.width() * .24, 150), 300))
+        wide = int(min(wide, .6 * area.width() / max(len(photos), 1)))
         high = round(wide * 2048 / 2448) + 20
         self.shown = photos
-        self.setGeometry(left + 10, origin.y() + 10, 2 * wide + 8, high)
+        self.setGeometry(left + 10, origin.y() + 10, max(len(photos), 1) * (wide + 8) - 8, high)
         self.show()
         self.raise_()
         self.update()
@@ -75,15 +84,16 @@ class Photos(QtWidgets.QWidget):
 
 
 def draw_photos(painter, area, photos):
-    """Both pictures side by side, with what was found in them."""
+    """All pictures side by side, with what was found in them. photos: [(camera's name, photo)]"""
+    if not photos:
+        return
     painter.setRenderHints(QtGui.QPainter.SmoothPixmapTransform | QtGui.QPainter.Antialiasing)
-    wide = (area.width() - 8) / 2
+    wide = (area.width() + 8) / len(photos) - 8
     head = area.height() - wide * 2048 / 2448
-    for number, photo in enumerate(photos):
+    for number, (text, photo) in enumerate(photos):
         left = area.left() + number * (wide + 8)
         painter.fillRect(QtCore.QRectF(left, area.top(), wide, area.height()),
                          QtGui.QColor(40, 44, 52))
-        text = tr("Camera {}").format(number + 1)
         frame = QtCore.QRectF(left, area.top() + head, wide, area.height() - head)
         if photo is not None:
             painter.drawImage(frame, photo["image"])
@@ -101,9 +111,9 @@ def draw_photos(painter, area, photos):
         painter.save()
         painter.setPen(QtGui.QColor("white"))
         font, need = painter.font(), painter.fontMetrics().horizontalAdvance(text)
-        if need > wide - 12:
-            font.setPointSizeF(font.pointSizeF() * (wide - 12) / need) if font.pointSizeF() > 0 else (
-                font.setPixelSize(max(int(font.pixelSize() * (wide - 12) / need), 6)))
+        if need > .95 * (wide - 12):
+            font.setPointSizeF(font.pointSizeF() * .95 * (wide - 12) / need) if font.pointSizeF() > 0 else (
+                font.setPixelSize(max(int(font.pixelSize() * .95 * (wide - 12) / need), 6)))
             painter.setFont(font)
         painter.drawText(QtCore.QRectF(left + 6, area.top(), wide - 6, head), Qt.AlignVCenter, text)
         painter.restore()
@@ -114,7 +124,7 @@ class Marks:
 
     def __init__(self):
         self._root = self._view = None
-        self._key, self._tones = None, []
+        self._key, self._tones = None, {}
 
     def show(self, s, lights, doc):
         """s: a layout, as far as it could be measured."""
@@ -124,8 +134,9 @@ class Marks:
         view = Gui.getDocument(doc.Name).ActiveView
         if not hasattr(view, "getSceneGraph"):
             return self.hide()
-        key = str([(k, str(s.get(k))) for k in (
-            "belts", "spans", "wides", "light_in", "light_out", "cameras", "pick", "place")])
+        key = str([[(n, str(b["frame"]), b["span"], b["wide"]) for n, b in s["belts"].items()],
+                   s["lights"], [(n, str(c["eye"]), c["angle"], c["distance"])
+                                 for n, c in s["cameras"].items()]])
         if view != self._view or key != self._key:
             self.hide()
             self._view, self._key = view, key
@@ -135,35 +146,28 @@ class Marks:
             still.style, flat.model = coin.SoPickStyle.UNPICKABLE, coin.SoLightModel.BASE_COLOR
             root.addChild(still)
             root.addChild(flat)
-            self._tones = []
-            for n, frame in enumerate(s["belts"]):
-                self._tones.append(None)
-                if frame is None:
-                    continue
-
-                def at(x, y, z, frame=frame):
+            self._tones = {}
+            for name, belt in s["belts"].items():
+                def at(x, y, z, frame=belt["frame"]):
                     return tuple((frame @ [x, y, z, 1])[:3])
 
-                half, side = s["spans"][n] / 2, s["wides"][n] / 2
+                half, side = belt["span"] / 2, belt["wide"] / 2
                 self._lines(root, WAY, 3, [  # the way the belt runs
                     [at(x - 30, -side * .3, 1), at(x, 0, 1), at(x - 30, side * .3, 1)]
                     for x in (-half + 60, -half + 90, half - 60, half - 30)])
-                x = s.get(("light_in", "light_out")[n])
-                if x is not None:
-                    self._tones[n] = self._lines(root, FREE, 3, [
-                        [at(x, -side - 24, 7), at(x, side + 24, 7)]])
-            for found in s["cameras"]:
-                if found is None:
-                    continue
+                for light, where in s["lights"].items():
+                    if where["belt"] == name:
+                        self._tones[light] = self._lines(root, FREE, 3, [
+                            [at(where["x"], -side - 24, 7), at(where["x"], side + 24, 7)]])
+            for found in s["cameras"].values():
                 (wide, high), eye = found["size"], tuple(found["eye"].Base)
                 corners = [tuple(p) for p in cellplan.on_plane(found, np.array([
                     (0, 0), (wide, 0), (wide, high), (0, high)], float),
                     eye[2] - found["distance"])]
                 self._lines(root, SIGHT, 1, [[eye, c] for c in corners] + [corners + corners[:1]])
             view.getSceneGraph().addChild(root)
-        for tone, broken in zip(self._tones, lights):
-            if tone is not None:
-                tone.rgb.setValue(*(BROKEN if broken else FREE))
+        for light, tone in self._tones.items():
+            tone.rgb.setValue(*(BROKEN if lights.get(light) else FREE))
 
     @staticmethod
     def _lines(root, color, width, lines):
@@ -202,7 +206,7 @@ class CellCard(QtCore.QObject):
         self.marks, self.photos = Marks(), Photos(panel.parentWidget())
         self._told, self._since, self._log = "", (0., 0.), None
         self._film = self._clash = self._saved = None
-        self.build = cellbuild.BuildCard(panel)
+        self.belts = cellbelts.BeltCard(panel)
         self._search = QtCore.QTimer(self)
         self._search.setInterval(5)
         self._search.timeout.connect(self._look_on)
@@ -214,16 +218,18 @@ class CellCard(QtCore.QObject):
         self._build()
 
     def _build(self):
-        self.card = card = Card(3, tr("Run"))
+        self.card = card = Card(3, tr("Sequence"))
         card.head.addWidget(_tool(tr("Set Up…"), self.set_up, tr(
-            "Parts on each carrier, speeds and how far parts lie off")))
+            "Speeds of the robot, and what is never quite exact")))
+        self.steps = cellsteps.StepList(self.panel, card.body, self.leave)
         row = QtWidgets.QHBoxLayout()
-        self.button = _button(tr("Run Cell"), self.play, primary=True)
+        self.button = _button(tr("Run Sequence"), self.play, primary=True)
         row.addWidget(self.button, 1)
         self.count = QtWidgets.QSpinBox()
         self.count.setRange(1, 200)
-        self.count.setValue(8)
-        self.count.setSuffix(" " + tr("parts"))
+        self.count.setValue(3)
+        self.count.setSuffix(" ×")
+        self.count.setToolTip(tr("How many times the whole sequence runs"))
         self.count.valueChanged.connect(self._count)
         row.addWidget(self.count)
         self.pace = QtWidgets.QComboBox()
@@ -249,9 +255,9 @@ class CellCard(QtCore.QObject):
         self.table.setFocusPolicy(Qt.NoFocus)
         self.table.setHeaderLabels([tr("Part"), tr("Pick"), tr("Place"), tr("Offset"),
                                     tr("Cycle")])
-        self.table.setToolTip(tr("Pick and place: corrections from the taught place, X and Y in mm and "
-                                 "the angle. The offset in mm is that from the part below, or from the carrier, as "
-                                 "camera 2 sees it"))
+        self.table.setToolTip(tr("Pick and place: corrections from the middle of the picture, X and Y "
+                                 "in mm and the angle. The offset in mm is how far the part lies from "
+                                 "where it belongs"))
         self.table.itemClicked.connect(self._jump)
         card.body.addWidget(self.table)
         self.sum = _quiet()
@@ -270,14 +276,13 @@ class CellCard(QtCore.QObject):
         row.addWidget(_button(tr("Image Processing…"), self.open_vision, tip=tr(
             "See step by step how the cameras find the parts, and put the steps together yourself")))
         self.film_button = _button(tr("Save Video…"), self.save_video, tip=tr(
-            "The run as a video, from where you look at the cell now"))
+            "The run as a video, from where you look at the model now"))
         row.addWidget(self.film_button)
         card.body.addLayout(row)
         card.hide()
 
     # --- state ----------------------------------------------------------------------------
-    def _count(self, number):
-        self.count.setSuffix(" " + (tr("part") if number == 1 else tr("parts")))
+    def _count(self, _number):
         self.leave()
         self.panel.refresh()
 
@@ -291,7 +296,8 @@ class CellCard(QtCore.QObject):
         return (self.playing(), self.moment, self._told, id(self.run),
                 len(self.run.photos) if self.run else 0, self._clash is None,
                 self.run.hits is None if self.run else None,
-                self.build.state(self.panel.owner()) if self.run is None else None)
+                cellplan.mark(self.panel.owner()) if self.run is None and self.panel.owner() else None,
+                self.steps.row)
 
     def set_up(self):
         owner = self.panel.owner()
@@ -305,7 +311,7 @@ class CellCard(QtCore.QObject):
         """At the photo in which nothing was found, or as the parts lie now."""
         self.hold()
         lost = self.run.lost if self.run else None
-        return cellvision.open_window(self.panel, *(lost[:2] if lost else (0,)))
+        return cellvision.open_window(self.panel, *((lost[0][0], lost[0]) if lost else ()))
 
     def play(self):
         owner = self.panel.owner()
@@ -340,7 +346,8 @@ class CellCard(QtCore.QObject):
         if done:
             self._work.stop()
             if self.run.error:
-                self._told = self.run.error + (" " + self.run.lost[2] if self.run.lost else "")
+                self._told = self.run.error + (" " + self.run.lost[1] if self.run.lost else "")
+                self.steps.row = self.run.at
             else:
                 self._write()
                 self.moment = 0
@@ -385,7 +392,7 @@ class CellCard(QtCore.QObject):
         self.hold()
         path = self.run.owner.Document.FileName
         begin = os.path.splitext(path)[0] if path else os.path.join(
-            os.path.expanduser("~"), tr("Stacking Cell"))
+            os.path.expanduser("~"), tr("Sequence"))
         path, _kind = QtWidgets.QFileDialog.getSaveFileName(
             self.panel.window(), tr("Save Video"), begin + ".mp4", tr("Video") + " (*.mp4)")
         if path:
@@ -423,10 +430,10 @@ class CellCard(QtCore.QObject):
             font = painter.font()
             font.setPixelSize(round(size[1] / 54))
             painter.setFont(font)
-            wide = .38 * size[0]
-            draw_photos(painter, QtCore.QRectF(16, 16, wide, (wide - 8) / 2 * 2048 / 2448
-                                               + size[1] / 36), [
-                self.run.photo(c, now) for c in (0, 1)])
+            photos = self._photos(now)
+            one = min(.19, .6 / max(len(photos), 1)) * size[0]
+            draw_photos(painter, QtCore.QRectF(
+                16, 16, len(photos) * (one + 8) - 8, one * 2048 / 2448 + size[1] / 36), photos)
             painter.end()
             writer.add(image)
         except (OSError, RuntimeError):  # no room left, or the view is closed
@@ -446,6 +453,9 @@ class CellCard(QtCore.QObject):
         except (OSError, ValueError, subprocess.SubprocessError):
             self._told, self._saved = tr("The video could not be written."), None
         self.panel.refresh()
+
+    def _photos(self, now):
+        return [(cell.label(self.run.owner, c), self.run.photo(c, now)) for c in self.run.cameras]
 
     def _write(self):
         folder = cell.log_folder(self.run.owner) if self.auto.isChecked() else None
@@ -483,7 +493,8 @@ class CellCard(QtCore.QObject):
 
     def _jump(self, item):
         row = self.run.cell.rows[self.table.indexOfTopLevelItem(item)]
-        self.show_moment(int(self.run.record["times"].searchsorted(row["photo"])))
+        self.show_moment(int(self.run.record["times"].searchsorted(
+            row["begin"] if row["photo"] is None else row["photo"])))
 
     def show_moment(self, moment, mark=True):
         run = self.run
@@ -498,7 +509,8 @@ class CellCard(QtCore.QObject):
         self.marks.show(run.s, run.lights(now), owner.Document)
         view = Gui.ActiveDocument.ActiveView if Gui.ActiveDocument else None
         if hasattr(view, "graphicsView"):
-            self.photos.put(view.graphicsView(), [run.photo(c, now) for c in (0, 1)])
+            self.photos.put(view.graphicsView(), self._photos(now))
+        self.steps.show_step(run.cell.step_at(now))
         self.panel._fill_jog(owner)
         self._fill_moment()
         if mark:
@@ -519,6 +531,7 @@ class CellCard(QtCore.QObject):
             run, self.run, self.moment = self.run, None, None
             owner = run.owner
             self.photos.hide()
+            self.steps.show_step(None)
             try:
                 run.rest(self.panel.view)
                 self.panel.view.strike([])
@@ -533,11 +546,11 @@ class CellCard(QtCore.QObject):
 
     # --- showing ----------------------------------------------------------------------------
     def refresh(self, owner):
-        """Returns whether the robot has a cell."""
-        info = cell.data(owner)
-        self.card.setVisible(info is not None)
-        if info is None:
-            self.build.hide()
+        """Returns whether the robot has a sequence, or things around it to make one."""
+        here = has(owner)
+        self.card.setVisible(here)
+        if not here:
+            self.belts.hide()
             self.close()
             return False
         if self.run is not None and self.run.owner != owner:
@@ -545,15 +558,20 @@ class CellCard(QtCore.QObject):
         run = self.run
         record = run.record if run else None
         if run is None:
-            s = self.build.refresh(owner)
-            self.marks.show(s, (False, False), owner.Document)
-            self.button.setEnabled(not self.build.wrong and self.build.able is not False)
+            s = self.belts.refresh(owner)
+            self.marks.show(s, {}, owner.Document)
+            self.steps.refresh(owner, s, self.belts.wrong)
+            self.button.setEnabled(bool(self.steps.steps) and not self.steps.bad)
+        else:
+            self.steps.fold()
+        if run is not None and run.error:
+            self.steps.refresh(owner, *cellplan.measure(owner), run.at)
         self.film_button.setEnabled(record is not None)
         self.film_button.setText(tr("Cancel") if self._film is not None else tr("Save Video…"))
-        self.button.setText(tr("Pause") if self.playing() else tr("Run Cell"))
+        self.button.setText(tr("Pause") if self.playing() else tr("Run Sequence"))
         self.count.setEnabled(not self.playing())
         for widget in (self.timeline, self.table, self.sum):
-            widget.setVisible(record is not None)
+            widget.setVisible(record is not None and (widget is self.timeline or bool(run.cell.rows)))
         self.save_button.setEnabled(record is not None)
         self._fill_hits(run)
         self.card.set_done(record is not None and not run.hits)
@@ -561,15 +579,13 @@ class CellCard(QtCore.QObject):
         if self._told:
             self.note.setText(self._told)
         elif run is None:
-            self.note.setText(tr("Camera 1 sees how each part lies, camera 2 where the carrier and "
-                                 "the part below are. The robot goes by that.")
-                              if self.build.complete() else tr("As soon as all is in its place, the "
-                                                               "cell can run."))
+            self.note.setText("")
         elif record is None:
             self.note.setText(tr("Cameras and robot at work: {} %").format(int(100 * run.share())))
         else:
             self._fill_table()
             self._fill_moment()
+        self.note.setVisible(bool(self.note.text()))
         return True
 
     def _fill_hits(self, run):
@@ -597,7 +613,7 @@ class CellCard(QtCore.QObject):
             self.note.setText(tr("Video: {}").format(self._saved))
         elif not self._told:
             past = [e for e in self.run.cell.events if e[0] <= now + 1e-9][-1:]
-            self.note.setText(cell.event_text(past[0]) if past else "")
+            self.note.setText(cell.event_text(self.run.owner, past[0]) if past else "")
         for number, row in enumerate(self.run.cell.rows):
             on = row["begin"] <= now < row["end"]
             item = self.table.topLevelItem(number)
@@ -627,7 +643,7 @@ class CellCard(QtCore.QObject):
         lines = min(len(self.run.cell.rows), 8) + 1
         self.table.setFixedHeight(lines * max(self.table.sizeHintForRow(0), 18) + 30)
         off, turned, cycle = cell.summary(self.run)
-        text = tr("Largest offset in a stack {} and {}°.").format(
+        text = tr("Largest offset {} and {}°.").format(
             simulation.text(round(off, 3), "mm"), simulation.fixed(turned, 3))
         if cycle:
             text += " " + tr("{} for each part.").format(simulation.text(round(cycle, 2), "s"))

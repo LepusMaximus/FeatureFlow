@@ -397,8 +397,6 @@ icon("FeatureFlow_Robot_close", p("M32 6v12M18 18h28", "N", 6), p("M18 18v14l6 6
 icon("FeatureFlow_Robot_open", p("M32 6v12M10 18h44", "N", 6), p("M10 18v16l5 6v12M54 18v16l-5 6v12", "N", 5), rect(26, 46, 12, 12, "B", 3, "B1", 2))
 icon("FeatureFlow_Robot_drag", p("M10 57h20", "N", 6), p("M20 54V34L44 18", "N", 8), c(20, 34, 6, "B", 4, "B1"), p("M36 50A26 26 0 0 0 46 34M34 42v9h9", "Y", 5))
 BELT = p("M14 44h36a7 7 0 0 1 0 14h-36a7 7 0 0 1 0-14z", "N", 5)
-icon("FeatureFlow_Robot_cell", p("M6 56h52", "N", 6), rect(8, 42, 20, 7, "B", 3, "B1", 1), rect(8, 33, 20, 7, "B", 3, "B1", 1), p("M46 54V12H20", "N", 7), p("M20 12v14", "N", 4), c(46, 12, 4, "B", 4, "B1"))
-icon("FeatureFlow_Robot_build", p("M6 56h52", "N", 6), rect(8, 40, 18, 12, "B", 4, "B1", 2), rect(30, 40, 18, 12, "N", 4, "none", 2), p("M42 8v24M30 20h24", "Y", 6))
 icon("FeatureFlow_Robot_vision", rect(6, 8, 52, 40, "N", 5, "none", 3), p("M20 20L46 16L48 32L22 36z", "G", 4), dots([(20, 20), (46, 16), (48, 32), (22, 36)], "Y", 3.5), p("M14 57h8M28 57h8M42 57h8", "B", 5))
 icon("FeatureFlow_Robot_piece", box(-16, -9, -4, 32, 18, 8, "B", ox=32, oy=32))
 icon("FeatureFlow_Robot_belt", BELT, dots([(14, 51), (32, 51), (50, 51)], "N", 2.5), rect(14, 24, 20, 14, "B", 4, "B1", 2), p("M42 30h14M50 24l6 6l-6 6", "Y", 4))

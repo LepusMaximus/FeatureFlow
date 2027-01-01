@@ -411,28 +411,41 @@ takes a picture. *Save All Photos* writes them as PNG files, together with `phot
 photo the time, the axes, where the camera and the robot's foot were (4 × 4 matrices in mm) and the
 camera matrix, as image processing needs them.
 
-**Stacking cell:** *Stacking Cell* puts a ready cell together: a SCARA with suction cups, a belt that
-brings parts lying anyhow, and a belt with carriers. A light barrier stops each belt. Two fixed cameras
-look down: the first finds out where each part lies, the second where the carrier and the part below
-are, so that two parts lie exactly on one another.
+**Belts, sensors and cameras:** put together how the robot works with belts, without programming. All
+parts are in the tab *Robot*; each comes where the robot reaches it and can be moved and resized.
 
-![A SCARA between two belts, with the pictures of both cameras and the log](docs/robot-cell.png)
+![A SCARA stacks parts from one belt on carriers on another](docs/robot-cell.png)
 
-- *Run Cell* works the run out photo by photo and plays it. The table shows the corrections, how far
-  each part is off as the camera sees it, and the time it took. Collisions are listed; click one to
-  see it.
+To stack two parts on each carrier, for example:
+
+1. *New Robot*, *SCARA*.
+2. *Conveyor Belt*, *Workpiece*, *Light Barrier*, *Camera on a Stand*: the belt that brings the parts.
+   Confirm each with OK.
+3. *Conveyor Belt*, *Carrier*, *Light Barrier*, *Camera on a Stand*: the belt with the carriers.
+4. In the card *Sequence* choose *+ Add Step*, one after the other: *Run a Belt* (choose belt 2),
+   *Repeat* (2 times), *Run a Belt* (belt 1), *Photo*, *Pick*, *Photo*, *Place*. Each step proposes the
+   belt or camera that suits those before it.
+5. *Run Sequence*.
+
+Any other order works, too. There are these steps:
+
+- **Run a Belt** until a light barrier is interrupted, or for a way. The next step begins at once;
+  photos, picking and placing wait by themselves until the belt stands.
+- **Photo** with a fixed camera. The robot moves out of the picture by itself.
+- **Pick** and **Place** where a camera has seen something, or at a fixed place. Parts come on top of
+  what lies there already. A pattern such as 2 × 2 fills a pallet, layer by layer.
+- **Move** to a point that you have taught, **Wait** and **Repeat**.
+
+*On the Belts* says what comes on each belt: a workpiece, a carrier or any flat part of your model with
+four straight sides, also with holes. *…* sets speed, direction and how far things lie off. What does
+not fit is said in red, at the part or at the step.
+
+- While a sequence runs, the step at work is bold. The table shows the corrections, how far each part
+  lies from where it belongs, and the time it took. Collisions are listed; click one to see it.
 - *Write a log after each run* saves three tables beside the document: parts with corrections, speeds
   of the tool, axes and belts every 20 ms, and the signals. *Save Log* writes it elsewhere.
-- *Save Video* makes a video of the run, from where you look at the cell and at the chosen pace, with
-  the pictures of both cameras.
-- *Set Up* changes speeds, parts on each carrier and how far parts and carriers lie off.
-
-**A cell of your own:** *Build a Cell* does the same with your robot, whether made here or from an
-assembly. The card *Build* lists what the cell needs: two belts, two light barriers, two cameras, a
-workpiece and a carrier. Choose them from your model, or add standard parts with *+*; *Add What Is
-Missing* adds all the rest where the robot reaches it. The workpiece can be any flat part with four
-straight sides, also with holes. Move things as you like: belts may stand turned, at another height
-or run the other way. Whatever does not fit is marked and says why, and *Set in Place* puts it right.
+- *Save Video* makes a video of the run, from where you look at the model and at the chosen pace, with
+  the pictures of the cameras.
 
 **Image processing:** the cameras see only pictures of the 3D view, and a row of steps finds the part
 in them. *Image Processing* shows in the picture what each step does. Put the steps together as you
@@ -444,7 +457,7 @@ millimeters. At the end it says how far the result is from where the part really
 
 **Standard parts:** belts, light barriers, cameras on a stand, workpieces, carriers and covers in your
 sizes. *Change Sizes* changes the selected one and where it stands. They move and give signals only
-while a cell runs.
+while a sequence runs.
 
 **Your own robot:** build an assembly whose parts follow one another with mates that turn or slide,
 and choose *Use the assembly as a robot*. The limits of hinges and sliders become those of the axes.

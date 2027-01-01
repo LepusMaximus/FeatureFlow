@@ -223,14 +223,12 @@
 <message><source>Wait</source><translation>Warten</translation></message>
 <message><source>Close Gripper</source><translation>Greifer schließen</translation></message>
 <message><source>Open Gripper</source><translation>Greifer öffnen</translation></message>
-<message><source>Stacking Cell</source><translation>Stapelzelle</translation></message>
-<message><source>Build a Cell</source><translation>Zelle aufbauen</translation></message>
-<message><source>Image Processing</source><translation>Bildverarbeitung</translation></message>
-<message><source>Workpiece</source><translation>Werkstück</translation></message>
 <message><source>Conveyor Belt</source><translation>Förderband</translation></message>
+<message><source>Workpiece</source><translation>Werkstück</translation></message>
+<message><source>Carrier</source><translation>Träger</translation></message>
 <message><source>Light Barrier</source><translation>Lichtschranke</translation></message>
 <message><source>Camera on a Stand</source><translation>Kamera am Ständer</translation></message>
-<message><source>Carrier</source><translation>Träger</translation></message>
+<message><source>Image Processing</source><translation>Bildverarbeitung</translation></message>
 <message><source>Cover over a Belt</source><translation>Haube über dem Band</translation></message>
 <message><source>Change Sizes</source><translation>Maße ändern</translation></message>
 <message><source>Best Position</source><translation>Beste Lage</translation></message>
@@ -300,46 +298,56 @@
 <message><source>Diagram or Table</source><translation>Diagramm oder Tabelle</translation></message>
 <message><source>Add Clipping Plane</source><translation>Schnittebene hinzufügen</translation></message>
 <message><source>Remove Clipping Planes</source><translation>Schnittebenen entfernen</translation></message>
-<message><source>Belt 1 runs</source><translation>Band 1 läuft</translation></message>
-<message><source>Belt 1 stands</source><translation>Band 1 steht</translation></message>
-<message><source>Light barrier 1: part {}</source><translation>Lichtschranke 1: Teil {}</translation></message>
-<message><source>Camera 1: photo of part {}</source><translation>Kamera 1: Foto von Teil {}</translation></message>
-<message><source>Belt 2 runs</source><translation>Band 2 läuft</translation></message>
-<message><source>Belt 2 stands</source><translation>Band 2 steht</translation></message>
-<message><source>Light barrier 2: carrier {}</source><translation>Lichtschranke 2: Träger {}</translation></message>
-<message><source>Carrier {} is in its place</source><translation>Träger {} ist indexiert</translation></message>
-<message><source>Camera 2: photo</source><translation>Kamera 2: Foto</translation></message>
-<message><source>Part {} taken</source><translation>Teil {} gegriffen</translation></message>
-<message><source>Part {} put down</source><translation>Teil {} abgelegt</translation></message>
-<message><source>Parts on each carrier</source><translation>Teile je Träger</translation></message>
-<message><source>Speed of belt 1</source><translation>Geschwindigkeit Band 1</translation></message>
-<message><source>Speed of belt 2</source><translation>Geschwindigkeit Band 2</translation></message>
-<message><source>Parts lie off the middle by up to</source><translation>Teile liegen seitlich versetzt bis</translation></message>
-<message><source>Parts lie turned by up to</source><translation>Teile liegen verdreht bis</translation></message>
-<message><source>Carriers stand off by up to</source><translation>Träger stehen versetzt bis</translation></message>
-<message><source>Carriers stand turned by up to</source><translation>Träger stehen verdreht bis</translation></message>
-<message><source>Robot: speed between the belts</source><translation>Roboter: Tempo zwischen den Bändern</translation></message>
+<message><source>{} runs</source><translation>{} läuft</translation></message>
+<message><source>{} stands</source><translation>{} steht</translation></message>
+<message><source>{}: interrupted</source><translation>{}: unterbrochen</translation></message>
+<message><source>{}: pulled into its place</source><translation>{}: an den genauen Platz gezogen</translation></message>
+<message><source>{}: photo</source><translation>{}: Foto</translation></message>
+<message><source>{} taken</source><translation>{} gegriffen</translation></message>
+<message><source>{} put down</source><translation>{} abgelegt</translation></message>
+<message><source>Robot: speed on free ways</source><translation>Roboter: Tempo auf freien Wegen</translation></message>
 <message><source>Robot: speed up and down</source><translation>Roboter: Tempo auf und ab</translation></message>
 <message><source>Parts slip in the gripper by up to</source><translation>Teile verrutschen beim Greifen bis</translation></message>
 <message><source>Robot: repeats a place to within</source><translation>Roboter: Wiederholgenauigkeit ±</translation></message>
 <message><source>Cameras: noise</source><translation>Kameras: Bildrauschen</translation></message>
 <message><source>Start number for chance</source><translation>Startzahl für den Zufall</translation></message>
-<message><source>Base</source><translation>Grundplatte</translation></message>
-<message><source>Belt 1, parts</source><translation>Band 1, Teile</translation></message>
-<message><source>Belt 2, carriers</source><translation>Band 2, Träger</translation></message>
-<message><source>Cover</source><translation>Haube</translation></message>
-<message><source>Camera 1</source><translation>Kamera 1</translation></message>
-<message><source>Camera 2</source><translation>Kamera 2</translation></message>
-<message><source>The camera does not find part {}. The cell stops.</source><translation>Die Kamera findet Teil {} nicht. Die Zelle hält an.</translation></message>
-<message><source>The robot does not leave the camera's picture at part {}.</source><translation>Der Roboter verlässt das Kamerabild bei Teil {} nicht.</translation></message>
-<message><source>The robot does not reach the place for part {}.</source><translation>Der Roboter erreicht die Stelle für Teil {} nicht.</translation></message>
+<message><source>Run a Belt</source><translation>Band fahren</translation></message>
+<message><source>The belt starts. It stops as soon as something interrupts the light barrier, or after a way. The next step begins at once; photos, picking and placing wait by themselves until the belt below stands.</source><translation>Das Band fährt los. Es hält, sobald etwas die Lichtschranke unterbricht, oder nach einer Strecke. Der nächste Schritt beginnt sofort. Foto, Greifen und Ablegen warten von selbst, bis das Band darunter steht.</translation></message>
+<message><source>A fixed camera takes a picture, and the image processing finds out where the thing lies. If the robot is in the picture, it moves aside first.</source><translation>Eine feste Kamera macht ein Bild, und die Bildverarbeitung findet heraus, wo das Teil liegt. Steht der Roboter im Bild, fährt er erst zur Seite.</translation></message>
+<message><source>Pick</source><translation>Greifen</translation></message>
+<message><source>The robot takes what the camera has found, or what lies at a fixed place.</source><translation>Der Roboter nimmt, was die Kamera gefunden hat, oder was an einer festen Stelle liegt.</translation></message>
+<message><source>Place</source><translation>Ablage</translation></message>
+<message><source>The robot puts its part on what the camera has found, or at a fixed place. If something lies there already, the part comes on top of it. In a pattern each part gets the next place.</source><translation>Der Roboter legt sein Teil auf das, was die Kamera gefunden hat, oder an eine feste Stelle. Liegt dort schon etwas, kommt das Teil obendrauf. In einem Muster bekommt jedes Teil den nächsten Platz.</translation></message>
+<message><source>Move</source><translation>Fahren</translation></message>
+<message><source>The robot moves to where it was when this step was made.</source><translation>Der Roboter fährt dorthin, wo er stand, als dieser Schritt entstand.</translation></message>
+<message><source>Nothing new begins for this time.</source><translation>So lange beginnt nichts Neues.</translation></message>
+<message><source>Repeat</source><translation>Wiederholen</translation></message>
+<message><source>All steps down to “End of the repetition” come several times.</source><translation>Alle Schritte bis „Ende der Wiederholung“ kommen mehrmals.</translation></message>
+<message><source>End of the Repetition</source><translation>Ende der Wiederholung</translation></message>
+<message><source>Sequence</source><translation>Ablauf</translation></message>
+<message><source>Move on a line</source><translation>Auf gerader Linie fahren</translation></message>
+<message><source>Move to a point</source><translation>Zu einem Punkt fahren</translation></message>
+<message><source>{} does not find the thing in the picture.</source><translation>{} findet das Teil nicht im Bild.</translation></message>
+<message><source>Nothing lies in the picture of {}.</source><translation>Im Bild von {} liegt nichts.</translation></message>
+<message><source>The robot finds no place beside the picture of {}. Move the camera away, or make its angle smaller.</source><translation>Der Roboter findet keinen Platz neben dem Bild von {}. Rücke die Kamera weg oder mach ihren Bildwinkel kleiner.</translation></message>
+<message><source>The robot does not reach this place, or not deep enough.</source><translation>Der Roboter erreicht diese Stelle nicht oder nicht tief genug.</translation></message>
+<message><source>Nothing comes on {} any more that could reach the light barrier.</source><translation>Auf {} kommt nichts mehr, das die Lichtschranke erreichen könnte.</translation></message>
+<message><source>{} has found nothing new since the last part was taken. Put a photo before.</source><translation>{} hat nichts Neues gefunden, seit das letzte Teil gegriffen wurde. Setze ein Foto davor.</translation></message>
+<message><source>There is a part in the gripper already.</source><translation>Im Greifer ist schon ein Teil.</translation></message>
+<message><source>There is nothing in the gripper.</source><translation>Im Greifer ist nichts.</translation></message>
+<message><source>Nothing lies there that the robot could take.</source><translation>Dort liegt nichts, was der Roboter greifen könnte.</translation></message>
+<message><source>The sequence is too long.</source><translation>Der Ablauf ist zu lang.</translation></message>
 <message><source>Log</source><translation>Protokoll</translation></message>
 <message><source>Part</source><translation>Teil</translation></message>
+<message><source>What</source><translation>Was</translation></message>
+<message><source>Put on</source><translation>Abgelegt auf</translation></message>
 <message><source>Layer</source><translation>Lage</translation></message>
 <message><source>Fastest axis</source><translation>Schnellste Achse</translation></message>
 <message><source>Event</source><translation>Ereignis</translation></message>
-<message><source>Light Barrier 1</source><translation>Lichtschranke 1</translation></message>
-<message><source>Light Barrier 2</source><translation>Lichtschranke 2</translation></message>
+<message><source>Photo with {}</source><translation>Foto mit {}</translation></message>
+<message><source>Wait {}</source><translation>{} warten</translation></message>
+<message><source>Repeat {} times</source><translation>{}-mal wiederholen</translation></message>
+<message><source>Choose a belt.</source><translation>Wähle ein Band.</translation></message>
 <message><source>angle</source><translation>Winkel</translation></message>
 <message><source>Parts</source><translation>Teile</translation></message>
 <message><source>Cycle</source><translation>Takt</translation></message>
@@ -349,62 +357,63 @@
 <message><source>Speeds</source><translation>Geschwindigkeiten</translation></message>
 <message><source>Time</source><translation>Zeit</translation></message>
 <message><source>Tool</source><translation>Werkzeug</translation></message>
-<message><source>Belt 1</source><translation>Band 1</translation></message>
-<message><source>Belt 2</source><translation>Band 2</translation></message>
 <message><source>Events</source><translation>Ereignisse</translation></message>
+<message><source>{} runs until {}</source><translation>{} läuft bis {}</translation></message>
+<message><source>{} runs {}</source><translation>{} läuft {}</translation></message>
+<message><source>where {} sees it</source><translation>nach Bild von {}</translation></message>
+<message><source>on what {} sees</source><translation>nach Bild von {}</translation></message>
+<message><source>Pick {}</source><translation>Greifen {}</translation></message>
+<message><source>Place {}</source><translation>Ablegen {}</translation></message>
+<message><source>Choose a camera.</source><translation>Wähle eine Kamera.</translation></message>
+<message><source>Choose a light barrier.</source><translation>Wähle eine Lichtschranke.</translation></message>
+<message><source>This light barrier stands at another belt.</source><translation>Diese Lichtschranke steht an einem anderen Band.</translation></message>
+<message><source>The thing on the belt below is as long as it is wide. The camera cannot tell which way it points.</source><translation>Das Teil auf dem Band darunter ist so lang wie breit. Die Kamera kann nicht erkennen, wohin es zeigt.</translation></message>
+<message><source>This camera has taken no photo yet. Put a photo before this step.</source><translation>Diese Kamera hat noch kein Foto gemacht. Setze ein Foto vor diesen Schritt.</translation></message>
+<message><source>There is nothing in the gripper yet.</source><translation>Im Greifer ist noch nichts.</translation></message>
+<message><source>Take the place over from the robot again.</source><translation>Übernimm die Stelle noch einmal vom Roboter.</translation></message>
+<message><source>Step {}: {}</source><translation>Schritt {}: {}</translation></message>
 <message><source>Seen</source><translation>Gesehen</translation></message>
 <message><source>Correction pick</source><translation>Korrektur Greifen</translation></message>
 <message><source>Correction place</source><translation>Korrektur Ablage</translation></message>
-<message><source>Offset seen</source><translation>Abweichung gesehen</translation></message>
-<message><source>Offset in the model</source><translation>Abweichung im Modell</translation></message>
-<message><source>Build</source><translation>Aufbau</translation></message>
-<message><source>Add What Is Missing</source><translation>Fehlendes ergänzen</translation></message>
-<message><source>Standard parts in matching sizes, where the robot reaches them</source><translation>Standardteile in passenden Maßen, dort, wo der Roboter hinkommt</translation></message>
-<message><source>Hide</source><translation>Einklappen</translation></message>
-<message><source>Show</source><translation>Zeigen</translation></message>
-<message><source>This is what the cell needs. Choose parts of your model or add standard parts.</source><translation>Das braucht die Zelle. Wähle Teile aus deinem Modell oder füge Standardteile ein.</translation></message>
-<message><source>Add one that fits</source><translation>Ein passendes einfügen</translation></message>
-<message><source>Set in place, sizes, direction</source><translation>An den Platz setzen, Maße, Richtung</translation></message>
-<message><source>Something does not fit yet.</source><translation>Etwas passt noch nicht.</translation></message>
-<message><source>All is there and in its place.</source><translation>Alles ist da und am richtigen Platz.</translation></message>
-<message><source>Set in Place</source><translation>An den Platz setzen</translation></message>
-<message><source>Show in the Model</source><translation>Im Modell zeigen</translation></message>
-<message><source>Sizes and Place…</source><translation>Maße und Position…</translation></message>
-<message><source>Let It Run the Other Way</source><translation>Andersherum laufen lassen</translation></message>
-<message><source>Set Up the Cell</source><translation>Zelle einrichten</translation></message>
-<message><source>Run</source><translation>Abspielen</translation></message>
-<message><source>Run Cell</source><translation>Zelle starten</translation></message>
+<message><source>Offset</source><translation>Abweichung</translation></message>
+<message><source>Nothing comes on this belt. Choose what in the card above.</source><translation>Auf diesem Band kommt nichts. Wähle in der Karte darüber, was kommt.</translation></message>
+<message><source>There is no repetition that could end here.</source><translation>Hier gibt es keine Wiederholung, die enden könnte.</translation></message>
+<message><source>A pin pulls each thing into its place</source><translation>Ein Stift zieht jedes Teil an seinen Platz</translation></message>
+<message><source>As soon as the belt stands. How far things lie off then is the play that is left.</source><translation>Sobald das Band steht. Wie weit die Teile dann noch danebenliegen, ist das Spiel, das bleibt.</translation></message>
+<message><source>The belt runs the other way</source><translation>Das Band läuft andersherum</translation></message>
+<message><source>On the Belts</source><translation>Auf den Bändern</translation></message>
+<message><source>Belts, light barriers, cameras and things, each where it suits the rest</source><translation>Bänder, Lichtschranken, Kameras und Teile, jeweils dort, wo es zum Rest passt</translation></message>
+<message><source>What comes on this belt, one after the other</source><translation>Was auf diesem Band kommt, eins nach dem anderen</translation></message>
+<message><source>Speed, direction and how far things lie off</source><translation>Tempo, Richtung und wie weit die Teile danebenliegen</translation></message>
+<message><source>Add</source><translation>Einfügen</translation></message>
+<message><source>There is no belt yet. “+ Add” puts one before the robot.</source><translation>Es gibt noch kein Band. „+ Einfügen“ stellt eins vor den Roboter.</translation></message>
+<message><source>Nothing</source><translation>Nichts</translation></message>
+<message><source>Robot and Cameras</source><translation>Roboter und Kameras</translation></message>
+<message><source>Run Sequence</source><translation>Ablauf starten</translation></message>
+<message><source>How many times the whole sequence runs</source><translation>Wie oft der ganze Ablauf läuft</translation></message>
 <message><source>Pace of the playback</source><translation>Tempo beim Abspielen</translation></message>
-<message><source>Pick and place: corrections from the taught place, X and Y in mm and the angle. The offset in mm is that from the part below, or from the carrier, as camera 2 sees it</source><translation>Greifen und Ablage: Korrekturen gegenüber der eingelernten Stelle, X und Y in mm und der Winkel. Die Abweichung in mm gilt gegenüber dem Teil darunter oder dem Träger, so wie Kamera 2 sie sieht</translation></message>
+<message><source>Pick and place: corrections from the middle of the picture, X and Y in mm and the angle. The offset in mm is how far the part lies from where it belongs</source><translation>Greifen und Ablegen: Korrekturen gegenüber der Bildmitte, X und Y in mm und der Winkel. Die Abweichung in mm ist, wie weit das Teil von seinem Platz entfernt liegt</translation></message>
 <message><source>Write a log after each run</source><translation>Nach jedem Lauf Protokoll schreiben</translation></message>
 <message><source>Three tables in a folder beside the saved document: parts with corrections, speeds over time, and events</source><translation>Drei Tabellen in einem Ordner neben dem gespeicherten Dokument: Teile mit Korrekturen, Geschwindigkeiten über der Zeit und Ereignisse</translation></message>
 <message><source>Save Log…</source><translation>Protokoll speichern…</translation></message>
 <message><source>Save Video…</source><translation>Video speichern…</translation></message>
 <message><source>Save Video</source><translation>Video speichern</translation></message>
 <message><source>Save Log</source><translation>Protokoll speichern</translation></message>
-<message><source>Camera {}</source><translation>Kamera {}</translation></message>
 <message><source>Set Up…</source><translation>Einrichten…</translation></message>
-<message><source>Parts on each carrier, speeds and how far parts lie off</source><translation>Teile je Träger, Tempo und wie ungenau die Teile liegen</translation></message>
-<message><source>parts</source><translation>Teile</translation></message>
-<message><source>Pick</source><translation>Greifen</translation></message>
-<message><source>Place</source><translation>Ablage</translation></message>
-<message><source>Offset</source><translation>Abweichung</translation></message>
+<message><source>Speeds of the robot, and what is never quite exact</source><translation>Tempo des Roboters und was nie ganz genau ist</translation></message>
 <message><source>Image Processing…</source><translation>Bildverarbeitung…</translation></message>
-<message><source>The run as a video, from where you look at the cell now</source><translation>Der Ablauf als Video, so wie du gerade auf die Zelle schaust</translation></message>
+<message><source>The run as a video, from where you look at the model now</source><translation>Der Ablauf als Video, so wie du gerade auf das Modell schaust</translation></message>
 <message><source>Video</source><translation>Video</translation></message>
 <message><source>The video could not be written.</source><translation>Das Video konnte nicht geschrieben werden.</translation></message>
 <message><source>Cancel</source><translation>Abbrechen</translation></message>
 <message><source>Pause</source><translation>Pause</translation></message>
 <message><source>Looking for collisions…</source><translation>Suche nach Kollisionen…</translation></message>
-<message><source>Largest offset in a stack {} and {}°.</source><translation>Größte Abweichung im Stapel {} und {}°.</translation></message>
+<message><source>Largest offset {} and {}°.</source><translation>Größte Abweichung {} und {}°.</translation></message>
 <message><source>See step by step how the cameras find the parts, and put the steps together yourself</source><translation>Schritt für Schritt sehen, wie die Kameras die Teile finden, und die Schritte selbst zusammenstellen</translation></message>
-<message><source>part</source><translation>Teil</translation></message>
 <message><source>There are no camera pictures on this computer.</source><translation>Auf diesem Computer gibt es keine Kamerabilder.</translation></message>
 <message><source>Video: {} %</source><translation>Video: {} %</translation></message>
 <message><source>The log could not be written.</source><translation>Das Protokoll konnte nicht geschrieben werden.</translation></message>
 <message><source>{} of {}, tool at {}</source><translation>{} von {}, Werkzeug mit {}</translation></message>
-<message><source>Camera 1 sees how each part lies, camera 2 where the carrier and the part below are. The robot goes by that.</source><translation>Kamera 1 sieht, wie jedes Teil liegt, Kamera 2, wo der Träger und das untere Teil sind. Danach richtet sich der Roboter.</translation></message>
-<message><source>As soon as all is in its place, the cell can run.</source><translation>Sobald alles am Platz ist, kann die Zelle laufen.</translation></message>
 <message><source>Video: {}</source><translation>Video: {}</translation></message>
 <message><source>{} for each part.</source><translation>{} je Teil.</translation></message>
 <message><source>Log: {}</source><translation>Protokoll: {}</translation></message>
@@ -417,25 +426,41 @@
 <message><source>Height of the lens</source><translation>Höhe des Objektivs</translation></message>
 <message><source>Angle of view</source><translation>Bildwinkel</translation></message>
 <message><source>Turned by</source><translation>Gedreht um</translation></message>
-<message><source>Belt for the parts</source><translation>Band für die Teile</translation></message>
-<message><source>Belt for the carriers</source><translation>Band für die Träger</translation></message>
-<message><source>Turn the Belt</source><translation>Band umdrehen</translation></message>
-<message><source>Parts and carriers need a belt each.</source><translation>Teile und Träger brauchen je ein eigenes Band.</translation></message>
-<message><source>The robot finds no place to wait outside both pictures. Move a camera away, or make its angle smaller.</source><translation>Der Roboter findet keinen Warteplatz außerhalb beider Bilder. Rücke eine Kamera weg oder verkleinere ihren Bildwinkel.</translation></message>
+<message><source>Speed</source><translation>Tempo</translation></message>
+<message><source>Room between the things</source><translation>Abstand zwischen den Teilen</translation></message>
+<message><source>Things lie off the middle by up to</source><translation>Teile liegen neben der Mitte bis</translation></message>
+<message><source>Things lie turned by up to</source><translation>Teile liegen verdreht bis</translation></message>
 <message><source>It does not lie flat.</source><translation>Es liegt nicht flach.</translation></message>
-<message><source>It does not stand across its belt.</source><translation>Sie steht nicht quer über ihrem Band.</translation></message>
-<message><source>It hangs too low.</source><translation>Sie hängt zu tief.</translation></message>
-<message><source>It does not see all of the place where things stop. “Set in place” moves it there.</source><translation>Sie sieht die Stelle, an der angehalten wird, nicht ganz. „An den Platz setzen“ rückt sie dorthin.</translation></message>
-<message><source>The robot cannot lift the parts high enough to carry them across.</source><translation>Der Roboter kann die Teile nicht hoch genug heben, um sie hinüberzutragen.</translation></message>
-<message><source>First the belt.</source><translation>Zuerst das Band.</translation></message>
-<message><source>Still missing. “+” puts one where it belongs.</source><translation>Fehlt noch. „+“ setzt eines an die richtige Stelle.</translation></message>
 <message><source>The belt is not level.</source><translation>Das Band liegt nicht waagrecht.</translation></message>
-<message><source>It is as long as it is wide. The camera cannot tell which way it points.</source><translation>Es ist so lang wie breit. Die Kamera kann nicht erkennen, wie herum es liegt.</translation></message>
-<message><source>The robot does not reach the place where the parts stop on belt 1, or not deep enough.</source><translation>Der Roboter erreicht die Stelle nicht, an der die Teile auf Band 1 anhalten, oder kommt nicht tief genug.</translation></message>
-<message><source>The robot does not reach the place where the carriers stop on belt 2, or not deep enough.</source><translation>Der Roboter erreicht die Stelle nicht, an der die Träger auf Band 2 anhalten, oder kommt nicht tief genug.</translation></message>
-<message><source>Too narrow: parts that lie anyhow need {} mm.</source><translation>Zu schmal: Beliebig liegende Teile brauchen {} mm.</translation></message>
+<message><source>It does not stand across a belt.</source><translation>Sie steht nicht quer über einem Band.</translation></message>
+<message><source>Too narrow: things that lie like that need {} mm.</source><translation>Zu schmal: Teile, die so liegen, brauchen {} mm.</translation></message>
 <message><source>Its light does not pass just above the belt: {} mm.</source><translation>Ihr Licht geht nicht knapp über das Band: {} mm.</translation></message>
-<message><source>Things stop too close to the end of the belt. Move it by {} mm.</source><translation>Angehalten wird zu nah am Bandende. Verschiebe sie um {} mm.</translation></message>
+<message><source>Way</source><translation>Strecke</translation></message>
+<message><source>Beside it, X</source><translation>Daneben, X</translation></message>
+<message><source>Beside it, Y</source><translation>Daneben, Y</translation></message>
+<message><source>Pattern: places along X</source><translation>Muster: Plätze in X</translation></message>
+<message><source>Pattern: places along Y</source><translation>Muster: Plätze in Y</translation></message>
+<message><source>Distance along X</source><translation>Abstand in X</translation></message>
+<message><source>Distance along Y</source><translation>Abstand in Y</translation></message>
+<message><source>Times</source><translation>Wie oft</translation></message>
+<message><source>Up</source><translation>Nach oben</translation></message>
+<message><source>Down</source><translation>Nach unten</translation></message>
+<message><source>Remove this step</source><translation>Diesen Schritt entfernen</translation></message>
+<message><source>Add Step</source><translation>Schritt einfügen</translation></message>
+<message><source>Put the sequence together from steps: “+ Add Step”. They run from top to bottom. To stack parts, for example: run a belt, photo, pick, photo, place.</source><translation>Stell den Ablauf aus Schritten zusammen: „+ Schritt einfügen“. Sie laufen von oben nach unten. Zum Stapeln zum Beispiel: Band fahren, Foto, Greifen, Foto, Ablegen.</translation></message>
+<message><source>Belt</source><translation>Band</translation></message>
+<message><source>Until</source><translation>Bis</translation></message>
+<message><source>Looks for</source><translation>Sucht</translation></message>
+<message><source>Seen by</source><translation>Gesehen von</translation></message>
+<message><source>it has gone a way</source><translation>eine Strecke gefahren ist</translation></message>
+<message><source>what lies on top</source><translation>was obenauf liegt</translation></message>
+<message><source>X</source><translation>X</translation></message>
+<message><source>Y</source><translation>Y</translation></message>
+<message><source>Floor, Z</source><translation>Boden, Z</translation></message>
+<message><source>Take It Over From the Robot</source><translation>Vom Roboter übernehmen</translation></message>
+<message><source>On a straight line</source><translation>Auf gerader Linie</translation></message>
+<message><source>Go There</source><translation>Hinfahren</translation></message>
+<message><source>At a fixed place</source><translation>Feste Stelle</translation></message>
 <message><source>Part of the Picture</source><translation>Bildausschnitt</translation></message>
 <message><source>Only this part of the picture counts from here on. Good when something else is at the edge.</source><translation>Ab hier zählt nur dieser Teil des Bildes. Gut, wenn am Rand etwas anderes zu sehen ist.</translation></message>
 <message><source>Smooth</source><translation>Glätten</translation></message>
@@ -476,8 +501,8 @@
 <message><source>The steps do not lead to a place yet. “Pixels to Millimeters” must be the last one.</source><translation>Die Schritte führen noch nicht zu einer Lage. „Bildpunkte in Millimeter“ muss der letzte sein.</translation></message>
 <message><source>There were no holes.</source><translation>Es gab keine Löcher.</translation></message>
 <message><source>X {} mm, Y {} mm, turned by {}°. Measured size: {} × {} mm.</source><translation>X {} mm, Y {} mm, gedreht um {}°. Gemessene Größe: {} × {} mm.</translation></message>
-<message><source>Remove this step</source><translation>Diesen Schritt entfernen</translation></message>
-<message><source>A part is on the carrier</source><translation>Auf dem Träger liegt ein Teil</translation></message>
+<message><source>Lay It Down Differently</source><translation>Anders hinlegen</translation></message>
+<message><source>A workpiece is on it</source><translation>Ein Werkstück liegt darauf</translation></message>
 <message><source>Cut off on the left</source><translation>Links abschneiden</translation></message>
 <message><source>Cut off on the right</source><translation>Rechts abschneiden</translation></message>
 <message><source>Cut off at the top</source><translation>Oben abschneiden</translation></message>
@@ -508,22 +533,18 @@
 <message><source>{} points on the edges. The brightness changes there by {}.</source><translation>{} Punkte auf den Kanten. Die Helligkeit springt dort um {}.</translation></message>
 <message><source>Four lines and four corners. {} points were off and left out.</source><translation>Vier Geraden und vier Ecken. {} Ausreißer wurden weggelassen.</translation></message>
 <message><source>The steps run from top to bottom. Click on one to see in the picture what it does. Pull it to move it.</source><translation>Die Schritte laufen von oben nach unten. Klicke einen an und sieh im Bild, was er macht. Zieh ihn, um ihn zu verschieben.</translation></message>
-<message><source>Add Step</source><translation>Schritt einfügen</translation></message>
-<message><source>Up</source><translation>Nach oben</translation></message>
-<message><source>Down</source><translation>Nach unten</translation></message>
 <message><source>Usual Steps</source><translation>Übliche Schritte</translation></message>
-<message><source>Back to the steps that a new cell has</source><translation>Zurück zu den Schritten einer neuen Zelle</translation></message>
-<message><source>Copy to the Other Camera</source><translation>Für andere Kamera übernehmen</translation></message>
+<message><source>Back to the steps that a new camera has</source><translation>Zurück zu den Schritten, die eine neue Kamera hat</translation></message>
+<message><source>Use for All Cameras</source><translation>Für alle Kameras übernehmen</translation></message>
 <message><source>Photo of the Model</source><translation>Foto vom Modell</translation></message>
-<message><source>Lay It Down Differently</source><translation>Anders hinlegen</translation></message>
+<message><source>A photo with another place and angle, as far as things may lie off on this belt</source><translation>Ein Foto mit anderer Lage und anderem Winkel, so weit die Teile auf diesem Band danebenliegen dürfen</translation></message>
+<message><source>Nothing comes into the picture of this camera. Put a thing on the belt below it.</source><translation>Nichts</translation></message>
 <message><source>{} pixels filled.</source><translation>{} Bildpunkte gefüllt.</translation></message>
 <message><source>The parts lie as they do in the document</source><translation>Die Teile liegen so, wie sie im Dokument liegen</translation></message>
-<message><source>A photo with another place and angle, as far as parts may lie off in this cell</source><translation>Ein Foto mit anderer Stelle und anderem Winkel, so weit Teile in dieser Zelle abweichen dürfen</translation></message>
 <message><source>that is as large as the part</source><translation>so groß wie das Teil</translation></message>
 <message><source>that is the largest</source><translation>größte</translation></message>
 <message><source>nearest to the middle</source><translation>nächste an der Mitte</translation></message>
 <message><source>It does not get this far: step {} finds nothing.</source><translation>So weit kommt es nicht: Schritt {} findet nichts.</translation></message>
-<message><source>The cell is not complete yet.</source><translation>Die Zelle ist noch nicht vollständig.</translation></message>
 <message><source>In the model it really lies at X {}, Y {}, {}°. That is {} mm and {}° off.</source><translation>Im Modell liegt es wirklich bei X {}, Y {}, {}°. Das sind {} mm und {}° Abweichung.</translation></message>
 <message><source>Open a drawing first.</source><translation>Öffne zuerst eine Zeichnung.</translation></message>
 <message><source>FreeCAD is still computing the views. Try again in a moment.</source><translation>FreeCAD berechnet die Ansichten noch. Versuche es gleich noch einmal.</translation></message>
@@ -605,8 +626,6 @@ Gleich öffnet sich die Claude-App und fragt, ob sie die FeatureFlow-Erweiterung
 <message><source>Run the robot's program or pause it</source><translation>Das Programm des Roboters abspielen oder anhalten</translation></message>
 <message><source>Take a link of the robot in the 3D view and pull: its axis turns or slides</source><translation>Fasse ein Glied des Roboters in der 3D-Ansicht an und zieh daran: Seine Achse dreht oder schiebt sich</translation></message>
 <message><source>Back to the home position</source><translation>Zurück in die Grundstellung</translation></message>
-<message><source>A SCARA that takes parts from one belt and stacks them on carriers on another, guided by two fixed cameras</source><translation>Ein SCARA, der Teile von einem Band nimmt und auf Träger auf einem zweiten stapelt, geführt von zwei festen Kameras</translation></message>
-<message><source>A cell of your own: choose belts, sensors, cameras and parts, and see what is missing</source><translation>Eine eigene Zelle: Bänder, Sensoren, Kameras und Teile wählen und sehen, was noch fehlt</translation></message>
 <message><source>A flat part that the robot is to carry</source><translation>Ein flaches Teil, das der Roboter tragen soll</translation></message>
 <message><source>A belt in your sizes</source><translation>Ein Band in deinen Maßen</translation></message>
 <message><source>A sensor across a belt</source><translation>Ein Sensor quer über ein Band</translation></message>
@@ -899,12 +918,11 @@ Gleich öffnet sich die Claude-App und fragt, ob sie die FeatureFlow-Erweiterung
 <message><source>Take a link of the robot in the 3D view and pull: its axis turns or slides. Shift goes in fine steps, Esc puts it back</source><translation>Fasse ein Glied des Roboters in der 3D-Ansicht an und zieh daran: Seine Achse dreht oder schiebt sich. Mit Umschalt geht es fein, Esc stellt sie zurück</translation></message>
 <message><source>Program</source><translation>Programm</translation></message>
 <message><source>Take a photo, wait, or open and close the gripper</source><translation>Foto aufnehmen, warten oder den Greifer öffnen und schließen</translation></message>
-<message><source>Speed</source><translation>Tempo</translation></message>
 <message><source>Rounding</source><translation>Überschleifen</translation></message>
 <message><source>Rounding: the robot passes the point at this distance without stopping. 0 stops exactly there</source><translation>Überschleifen: Der Roboter fährt in diesem Abstand am Punkt vorbei, ohne zu halten. Bei 0 hält er genau dort</translation></message>
-<message><source>Go There</source><translation>Hinfahren</translation></message>
 <message><source>The robot goes to this point</source><translation>Der Roboter fährt zu diesem Punkt</translation></message>
 <message><source>Teach Again</source><translation>Neu teachen</translation></message>
+<message><source>Run</source><translation>Abspielen</translation></message>
 <message><source>Collisions</source><translation>Kollisionen</translation></message>
 <message><source>Tell where the robot, or the part in its gripper, hits something</source><translation>Zeigt, wo der Roboter oder das Teil im Greifer anstößt</translation></message>
 <message><source>Again and again</source><translation>Immer wieder</translation></message>
@@ -924,7 +942,6 @@ Gleich öffnet sich die Claude-App und fragt, ob sie die FeatureFlow-Erweiterung
 <message><source>To</source><translation>Bis</translation></message>
 <message><source>Highest speed</source><translation>Höchste Geschwindigkeit</translation></message>
 <message><source>Its mates become the axes, from the fixed part to the tool</source><translation>Ihre Verknüpfungen werden zu Achsen, vom festen Teil bis zum Werkzeug</translation></message>
-<message><source>A cell of your own, from standard parts and parts of your model, step by step</source><translation>Eine eigene Zelle aus Standardteilen und Teilen deines Modells, Schritt für Schritt</translation></message>
 <message><source>Turn one axis at a time</source><translation>Eine Achse nach der anderen bewegen</translation></message>
 <message><source>Space</source><translation>Raum</translation></message>
 <message><source>Move the tool straight, or turn it on the spot</source><translation>Das Werkzeug gerade verfahren oder auf der Stelle drehen</translation></message>
@@ -1009,6 +1026,7 @@ Gleich öffnet sich die Claude-App und fragt, ob sie die FeatureFlow-Erweiterung
 <message><source>How the part warms up from 20 °C, instead of the final state</source><translation>Wie sich das Teil von 20 °C aus erwärmt, statt des Endzustands</translation></message>
 <message><source>Parts push each other away instead of passing through. Parts with a mate between them do not collide</source><translation>Teile stoßen aneinander, statt durcheinander durchzugleiten. Teile mit einer gemeinsamen Verknüpfung stoßen nicht zusammen</translation></message>
 <message><source>The mate whose values are shown</source><translation>Die Verknüpfung, deren Werte gezeigt werden</translation></message>
+<message><source>Show</source><translation>Zeigen</translation></message>
 <message><source>Highest</source><translation>Höchstwert</translation></message>
 <message><source>The highest value of each place over the whole time</source><translation>Der höchste Wert jeder Stelle über die ganze Zeit</translation></message>
 <message><source>Move the deformation</source><translation>Verformung bewegen</translation></message>

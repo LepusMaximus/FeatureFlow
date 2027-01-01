@@ -9,7 +9,7 @@ from . import cellplan, robot, robotcamera
 from .catalog import N, tr
 from .simpanel import RED, _button, _quiet, _tool
 from .simulation import fixed
-from .solver import stacking, vision
+from .solver import sequence, vision
 
 Qt = QtCore.Qt
 GREEN = "#35d07f"
@@ -321,7 +321,7 @@ class Window(QtWidgets.QDialog):
         self.setObjectName("FeatureFlow_Vision")
         self.setWindowTitle(tr("Image Processing"))
         self.setAttribute(Qt.WA_DeleteOnClose)
-        self.camera, self.row, self.steps, self.states = 0, 0, [], []
+        self.camera, self.row, self.steps, self.states = None, 0, [], []
         self._start = self._truth = self._moment = None
         self._told = ""
         self._save = QtCore.QTimer(self)
@@ -335,12 +335,11 @@ class Window(QtWidgets.QDialog):
         line = QtWidgets.QHBoxLayout(self)
         left = QtWidgets.QVBoxLayout()
         row = QtWidgets.QHBoxLayout()
-        self.tabs = []
-        for n in (0, 1):
-            button = _tool(tr("Camera {}").format(n + 1), lambda n=n: self.look(n), checkable=True)
-            button.setSizePolicy(QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Fixed)
-            self.tabs.append(button)
-            row.addWidget(button)
+        self.cameras = QtWidgets.QComboBox()
+        for obj in cellplan.standard(self.owner.Document, "camera"):
+            self.cameras.addItem(obj.Label, obj.Name)
+        self.cameras.activated.connect(lambda _i: self.look(self.cameras.currentData()))
+        row.addWidget(self.cameras, 1)
         left.addLayout(row)
         left.addWidget(_quiet(tr("The steps run from top to bottom. Click on one to see in the picture "
                                  "what it does. Pull it to move it.")))
@@ -369,8 +368,8 @@ class Window(QtWidgets.QDialog):
         left.addWidget(self.form_box)
         row = QtWidgets.QHBoxLayout()
         row.addWidget(_tool(tr("Usual Steps"), self.reset, tr(
-            "Back to the steps that a new cell has")))
-        row.addWidget(_tool(tr("Copy to the Other Camera"), self.copy))
+            "Back to the steps that a new camera has")))
+        row.addWidget(_tool(tr("Use for All Cameras"), self.copy))
         row.addStretch()
         left.addLayout(row)
         box = QtWidgets.QWidget()
@@ -381,9 +380,10 @@ class Window(QtWidgets.QDialog):
         row = QtWidgets.QHBoxLayout()
         row.addWidget(_button(tr("Photo of the Model"), lambda: self.shoot(False), tip=tr(
             "The parts lie as they do in the document")))
-        row.addWidget(_button(tr("Lay It Down Differently"), lambda: self.shoot(True), tip=tr(
-            "A photo with another place and angle, as far as parts may lie off in this cell")))
-        self.loaded = QtWidgets.QCheckBox(tr("A part is on the carrier"))
+        self.anyhow = _button(tr("Lay It Down Differently"), lambda: self.shoot(True), tip=tr(
+            "A photo with another place and angle, as far as things may lie off on this belt"))
+        row.addWidget(self.anyhow)
+        self.loaded = QtWidgets.QCheckBox(tr("A workpiece is on it"))
         self.loaded.clicked.connect(lambda _on: self.shoot(False))
         row.addWidget(self.loaded)
         row.addStretch()
@@ -400,13 +400,12 @@ class Window(QtWidgets.QDialog):
 
     # --- photos ---------------------------------------------------------------------------------
     def look(self, camera, moment=None):
-        """Shows a camera; moment: a time of the run whose photo is wanted."""
+        """Shows a camera; moment: that of a photo of the run."""
         self._keep()
-        self.camera, self.steps = camera, [dict(s) for s in self.cell.steps(self.owner, camera)]
+        self.camera, self.steps = camera, [dict(s) for s in self.cell.vision(self.owner, camera)]
         self.row = len(self.steps) - 1
-        for n, tab in enumerate(self.tabs):
-            tab.setChecked(n == camera)
-        self.loaded.setVisible(camera == 1)
+        self.cameras.setCurrentIndex(self.cameras.findData(camera))
+        self.loaded.setChecked(False)
         self.shoot(False, moment)
 
     def shoot(self, anyhow, moment=None):
@@ -417,8 +416,8 @@ class Window(QtWidgets.QDialog):
         run = self.panel.cell.run
         try:
             if moment is not None and run is not None:
-                time, number, height, tray = moment
-                camera, size = run.cameras[self.camera], run.s["carrier" if tray else "part"]
+                _name, time, item, height = moment
+                camera, size = run.cameras[self.camera], run.cell.items[item].size
                 before, real = robot.joints(owner), None
                 run.show(view, time)
                 robot.put(owner, robot.shown(owner, run.cell.arm.at(time)[0]))
@@ -429,17 +428,13 @@ class Window(QtWidgets.QDialog):
                     run.rest(view)
             else:
                 self.panel._leave_run()
-                s, wrong, found = cellplan.measure(owner, numbers)
-                bad = [wrong[k] for k in cellplan.KIND if k in wrong and (
-                    cellplan.ON[k] == self.camera or k in ("part", "carrier"))]
-                if bad or s["cameras"][self.camera] is None:
-                    raise robot.Unfit(bad[0] if bad else tr("The cell is not complete yet."))
+                s, _wrong = cellplan.measure(owner)
                 camera = s["cameras"][self.camera]
                 places, height, size, real = self._scene(s, anyhow, np.random.default_rng())
-                copies = self.cell.copies(found, s)
+                copies = self.cell.copies(owner, s)
                 arm = [owner.Document.getObject(n) for l in robot.data(owner)["links"] for n in l]
                 try:
-                    view.stage({}, [*self.cell.parts_of(found), *self.cell.old_parts(owner), *arm])
+                    view.stage({}, [*self.cell.hidden(owner, s), *arm])
                     copies.show(owner.Document, places)
                     image = robotcamera.look(owner.Document, camera["eye"], camera)
                 finally:
@@ -447,7 +442,7 @@ class Window(QtWidgets.QDialog):
                     view.stage({}, [])
             if image is None:
                 raise robot.Unfit(tr("There are no camera pictures on this computer."))
-            self._truth = None if real is None else stacking.spot(real)
+            self._truth = None if real is None else sequence.spot(real)
             self._start = known(gray(image, numbers["noise"], np.random.default_rng(
                 numbers["seed"])), camera, height, size)
         except robot.Unfit as error:
@@ -455,24 +450,35 @@ class Window(QtWidgets.QDialog):
         self.update_all()
 
     def _scene(self, s, anyhow, random):
-        """(places, height of the surface, its size, where it really is)"""
-        belt, high = s["belts"][self.camera], s["part"][2]
-        if self.camera == 0:
-            place = s["part_frame"]
-            if anyhow:
-                place = belt @ stacking.flat(s["pick"], random.uniform(-1, 1) * s["scatter"], 0,
-                                             random.uniform(-1, 1) * s["turn"])
-            return {"part": {0: place}, "carrier": {}}, place[2, 3] + high, s["part"], place
-        tray = s["carrier_frame"]
-        if anyhow:
-            dx, dy, turn = random.uniform(-1, 1, 3) * [s["play"], s["play"], s["play_turn"]]
-            tray = belt @ stacking.flat(s["place"] + dx, dy, 0, turn + (
-                math.pi / 2 if s["across"] else 0))
-        top = tray[2, 3] + s["carrier"][2]
-        if not self.loaded.isChecked():
-            return {"part": {}, "carrier": {0: tray}}, top, s["carrier"], tray
-        part = tray @ stacking.flat(0, 0, s["carrier"][2], 0)
-        return {"part": {0: part}, "carrier": {0: tray}}, top + high, s["part"], part
+        """(places, height of the surface, its size, where it really is) of what lies there."""
+        camera, places = s["cameras"][self.camera], {name: {} for name in s["things"]}
+        belt = next((s["belts"][n] for n in camera["belts"] if s["belts"][n]["thing"]), None)
+        if belt is not None:
+            name, angle = belt["thing"], belt["angle"]
+            place = s["frames"][name]
+            if anyhow or not camera["sees"](place[:3, 3]):
+                back = cellplan.on_belt(belt["frame"], camera["eye"].Base)
+                off = random.uniform(-1, 1, 3) * [belt["scatter"], belt["scatter"], belt["turn"]] * (
+                    1 if anyhow else 0)
+                place = belt["frame"] @ sequence.flat(
+                    back[0] + (off[0] if belt["pin"] else 0), off[1], 0, angle + off[2])
+        else:
+            name, place = next(((n, p) for n, p in reversed(s["still"])
+                                if camera["sees"](p[:3, 3])), (None, None))
+        self.anyhow.setEnabled(belt is not None)
+        if name is None:
+            raise robot.Unfit(tr("Nothing comes into the picture of this camera. Put a thing on the "
+                                 "belt below it."))
+        places[name][0] = place
+        height, size = float(place[2, 3] + s["things"][name][2]), s["things"][name]
+        small = next((n for n, own in s["things"].items() if n != name and own[0] < size[0]
+                      and own[1] < size[1]), None)
+        self.loaded.setVisible(small is not None)
+        if small is not None and self.loaded.isChecked():
+            place = place @ sequence.flat(0, 0, size[2], 0)
+            places[small][1], size = place, s["things"][small]
+            height += size[2]
+        return places, height, size, place
 
     # --- steps ------------------------------------------------------------------------------------
     def update_all(self, keep=True):
@@ -519,11 +525,11 @@ class Window(QtWidgets.QDialog):
             good = lost is None
             text = told(kind, now, new) if good else why(lost)
             if good and "found" in new and self._truth is not None:
-                off = stacking.beside(new["found"], self._truth)
+                off = sequence.beside(new["found"], self._truth)
                 self.check.setText(tr("In the model it really lies at X {}, Y {}, {}°. That is {} mm "
                                       "and {}° off.").format(
                     fixed(self._truth[0], 2), fixed(self._truth[1], 2),
-                    fixed(math.degrees(stacking.half(self._truth[2])), 2),
+                    fixed(math.degrees(sequence.half(self._truth[2])), 2),
                     fixed(math.hypot(*off[:2]), 3), fixed(abs(math.degrees(off[2])), 3)))
         else:
             now, _new, _lost = self.states[-1]
@@ -620,7 +626,10 @@ class Window(QtWidgets.QDialog):
 
     def copy(self):
         self._keep()
-        self.cell.set_steps(self.owner, 1 - self.camera, [dict(s) for s in self.steps])
+        for n in range(self.cameras.count()):
+            if self.cameras.itemData(n) != self.camera:
+                self.cell.set_vision(self.owner, self.cameras.itemData(n), [
+                    dict(s) for s in self.steps])
 
     def _changed(self):
         self.update_all()
@@ -630,9 +639,10 @@ class Window(QtWidgets.QDialog):
         """Into the document, as one step that can be undone."""
         self._save.stop()
         try:
-            if self.steps and self.steps != self.cell.steps(self.owner, self.camera):
+            if self.steps and self.camera and (
+                    self.steps != self.cell.vision(self.owner, self.camera)):
                 self.panel._leave_run()
-                self.cell.set_steps(self.owner, self.camera, [dict(s) for s in self.steps])
+                self.cell.set_vision(self.owner, self.camera, [dict(s) for s in self.steps])
                 self.panel.refresh()
         except Exception:  # the document is closed
             pass
@@ -642,10 +652,10 @@ class Window(QtWidgets.QDialog):
         super().closeEvent(event)
 
 
-def open_window(panel, camera=0, moment=None):
+def open_window(panel, camera=None, moment=None):
     for old in panel.window().findChildren(QtWidgets.QDialog, "FeatureFlow_Vision"):
         old.close()
     window = Window(panel)
     window.show()
-    window.look(camera, moment)
+    window.look(camera or window.cameras.itemData(0), moment)
     return window

@@ -915,49 +915,17 @@ DE = {
         "Das ging hier nicht von selbst, und nichts wurde geändert. Bitte ändere es im Feature "
         "oder in der Skizze.",
     # Stacking cell and standard parts
-    "Stacking Cell": "Stapelzelle",
     "Conveyor Belt": "Förderband",
     "Light Barrier": "Lichtschranke",
     "Camera on a Stand": "Kamera am Ständer",
     "Carrier": "Träger",
     "Cover over a Belt": "Haube über dem Band",
     "Change Sizes": "Maße ändern",
-    "Belt 1 runs": "Band 1 läuft",
-    "Belt 1 stands": "Band 1 steht",
-    "Light barrier 1: part {}": "Lichtschranke 1: Teil {}",
-    "Camera 1: photo of part {}": "Kamera 1: Foto von Teil {}",
-    "Belt 2 runs": "Band 2 läuft",
-    "Belt 2 stands": "Band 2 steht",
-    "Light barrier 2: carrier {}": "Lichtschranke 2: Träger {}",
-    "Carrier {} is in its place": "Träger {} ist indexiert",
-    "Camera 2: photo": "Kamera 2: Foto",
-    "Part {} taken": "Teil {} gegriffen",
-    "Part {} put down": "Teil {} abgelegt",
-    "Parts on each carrier": "Teile je Träger",
-    "Speed of belt 1": "Geschwindigkeit Band 1",
-    "Speed of belt 2": "Geschwindigkeit Band 2",
-    "Parts lie off the middle by up to": "Teile liegen seitlich versetzt bis",
-    "Parts lie turned by up to": "Teile liegen verdreht bis",
-    "Carriers stand off by up to": "Träger stehen versetzt bis",
-    "Carriers stand turned by up to": "Träger stehen verdreht bis",
-    "Robot: speed between the belts": "Roboter: Tempo zwischen den Bändern",
     "Robot: speed up and down": "Roboter: Tempo auf und ab",
     "Parts slip in the gripper by up to": "Teile verrutschen beim Greifen bis",
     "Robot: repeats a place to within": "Roboter: Wiederholgenauigkeit ±",
     "Cameras: noise": "Kameras: Bildrauschen",
     "Start number for chance": "Startzahl für den Zufall",
-    "Base": "Grundplatte",
-    "Belt 1, parts": "Band 1, Teile",
-    "Belt 2, carriers": "Band 2, Träger",
-    "Cover": "Haube",
-    "Camera 1": "Kamera 1",
-    "Camera 2": "Kamera 2",
-    "The camera does not find part {}. The cell stops.":
-        "Die Kamera findet Teil {} nicht. Die Zelle hält an.",
-    "The robot does not leave the camera's picture at part {}.":
-        "Der Roboter verlässt das Kamerabild bei Teil {} nicht.",
-    "The robot does not reach the place for part {}.":
-        "Der Roboter erreicht die Stelle für Teil {} nicht.",
     "Log": "Protokoll",
     "Layer": "Lage",
     "Fastest axis": "Schnellste Achse",
@@ -965,48 +933,32 @@ DE = {
     "Events": "Ereignisse",
     "angle": "Winkel",
     "Parts": "Teile",
-    "part": "Teil",
-    "parts": "Teile",
     "Cycle": "Takt",
     "Tool, highest": "Werkzeug, höchstens",
     "Tool, mean": "Werkzeug, im Mittel",
     "of its limit": "ihrer Grenze",
     "Speeds": "Geschwindigkeiten",
     "Time": "Zeit",
-    "Belt 1": "Band 1",
-    "Belt 2": "Band 2",
     "Seen": "Gesehen",
     "Pick": "Greifen",
     "Place": "Ablage",
     "Correction pick": "Korrektur Greifen",
     "Correction place": "Korrektur Ablage",
-    "Offset seen": "Abweichung gesehen",
-    "Offset in the model": "Abweichung im Modell",
     "Offset": "Abweichung",
-    "Set Up the Cell": "Zelle einrichten",
-    "Run Cell": "Zelle starten",
-    "Pick and place: corrections from the taught place, X and Y in mm and the angle. The offset in mm is that from the part below, or from the carrier, as camera 2 sees it":
-        "Greifen und Ablage: Korrekturen gegenüber der eingelernten Stelle, X und Y in mm und der Winkel. Die Abweichung in mm gilt gegenüber dem Teil darunter oder dem Träger, so wie Kamera 2 sie sieht",
     "Write a log after each run": "Nach jedem Lauf Protokoll schreiben",
     "Three tables in a folder beside the saved document: parts with corrections, speeds over time, and events":
         "Drei Tabellen in einem Ordner neben dem gespeicherten Dokument: Teile mit Korrekturen, Geschwindigkeiten über der Zeit und Ereignisse",
     "Save Log…": "Protokoll speichern…",
     "Save Log": "Protokoll speichern",
-    "Largest offset in a stack {} and {}°.": "Größte Abweichung im Stapel {} und {}°.",
-    "Camera {}": "Kamera {}",
     "There are no camera pictures on this computer.":
         "Auf diesem Computer gibt es keine Kamerabilder.",
     "The log could not be written.": "Das Protokoll konnte nicht geschrieben werden.",
-    "Camera 1 sees how each part lies, camera 2 where the carrier and the part below are. The robot goes by that.":
-        "Kamera 1 sieht, wie jedes Teil liegt, Kamera 2, wo der Träger und das untere Teil sind. Danach richtet sich der Roboter.",
     "{} for each part.": "{} je Teil.",
     "Log: {}": "Protokoll: {}",
     "Cameras and robot at work: {} %": "Kameras und Roboter arbeiten: {} %",
     "Width of the belt": "Breite des Bands",
     "Height of the belt": "Höhe des Bands",
     "Height of the lens": "Höhe des Objektivs",
-    "A SCARA that takes parts from one belt and stacks them on carriers on another, guided by two fixed cameras":
-        "Ein SCARA, der Teile von einem Band nimmt und auf Träger auf einem zweiten stapelt, geführt von zwei festen Kameras",
     "A belt in your sizes": "Ein Band in deinen Maßen",
     "A sensor across a belt": "Ein Sensor quer über ein Band",
     "A fixed camera that looks down": "Eine feste Kamera, die nach unten schaut",
@@ -1186,73 +1138,24 @@ DE = {
     "Movement along Y": "Verschiebung entlang Y", "Movement along Z": "Verschiebung entlang Z",
     "Contact Pressure": "Kontaktdruck", "Error of the Mesh": "Fehler durch das Netz",
     "Mesh Quality": "Netzqualität",
-    "Build a Cell": "Zelle aufbauen",
     "Image Processing": "Bildverarbeitung",
     "Workpiece": "Werkstück",
-    "Light Barrier 1": "Lichtschranke 1",
-    "Light Barrier 2": "Lichtschranke 2",
-    "Build": "Aufbau",
-    "Add What Is Missing": "Fehlendes ergänzen",
-    "Standard parts in matching sizes, where the robot reaches them":
-        "Standardteile in passenden Maßen, dort, wo der Roboter hinkommt",
-    "Hide": "Einklappen",
-    "This is what the cell needs. Choose parts of your model or add standard parts.":
-        "Das braucht die Zelle. Wähle Teile aus deinem Modell oder füge Standardteile ein.",
-    "Add one that fits": "Ein passendes einfügen",
-    "Set in place, sizes, direction": "An den Platz setzen, Maße, Richtung",
-    "Something does not fit yet.": "Etwas passt noch nicht.",
-    "All is there and in its place.": "Alles ist da und am richtigen Platz.",
-    "Set in Place": "An den Platz setzen",
-    "Show in the Model": "Im Modell zeigen",
-    "Sizes and Place…": "Maße und Position…",
-    "Let It Run the Other Way": "Andersherum laufen lassen",
     "Save Video…": "Video speichern…",
     "Save Video": "Video speichern",
-    "Parts on each carrier, speeds and how far parts lie off":
-        "Teile je Träger, Tempo und wie ungenau die Teile liegen",
     "Image Processing…": "Bildverarbeitung…",
-    "The run as a video, from where you look at the cell now":
-        "Der Ablauf als Video, so wie du gerade auf die Zelle schaust",
     "Video": "Video",
     "The video could not be written.": "Das Video konnte nicht geschrieben werden.",
     "Looking for collisions…": "Suche nach Kollisionen…",
     "See step by step how the cameras find the parts, and put the steps together yourself":
         "Schritt für Schritt sehen, wie die Kameras die Teile finden, und die Schritte selbst zusammenstellen",
     "Video: {} %": "Video: {} %",
-    "As soon as all is in its place, the cell can run.":
-        "Sobald alles am Platz ist, kann die Zelle laufen.",
     "Video: {}": "Video: {}",
     "{}: “{}” hits “{}”.": "{}: „{}“ stößt an „{}“.",
     "Turned by": "Gedreht um",
-    "Belt for the parts": "Band für die Teile",
-    "Belt for the carriers": "Band für die Träger",
-    "Turn the Belt": "Band umdrehen",
-    "Parts and carriers need a belt each.": "Teile und Träger brauchen je ein eigenes Band.",
-    "The robot finds no place to wait outside both pictures. Move a camera away, or make its angle smaller.":
-        "Der Roboter findet keinen Warteplatz außerhalb beider Bilder. Rücke eine Kamera weg oder verkleinere ihren Bildwinkel.",
     "It does not lie flat.": "Es liegt nicht flach.",
-    "It does not stand across its belt.": "Sie steht nicht quer über ihrem Band.",
-    "It hangs too low.": "Sie hängt zu tief.",
-    "It does not see all of the place where things stop. “Set in place” moves it there.":
-        "Sie sieht die Stelle, an der angehalten wird, nicht ganz. „An den Platz setzen“ rückt sie dorthin.",
-    "The robot cannot lift the parts high enough to carry them across.":
-        "Der Roboter kann die Teile nicht hoch genug heben, um sie hinüberzutragen.",
-    "First the belt.": "Zuerst das Band.",
-    "Still missing. “+” puts one where it belongs.":
-        "Fehlt noch. „+“ setzt eines an die richtige Stelle.",
     "The belt is not level.": "Das Band liegt nicht waagrecht.",
-    "It is as long as it is wide. The camera cannot tell which way it points.":
-        "Es ist so lang wie breit. Die Kamera kann nicht erkennen, wie herum es liegt.",
-    "The robot does not reach the place where the parts stop on belt 1, or not deep enough.":
-        "Der Roboter erreicht die Stelle nicht, an der die Teile auf Band 1 anhalten, oder kommt nicht tief genug.",
-    "The robot does not reach the place where the carriers stop on belt 2, or not deep enough.":
-        "Der Roboter erreicht die Stelle nicht, an der die Träger auf Band 2 anhalten, oder kommt nicht tief genug.",
-    "Too narrow: parts that lie anyhow need {} mm.":
-        "Zu schmal: Beliebig liegende Teile brauchen {} mm.",
     "Its light does not pass just above the belt: {} mm.":
         "Ihr Licht geht nicht knapp über das Band: {} mm.",
-    "Things stop too close to the end of the belt. Move it by {} mm.":
-        "Angehalten wird zu nah am Bandende. Verschiebe sie um {} mm.",
     "Part of the Picture": "Bildausschnitt",
     "Only this part of the picture counts from here on. Good when something else is at the edge.":
         "Ab hier zählt nur dieser Teil des Bildes. Gut, wenn am Rand etwas anderes zu sehen ist.",
@@ -1315,7 +1218,6 @@ DE = {
     "X {} mm, Y {} mm, turned by {}°. Measured size: {} × {} mm.":
         "X {} mm, Y {} mm, gedreht um {}°. Gemessene Größe: {} × {} mm.",
     "Remove this step": "Diesen Schritt entfernen",
-    "A part is on the carrier": "Auf dem Träger liegt ein Teil",
     "Cut off on the left": "Links abschneiden",
     "Cut off on the right": "Rechts abschneiden",
     "Cut off at the top": "Oben abschneiden",
@@ -1354,34 +1256,154 @@ DE = {
     "Up": "Nach oben",
     "Down": "Nach unten",
     "Usual Steps": "Übliche Schritte",
-    "Back to the steps that a new cell has": "Zurück zu den Schritten einer neuen Zelle",
-    "Copy to the Other Camera": "Für andere Kamera übernehmen",
     "Photo of the Model": "Foto vom Modell",
     "Lay It Down Differently": "Anders hinlegen",
     "{} pixels filled.": "{} Bildpunkte gefüllt.",
     "The parts lie as they do in the document":
         "Die Teile liegen so, wie sie im Dokument liegen",
-    "A photo with another place and angle, as far as parts may lie off in this cell":
-        "Ein Foto mit anderer Stelle und anderem Winkel, so weit Teile in dieser Zelle abweichen dürfen",
     "that is as large as the part": "so groß wie das Teil",
     "that is the largest": "größte",
     "nearest to the middle": "nächste an der Mitte",
     "It does not get this far: step {} finds nothing.":
         "So weit kommt es nicht: Schritt {} findet nichts.",
-    "The cell is not complete yet.": "Die Zelle ist noch nicht vollständig.",
     "In the model it really lies at X {}, Y {}, {}°. That is {} mm and {}° off.":
         "Im Modell liegt es wirklich bei X {}, Y {}, {}°. Das sind {} mm und {}° Abweichung.",
-    "A cell of your own: choose belts, sensors, cameras and parts, and see what is missing":
-        "Eine eigene Zelle: Bänder, Sensoren, Kameras und Teile wählen und sehen, was noch fehlt",
     "A flat part that the robot is to carry": "Ein flaches Teil, das der Roboter tragen soll",
-    "A cell of your own, from standard parts and parts of your model, step by step":
-        "Eine eigene Zelle aus Standardteilen und Teilen deines Modells, Schritt für Schritt",
     "This study needs the solver {}, which is not installed.":
         "Diese Studie braucht den Löser {}, der nicht installiert ist.",
     "With Homebrew, type this in the Terminal: {}":
         "Mit Homebrew gibst du dafür im Terminal ein: {}",
     "Download it from {}, then choose the program in FreeCAD's preferences under FEM.":
         "Lade ihn von {} herunter und wähle das Programm dann in FreeCADs Einstellungen unter FEM aus.",
+    "{} runs": "{} läuft",
+    "{} stands": "{} steht",
+    "{}: interrupted": "{}: unterbrochen",
+    "{}: pulled into its place": "{}: an den genauen Platz gezogen",
+    "{}: photo": "{}: Foto",
+    "{} taken": "{} gegriffen",
+    "{} put down": "{} abgelegt",
+    "Robot: speed on free ways": "Roboter: Tempo auf freien Wegen",
+    "Run a Belt": "Band fahren",
+    "The belt starts. It stops as soon as something interrupts the light barrier, or after a way. The next step begins at once; photos, picking and placing wait by themselves until the belt below stands.":
+        "Das Band fährt los. Es hält, sobald etwas die Lichtschranke unterbricht, oder nach einer Strecke. Der nächste Schritt beginnt sofort. Foto, Greifen und Ablegen warten von selbst, bis das Band darunter steht.",
+    "A fixed camera takes a picture, and the image processing finds out where the thing lies. If the robot is in the picture, it moves aside first.":
+        "Eine feste Kamera macht ein Bild, und die Bildverarbeitung findet heraus, wo das Teil liegt. Steht der Roboter im Bild, fährt er erst zur Seite.",
+    "The robot takes what the camera has found, or what lies at a fixed place.":
+        "Der Roboter nimmt, was die Kamera gefunden hat, oder was an einer festen Stelle liegt.",
+    "The robot puts its part on what the camera has found, or at a fixed place. If something lies there already, the part comes on top of it. In a pattern each part gets the next place.":
+        "Der Roboter legt sein Teil auf das, was die Kamera gefunden hat, oder an eine feste Stelle. Liegt dort schon etwas, kommt das Teil obendrauf. In einem Muster bekommt jedes Teil den nächsten Platz.",
+    "Move": "Fahren",
+    "The robot moves to where it was when this step was made.":
+        "Der Roboter fährt dorthin, wo er stand, als dieser Schritt entstand.",
+    "Nothing new begins for this time.": "So lange beginnt nichts Neues.",
+    "Repeat": "Wiederholen",
+    "All steps down to “End of the repetition” come several times.":
+        "Alle Schritte bis „Ende der Wiederholung“ kommen mehrmals.",
+    "End of the Repetition": "Ende der Wiederholung",
+    "Sequence": "Ablauf",
+    "Move on a line": "Auf gerader Linie fahren",
+    "Move to a point": "Zu einem Punkt fahren",
+    "{} does not find the thing in the picture.": "{} findet das Teil nicht im Bild.",
+    "Nothing lies in the picture of {}.": "Im Bild von {} liegt nichts.",
+    "The robot finds no place beside the picture of {}. Move the camera away, or make its angle smaller.":
+        "Der Roboter findet keinen Platz neben dem Bild von {}. Rücke die Kamera weg oder mach ihren Bildwinkel kleiner.",
+    "The robot does not reach this place, or not deep enough.":
+        "Der Roboter erreicht diese Stelle nicht oder nicht tief genug.",
+    "Nothing comes on {} any more that could reach the light barrier.":
+        "Auf {} kommt nichts mehr, das die Lichtschranke erreichen könnte.",
+    "{} has found nothing new since the last part was taken. Put a photo before.":
+        "{} hat nichts Neues gefunden, seit das letzte Teil gegriffen wurde. Setze ein Foto davor.",
+    "There is a part in the gripper already.": "Im Greifer ist schon ein Teil.",
+    "There is nothing in the gripper.": "Im Greifer ist nichts.",
+    "Nothing lies there that the robot could take.":
+        "Dort liegt nichts, was der Roboter greifen könnte.",
+    "The sequence is too long.": "Der Ablauf ist zu lang.",
+    "What": "Was",
+    "Put on": "Abgelegt auf",
+    "Photo with {}": "Foto mit {}",
+    "Wait {}": "{} warten",
+    "Repeat {} times": "{}-mal wiederholen",
+    "Choose a belt.": "Wähle ein Band.",
+    "{} runs until {}": "{} läuft bis {}",
+    "{} runs {}": "{} läuft {}",
+    "where {} sees it": "nach Bild von {}",
+    "on what {} sees": "nach Bild von {}",
+    "Pick {}": "Greifen {}",
+    "Place {}": "Ablegen {}",
+    "Choose a camera.": "Wähle eine Kamera.",
+    "Choose a light barrier.": "Wähle eine Lichtschranke.",
+    "This light barrier stands at another belt.":
+        "Diese Lichtschranke steht an einem anderen Band.",
+    "The thing on the belt below is as long as it is wide. The camera cannot tell which way it points.":
+        "Das Teil auf dem Band darunter ist so lang wie breit. Die Kamera kann nicht erkennen, wohin es zeigt.",
+    "This camera has taken no photo yet. Put a photo before this step.":
+        "Diese Kamera hat noch kein Foto gemacht. Setze ein Foto vor diesen Schritt.",
+    "There is nothing in the gripper yet.": "Im Greifer ist noch nichts.",
+    "Take the place over from the robot again.": "Übernimm die Stelle noch einmal vom Roboter.",
+    "Step {}: {}": "Schritt {}: {}",
+    "Nothing comes on this belt. Choose what in the card above.":
+        "Auf diesem Band kommt nichts. Wähle in der Karte darüber, was kommt.",
+    "There is no repetition that could end here.":
+        "Hier gibt es keine Wiederholung, die enden könnte.",
+    "A pin pulls each thing into its place": "Ein Stift zieht jedes Teil an seinen Platz",
+    "As soon as the belt stands. How far things lie off then is the play that is left.":
+        "Sobald das Band steht. Wie weit die Teile dann noch danebenliegen, ist das Spiel, das bleibt.",
+    "The belt runs the other way": "Das Band läuft andersherum",
+    "On the Belts": "Auf den Bändern",
+    "Belts, light barriers, cameras and things, each where it suits the rest":
+        "Bänder, Lichtschranken, Kameras und Teile, jeweils dort, wo es zum Rest passt",
+    "What comes on this belt, one after the other":
+        "Was auf diesem Band kommt, eins nach dem anderen",
+    "Speed, direction and how far things lie off":
+        "Tempo, Richtung und wie weit die Teile danebenliegen",
+    "Add": "Einfügen",
+    "There is no belt yet. “+ Add” puts one before the robot.":
+        "Es gibt noch kein Band. „+ Einfügen“ stellt eins vor den Roboter.",
+    "Nothing": "Nichts",
+    "Robot and Cameras": "Roboter und Kameras",
+    "Run Sequence": "Ablauf starten",
+    "How many times the whole sequence runs": "Wie oft der ganze Ablauf läuft",
+    "Pick and place: corrections from the middle of the picture, X and Y in mm and the angle. The offset in mm is how far the part lies from where it belongs":
+        "Greifen und Ablegen: Korrekturen gegenüber der Bildmitte, X und Y in mm und der Winkel. Die Abweichung in mm ist, wie weit das Teil von seinem Platz entfernt liegt",
+    "Speeds of the robot, and what is never quite exact":
+        "Tempo des Roboters und was nie ganz genau ist",
+    "The run as a video, from where you look at the model now":
+        "Der Ablauf als Video, so wie du gerade auf das Modell schaust",
+    "Largest offset {} and {}°.": "Größte Abweichung {} und {}°.",
+    "Room between the things": "Abstand zwischen den Teilen",
+    "Things lie off the middle by up to": "Teile liegen neben der Mitte bis",
+    "Things lie turned by up to": "Teile liegen verdreht bis",
+    "It does not stand across a belt.": "Sie steht nicht quer über einem Band.",
+    "Too narrow: things that lie like that need {} mm.":
+        "Zu schmal: Teile, die so liegen, brauchen {} mm.",
+    "Way": "Strecke",
+    "Beside it, X": "Daneben, X",
+    "Beside it, Y": "Daneben, Y",
+    "Pattern: places along X": "Muster: Plätze in X",
+    "Pattern: places along Y": "Muster: Plätze in Y",
+    "Distance along X": "Abstand in X",
+    "Distance along Y": "Abstand in Y",
+    "Times": "Wie oft",
+    "Put the sequence together from steps: “+ Add Step”. They run from top to bottom. To stack parts, for example: run a belt, photo, pick, photo, place.":
+        "Stell den Ablauf aus Schritten zusammen: „+ Schritt einfügen“. Sie laufen von oben nach unten. Zum Stapeln zum Beispiel: Band fahren, Foto, Greifen, Foto, Ablegen.",
+    "Belt": "Band",
+    "Until": "Bis",
+    "Looks for": "Sucht",
+    "Seen by": "Gesehen von",
+    "it has gone a way": "eine Strecke gefahren ist",
+    "what lies on top": "was obenauf liegt",
+    "X": "X",
+    "Y": "Y",
+    "Floor, Z": "Boden, Z",
+    "Take It Over From the Robot": "Vom Roboter übernehmen",
+    "On a straight line": "Auf gerader Linie",
+    "At a fixed place": "Feste Stelle",
+    "A workpiece is on it": "Ein Werkstück liegt darauf",
+    "Back to the steps that a new camera has": "Zurück zu den Schritten, die eine neue Kamera hat",
+    "Use for All Cameras": "Für alle Kameras übernehmen",
+    "A photo with another place and angle, as far as things may lie off on this belt":
+        "Ein Foto mit anderer Lage und anderem Winkel, so weit die Teile auf diesem Band danebenliegen dürfen",
+    "Nothing comes into the picture of this camera. Put a thing on the belt below it.": "Nichts",
 }
 
 

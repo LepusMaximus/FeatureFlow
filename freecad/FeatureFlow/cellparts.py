@@ -141,7 +141,12 @@ def _keep(obj, kind, sizes):
 
 def add(doc, kind, sizes=None, place=(0, 0, 0), label=None, turn=0.):
     obj = doc.addObject("Part::Feature", kind.capitalize())
-    obj.Label = label or tr(KINDS[kind][0])
+    if label is None:
+        label, taken = tr(KINDS[kind][0]), {o.Label for o in doc.Objects}
+        if kind in ("belt", "light", "camera"):
+            label = tr("Camera") if kind == "camera" else label
+            label = next(f"{label} {n}" for n in range(1, 1000) if f"{label} {n}" not in taken)
+    obj.Label = label
     _keep(obj, kind, dict(usual(kind), **(sizes or {})))
     obj.Placement = App.Placement(V(*place), App.Rotation(V(0, 0, 1), turn))
     # Without drawn edges: a real camera does not see such lines either.
@@ -198,11 +203,17 @@ class Sizes(QtWidgets.QDialog):
 
 
 def insert(kind):
-    """Asks for the sizes and the place of a new part."""
-    dialog = Sizes(Gui.getMainWindow(), kind, usual(kind))
+    """Asks for the sizes and the place of a new part; both suit what is there already."""
+    from . import cellplan, controller
+
+    doc = App.ActiveDocument or App.newDocument()
+    owner = next((o for o in [controller.instance().robots().owner()] if o in robot.robots()), None)
+    picked = chosen()
+    belt = picked if picked is not None and data(picked)["kind"] == "belt" else None
+    sizes_, place = cellplan.fitting(owner, kind, doc, belt)
+    dialog = Sizes(Gui.getMainWindow(), kind, sizes_, place)
     if not dialog.exec():
         return None
-    doc = App.ActiveDocument or App.newDocument()
 
     def make():
         obj = add(doc, kind, dialog.sizes())
@@ -211,7 +222,7 @@ def insert(kind):
 
     obj = simulation._undoable(doc, tr(KINDS[kind][0]), make)
     Gui.Selection.clearSelection()
-    Gui.Selection.addSelection(obj)
+    controller.instance().robots().refresh()
     return obj
 
 

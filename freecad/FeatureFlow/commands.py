@@ -4,7 +4,7 @@ import os
 import FreeCAD as App
 import FreeCADGui as Gui
 
-from . import catalog, cell, cellparts, centers, drawdims, drawdxf, drawing, drawlayout, mates, relations, robot, sheet, simulation, workflow
+from . import catalog, cell, cellpanel, cellparts, cellplan, centers, drawdims, drawdxf, drawing, drawlayout, mates, relations, robot, sheet, simulation, workflow
 from .catalog import N, tr
 
 
@@ -120,16 +120,16 @@ def _has_robot():
 
 
 def _can_teach():
-    """A stacking cell has its own program."""
-    return any(cell.data(o) is None for o in robot.robots())
+    """With belts and fixed cameras the steps of a sequence take the place of some of these."""
+    return any(not cellpanel.has(o) for o in robot.robots())
 
 
-def _has_cell():
-    return any(cell.data(o) is not None for o in robot.robots())
+def _has_vision():
+    return any(cellpanel.has(o) and cellplan.standard(o.Document, "camera") for o in robot.robots())
 
 
 def _has_program():
-    return any(robot.steps(o) or cell.data(o) for o in robot.robots())
+    return any(robot.steps(o) or cell.steps(o) for o in robot.robots())
 
 
 def _printing(action, *args):
@@ -395,19 +395,19 @@ for _key, _label, _tip, _run, _active in (
     ("setup", N("Set Up"), N("Sizes, limits and speeds of the axes, and the tool"),
      _robot("set_up"), _has_robot),
     ("ptp", N("Point (PTP)"), N("PTP: a point that all axes reach together, on the fastest way"),
-     _robot("teach", "ptp"), _can_teach),
+     _robot("teach", "ptp"), _has_robot),
     ("lin", N("Line (LIN)"),
      N("LIN: the tool moves on a straight line to where the robot is now"),
-     _robot("teach", "lin"), _can_teach),
+     _robot("teach", "lin"), _has_robot),
     ("circ", N("Arc (CIRC)"),
      N("CIRC: an arc. Click once at a place on the arc and again at its end"),
      _robot("teach", "circ"), _can_teach),
     ("camera", N("Camera"), N("Put a camera on the robot, or set it up"),
      _robot("set_up_camera"), _can_teach),
     ("photo", N("Photo"), N("The robot stops and takes a picture with its camera"),
-     _robot("teach", "photo"), _can_teach),
+     _robot("teach", "photo"), _has_robot),
     ("wait", N("Wait"), N("The robot waits at this point of the program"),
-     _robot("teach", "wait"), _can_teach),
+     _robot("teach", "wait"), _has_robot),
     ("close", N("Close Gripper"), N("The gripper takes the part at the tool and carries it"),
      _robot("teach", "close"), _can_teach),
     ("open", N("Open Gripper"), N("The gripper lets go of its part"),
@@ -418,15 +418,9 @@ for _key, _label, _tip, _run, _active in (
      N("Take a link of the robot in the 3D view and pull: its axis turns or slides"),
      _robot("drag_axes"), _has_robot),
     ("home", N("Home Position"), N("Back to the home position"), _robot("go_home"), _has_robot),
-    ("cell", N("Stacking Cell"),
-     N("A SCARA that takes parts from one belt and stacks them on carriers on another, guided "
-       "by two fixed cameras"), _robot("create_cell"), None),
-    ("build", N("Build a Cell"),
-     N("A cell of your own: choose belts, sensors, cameras and parts, and see what is missing"),
-     _robot("build_cell"), None),
     ("vision", N("Image Processing"),
      N("See step by step how the cameras find the parts, and put the steps together yourself"),
-     _robot("open_vision"), _has_cell),
+     _robot("open_vision"), _has_vision),
     ("piece", N("Workpiece"), N("A flat part that the robot is to carry"),
      lambda: cellparts.insert("part"), None),
     ("belt", N("Conveyor Belt"), N("A belt in your sizes"), lambda: cellparts.insert("belt"), None),

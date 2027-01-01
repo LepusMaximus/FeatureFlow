@@ -1,10 +1,6 @@
 # SPDX-License-Identifier: LGPL-2.1-or-later
-"""What a cell is made of: which part in the document is which belt, sensor, camera or carrier.
-
-Everything that a run needs to know is measured on the parts as they stand: where the belts are
-and which way they run, where the light crosses them, what the cameras see, how large the
-workpiece and the carrier are. What is missing or does not fit is said for each of them.
-"""
+"""The surroundings of a robot, measured as they stand in the document: belts and what comes on
+them, light barriers, cameras, and things that lie about. What does not fit is said for each."""
 import json
 import math
 
@@ -12,31 +8,28 @@ import FreeCAD as App
 
 from . import cellparts, robot, robotcamera, robotclash
 from .catalog import N, tr
-from .solver import stacking
+from .solver import sequence
 
 V = App.Vector
 CELL = "FeatureFlowCell"
-# key, kind of standard part, number of the belt, title
-ROLES = [
-    ("belt_in", "belt", 0, N("Belt for the parts")), ("light_in", "light", 0, N("Light Barrier 1")),
-    ("camera_in", "camera", 0, N("Camera 1")), ("part", "part", 0, N("Workpiece")),
-    ("belt_out", "belt", 1, N("Belt for the carriers")),
-    ("light_out", "light", 1, N("Light Barrier 2")), ("camera_out", "camera", 1, N("Camera 2")),
-    ("carrier", "carrier", 1, N("Carrier"))]
-KIND = {key: kind for key, kind, _belt, _title in ROLES}
-ON = {key: belt for key, _kind, belt, _title in ROLES}
-NAMES = {key: title for key, _kind, _belt, title in ROLES}
-BELTS, LIGHTS, CAMERAS = ("belt_in", "belt_out"), ("light_in", "light_out"), (
-    "camera_in", "camera_out")
 PIXELS = (2448, 2048)
 LENS = 790.  # mm between a belt and the lens over it, at least
-LIFT, GAPS = 50., (85., 60., 40., 25.)  # mm of air below the part on its way
+# What a belt does, beside what comes on it: name, title, unit, usual (for carriers), limits
+BELT = [
+    ("speed", N("Speed"), "mm/s", 400., 500., 20., 2000.),
+    ("gap", N("Room between the things"), "mm", 180., 160., 5., 5000.),
+    ("scatter", N("Things lie off the middle by up to"), "mm", 20., .3, 0., 500.),
+    ("turn", N("Things lie turned by up to"), "°", 180., .1, 0., 180.),
+]
 
 
 def data(owner):
-    """What is kept of the cell, or None for a robot without one."""
+    """What is kept of the sequence, or None for a robot without one."""
     text = getattr(owner, CELL, "") if owner is not None else ""
-    return json.loads(text) if text else None
+    if not text:
+        return None
+    info = json.loads(text)
+    return info if "steps" in info else older(owner, info)
 
 
 def store(owner, info):
@@ -44,6 +37,42 @@ def store(owner, info):
         owner.addProperty("App::PropertyString", CELL, "FeatureFlow")
         owner.setEditorMode(CELL, 2)
     setattr(owner, CELL, json.dumps(info, sort_keys=True))
+
+
+def older(owner, info):
+    """The sequence of a stacking cell from the versions 0.23 to 0.25, as steps."""
+    roles, n = dict(info.get("roles", {})), info.get("numbers", {})
+    for key, name in (("part", "parts"), ("carrier", "carriers")):
+        if not roles.get(key) and info.get(name):
+            roles[key] = info[name][0]
+    doc, belts = owner.Document, {}
+    for key, thing, usual in (("belt_in", "part", ("in", "scatter", "turn", 20., 180.)),
+                              ("belt_out", "carrier", ("out", "play", "play_turn", .3, .1))):
+        if doc.getObject(roles.get(key) or "") is not None:
+            way, off, turn, much, far = usual
+            belts[roles[key]] = {
+                "thing": roles.get(thing), "speed": n.get("speed_" + way, 400.),
+                "scatter": n.get(off, much), "turn": n.get(turn, far), "pin": key == "belt_out"}
+            back = info.get("back", {}).get(key)
+            if back is not None:
+                belts[roles[key]]["back"] = back
+    steps = []
+    if all(doc.getObject(roles.get(k) or "") is not None for k in (
+            "belt_in", "light_in", "camera_in", "belt_out", "light_out", "camera_out")):
+        steps = [
+            {"kind": "belt", "belt": roles["belt_out"], "until": roles["light_out"]},
+            {"kind": "repeat", "times": int(n.get("stack", 2))},
+            {"kind": "belt", "belt": roles["belt_in"], "until": roles["light_in"]},
+            {"kind": "photo", "camera": roles["camera_in"]},
+            {"kind": "pick", "at": roles["camera_in"]},
+            {"kind": "photo", "camera": roles["camera_out"]},
+            {"kind": "place", "at": roles["camera_out"]}, {"kind": "end"}]
+    seen = info.get("vision") or [None, None]
+    return {"steps": steps, "belts": belts, "base": info.get("base", []),
+            "hide": [*info.get("parts", ()), *info.get("carriers", ())],
+            "numbers": {k: n[k] for k in ("ptp", "lin", "slip", "repeat", "noise", "seed") if k in n},
+            "vision": {roles[k]: v for k, v in zip(("camera_in", "camera_out"), seen)
+                       if v and roles.get(k)}}
 
 
 # --- shapes and places ------------------------------------------------------------------------------
@@ -100,7 +129,7 @@ def belt_frame(obj, back):
     import numpy as np
 
     sizes = cellparts.sizes(obj)
-    frame = robot._matrix(obj.getGlobalPlacement()) @ stacking.flat(
+    frame = robot._matrix(obj.getGlobalPlacement()) @ sequence.flat(
         0, 0, sizes["height"], math.pi if back else 0.)
     return frame, sizes, bool(frame[2, 2] > math.cos(math.radians(.1)) and np.isfinite(frame).all())
 
@@ -112,119 +141,83 @@ def on_belt(frame, point):
     return (np.linalg.inv(frame) @ [*point, 1.])[:3]
 
 
-# --- who is who -----------------------------------------------------------------------------------------
+# --- what there is -------------------------------------------------------------------------------------
 
 def standard(doc, kind):
     return [o for o in doc.Objects if (cellparts.data(o) or {}).get("kind") == kind]
 
 
-def choices(owner, key):
-    """Objects that can have a role."""
-    doc, kind = owner.Document, KIND[key]
-    found = standard(doc, kind)
-    if key in ("part", "carrier"):
-        info = data(owner) or {}
-        other = {o.Name for o in doc.Objects if cellparts.data(o) and o not in found}
-        other |= {*info.get("base", ()), *info.get("parts", ()), *info.get("carriers", ())}
-        found += [o for o, _shape in robot.loose_parts(owner)
-                  if o.Name not in other and o not in found]
-    return found
+def anything(doc):
+    """Whether there is more than a robot: belts, sensors, cameras or things to carry."""
+    return any(cellparts.PART in o.PropertiesList for o in doc.Objects)
 
 
-def roles(owner):
-    """{key: object or None}: what was chosen, else what stands where it belongs."""
-    import numpy as np
-
-    info, doc = data(owner), owner.Document
-    out = {key: doc.getObject(info.get("roles", {}).get(key) or "") for key in KIND}
-    for key, name in (("part", "parts"), ("carrier", "carriers")):  # cells from version 0.23
-        if out[key] is None and info.get(name):
-            out[key] = doc.getObject(info[name][0])
-    used = {o for o in out.values() if o is not None}
-
-    def foot(obj):
-        return obj.getGlobalPlacement().Base
-
-    def over(belt, obj):
-        frame, sizes, _level = belt_frame(belt, False)
-        x, y, _z = on_belt(frame, foot(obj))
-        return max(abs(x) / sizes["length"], abs(y) / sizes["width"]) < .5
-
-    belts = [b for b in standard(doc, "belt") if b not in used]
-    trays = [out["carrier"]] if out["carrier"] else standard(doc, "carrier")
-    if out["belt_out"] is None:
-        with_tray = [b for b in belts if any(over(b, t) for t in trays)]
-        if with_tray or (out["belt_in"] and belts) or len(belts) > 1:
-            out["belt_out"] = with_tray[0] if with_tray else belts[-1 if not out["belt_in"] else 0]
-            belts.remove(out["belt_out"])
-    if out["belt_in"] is None and belts:
-        out["belt_in"] = belts[0]
-    for keys in (LIGHTS, CAMERAS):
-        free = [o for o in standard(doc, KIND[keys[0]]) if o not in used]
-        for key, belt in zip(keys, BELTS):
-            if out[key] is None and out[belt] is not None:
-                out[key] = next((o for o in free if over(out[belt], o)), None)
-                free = [o for o in free if o is not out[key]]
-    if out["carrier"] is None and trays:
-        out["carrier"] = next((t for t in trays if out["belt_out"] and over(out["belt_out"], t)),
-                              trays[0])
-    if out["part"] is None:
-        own = standard(doc, "part")
-        if own:
-            out["part"] = own[0]
-        elif out["belt_in"] is not None:
-            frame, sizes, _level = belt_frame(out["belt_in"], False)
-            for obj in choices(owner, "part"):
-                if obj is out["carrier"]:
-                    continue
-                *_size, place, _flat = lying(obj)
-                x, y, z = on_belt(frame, place[:3, 3])
-                if abs(z) < 3 and np.all(np.abs([x / sizes["length"], y / sizes["width"]]) < .5):
-                    out["part"] = obj
-                    break
-    return out
+def things(owner):
+    """Objects that can lie on a belt: workpieces, carriers and parts of one's own."""
+    doc, info = owner.Document, data(owner) or {}
+    found = standard(doc, "part") + standard(doc, "carrier")
+    other = {o.Name for o in doc.Objects if cellparts.data(o)} | {*info.get("base", ())}
+    return found + [o for o, _shape in robot.loose_parts(owner)
+                    if o.Name not in other and o not in found]
 
 
-def runs_back(info, found, number):
-    """Whether a belt runs against its own X: as chosen, else so that it comes to the light."""
-    chosen = info.get("back", {}).get(BELTS[number])
-    if chosen is not None:
-        return chosen
-    belt, light = found[BELTS[number]], found[LIGHTS[number]]
-    if belt is None or light is None:
-        return False
+def over(belt, point):
+    """Whether a place is over a belt."""
     frame, sizes, _level = belt_frame(belt, False)
-    return bool(on_belt(frame, light.getGlobalPlacement().Base)[0] < -.1 * sizes["length"])
+    x, y, _z = on_belt(frame, point)
+    return max(abs(x) / sizes["length"], abs(y) / sizes["width"]) < .5
 
 
-def choose(owner, key, obj):
-    info = data(owner)
-    info["roles"] = {k: o.Name for k, o in roles(owner).items() if o is not None and o != obj}
-    info["roles"][key] = obj.Name if obj is not None else None
-    robot.undoable(owner, tr(NAMES[key]), lambda: store(owner, info))
+def lights_of(belt):
+    return [o for o in standard(belt.Document, "light") if over(belt, o.getGlobalPlacement().Base)]
 
 
-def turn_belt(owner, number):
-    info = data(owner)
-    info["back"] = dict(info.get("back", {}), **{
-        BELTS[number]: not runs_back(info, roles(owner), number)})
-    robot.undoable(owner, tr("Turn the Belt"), lambda: store(owner, info))
+def _lies_on(belt, obj):
+    *_size, place, _flat = lying(obj)
+    frame, _sizes, _level = belt_frame(belt, False)
+    return over(belt, place[:3, 3]) and abs(on_belt(frame, place[:3, 3])[2]) < 3
+
+
+def belt_data(owner, belt):
+    """{thing (an object or None), back, pin, speed, gap, scatter, turn} as chosen, else usual."""
+    kept = (data(owner) or {}).get("belts", {}).get(belt.Name, {})
+    if "thing" in kept:
+        thing = owner.Document.getObject(kept["thing"] or "")
+    else:
+        thing = next((o for o in things(owner) if _lies_on(belt, o)), None)
+    tray = (cellparts.data(thing) or {}).get("kind") == "carrier" if thing else False
+    out = {key: kept.get(key, heavy if tray else usual)
+           for key, _title, _unit, usual, heavy, _low, _high in BELT}
+    back = kept.get("back")
+    if back is None:  # so that things come to the light
+        frame, sizes, _level = belt_frame(belt, False)
+        ways = [on_belt(frame, o.getGlobalPlacement().Base)[0] for o in lights_of(belt)]
+        back = bool(ways) and max(ways) < -.1 * sizes["length"]
+    return dict(out, thing=thing, back=bool(back), pin=kept.get("pin", tray))
+
+
+def set_belt(owner, belt, title=None, **new):
+    """What is chosen for a belt; a thing is an object or None."""
+    info = data(owner) or {"steps": []}
+    if "thing" in new:
+        new["thing"] = new["thing"].Name if new["thing"] is not None else None
+    belts = dict(info.get("belts", {}))
+    belts[belt.Name] = dict(belts.get(belt.Name, {}), **new)
+    robot.undoable(owner, title or belt.Label, lambda: store(owner, dict(info, belts=belts)))
 
 
 def mark(owner):
-    """Changes as soon as anything does that matters for the cell."""
+    """Changes as soon as anything does that matters for a run."""
     doc = owner.Document
-    parts = [(o.Name, str(o.Placement), getattr(o, cellparts.PART, ""))
+    parts = [(o.Name, o.Label, str(o.Placement), getattr(o, cellparts.PART, ""))
              for o in doc.Objects if cellparts.PART in o.PropertiesList]
-    found = roles(owner)
-    for key in ("part", "carrier"):
-        obj = found[key]
-        if obj is not None:
+    for belt in standard(doc, "belt"):
+        obj = belt_data(owner, belt)["thing"]
+        if obj is not None and not cellparts.data(obj):
             bare, place = robotclash._bare(world(obj))
-            parts.append((key, robotclash._key(obj, bare), str(place)))
-    return (doc.Name, owner.Name, getattr(owner, CELL), getattr(owner, robot.DATA),
-            str(owner.getGlobalPlacement()), tuple(parts),
-            tuple(o.Name if o else None for o in found.values()))
+            parts.append((belt.Name, obj.Label, robotclash._key(obj, bare), str(place)))
+    return (doc.Name, owner.Name, getattr(owner, CELL, ""), getattr(owner, robot.DATA),
+            str(owner.getGlobalPlacement()), tuple(parts))
 
 
 # --- measuring ----------------------------------------------------------------------------------------
@@ -236,129 +229,98 @@ def lens(obj):
         V(0, 0, sizes["height"]), App.Rotation(V(1, 0, 0), 180))), sizes["angle"]
 
 
-
-def measure(owner, numbers):
-    """(layout for stacking.Cell or None, {role: what is wrong}, roles). What is there is measured
-    even when something is missing: the layout is only complete without any faults."""
+def measure(owner):
+    """({belts, lights, cameras, things, frames, still}, {object's name: what is wrong})"""
     import numpy as np
 
-    info, found, wrong = data(owner), roles(owner), {}
-    s = dict(numbers, turn=math.radians(numbers["turn"]),
-             play_turn=math.radians(numbers["play_turn"]))
-    for key, _kind, belt, _title in ROLES:
-        if found[key] is None:
-            wrong[key] = tr("Still missing. “+” puts one where it belongs.") if (
-                key in BELTS or found[BELTS[belt]] is not None) else tr("First the belt.")
-    frames, belts = [None, None], [None, None]
-    for number, key in enumerate(BELTS):
-        if found[key] is not None:
-            frames[number], belts[number], level = belt_frame(
-                found[key], runs_back(info, found, number))
-            if not level:
-                wrong[key] = tr("The belt is not level.")
-    if found["belt_in"] is not None and found["belt_in"] is found["belt_out"]:
-        wrong["belt_out"] = tr("Parts and carriers need a belt each.")
-    for key in ("part", "carrier"):
-        if found[key] is None:
-            continue
-        *size, place, flat = lying(found[key])
-        s[key], s[key + "_frame"] = tuple(size), place
+    doc, wrong = owner.Document, {}
+    s = {"belts": {}, "lights": {}, "cameras": {}, "things": {}, "frames": {}, "still": []}
+
+    def thing(obj):
+        *size, place, flat = lying(obj)
+        s["things"][obj.Name], s["frames"][obj.Name] = tuple(size), place
         if not flat:
-            wrong[key] = tr("It does not lie flat.")
-        elif size[0] < 1.05 * size[1]:
-            wrong[key] = tr("It is as long as it is wide. The camera cannot tell which way it points.")
-    s["across"] = False
-    if "carrier" in s and frames[1] is not None:
-        way = np.linalg.inv(frames[1])[:3, :3] @ s["carrier_frame"][:3, 0]
-        s["across"] = bool(abs(way[1]) > abs(way[0]))
-    s["belts"], s["spans"] = frames, [b["length"] if b else None for b in belts]
-    s["wides"] = [b["width"] if b else None for b in belts]
-    if "part" in s:
-        long, wide, _high = s["part"]
-        s["size"] = math.hypot(long, wide)
-        s["pitch_in"] = s["size"] + 190
-    if "carrier" in s:
-        s["tray"] = s["carrier"][1 if s["across"] else 0]
-        s["pitch_out"] = s["tray"] + 160
-    _stops(s, found, belts, frames, wrong)
-    _sights(s, found, frames, wrong)
-    if "part" in s and "carrier" in s and all(
-            f is not None for f in frames):
-        high = s["part"][2]
-        tops = frames[0][2, 3] + high, frames[1][2, 3] + s["carrier"][2] + high
-        s["heights"] = [tops[0]], [tops[1] + k * high for k in range(s["stack"])]
-        s["highest"] = max(tops[0], s["heights"][1][-1]) + high
-    return s, wrong, found
+            wrong[obj.Name] = tr("It does not lie flat.")
+        return place
 
-
-def rest(s, number):
-    """How far before the light barrier the middle of a thing comes to rest."""
-    if number == 0:
-        return (s["size"] + min(s["part"][:2])) / 4 - stacking.brake(s["speed_in"])
-    return s["tray"] / 2 - stacking.brake(s["speed_out"]) - 3
-
-
-def _stops(s, found, belts, frames, wrong):
-    for number, (key, what) in enumerate(zip(LIGHTS, ("part", "carrier"))):
-        belt, light = belts[number], found[key]
-        if belt is None or light is None:
-            continue
+    belts = standard(doc, "belt")
+    for belt in belts:
+        own = belt_data(owner, belt)
+        frame, sizes, level = belt_frame(belt, own["back"])
+        if not level:
+            wrong[belt.Name] = tr("The belt is not level.")
+        found = {"frame": frame, "span": sizes["length"], "wide": sizes["width"], "first": None,
+                 "angle": 0., "pin": own["pin"], **{k: own[k] for k in ("speed", "gap", "scatter")},
+                 "turn": math.radians(own["turn"]), "thing": None}
+        if own["thing"] is not None:
+            place = thing(own["thing"])
+            x, y, angle = sequence.spot(np.linalg.inv(frame) @ place)
+            found["thing"] = own["thing"].Name
+            found["angle"] = math.pi / 2 if abs(math.sin(angle)) > .75 else 0.
+            if not lights_of(belt) and abs(x) < sizes["length"] / 2:
+                found["first"] = x, y, angle
+            long, wide, _high = s["things"][own["thing"].Name]
+            loose = own["turn"] > 12 and not own["pin"]
+            need = math.hypot(long, wide) if loose else (long if found["angle"] else wide)
+            if need + 2 * own["scatter"] > sizes["width"] + 1:
+                wrong[belt.Name] = tr("Too narrow: things that lie like that need {} mm.").format(
+                    f"{need + 2 * own['scatter']:.0f}")
+        s["belts"][belt.Name] = found
+    for light in standard(doc, "light"):
         place = light.getGlobalPlacement()
-        x, y, _z = on_belt(frames[number], place.Base)
-        beam = on_belt(frames[number], place.multVec(V(0, 0, cellparts.beam(light))))
-        way = frames[number][:3, :3].T @ tuple(place.Rotation.multVec(V(0, 1, 0)))
-        s[key] = float(x)
-        if abs(x) > belt["length"] / 2 or abs(y) > belt["width"] / 2 or abs(way[1]) < .94:
-            wrong[key] = tr("It does not stand across its belt.")
-        elif not 0 < beam[2] < 40:
-            wrong[key] = tr("Its light does not pass just above the belt: {} mm.").format(
-                f"{beam[2]:.0f}")
-        elif what in s:
-            stop = s["pick" if number == 0 else "place"] = float(x) - rest(s, number)
-            half = s["size" if number == 0 else "tray"] / 2
-            over = max(stop + half - belt["length"] / 2, -belt["length"] / 2 - stop + half)
-            if over > 0:
-                wrong[key] = tr("Things stop too close to the end of the belt. Move it by {} mm.")\
-                    .format(f"{over:.0f}")
-    if belts[0] and "part" in s and "belt_in" not in wrong:
-        need = math.hypot(*s["part"][:2]) if s["turn"] > .2 else s["part"][1]
-        if need + 2 * s["scatter"] > belts[0]["width"] + 1:
-            wrong["belt_in"] = tr("Too narrow: parts that lie anyhow need {} mm.").format(
-                f"{need + 2 * s['scatter']:.0f}")
+        belt = next((b for b in belts if over(b, place.Base)), None)
+        if belt is None:
+            wrong[light.Name] = tr("It does not stand across a belt.")
+            continue
+        frame = s["belts"][belt.Name]["frame"]
+        way = frame[:3, :3].T @ tuple(place.Rotation.multVec(V(0, 1, 0)))
+        high = on_belt(frame, place.multVec(V(0, 0, cellparts.beam(light))))[2]
+        if abs(way[1]) < .94:
+            wrong[light.Name] = tr("It does not stand across a belt.")
+        elif not 0 < high < 40:
+            wrong[light.Name] = tr("Its light does not pass just above the belt: {} mm.").format(
+                f"{high:.0f}")
+        s["lights"][light.Name] = {"belt": belt.Name, "x": float(on_belt(frame, place.Base)[0])}
+    used = {b["thing"] for b in s["belts"].values()} | {*(data(owner) or {}).get("hide", ())}
+    for obj in standard(doc, "carrier") + standard(doc, "part"):  # what lies beside the belts
+        if obj.Name not in used:
+            place = lying(obj)[3]
+            if not any(over(b, place[:3, 3]) for b in belts):
+                thing(obj)
+                s["still"].append((obj.Name, place))
+    s["still"].sort(key=lambda e: e[1][2, 3])
+    for camera in standard(doc, "camera"):
+        s["cameras"][camera.Name] = _camera(camera, s)
+    return s, wrong
 
 
-def _sights(s, found, frames, wrong):
+def _camera(obj, s):
+    """What a camera sees, and which belts are in its picture."""
     import numpy as np
 
-    s["cameras"] = [None, None]
-    for number, (key, what, stop) in enumerate(zip(CAMERAS, ("part", "carrier"), ("pick", "place"))):
-        if found[key] is None or frames[number] is None:
-            continue
-        eye, angle = lens(found[key])
-        if what not in s or stop not in s:
-            continue
-        top = frames[number][2, 3] + s[what][2]
-        middle = frames[number] @ [s[stop], 0, s[what][2], 1]
-        camera = {"eye": eye, "size": PIXELS, "angle": angle, "distance": float(eye.Base.z - top)}
-        s["cameras"][number] = camera
-        if camera["distance"] < 50:
-            wrong[key] = tr("It hangs too low.")
-            continue
-        reach = s["size"] / 2 + s["scatter"] if number == 0 else (
-            math.hypot(*s["carrier"][:2]) / 2 + s["play"])
-        if number == 0 and s["turn"] < .2:
-            corners = [(x * s["part"][0] / 2, y * (s["part"][1] / 2 + s["scatter"]))
-                       for x in (-1.1, 1.1) for y in (-1.1, 1.1)]
-        elif number == 1:
-            a, b = s["carrier"][:2] if not s["across"] else s["carrier"][1::-1]
-            corners = [(x * a / 2, y * b / 2) for x in (-1.05, 1.05) for y in (-1.05, 1.05)]
-        else:
-            corners = [(reach * math.cos(a), reach * math.sin(a)) for a in np.linspace(0, 6.3, 25)]
-        points = np.array([(frames[number] @ [s[stop] + x, y, 0, 1])[:2] for x, y in corners])
-        pixels = in_picture(camera, points, float(middle[2]))
-        if pixels is None or (pixels < 20).any() or (pixels > np.array(PIXELS) - 20).any():
-            wrong[key] = tr("It does not see all of the place where things stop. “Set in place” "
-                            "moves it there.")
+    eye, angle = lens(obj)
+    found = {"eye": eye, "size": PIXELS, "angle": angle}
+    under = [f for f in s["belts"].values() if abs((np.linalg.inv(f["frame"]) @ [
+        *eye.Base, 1.])[1]) < f["wide"] / 2 and abs((np.linalg.inv(f["frame"]) @ [
+            *eye.Base, 1.])[0]) < f["span"] / 2]
+    floor = under[0]["frame"][2, 3] + (
+        s["things"][under[0]["thing"]][2] if under[0]["thing"] else 0) if under else (
+            obj.getGlobalPlacement().Base.z)
+    found["distance"] = float(eye.Base.z - floor)
+
+    def sees(point):
+        pixels = in_picture(found, np.array([point[:2]], float), float(point[2]))
+        return pixels is not None and bool(((pixels > 0) & (pixels < PIXELS)).all())
+
+    found["sees"] = sees
+    found["belts"] = [n for n, b in s["belts"].items() if any(
+        sees((b["frame"] @ [x, y, 0, 1])[:3])
+        for x in np.linspace(-b["span"] / 2, b["span"] / 2, max(int(b["span"] / 40), 3))
+        for y in (-b["wide"] / 2, 0, b["wide"] / 2))]
+    frame = under[0]["frame"] if under else np.eye(4)
+    turn = math.atan2(frame[1, 0], frame[0, 0]) + (under[0]["angle"] if under else 0.)
+    found["spot"] = np.array([eye.Base.x, eye.Base.y, turn])
+    return found
 
 
 def on_plane(camera, pixels, height):
@@ -383,8 +345,6 @@ def in_picture(camera, points, height):
         return None
     return seen[:, :2] / seen[:, 2:3] * f + [wide / 2, high / 2]
 
-
-# --- what the robot can do ---------------------------------------------------------------------------
 
 _clouds = {}
 
@@ -441,21 +401,22 @@ class Sight:
 
         self.chain, self.foot = robot.chain(owner), robot._matrix(owner.getGlobalPlacement())
         self.clouds, self.cameras = links(owner), s["cameras"]
-        a, b, c = s["part"]
-        self.part = np.array([(x, y, z) for x in np.linspace(-a / 2, a / 2, 9)
-                              for y in np.linspace(-b / 2, b / 2, 6) for z in (0, c)])
-        turns = np.linspace(0, 2 * math.pi, 24, endpoint=False)
-        self.any = np.array([(s["size"] / 2 * math.cos(t), s["size"] / 2 * math.sin(t), z)
-                             for t in turns for z in (0, c)])  # the part, however it is turned
-        self.back = [np.linalg.inv(robot._matrix(c["eye"])) for c in self.cameras]
+        self.things, self.round, turns = {}, {}, np.linspace(0, 2 * math.pi, 24, endpoint=False)
+        for name, (a, b, c) in s["things"].items():
+            self.things[name] = np.array([(x, y, z) for x in np.linspace(-a / 2, a / 2, 9)
+                                          for y in np.linspace(-b / 2, b / 2, 6) for z in (0, c)])
+            r = math.hypot(a, b) / 2  # however it is turned
+            self.round[name] = np.array([(r * math.cos(t), r * math.sin(t), z)
+                                         for t in turns for z in (0, c)])
+        self.back = {n: np.linalg.inv(robot._matrix(c["eye"])) for n, c in self.cameras.items()}
 
-    def clear(self, camera, axes, held=None, turning=False):
+    def clear(self, camera, axes, thing=None, held=None, turning=False):
         links_ = self.chain.links(axes)
         found, back = self.cameras[camera], self.back[camera] @ self.foot
         f, (wide, high) = robotcamera.focal(found), found["size"]
         clouds = list(zip(links_, self.clouds))[1:]  # the foot stands still, beside the pictures
-        if held is not None:
-            clouds.append((links_[-1] @ self.chain.tool @ held, self.any if turning else self.part))
+        if thing is not None:
+            clouds.append((links_[-1] @ self.chain.tool @ held, (self.round if turning else self.things)[thing]))
         for link, cloud in clouds:
             move = back @ link
             p = cloud @ move[:3, :3].T + move[:3, 3]
@@ -475,7 +436,7 @@ def ways_to(owner, place, yaw, heights):
     back, home = np.linalg.inv(foot), robot.inner(owner, robot.data(owner)["home"])
 
     def goal(z):
-        return back @ stacking.flat(*place, z, yaw) @ np.diag([1., -1., -1., 1.])
+        return back @ sequence.flat(*place, z, yaw) @ np.diag([1., -1., -1., 1.])
 
     aim = goal(heights[0])[:3, 3]
     starts = []
@@ -498,7 +459,7 @@ def ways_to(owner, place, yaw, heights):
         if number > 1 and out:
             break
         for half in (0., math.pi):
-            found = stacking.spun(arm, goal(heights[0]) @ stacking.flat(0, 0, 0, half), start)
+            found = sequence.spun(arm, goal(heights[0]) @ sequence.flat(0, 0, 0, half), start)
             if not found:
                 continue
             q = now = min(found, key=lambda a: abs(a[-1]))
@@ -506,7 +467,7 @@ def ways_to(owner, place, yaw, heights):
                 want = arm.tip(q).copy()
                 want[2, 3] = goal(z)[2, 3]
                 now, miss = arm.solve(want, now)
-                if now is None or miss > stacking.TILT:
+                if now is None or miss > sequence.TILT:
                     break
             else:
                 if not any(np.abs(q[:-1] - o[:-1]).max() < .01 for o in out):
@@ -515,193 +476,159 @@ def ways_to(owner, place, yaw, heights):
     return out
 
 
-_ready = {}
+class Help:
+    """What the sequence asks about the robot."""
+
+    def __init__(self, owner, s):
+        self.owner, self.sight = owner, Sight(owner, s)
+        self.clear = self.sight.clear
+
+    def inner(self, joints):
+        return robot.inner(self.owner, joints)
+
+    def ways(self, place, angle, heights):
+        return ways_to(self.owner, place, angle, heights)
+
+    def aside(self, poses, high, thing):
+        """Axes beside all pictures, near the ways of the robot, or None."""
+        import numpy as np
+
+        owner, sight = self.owner, self.sight
+        arm, foot = robot.chain(owner), robot._matrix(owner.getGlobalPlacement())
+        back = np.linalg.inv(foot)
+        tips = [(foot @ arm.tip(q))[:3, 3] - foot[:3, 3] for q in poses]
+        reach = max(np.hypot(*t[:2]) for t in tips)
+        held = np.diag([1., -1., -1., 1.])
+        if thing is not None:
+            held[2, 3] = sight.things[thing][:, 2].max()
+        for up in (0., 120., 250.):
+            found = []
+            for share in np.arange(.3, 1.35, .1):
+                for angle in np.radians(np.arange(-180, 180, 12.)):
+                    at = foot[:2, 3] + share * reach * np.array([math.cos(angle), math.sin(angle)])
+                    goal = back @ sequence.flat(*at, high + up, 0) @ np.diag([1., -1, -1, 1])
+                    far = [np.hypot(*(at - foot[:2, 3] - t[:2])) for t in tips]
+                    found.append((max(far), goal, poses[int(np.argmin(far))]))
+            found.sort(key=lambda f: f[0])
+            best = None
+            for far, goal, start in found:
+                if best is not None and far > best[2]:
+                    break
+                q, miss = arm.solve(goal, start, 30)
+                if q is None or arm.count > 4 and miss > .05:
+                    continue
+                q[-1] = start[-1]
+                cost = max(np.abs(q - p)[:-1].max() for p in poses) if arm.count > 4 else max(
+                    np.abs(q - p)[:2].max() for p in poses)
+                if (best is None or cost < best[0]) and all(
+                        sight.clear(c, q, thing, held, True) for c in sight.cameras):
+                    best = cost, q, far + .25 * reach
+            if best is not None:
+                return best[1]
+        return None
 
 
-def ready(owner, s):
-    """Completes a layout without faults: heights, and the arm over both places and waiting.
-
-    Raises robot.Unfit with the reason if the robot cannot do it.
-    """
-    key = mark(owner), tuple(sorted((k, str(v)) for k, v in s.items() if k in (
-        "stack", "scatter", "speed_in", "speed_out")))
-    if key in _ready:
-        found = _ready[key]
-        if isinstance(found, str):
-            raise robot.Unfit(found)
-        return dict(s, **found)
-    if len(_ready) > 20:
-        _ready.clear()
-    try:
-        found = _ready[key] = _able(owner, s)
-    except robot.Unfit as error:
-        _ready[key] = str(error)
-        raise
-    return dict(s, **found)
-
-
-def _able(owner, s):
-    import numpy as np
-
-    sight = Sight(owner, s)
-    spots = [s["belts"][n] @ [s[k], 0, 0, 1] for n, k in enumerate(("pick", "place"))]
-    yaws = [math.atan2(f[1, 0], f[0, 0]) for f in s["belts"]]
-    yaws[1] += math.pi / 2 if s["across"] else 0
-    for gap in GAPS:
-        travel = s["highest"] + gap
-        ways = [ways_to(owner, spot[:2], yaw, [travel, max(own), min(own)])
-                for spot, yaw, own in zip(spots, yaws, s["heights"])]
-        if all(ways):
-            break
-    else:
-        for spot, yaw, own, text in zip(spots, yaws, s["heights"], (
-                N("The robot does not reach the place where the parts stop on belt 1, or not "
-                  "deep enough."),
-                N("The robot does not reach the place where the carriers stop on belt 2, or not "
-                  "deep enough."))):
-            if not ways_to(owner, spot[:2], yaw, [max(own) + GAPS[-1], max(own), min(own)]):
-                raise robot.Unfit(tr(text))
-        raise robot.Unfit(tr("The robot cannot lift the parts high enough to carry them across."))
-    held = robot._matrix(App.Placement(V(0, 0, s["part"][2]), App.Rotation(V(1, 0, 0), 180)))
-
-    def cost(pair):
-        one, two = pair
-        return (np.abs(one - two)[:-1].max() + 2 * (not sight.clear(1, one, held, True))
-                + 2 * (not sight.clear(0, two, held, True)))
-
-    pick, place = min(((a, b) for a in ways[0] for b in ways[1]), key=cost)
-    lift = min(LIFT, s["part"][2] + gap)
-    out = {"travel": travel, "lift": lift, "seeds": [pick, place]}
-    out["seeds"].append(_wait(owner, sight, held, pick, place, travel))
-    return out
-
-
-def _wait(owner, sight, held, pick, place, travel):
-    """A place beside both pictures, near the way from one belt to the other."""
-    import numpy as np
-
-    arm, foot = robot.chain(owner), robot._matrix(owner.getGlobalPlacement())
-    back = np.linalg.inv(foot)
-    tips = [(foot @ arm.tip(q))[:3, 3] - foot[:3, 3] for q in (pick, place)]
-    reach = max(np.hypot(*t[:2]) for t in tips)
-    found = []
-    for up in (0., 120., 250.):
-        for share in np.arange(.3, 1.35, .1):
-            for angle in np.radians(np.arange(-180, 180, 12.)):
-                at = foot[:2, 3] + share * reach * np.array([math.cos(angle), math.sin(angle)])
-                goal = back @ stacking.flat(*at, travel + up, 0) @ np.diag([1., -1, -1, 1])
-                start = pick if np.hypot(*(at - foot[:2, 3] - tips[0][:2])) < np.hypot(
-                    *(at - foot[:2, 3] - tips[1][:2])) else place
-                found.append((max(np.hypot(*(at - foot[:2, 3] - t[:2])) for t in tips), goal, start))
-        found.sort(key=lambda f: f[0])
-        best = None
-        for far, goal, start in found:
-            if best is not None and far > best[2]:
-                break
-            q, miss = arm.solve(goal, start, 30)
-            if q is None or arm.count > 4 and miss > .05:
-                continue
-            q[-1] = start[-1]
-            cost = max(np.abs(q - p)[:-1].max() for p in (pick, place)) if arm.count > 4 else max(
-                np.abs(q - p)[:2].max() for p in (pick, place))
-            if (best is None or cost < best[0]) and all(
-                    sight.clear(c, q, held, True) for c in (0, 1)):
-                best = cost, q, far + .25 * reach
-        if best is not None:
-            return best[1]
-        found = []
-    raise robot.Unfit(tr("The robot finds no place to wait outside both pictures. Move a camera "
-                         "away, or make its angle smaller."))
-
-
-# --- putting things in their place -----------------------------------------------------------------------
+# --- where something new belongs -----------------------------------------------------------------------
 
 def _upright(x, y, z, yaw):
     return App.Placement(V(x, y, z), App.Rotation(V(0, 0, 1), math.degrees(yaw)))
 
 
-def fitting(owner, key, numbers):
-    """(sizes, place) for the thing with a role, so that it suits what is there already."""
+def _in_front(owner, doc):
+    """(x, y, z, angle) before the robot, where no belt is yet: left, right, then further on."""
+    belts = standard(doc, "belt")
+    if owner is None:
+        return 0., 600. * len(belts), 0., 0., 600.
+    foot = robot._matrix(owner.getGlobalPlacement())
+    reach = _reach(robot.chain(owner))
+    spots = [(foot @ [.52 * reach, side * reach, 0, 1])[:3] for side in (.5, -.5, 0., 1.2, -1.2)]
+    free = [p for p in spots if not any(over(b, p) for b in belts)]
+    return (*(free or spots)[0], math.atan2(foot[1, 0], foot[0, 0]), reach)
+
+
+def fitting(owner, kind, doc, belt=None):
+    """(sizes, place) for a new standard part, so that it suits the robot and what is there."""
     import numpy as np
 
-    s, _wrong, found = measure(owner, numbers)
-    foot, arm = robot._matrix(owner.getGlobalPlacement()), robot.chain(owner)
-    number, kind = ON[key], KIND[key]
-    sizes = dict(cellparts.usual(kind), **(cellparts.sizes(found[key]) if found[key] and (
-        cellparts.data(found[key])) else {}))
-    front = math.atan2(foot[1, 0], foot[0, 0])
-    reach = _reach(arm)
-    if key in BELTS:
-        other = s["belts"][1 - number]
-        sides = [1, -1] if number == 0 else [-1, 1]
-        spots = [(foot @ [.52 * reach, side * .5 * reach, 0, 1])[:3] for side in sides]
-        if other is not None:
-            gap = [abs(on_belt(other, p)[1]) for p in spots]
-            spots = [spots[int(np.argmax(gap))] if max(gap) > gap[0] + 1 else spots[0]]
-        x, y = spots[0][:2]
-        if other is not None and s["wides"][1 - number]:
-            sizes["height"] = float(other[2, 3] - foot[2, 3])
-        else:
-            for high in (60., 100., 150., 200., 300., 400., 500., 600., 750.):
-                sizes["height"] = high
-                top = foot[2, 3] + high
-                if ways_to(owner, (x, y), front, [top + 130, top + 10]):
-                    break
-        if number == 0:
-            size = s.get("size", 255.)
-            sizes["width"] = max(sizes["width"], size + 2 * s["scatter"] + 20)
-            sizes["length"] = max(1400., 3.2 * size + 500)
-            shift = -sizes["length"] / 2 + size / 2 + 90
-        else:
-            sizes["width"] = max(sizes["width"] if found[key] else 0, (
-                s["carrier"][0 if s["across"] else 1] if "carrier" in s else 170.) + 40)
-            sizes["length"], shift = max(1800., 4.5 * s.get("pitch_out", 450.)), 0.
-        at = [x + shift * math.cos(front), y + shift * math.sin(front), foot[2, 3]]
-        return sizes, _upright(*at, front)
-    frame, long, wide = s["belts"][number], s["spans"][number], s["wides"][number]
-    if frame is None:
-        raise robot.Unfit(tr("First the belt."))
-    what, stop_key = ("part", "pick") if number == 0 else ("carrier", "place")
-    size = s.get("size" if number == 0 else "tray", 290.)
-    stop = s.get(stop_key)
-    if stop is None or kind == "light" or abs(stop) > long / 2 - size / 2:
-        # Where the robot reaches well, before the end of the belt.
+    sizes, belts = cellparts.usual(kind), standard(doc, "belt")
+    if kind == "belt":
+        x, y, z, yaw, reach = _in_front(owner, doc)
+        if belts:
+            sizes["height"] = float(belt_frame(belts[0], False)[0][2, 3]) - z
+        elif owner is not None:
+            # As low as the robot reaches with room above; less room if it has none.
+            sizes["height"] = next((high for room in (130, 100, 75) for high in (
+                60., 100., 150., 200., 300., 400., 500., 600., 750.) if ways_to(
+                    owner, (x, y), yaw, [z + high + room, z + high + 10])), 60.)
+        sizes["length"], sizes["width"] = 1800., 320.
+        return sizes, _upright(x, y, z, yaw)
+    if kind == "cover" and belts:
+        belt = belt or belts[-1]
+        frame, size, _level = belt_frame(belt, False)
+        sizes["width"], sizes["height"] = size["width"], size["height"] + 75.
+        x, y, _z = (frame @ [(sizes["length"] - size["length"]) / 2, 0, 0, 1])[:3]
+        return sizes, _upright(x, y, frame[2, 3] - size["height"], math.atan2(
+            frame[1, 0], frame[0, 0]))
+
+    def lacks(b):  # a belt that has none of these yet
+        if kind == "light":
+            return not lights_of(b)
+        if kind == "camera":
+            return not any(over(b, o.getGlobalPlacement().Base) for o in standard(doc, "camera"))
+        return not any(_lies_on(b, o) for o in standard(doc, "part") + standard(doc, "carrier"))
+
+    free = [b for b in belts if lacks(b)]
+    belt = belt or (free or belts or [None])[-1 if kind == "carrier" else 0]
+    if belt is None:
+        x, y, z, yaw, _reach_ = _in_front(owner, doc)
+        return sizes, _upright(x, y, z, yaw)
+    back = belt_data(owner, belt)["back"] if owner is not None else False
+    frame, size, _level = belt_frame(belt, back)
+    yaw, floor = math.atan2(frame[1, 0], frame[0, 0]), frame[2, 3] - size["height"]
+    here = [o for o in standard(doc, "part") + standard(doc, "carrier") if _lies_on(belt, o)]
+    own = belt_data(owner, belt) if owner is not None else None
+    if own is not None and own["thing"] is not None:
+        here = [own["thing"], *here]
+    long, wide, tall = lying(here[0])[:3] if here else (230., 110., 15.)
+    tray = bool(here) and (cellparts.data(here[0]) or {}).get("kind") == "carrier"
+    half = (min(long, wide) + math.hypot(long, wide)) / 4 if not tray else long / 2
+    limit = size["length"] / 2 - math.hypot(long, wide) / 2 - 40
+    if here and over(belt, lying(here[0])[3][:3, 3]):
+        stop = float(on_belt(frame, lying(here[0])[3][:3, 3])[0])
+    elif owner is not None:  # where the robot reaches well
+        foot = robot._matrix(owner.getGlobalPlacement())
         x, y, _z = on_belt(frame, foot[:3, 3])
-        ahead = math.sqrt(max((.74 * reach) ** 2 - y * y, 0))
-        front_ = (foot @ [1, 0, 0, 0])[:3] @ frame[:3, 0]
-        stop = x + math.copysign(ahead, front_ if abs(front_) > .2 else -x)
-        limit = long / 2 - size / 2 - 40
-        stop = float(np.clip(stop, -limit, limit))
-    yaw = math.atan2(frame[1, 0], frame[0, 0])
-    floor = frame[2, 3] - cellparts.sizes(found[BELTS[number]])["height"]
+        ahead = math.sqrt(max((.74 * _reach(robot.chain(owner))) ** 2 - y * y, 0))
+        front = (foot @ [1, 0, 0, 0])[:3] @ frame[:3, 0]
+        stop = x + math.copysign(ahead, front if abs(front) > .2 else -x)
+    else:
+        stop = 0.
+    stop = float(np.clip(stop, -max(limit, 0), max(limit, 0)))
     if kind == "light":
-        ahead = rest(s, number) if what in s else size / 2 - 30
-        x, y, _z = (frame @ [stop + ahead, 0, 0, 1])[:3]
-        return dict(sizes, width=wide, height=float(frame[2, 3] - floor)), _upright(
-            x, y, floor, yaw)
+        speed = own["speed"] if own else 400.
+        x, y, _z = (frame @ [stop + half - sequence.brake(speed), 0, 0, 1])[:3]
+        return dict(sizes, width=size["width"], height=size["height"]), _upright(x, y, floor, yaw)
     x, y, top = (frame @ [stop, 0, 0, 1])[:3]
     if kind == "camera":
-        side = 1 if on_belt(frame, foot[:3, 3])[1] < 0 else -1  # the mast is away from the robot
-        # Above the arm: its highest point while it picks up something there.
-        need, tall = 0., s[what][2] if what in s else 15.
-        ways = ways_to(owner, (x, y), yaw, [top + tall + 120, top + tall + 10])
-        for q in ways:
-            tips = arm.links(q)
-            high = max(float((cloud @ (foot @ link)[:3, :3].T + (foot @ link)[:3, 3])[:, 2].max())
-                       for cloud, link in list(zip(links(owner), tips))[1:] if len(cloud))
-            need = min(need or high, high)
+        side = 1  # the mast is away from the robot
+        need = 0.
+        if owner is not None:
+            foot, arm = robot._matrix(owner.getGlobalPlacement()), robot.chain(owner)
+            side = 1 if on_belt(frame, foot[:3, 3])[1] < 0 else -1
+            # Above the arm: its highest point while it picks up something there.
+            for q in ways_to(owner, (x, y), yaw, [top + tall + 120, top + tall + 10]):
+                high = max(float((cloud @ (foot @ link)[:3, :3].T + (foot @ link)[:3, 3])[
+                    :, 2].max()) for cloud, link in list(zip(links(owner), arm.links(q)))[1:]
+                    if len(cloud))
+                need = min(need or high, high)
         height = max(LENS, need + 130 - top)
-        across = (2 * (s["scatter"] + 20) if number == 0 else 60) + math.hypot(
-            *(s[what][:2] if what in s else (230., 110.)))
+        scatter = own["scatter"] if own else 20.
+        across = 2 * (scatter + 20) + math.hypot(long, wide)
         angle = 2 * math.degrees(math.atan(
             across * PIXELS[0] / PIXELS[1] / 2 / (height - tall)))
-        return dict(sizes, width=max(590., wide + 190), height=float(top + height - floor),
-                    angle=math.ceil(angle * 10) / 10), _upright(
-                        x, y, floor, yaw + (0 if side > 0 else math.pi))
-    if kind == "carrier" and found[key] is None and "part" in s:
-        sizes = {"length": s["part"][0] + 60, "width": s["part"][1] + 60, "height": 15.}
-    if kind == "carrier" and s["across"]:
-        yaw += math.pi / 2
+        return dict(sizes, width=max(590., size["width"] + 190), height=float(
+            top + height - floor), angle=math.ceil(angle * 10) / 10), _upright(
+                x, y, floor, yaw + (0 if side > 0 else math.pi))
     return sizes, _upright(x, y, top, yaw)
 
 
@@ -715,44 +642,3 @@ def _reach(arm):
         tip = arm.tip(np.where(np.abs(q) > 1e5, 0, q))[:3, 3] - arm.point[0]
         best = max(best, float(np.hypot(*tip[:2])))
     return best
-
-
-def settle(owner, key, numbers):
-    """Puts the thing with a role, or a new standard part, in its place. Inside an undo step."""
-    obj = roles(owner)[key]
-    sizes, place = fitting(owner, key, numbers)
-    info = data(owner)
-    if obj is None:
-        obj = cellparts.add(owner.Document, KIND[key], sizes, label=tr(NAMES[key]))
-        group = owner.Document.getObject(info.get("group") or "")
-        if group is not None:
-            group.addObject(obj)
-    elif cellparts.data(obj):
-        cellparts._keep(obj, KIND[key], sizes)
-    if key in ("part", "carrier"):  # its frame goes to the place, wherever its origin is
-        *_size, frame, _flat = lying(obj)
-        place = place.multiply(robot._from_matrix(frame).inverse()).multiply(
-            obj.getGlobalPlacement())
-    outer = obj.getGlobalPlacement().multiply(obj.Placement.inverse())
-    obj.Placement = outer.inverse().multiply(place)
-    info["roles"] = dict(info.get("roles", {}), **{key: obj.Name})
-    store(owner, info)
-    return obj
-
-
-def put_in_place(owner, keys, numbers):
-    """Sets or adds several things, one after the other, as one step that can be undone."""
-    def make():
-        for key in keys:
-            settle(owner, key, numbers)
-
-    title = tr(NAMES[keys[0]]) if len(keys) == 1 else tr("Add What Is Missing")
-    robot.undoable(owner, title, make)
-
-
-def missing(owner):
-    """Roles nobody has, in the order in which they can be filled: sizes first."""
-    found = roles(owner)
-    order = ("belt_in", "part", "light_in", "camera_in", "belt_out", "carrier", "light_out",
-             "camera_out")
-    return [key for key in order if found[key] is None]
