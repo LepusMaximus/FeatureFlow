@@ -192,11 +192,110 @@
 <message><source>Wait</source><translation>Warten</translation></message>
 <message><source>Close Gripper</source><translation>Greifer schließen</translation></message>
 <message><source>Open Gripper</source><translation>Greifer öffnen</translation></message>
+<message><source>Stacking Cell</source><translation>Stapelzelle</translation></message>
+<message><source>Conveyor Belt</source><translation>Förderband</translation></message>
+<message><source>Light Barrier</source><translation>Lichtschranke</translation></message>
+<message><source>Camera on a Stand</source><translation>Kamera am Ständer</translation></message>
+<message><source>Carrier</source><translation>Träger</translation></message>
+<message><source>Cover over a Belt</source><translation>Haube über dem Band</translation></message>
+<message><source>Change Sizes</source><translation>Maße ändern</translation></message>
 <message><source>Best Position</source><translation>Beste Lage</translation></message>
 <message><source>Save for Slicer</source><translation>Für Slicer speichern</translation></message>
 <message><source>Circular Pattern</source><translation>Kreismuster</translation></message>
 <message><source>Combined Pattern</source><translation>Kombiniertes Muster</translation></message>
 <message><source>Sketch Chamfer</source><translation>Skizze fasen</translation></message>
+<message><source>Belt 1 runs</source><translation>Band 1 läuft</translation></message>
+<message><source>Belt 1 stands</source><translation>Band 1 steht</translation></message>
+<message><source>Light barrier 1: part {}</source><translation>Lichtschranke 1: Teil {}</translation></message>
+<message><source>Camera 1: photo of part {}</source><translation>Kamera 1: Foto von Teil {}</translation></message>
+<message><source>Belt 2 runs</source><translation>Band 2 läuft</translation></message>
+<message><source>Belt 2 stands</source><translation>Band 2 steht</translation></message>
+<message><source>Light barrier 2: carrier {}</source><translation>Lichtschranke 2: Träger {}</translation></message>
+<message><source>Carrier {} is in its place</source><translation>Träger {} ist indexiert</translation></message>
+<message><source>Camera 2: photo</source><translation>Kamera 2: Foto</translation></message>
+<message><source>Part {} taken</source><translation>Teil {} gegriffen</translation></message>
+<message><source>Part {} put down</source><translation>Teil {} abgelegt</translation></message>
+<message><source>Part: length</source><translation>Teil: Länge</translation></message>
+<message><source>Part: width</source><translation>Teil: Breite</translation></message>
+<message><source>Part: height</source><translation>Teil: Höhe</translation></message>
+<message><source>Parts on each carrier</source><translation>Teile je Träger</translation></message>
+<message><source>Speed of belt 1</source><translation>Geschwindigkeit Band 1</translation></message>
+<message><source>Speed of belt 2</source><translation>Geschwindigkeit Band 2</translation></message>
+<message><source>Parts lie off the middle by up to</source><translation>Teile liegen seitlich versetzt bis</translation></message>
+<message><source>Parts lie turned by up to</source><translation>Teile liegen verdreht bis</translation></message>
+<message><source>Carriers stand off by up to</source><translation>Träger stehen versetzt bis</translation></message>
+<message><source>Carriers stand turned by up to</source><translation>Träger stehen verdreht bis</translation></message>
+<message><source>Robot: speed between the belts</source><translation>Roboter: Tempo zwischen den Bändern</translation></message>
+<message><source>Robot: speed up and down</source><translation>Roboter: Tempo auf und ab</translation></message>
+<message><source>Parts slip in the gripper by up to</source><translation>Teile verrutschen beim Greifen bis</translation></message>
+<message><source>Robot: repeats a place to within</source><translation>Roboter: Wiederholgenauigkeit ±</translation></message>
+<message><source>Cameras: noise</source><translation>Kameras: Bildrauschen</translation></message>
+<message><source>Start number for chance</source><translation>Startzahl für den Zufall</translation></message>
+<message><source>Base</source><translation>Grundplatte</translation></message>
+<message><source>Light barrier 1</source><translation>Lichtschranke 1</translation></message>
+<message><source>Light barrier 2</source><translation>Lichtschranke 2</translation></message>
+<message><source>Belt 1, parts</source><translation>Band 1, Teile</translation></message>
+<message><source>Belt 2, carriers</source><translation>Band 2, Träger</translation></message>
+<message><source>Cover</source><translation>Haube</translation></message>
+<message><source>Camera 1</source><translation>Kamera 1</translation></message>
+<message><source>Camera 2</source><translation>Kamera 2</translation></message>
+<message><source>The robot finds no place outside both pictures.</source><translation>Der Roboter findet keinen Platz außerhalb beider Bilder.</translation></message>
+<message><source>The camera does not find part {}. The cell stops.</source><translation>Die Kamera findet Teil {} nicht. Die Zelle hält an.</translation></message>
+<message><source>The robot does not leave the camera's picture at part {}.</source><translation>Der Roboter verlässt das Kamerabild bei Teil {} nicht.</translation></message>
+<message><source>The robot does not reach the place for part {}.</source><translation>Der Roboter erreicht die Stelle für Teil {} nicht.</translation></message>
+<message><source>Log</source><translation>Protokoll</translation></message>
+<message><source>Part</source><translation>Teil</translation></message>
+<message><source>Layer</source><translation>Lage</translation></message>
+<message><source>Fastest axis</source><translation>Schnellste Achse</translation></message>
+<message><source>Event</source><translation>Ereignis</translation></message>
+<message><source>The robot does not reach both belts.</source><translation>Der Roboter erreicht nicht beide Bänder.</translation></message>
+<message><source>angle</source><translation>Winkel</translation></message>
+<message><source>Parts</source><translation>Teile</translation></message>
+<message><source>Cycle</source><translation>Takt</translation></message>
+<message><source>Tool, highest</source><translation>Werkzeug, höchstens</translation></message>
+<message><source>Tool, mean</source><translation>Werkzeug, im Mittel</translation></message>
+<message><source>of its limit</source><translation>ihrer Grenze</translation></message>
+<message><source>Speeds</source><translation>Geschwindigkeiten</translation></message>
+<message><source>Time</source><translation>Zeit</translation></message>
+<message><source>Tool</source><translation>Werkzeug</translation></message>
+<message><source>Belt 1</source><translation>Band 1</translation></message>
+<message><source>Belt 2</source><translation>Band 2</translation></message>
+<message><source>Events</source><translation>Ereignisse</translation></message>
+<message><source>Seen</source><translation>Gesehen</translation></message>
+<message><source>Correction pick</source><translation>Korrektur Greifen</translation></message>
+<message><source>Correction place</source><translation>Korrektur Ablage</translation></message>
+<message><source>Offset seen</source><translation>Abweichung gesehen</translation></message>
+<message><source>Offset in the model</source><translation>Abweichung im Modell</translation></message>
+<message><source>Set Up the Cell</source><translation>Zelle einrichten</translation></message>
+<message><source>Run Cell</source><translation>Zelle starten</translation></message>
+<message><source>Pace of the playback</source><translation>Tempo beim Abspielen</translation></message>
+<message><source>Pick and place: corrections from the taught place, X and Y in mm and the angle. The offset in mm is that from the part below, or from the carrier, as camera 2 sees it</source><translation>Greifen und Ablage: Korrekturen gegenüber der eingelernten Stelle, X und Y in mm und der Winkel. Die Abweichung in mm gilt gegenüber dem Teil darunter oder dem Träger, so wie Kamera 2 sie sieht</translation></message>
+<message><source>Write a log after each run</source><translation>Nach jedem Lauf Protokoll schreiben</translation></message>
+<message><source>Three tables in a folder beside the saved document: parts with corrections, speeds over time, and events</source><translation>Drei Tabellen in einem Ordner neben dem gespeicherten Dokument: Teile mit Korrekturen, Geschwindigkeiten über der Zeit und Ereignisse</translation></message>
+<message><source>Save Log…</source><translation>Protokoll speichern…</translation></message>
+<message><source>Save Log</source><translation>Protokoll speichern</translation></message>
+<message><source>Set Up…</source><translation>Einrichten…</translation></message>
+<message><source>Sizes of the parts, belts, speeds and how far parts lie off</source><translation>Maße der Teile, Bänder, Tempo und wie ungenau die Teile liegen</translation></message>
+<message><source>parts</source><translation>Teile</translation></message>
+<message><source>Pick</source><translation>Greifen</translation></message>
+<message><source>Place</source><translation>Ablage</translation></message>
+<message><source>Offset</source><translation>Abweichung</translation></message>
+<message><source>Pause</source><translation>Pause</translation></message>
+<message><source>Largest offset in a stack {} and {}°.</source><translation>Größte Abweichung im Stapel {} und {}°.</translation></message>
+<message><source>Camera {}</source><translation>Kamera {}</translation></message>
+<message><source>A part of the cell is missing. Undo brings it back.</source><translation>Ein Teil der Zelle fehlt. Rückgängig holt es zurück.</translation></message>
+<message><source>There are no camera pictures on this computer.</source><translation>Auf diesem Computer gibt es keine Kamerabilder.</translation></message>
+<message><source>The log could not be written.</source><translation>Das Protokoll konnte nicht geschrieben werden.</translation></message>
+<message><source>Camera 1 sees how each part lies, camera 2 where the carrier and the part below are. The robot goes by that.</source><translation>Kamera 1 sieht, wie jedes Teil liegt, Kamera 2, wo der Träger und das untere Teil sind. Danach richtet sich der Roboter.</translation></message>
+<message><source>{} of {}, tool at {}</source><translation>{} von {}, Werkzeug mit {}</translation></message>
+<message><source>{} for each part.</source><translation>{} je Teil.</translation></message>
+<message><source>Log: {}</source><translation>Protokoll: {}</translation></message>
+<message><source>Cameras and robot at work: {} %</source><translation>Kameras und Roboter arbeiten: {} %</translation></message>
+<message><source>Length</source><translation>Länge</translation></message>
+<message><source>Height</source><translation>Höhe</translation></message>
+<message><source>Width of the belt</source><translation>Breite des Bands</translation></message>
+<message><source>Height of the belt</source><translation>Höhe des Bands</translation></message>
+<message><source>Height of the lens</source><translation>Höhe des Objektivs</translation></message>
 <message><source>Open a drawing first.</source><translation>Öffne zuerst eine Zeichnung.</translation></message>
 <message><source>FreeCAD is still computing the views. Try again in a moment.</source><translation>FreeCAD berechnet die Ansichten noch. Versuche es gleich noch einmal.</translation></message>
 <message><source>There are no holes or round parts in these views.</source><translation>In diesen Ansichten gibt es keine Bohrungen oder runden Teile.</translation></message>
@@ -262,6 +361,13 @@ Gleich öffnet sich die Claude-App und fragt, ob sie die FeatureFlow-Erweiterung
 <message><source>Run the robot's program or pause it</source><translation>Das Programm des Roboters abspielen oder anhalten</translation></message>
 <message><source>Take a link of the robot in the 3D view and pull: its axis turns or slides</source><translation>Fasse ein Glied des Roboters in der 3D-Ansicht an und zieh daran: Seine Achse dreht oder schiebt sich</translation></message>
 <message><source>Back to the home position</source><translation>Zurück in die Grundstellung</translation></message>
+<message><source>A SCARA that takes parts from one belt and stacks them on carriers on another, guided by two fixed cameras</source><translation>Ein SCARA, der Teile von einem Band nimmt und auf Träger auf einem zweiten stapelt, geführt von zwei festen Kameras</translation></message>
+<message><source>A belt in your sizes</source><translation>Ein Band in deinen Maßen</translation></message>
+<message><source>A sensor across a belt</source><translation>Ein Sensor quer über ein Band</translation></message>
+<message><source>A fixed camera that looks down</source><translation>Eine feste Kamera, die nach unten schaut</translation></message>
+<message><source>A plate that carries parts on a belt</source><translation>Eine Platte, die Teile auf einem Band trägt</translation></message>
+<message><source>A tunnel over a belt</source><translation>Ein Tunnel über einem Band</translation></message>
+<message><source>New sizes for the selected standard part</source><translation>Neue Maße für das gewählte Standardteil</translation></message>
 <message><source>Finds what a filament printer cannot make well, and leads you from spot to spot</source><translation>Findet, was ein Filamentdrucker nicht gut kann, und führt dich von Stelle zu Stelle</translation></message>
 <message><source>Back to the spot before</source><translation>Zurück zur Stelle davor</translation></message>
 <message><source>On to the next spot that should be changed</source><translation>Weiter zur nächsten Stelle, die geändert werden sollte</translation></message>
@@ -295,7 +401,6 @@ Gleich öffnet sich die Claude-App und fragt, ob sie die FeatureFlow-Erweiterung
 <message><source>Cancel</source><translation>Abbrechen</translation></message>
 <message><source>The sketch is already defined here, so this is a driven dimension.</source><translation>Die Skizze ist hier schon bestimmt, deshalb wird es ein gesteuertes Maß.</translation></message>
 <message><source>Existing dimensions</source><translation>Vorhandene Maße</translation></message>
-<message><source>Length</source><translation>Länge</translation></message>
 <message><source>Diameter</source><translation>Durchmesser</translation></message>
 <message><source>Radius</source><translation>Radius</translation></message>
 <message><source>Dimensions from Here</source><translation>Maße ab hier</translation></message>
@@ -307,7 +412,6 @@ Gleich öffnet sich die Claude-App und fragt, ob sie die FeatureFlow-Erweiterung
 <message><source>Not visible in any view: {}.</source><translation>In keiner Ansicht sichtbar: {}.</translation></message>
 <message><source>Saved: {}</source><translation>Gespeichert: {}</translation></message>
 <message><source>Item</source><translation>Pos.</translation></message>
-<message><source>Part</source><translation>Teil</translation></message>
 <message><source>Quantity</source><translation>Menge</translation></message>
 <message><source>Select the part or assembly to draw first.</source><translation>Wähle zuerst das Teil oder die Baugruppe für die Zeichnung aus.</translation></message>
 <message><source>Open a drawing of an assembly first.</source><translation>Öffne zuerst die Zeichnung einer Baugruppe.</translation></message>
@@ -461,7 +565,6 @@ Gleich öffnet sich die Claude-App und fragt, ob sie die FeatureFlow-Erweiterung
 <message><source>Open the Claude app</source><translation>Claude-App öffnen</translation></message>
 <message><source>Install the extension again</source><translation>Erweiterung erneut installieren</translation></message>
 <message><source>World</source><translation>Welt</translation></message>
-<message><source>Tool</source><translation>Werkzeug</translation></message>
 <message><source>The robot cannot reach further there.</source><translation>Weiter kommt der Roboter dort nicht.</translation></message>
 <message><source>A robot needs at least two mates that turn or slide, one after the other, beginning at the fixed part.</source><translation>Ein Roboter braucht mindestens zwei Verknüpfungen nacheinander, die drehen oder schieben, vom festen Teil aus.</translation></message>
 <message><source>Robot Program</source><translation>Roboterprogramm</translation></message>
@@ -497,7 +600,6 @@ Gleich öffnet sich die Claude-App und fragt, ob sie die FeatureFlow-Erweiterung
 <message><source>Choose a robot</source><translation>Roboter wählen</translation></message>
 <message><source>Use the assembly as a robot</source><translation>Baugruppe als Roboter nehmen</translation></message>
 <message><source>Move by hand</source><translation>Von Hand verfahren</translation></message>
-<message><source>Set Up…</source><translation>Einrichten…</translation></message>
 <message><source>Whose X, Y and Z the tool follows</source><translation>Wessen X, Y und Z das Werkzeug folgt</translation></message>
 <message><source>How far one click goes. Hold the button to keep moving</source><translation>Wie weit ein Klick geht. Halte die Taste, um weiterzufahren</translation></message>
 <message><source>Home</source><translation>Grundstellung</translation></message>
@@ -515,7 +617,6 @@ Gleich öffnet sich die Claude-App und fragt, ob sie die FeatureFlow-Erweiterung
 <message><source>Collisions</source><translation>Kollisionen</translation></message>
 <message><source>Tell where the robot, or the part in its gripper, hits something</source><translation>Zeigt, wo der Roboter oder das Teil im Greifer anstößt</translation></message>
 <message><source>Again and again</source><translation>Immer wieder</translation></message>
-<message><source>Pace of the playback</source><translation>Tempo beim Abspielen</translation></message>
 <message><source>Place, angle of view and pixels of the camera</source><translation>Lage, Bildwinkel und Pixel der Kamera</translation></message>
 <message><source>Remove the camera</source><translation>Kamera entfernen</translation></message>
 <message><source>Put a Camera on the Robot</source><translation>Kamera an den Roboter setzen</translation></message>
@@ -542,10 +643,8 @@ Gleich öffnet sich die Claude-App und fragt, ob sie die FeatureFlow-Erweiterung
 <message><source>Beside the gripper; its picture appears over the 3D view</source><translation>Neben den Greifer. Ihr Bild erscheint über der 3D-Ansicht</translation></message>
 <message><source>Save Picture</source><translation>Bild speichern</translation></message>
 <message><source>A part of the robot is missing. Undo brings it back.</source><translation>Ein Teil des Roboters fehlt. Rückgängig holt es zurück.</translation></message>
-<message><source>Pause</source><translation>Pause</translation></message>
 <message><source>Sizes, limits and the tool can be changed afterwards.</source><translation>Maße, Grenzen und Werkzeug lassen sich danach ändern.</translation></message>
 <message><source>Cycle time about {}</source><translation>Taktzeit etwa {}</translation></message>
-<message><source>{} of {}, tool at {}</source><translation>{} von {}, Werkzeug mit {}</translation></message>
 <message><source>Photo {}</source><translation>Foto {}</translation></message>
 <message><source>Looking for collisions: {} %</source><translation>Kollisionen werden gesucht: {} %</translation></message>
 <message><source>SCARA</source><translation>SCARA</translation></message>
@@ -554,7 +653,6 @@ Gleich öffnet sich die Claude-App und fragt, ob sie die FeatureFlow-Erweiterung
 <message><source>First arm</source><translation>Erster Arm</translation></message>
 <message><source>Second arm</source><translation>Zweiter Arm</translation></message>
 <message><source>Stroke</source><translation>Hub</translation></message>
-<message><source>Height</source><translation>Höhe</translation></message>
 <message><source>Gripper length</source><translation>Greiferlänge</translation></message>
 <message><source>Height of the shoulder</source><translation>Höhe der Schulter</translation></message>
 <message><source>Upper arm</source><translation>Oberarm</translation></message>

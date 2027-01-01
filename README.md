@@ -377,6 +377,27 @@ takes a picture. *Save All Photos* writes them as PNG files, together with `phot
 photo the time, the axes, where the camera and the robot's foot were (4 × 4 matrices in mm) and the
 camera matrix, as image processing needs them.
 
+**Stacking cell:** *Stacking Cell* builds a whole cell: a SCARA with suction cups, a belt that brings
+parts lying anyhow, and a belt with carriers. A light barrier stops each belt. Two fixed cameras look
+down; the robot only knows what is found in their pictures.
+
+![A SCARA between two belts, with the pictures of both cameras and the log](docs/robot-cell.png)
+
+- Camera 1 sees where a part lies and how it is turned. Camera 2 sees the carrier, and then the part that
+  already lies on it, so that the next one goes exactly on top. A full carrier leaves, an empty one comes.
+- *Run Cell* works the run out photo by photo and plays it. The table shows the corrections, how far
+  each part is from the one below it, and the time it took. A click on a row goes there.
+- After each run a log is written beside the saved document: parts and corrections, the speeds of tool,
+  axes and belts every 20 ms, and the signals. *Save Log* writes it elsewhere.
+- *Set Up* on the card changes the size of the parts, how many go on a carrier, all speeds, how badly
+  parts and carriers lie, how much parts slip in the gripper and how exactly the robot repeats a place.
+- A part counts as the same after half a turn. The cameras have no lens errors, and collisions are not
+  looked for during a run.
+
+**Standard parts:** belts, light barriers, cameras on a stand, carriers and covers in your sizes, for
+cells of your own. *Change Sizes* changes the selected one. They move and give signals only in the
+stacking cell.
+
 **Your own robot:** build an assembly whose parts follow one another with mates that turn or slide,
 and choose *Use the assembly as a robot*. The limits of hinges and sliders become those of the axes.
 

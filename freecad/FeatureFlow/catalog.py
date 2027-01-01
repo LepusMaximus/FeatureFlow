@@ -453,6 +453,15 @@ TABS = [
                 ("FeatureFlow_Robot_open", N("Open Gripper")),
             ],
             [ROBOT_RUN, ("FeatureFlow_Robot_home", N("Home Position"))],
+            [
+                ("FeatureFlow_Robot_cell", N("Stacking Cell")),
+                ("FeatureFlow_Robot_belt", N("Conveyor Belt")),
+                ("FeatureFlow_Robot_light", N("Light Barrier")),
+                ("FeatureFlow_Robot_stand", N("Camera on a Stand")),
+                ("FeatureFlow_Robot_carrier", N("Carrier")),
+                ("FeatureFlow_Robot_cover", N("Cover over a Belt")),
+                ("FeatureFlow_Robot_resize", N("Change Sizes")),
+            ],
         ],
     ),
     (

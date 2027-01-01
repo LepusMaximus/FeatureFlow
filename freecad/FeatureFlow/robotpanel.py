@@ -6,8 +6,8 @@ import time
 import FreeCADGui as Gui
 from PySide import QtCore, QtGui, QtWidgets
 
-from . import (icons, robot, robotcamera, robotclash, robotdrag, robotshapes, robotview, settings,
-               simulation)
+from . import (cell, cellpanel, icons, robot, robotcamera, robotclash, robotdrag, robotshapes,
+               robotview, settings, simulation)
 from .catalog import N, tr
 from .simpanel import AMBER, RED, WIDTH, Card, Timeline, _button, _quiet, _tool
 
@@ -110,7 +110,8 @@ class Setup(QtWidgets.QDialog):
         self._grip = value
 
     def accept(self):
-        sizes = {k: f.value() for k, f in self.sizes.items()} if self.sizes else None
+        sizes = dict(robot.data(self.owner)["sizes"], **{
+            k: f.value() for k, f in self.sizes.items()}) if self.sizes else None
         robot.change(self.owner, sizes, [[f.value() for f in row] for row in self.axes],
                      [f.value() for f in self.tool])
         super().accept()
@@ -308,6 +309,10 @@ class Panel(QtWidgets.QDockWidget):
         self.adopt_button = _button(tr("Use the assembly as a robot"), self.adopt, tip=tr(
             "Its mates become the axes, from the fixed part to the tool"))
         card.body.addWidget(self.adopt_button)
+        self.cell_button = _button(tr("Stacking Cell"), self.create_cell, tip=tr(
+            "A SCARA that takes parts from one belt and stacks them on carriers on another, guided "
+            "by two fixed cameras"))
+        card.body.addWidget(self.cell_button)
         self.start_note = _quiet()
         card.body.addWidget(self.start_note)
         column.addWidget(card)
@@ -322,6 +327,8 @@ class Panel(QtWidgets.QDockWidget):
         self._build_program(cards)
         self._build_run(cards)
         self._build_camera(cards)
+        self.cell = cellpanel.CellCard(self)
+        cards.addWidget(self.cell.card)
 
     def _build_jog(self, cards):
         self.jog_card = card = Card(1, tr("Move by hand"))
@@ -646,6 +653,8 @@ class Panel(QtWidgets.QDockWidget):
         for kind, title in robotshapes.NAMES.items():
             action = menu.addAction(icons.icon("FeatureFlow_Robot_" + kind), tr(title))
             action.triggered.connect(lambda _=False, k=kind: self.create(k))
+        menu.addAction(icons.icon("FeatureFlow_Robot_cell"), tr("Stacking Cell")).triggered.connect(
+            self.create_cell)
         if robot.assemblies():
             menu.addSeparator()
             menu.addAction(tr("Use the assembly as a robot")).triggered.connect(self.adopt)
@@ -655,6 +664,14 @@ class Panel(QtWidgets.QDockWidget):
     def create(self, kind):
         self._leave_run()
         self._owner, self._chosen, self._over = robot.create(kind), None, None
+        self._message = ""
+        self.refresh()
+
+    def create_cell(self):
+        """Two belts, two cameras and a SCARA that stacks parts."""
+        self._leave_run()
+        self._owner, self._chosen, self._over = cell.create(), None, None
+        QtCore.QTimer.singleShot(50, cell.view_all)
         self._message = ""
         self.refresh()
 
@@ -810,11 +827,15 @@ class Panel(QtWidgets.QDockWidget):
 
     # --- running ------------------------------------------------------------------------
     def playing(self):
-        return self._timer.isActive()
+        return self._timer.isActive() or self.cell.playing()
 
     def _plan(self):
         owner = self.owner()
         return robot.plan(owner) if owner is not None else None
+
+    def start(self):
+        """Runs or pauses the program, or the cell."""
+        return self.cell.play() if cell.data(self.owner()) is not None else self.play()
 
     def play(self):
         if self.playing():
@@ -883,10 +904,12 @@ class Panel(QtWidgets.QDockWidget):
 
     def _hold_run(self):
         self._timer.stop()
+        self.cell.hold()
 
     def _leave_run(self):
         """Ends the playback: the robot stays, the parts are back in their places."""
         self._timer.stop()
+        self.cell.leave()
         if self._moment is not None:
             self._moment = self._takes = None
             self.view.carry({})
@@ -936,7 +959,7 @@ class Panel(QtWidgets.QDockWidget):
     def _look(self):
         """Whether the robot hits something where it stands now."""
         owner = self.owner()
-        if owner is None or self._moment is not None or not self.watching() or (
+        if owner is None or self._moment is not None or self.cell.active() or not self.watching() or (
                 not self.isVisible() or not robot.in_place(owner)):
             return
         scene, now = self._clash.look(owner), robot.joints(owner)
@@ -974,6 +997,7 @@ class Panel(QtWidgets.QDockWidget):
         self._clash_timer.stop()
         self._clash.forget()
         self._looked = None
+        self.cell.close()
         self.view.hide()
         self.drag.stop()
         self.picture.hide()
@@ -987,6 +1011,7 @@ class Panel(QtWidgets.QDockWidget):
             return None, [o.Name for o in robot.assemblies()], self._message
         return (owner.Document.Name, owner.Name, [o.Label for o in robot.robots()],
                 getattr(owner, robot.DATA), getattr(owner, robotcamera.CAMERA, ""),
+                getattr(owner, cell.CELL, ""), self.cell.state(),
                 tuple(robot.joints(owner)),
                 tuple(getattr(owner, robot.PROGRAM)), str(owner.getGlobalPlacement()), self._mode,
                 self._frame, self._chosen, self._moment, self._over is None, self.playing(),
@@ -1012,6 +1037,7 @@ class Panel(QtWidgets.QDockWidget):
         self.steps_box.setVisible(owner is not None)
         if owner is None:
             self.picture.hide()
+            self.cell.close()
             robotcamera.forget()
             self.adopt_button.setVisible(bool(robot.assemblies()))
             self.start_note.setText(self._message or tr(
@@ -1028,6 +1054,9 @@ class Panel(QtWidgets.QDockWidget):
         self._fill_program(owner, found, plan)
         self._fill_run(owner, plan)
         self._fill_camera(owner, found)
+        alone = not self.cell.refresh(owner)  # a cell has its own program and cameras
+        self.program_card.setVisible(alone)
+        self.camera_card.setVisible(alone)
         hits = self._hits(plan)
         self.view.update(owner, plan, self._chosen, hits.any if hits else None)
         if self._moment is not None:

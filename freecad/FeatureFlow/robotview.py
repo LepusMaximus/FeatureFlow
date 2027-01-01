@@ -15,7 +15,7 @@ class RobotView:
     def __init__(self):
         self._root = self._view = None
         self._owner = self._state = None
-        self._carried = {}
+        self._carried, self._switched = {}, set()
 
     def shown(self):
         return self._root is not None
@@ -271,6 +271,20 @@ class RobotView:
                 self._show(obj, outer.inverse().multiply(move).multiply(outer).multiply(
                     obj.Placement))
 
+    def stage(self, moved, hidden):
+        """Like carry, for many parts that come and go. Parts in neither look as in the model."""
+        self.carry(moved)
+        for obj in {*self._switched, *moved, *hidden}:
+            try:
+                visible = obj.ViewObject.Visibility if obj not in moved and obj not in hidden else (
+                    obj in moved)
+                node, mode = obj.ViewObject.SwitchNode, max(obj.ViewObject.DefaultMode, 0)
+            except Exception:  # deleted meanwhile
+                continue
+            if node.whichChild.getValue() != (mode if visible else -1):
+                node.whichChild = mode if visible else -1
+        self._switched = {*moved, *hidden}
+
     def _show(self, obj, place):
         try:
             node = self._transform(obj)
@@ -282,9 +296,9 @@ class RobotView:
 
     def hide(self):
         try:
-            self.carry({})
+            self.stage({}, [])
         except Exception:  # the document is closed
-            self._carried = {}
+            self._carried, self._switched = {}, set()
         root, self._root = self._root, None
         if root is None:
             return

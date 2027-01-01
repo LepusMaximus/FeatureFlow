@@ -155,9 +155,14 @@ _drawer = None
 
 def picture(owner, width=None, shown=None):
     """What the camera sees as QImage, or None where nothing can be drawn."""
-    global _drawer
     found = data(owner)
-    document = Gui.getDocument(owner.Document.Name) if found else None
+    return look(owner.Document, pose(owner, shown), found, width) if found else None
+
+
+def look(doc, place, found, width=None):
+    """What a camera at a place in the document sees. found: its size and angle."""
+    global _drawer
+    document = Gui.getDocument(doc.Name)
     view = document.ActiveView if document else None
     if not hasattr(view, "getSceneGraph"):
         return None
@@ -171,7 +176,7 @@ def picture(owner, width=None, shown=None):
         return None
     full, high = found["size"]
     width = min(width or full, full)
-    return _drawer.draw(view, pose(owner, shown), found, width, max(1, round(high * width / full)))
+    return _drawer.draw(view, place, found, width, max(1, round(high * width / full)))
 
 
 def forget():

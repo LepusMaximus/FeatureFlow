@@ -4728,6 +4728,201 @@ def dims_steps():
     yield 600
 
 
+def cell_steps():
+    """A cell that stacks parts: belts, light barriers, two fixed cameras, log."""
+    import csv
+
+    import numpy as np
+
+    from freecad.FeatureFlow import cell, cellparts, controller, robot, robotcamera, robotclash
+    from freecad.FeatureFlow.solver import clash, stacking
+
+    belt = stacking.Belt(400.)
+    signal, still = belt.run(1., 300.)
+    check("belt: signal where the part is", abs(float(belt.travel(signal)) - 300) < 1e-6)
+    check("belt: runs on a little", 0 < float(belt.travel(still)) - 300 - 40 < 6,
+          float(belt.travel(still)))
+    times = np.linspace(0, 3, 3001)
+    check("belt: speed fits the way", np.abs(np.gradient(
+        belt.travel(times), times) - belt.rate(times)).max() < 2)
+
+    mw = Gui.getMainWindow()
+    mw.resize(1600, 1000)
+    Gui.activateWorkbench("FeatureFlowWorkbench")
+    yield 800
+    c = controller.instance()
+    c.ribbon.show_tab("robot")
+    yield 300
+    panel = c.robots()
+    panel.create_cell()
+    yield 600
+    owner, card = panel.owner(), panel.cell
+    doc = owner.Document
+    check("cell is made", cell.data(owner) and cell.in_place(owner)
+          and not panel.program_card.isVisible() and card.card.isVisible())
+    shapes = [o for o in doc.Objects if hasattr(o, "Shape")]
+    check("all shapes are good", all(o.Shape.isValid() for o in shapes),
+          [o.Label for o in shapes if not o.Shape.isValid()])
+    found = dict(cell.data(owner)["numbers"])
+    for long, wide in ((230., 110.), (230., 40.), (60., 40.)):
+        cams, s = cell.cameras(dict(found, long=long, wide=wide)), cell.layout(
+            dict(found, long=long, wide=wide))
+        high = robotcamera.field(cams[0])[1]
+        check(f"picture is large enough {long} {wide}", high > s["size"] + 2 * s["scatter"], high)
+
+    for kind in cellparts.KINDS:
+        part = cellparts.add(doc, kind, place=(0, 3000, 0))
+        check(f"standard part {kind}", part.Shape.isValid() and cellparts.data(part)["kind"] == kind)
+        doc.removeObject(part.Name)
+
+    if HIDDEN:  # no pictures without a window: the places come from the model
+        def photo(self, view, camera, time, number, height):
+            self.photos.append({"camera": camera, "time": time, "number": number, "tray": False,
+                                "image": QtGui.QImage(64, 54, QtGui.QImage.Format_RGB32),
+                                "corners": None, "place": None})
+            at = self.cell.part(number, time)
+            if camera and height < 76:
+                at = self.cell.carrier(number, time)
+            return stacking.spot(at)
+
+        cell.Run._photo = photo
+    before = {o.Name: App.Placement(o.Placement) for o in doc.Objects if hasattr(o, "Placement")}
+    card.count.setValue(6)
+    path_ = os.path.join(OUT, "cell.FCStd")
+    doc.saveAs(path_)
+    panel.start()
+    for _i in range(400):
+        if card.run is None or card.run.record is not None or card.run.error:
+            break
+        yield 50
+    run = card.run
+    check("run without a fault", run.record is not None, run.error)
+    if run.record is None:
+        return
+    shot("cell_start")
+    rows, s = run.cell.rows, run.s
+    check("two parts on each carrier", [(r["carrier"], r["level"]) for r in rows] == [
+        (k // 2, k % 2) for k in range(6)])
+    seen = [np.hypot(*(r["seen"][:2] - stacking.spot(run.cell.on_belt(k, r["photo"]))[:2]))
+            for k, r in enumerate(rows)]
+    check("camera 1 finds the place", max(seen) < .1, seen)
+    lies = [stacking.spot(run.cell.on_belt(k, r["photo"]))[2] for k, r in enumerate(rows)]
+    turned = [abs(math.degrees(stacking.half(r["seen"][2] - a))) for r, a in zip(rows, lies)]
+    check("and the angle", max(turned) < .05 and np.ptp(lies) > .5, turned)
+    check("parts lie on one another", max(np.hypot(*r["real"][:2]) for r in rows) < .1 and max(
+        abs(math.degrees(r["real"][2])) for r in rows) < .05, [r["real"] for r in rows])
+    check("camera 2 says the same", max(np.abs(r["real"][:2] - r["off"][:2]).max()
+                                        for r in rows) < .1)
+    end = run.record["times"][-1]
+    for k in (1, 3, 5):
+        one, two = run.cell.part(k - 1, end), run.cell.part(k, end)
+        check(f"stack {k // 2}: one thickness apart", abs(two[2, 3] - one[2, 3] - 10) < 1e-6)
+    events = run.cell.events
+    for name, off in (("light1", "belt1_off"), ("light2", "belt2_off")):
+        on = [t for t, what, _n in events if what == name]
+        rest = [t for t, what, _n in events if what == off]
+        check(f"{name}: belt stops after the signal", all(
+            0 < b - a < .4 for a, b in zip(on, rest)) and len(on) == len(rest), (on, rest))
+    for p in run.photos:
+        k = run.cell.held(p["time"])
+        check(f"robot is out of picture {p['time']:.2f}", cell.Sight(owner, run.found).clear(
+            p["camera"], run.cell.arm.at(p["time"])[0],
+            run.cell.grips[k][2] if k is not None else None))
+        rate = run.cell.belts[p["camera"]].rate(p["time"])
+        check("and the belt stands", float(rate) == 0, float(rate))
+    limit = robot.chain(owner).speed
+    check("no axis too fast", (np.abs(run.record["rates"]) <= limit * 1.01).all())
+
+    # Nothing hits anything; CLASH_STEP=.01 looks closer and takes longer.
+    scene = robotclash.Scene(owner)
+    for _part in scene.build():
+        pass
+    numbers = {o.Name: k for k, (o, _s) in enumerate(scene.loose, scene.count)}
+    moving = {o for pool in run.pools for o in pool}
+    still, hits = [k for n, k in numbers.items() if doc.getObject(n) not in moving], set()
+    bodies = {o: robotclash._body([(("cell", o.Name), *robotclash._bare(o.Shape))]) for o in moving}
+    base = {o: robot._matrix(o.Placement) for o in moving}
+    parts = run.pools[0]
+    everything = scene.bodies + [bodies[o] for o in moving]
+    pairs = clash.Pairs(everything)
+    index = {o: len(scene.bodies) + i for i, o in enumerate(moving)}
+    one = np.eye(4)
+    for t in np.arange(0, end, float(os.environ.get("CLASH_STEP", .05))):
+        links = scene.poses(run.cell.arm.at(t))[:, 0]
+        places = {o: robot._matrix(p) @ np.linalg.inv(base[o])
+                  for o, p in run.scene(t).items() if p is not None}
+        k = run.cell.held(t)
+        carried = parts[k % len(parts)] if k is not None else None
+        watch = [(i, n, links[i], one) for i in range(1, scene.count) for n in still]
+        watch += [(i, j, links[i], links[j]) for i, j in scene.own]
+        for o, at in places.items():
+            watch += [(i, index[o], links[i], at) for i in range(1, scene.count)
+                      if o is not carried or i < scene.count - 1]
+        if carried in places:
+            watch += [(n, index[carried], one, places[carried]) for n in still]
+        for i, j, a, b in watch:
+            if clash.boxes_meet(everything[i], everything[j], a[None], b[None])[0] and pairs.meet(
+                    i, j, a, b):
+                hits.add((i, j, round(float(t), 2)))
+    check("nothing hits anything", not hits, sorted(hits, key=lambda h: h[2])[:5])
+
+    folder = cell.log_folder(owner)
+    names = sorted(os.listdir(folder)) if os.path.isdir(folder) else []
+    check("log is beside the document", len(names) == 3, names)
+    for name in names:
+        with open(os.path.join(folder, name), encoding="utf-8-sig") as file:
+            text = file.read()
+        table = list(csv.reader(text.splitlines(), delimiter=";" if ";" in text else ","))
+        check(f"{name}: all rows are whole", len({len(r) for r in table}) == 1 and len(table) > 6,
+              (len(table), {len(r) for r in table}))
+    card._clock.stop()
+    for share in (.15, .33, .5, .72, .95):
+        card.show_moment(int(share * len(run.record["times"])))
+        panel.refresh()
+        yield 150
+        shot(f"cell_{int(share * 100)}")
+    card.hold()
+    panel.go_home()
+    yield 200
+    check("afterwards all is where it was", card.run is None and all(
+        doc.getObject(n).Placement.isSame(p, 1e-6) for n, p in before.items()
+        if doc.getObject(n).Name not in {x for l in robot.data(owner)["links"] for x in l}))
+    cell.change(owner, {"long": 160., "wide": 80., "stack": 3, "turn": 20., "slip": .5})
+    panel.refresh()
+    yield 200
+    card.count.setValue(3)
+    panel.start()
+    for _i in range(400):
+        if card.run is None or card.run.record is not None or card.run.error:
+            break
+        yield 50
+    check("other numbers work, too", card.run.record is not None and [
+        r["level"] for r in card.run.cell.rows] == [0, 1, 2], card.run.error)
+    if card.run.record is not None:
+        slipped = max(np.hypot(*r["real"][:2]) for r in card.run.cell.rows)
+        told = cell.summary(card.run)[0]
+        check("slipping shows in the log", .1 < slipped < 1.6 and told > .1, (slipped, told))
+    panel.cell.close()
+    doc.undo()
+    yield 200
+    check("undo brings the old sizes back", cell.data(owner)["numbers"]["long"] == 230.)
+
+    doc.saveAs(path_)
+    App.closeDocument(doc.Name)
+    yield 300
+    doc = App.openDocument(path_)
+    yield 600
+    panel.refresh()
+    card.count.setValue(4)
+    check("teaching is off for a cell", not Gui.Command.get("FeatureFlow_Robot_ptp").isActive())
+    panel.start()
+    for _i in range(400):
+        if card.run is None or card.run.record is not None or card.run.error:
+            break
+        yield 50
+    check("runs again after opening", card.run.record is not None, card.run.error)
+
+
 class NoPaint(QtCore.QObject):
     """Without a window there is no OpenGL, and the 3D view crashes when it paints."""
 
@@ -4766,6 +4961,6 @@ QtCore.QTimer.singleShot(2500, lambda: drive(
      "dimension": dimension_steps, "layout": layout_steps, "theme": theme_steps,
      "theme_restart": theme_restart_steps, "drawing": drawing_steps, "dims": dims_steps,
      "simulation": simulation_steps, "studies": studies_steps, "motion": motion_steps, "flow": flow_steps,
-             "strength": strength_steps, "sheet": sheet_steps, "robot": robot_steps, "axes": axes_steps,
+             "strength": strength_steps, "sheet": sheet_steps, "robot": robot_steps, "axes": axes_steps, "cell": cell_steps,
      "print": print_steps, "corner": corner_steps, "claude": claude_steps}.get(
         os.environ.get("FEATUREFLOW_TEST"), steps)()))

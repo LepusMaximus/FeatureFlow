@@ -96,8 +96,31 @@ def _gripper(at, way, side, length, size):
     return out
 
 
+def _suction(at, way, side, length, size):
+    """A plate with four suction cups whose lips end at the given length; size: its long side."""
+    wide, cup = .42 * size, .09 * size
+    out = [(_drum(at + way * 6, way, .2 * size, 12), DARK)]
+    place = App.Placement(at, App.Rotation(way.cross(side) * -1, side, way, "ZXY"))
+    thick, lips = 10., min(22., .5 * length)
+    deep = length - lips - thick
+    parts = [(Part.makeCylinder(.1 * size, deep, V(0, 0, 0)), WHITE),
+             (Part.makeBox(size, wide, thick, V(-size / 2, -wide / 2, deep)), WHITE)]
+    for x in (-1, 1):
+        for y in (-1, 1):
+            spot = V(x * (size / 2 - 1.2 * cup), y * (wide / 2 - 1.2 * cup), deep + thick)
+            parts.append((Part.makeCylinder(.4 * cup, .4 * lips, spot), DARK))
+            parts.append((Part.makeCone(.4 * cup, cup, .6 * lips, spot + V(0, 0, .4 * lips)),
+                          BLUE))
+    for shape, color in parts:
+        shape.Placement = place.multiply(shape.Placement)
+        out.append((shape, color))
+    return out
+
+
 def make(kind, sizes):
     """(axes, flange as Placement, tool length, home position, bodies per link)
+
+    sizes may also have "cups": the length of a suction gripper, for a SCARA.
 
     bodies: for each link, the foot first, a list of (shape, color).
     """
@@ -127,7 +150,9 @@ def _scara(_kind, s):
                (Part.makeCylinder(16 * k, 14 * k, two + V(0, 0, top)), BLUE)]
     flange = App.Placement(two + V(0, 0, low), App.Rotation(X, 180))
     return (axes, flange, s["grip"], [-35., 70., .2 * stroke, -35.],
-            [foot, first, second, spindle, _gripper(two + V(0, 0, low), -Z, Y, s["grip"], 60 * k)])
+            [foot, first, second, spindle,
+             _suction(two + V(0, 0, low), -Z, Y, s["grip"], s["cups"]) if s.get("cups") else
+             _gripper(two + V(0, 0, low), -Z, Y, s["grip"], 60 * k)])
 
 
 def _arm(kind, s):
