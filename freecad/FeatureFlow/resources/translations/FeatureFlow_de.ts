@@ -331,6 +331,7 @@
 <message><source>Nothing lies in the picture of {}.</source><translation>Im Bild von {} liegt nichts.</translation></message>
 <message><source>The robot finds no place beside the picture of {}. Move the camera away, or make its angle smaller.</source><translation>Der Roboter findet keinen Platz neben dem Bild von {}. Rücke die Kamera weg oder mach ihren Bildwinkel kleiner.</translation></message>
 <message><source>The robot does not reach this place, or not deep enough.</source><translation>Der Roboter erreicht diese Stelle nicht oder nicht tief genug.</translation></message>
+<message><source>The stack is too high for this robot: it does not get over {} parts on top of each other. Stack fewer, or give the robot more stroke or reach at “Set Up…”.</source><translation>Der Stapel ist zu hoch für diesen Roboter: Über {} Teile aufeinander kommt er nicht hinweg. Stapele weniger oder gib dem Roboter unter „Einrichten…“ mehr Hub oder Reichweite.</translation></message>
 <message><source>Nothing comes on {} any more that could reach the light barrier.</source><translation>Auf {} kommt nichts mehr, das die Lichtschranke erreichen könnte.</translation></message>
 <message><source>{} has found nothing new since the last part was taken. Put a photo before.</source><translation>{} hat nichts Neues gefunden, seit das letzte Teil gegriffen wurde. Setze ein Foto davor.</translation></message>
 <message><source>There is a part in the gripper already.</source><translation>Im Greifer ist schon ein Teil.</translation></message>
@@ -391,7 +392,7 @@
 <message><source>Nothing</source><translation>Nichts</translation></message>
 <message><source>Robot and Cameras</source><translation>Roboter und Kameras</translation></message>
 <message><source>Run Sequence</source><translation>Ablauf starten</translation></message>
-<message><source>How many times the whole sequence runs</source><translation>Wie oft der ganze Ablauf läuft</translation></message>
+<message><source>How many times the whole sequence runs, from the first step on. This does not make stacks higher</source><translation>Wie oft der ganze Ablauf läuft, jedes Mal ab dem ersten Schritt. Stapel werden dadurch nicht höher</translation></message>
 <message><source>Pace of the playback</source><translation>Tempo beim Abspielen</translation></message>
 <message><source>Pick and place: corrections from the middle of the picture, X and Y in mm and the angle. The offset in mm is how far the part lies from where it belongs</source><translation>Greifen und Ablegen: Korrekturen gegenüber der Bildmitte, X und Y in mm und der Winkel. Die Abweichung in mm ist, wie weit das Teil von seinem Platz entfernt liegt</translation></message>
 <message><source>Write a log after each run</source><translation>Nach jedem Lauf Protokoll schreiben</translation></message>
@@ -414,7 +415,9 @@
 <message><source>There are no camera pictures on this computer.</source><translation>Auf diesem Computer gibt es keine Kamerabilder.</translation></message>
 <message><source>Video: {} %</source><translation>Video: {} %</translation></message>
 <message><source>The log could not be written.</source><translation>Das Protokoll konnte nicht geschrieben werden.</translation></message>
+<message><source>Parts: {} in each run, {} in all.</source><translation>Teile: {} je Durchlauf, {} insgesamt.</translation></message>
 <message><source>{} of {}, tool at {}</source><translation>{} von {}, Werkzeug mit {}</translation></message>
+<message><source>For higher stacks, raise the number of step {}, “{}”.</source><translation>Für höhere Stapel erhöhst du die Zahl in Schritt {}, „{}“.</translation></message>
 <message><source>Video: {}</source><translation>Video: {}</translation></message>
 <message><source>{} for each part.</source><translation>{} je Teil.</translation></message>
 <message><source>Log: {}</source><translation>Protokoll: {}</translation></message>

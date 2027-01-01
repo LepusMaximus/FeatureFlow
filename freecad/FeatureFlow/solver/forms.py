@@ -118,13 +118,16 @@ class Form:
         first = np.flatnonzero(pair)
         self.ends, self.sides = ends[first], np.column_stack([owner[first], owner[first + 1]])
 
-    def outline(self, eye, to_picture, many=500, off=1.2):
+    def outline(self, eye, to_picture, many=500, off=1.2, upper=False):
         """(places on its edge as seen from the eye, the way out in the picture as unit vectors).
 
         eye: where the camera is; to_picture: pixels of places, both in the frame of the thing.
-        Also the edges of openings that one can look through count."""
+        Also the edges of openings that one can look through count. upper: the edge of what faces
+        up instead. In a stack of equal things, walls and openings go on below without an edge."""
         a = self.points[self.triangles[:, 0]]
         seen = ((eye - a) * self.out).sum(1) > 0
+        if upper:
+            seen &= self.out[:, 2] > .7
         on = seen[self.sides[:, 0]] != seen[self.sides[:, 1]]
         one, two = self.points[self.ends[on, 0]], self.points[self.ends[on, 1]]
         long = np.linalg.norm(two - one, axis=1)

@@ -232,7 +232,9 @@ class CellCard(QtCore.QObject):
         self.count.setRange(1, 200)
         self.count.setValue(3)
         self.count.setSuffix(" ×")
-        self.count.setToolTip(tr("How many times the whole sequence runs"))
+        self.count.setToolTip(tr(
+            "How many times the whole sequence runs, from the first step on. This does not make stacks "
+            "higher"))
         self.count.valueChanged.connect(self._count)
         row.addWidget(self.count)
         self.pace = QtWidgets.QComboBox()
@@ -243,6 +245,8 @@ class CellCard(QtCore.QObject):
         self.pace.activated.connect(lambda _i: self._mark())
         row.addWidget(self.pace)
         card.body.addLayout(row)
+        self.amount = _quiet()
+        card.body.addWidget(self.amount)
         self.note = QtWidgets.QLabel()
         self.note.setWordWrap(True)
         card.body.addWidget(self.note)
@@ -565,6 +569,7 @@ class CellCard(QtCore.QObject):
             self.marks.show(s, {}, owner.Document)
             self.steps.refresh(owner, s, self.belts.wrong)
             self.button.setEnabled(bool(self.steps.steps) and not self.steps.bad)
+            self._fill_amount(s)
         else:
             self.steps.fold()
         if run is not None and run.error:
@@ -573,6 +578,7 @@ class CellCard(QtCore.QObject):
         self.film_button.setText(tr("Cancel") if self._film is not None else tr("Save Video…"))
         self.button.setText(tr("Pause") if self.playing() else tr("Run Sequence"))
         self.count.setEnabled(not self.playing())
+        self.amount.setVisible(run is None and bool(self.amount.text()))
         for widget in (self.timeline, self.table, self.sum):
             widget.setVisible(record is not None and (widget is self.timeline or bool(run.cell.rows)))
         self.save_button.setEnabled(record is not None)
@@ -590,6 +596,16 @@ class CellCard(QtCore.QObject):
             self._fill_moment()
         self.note.setVisible(bool(self.note.text()))
         return True
+
+    def _fill_amount(self, s):
+        """What the numbers make: how often all of it runs, and how high the stacks become."""
+        parts, higher = (0, None) if self.steps.bad else cell.amount(self.steps.steps, s)
+        text = tr("Parts: {} in each run, {} in all.").format(
+            parts, parts * self.count.value()) if parts else ""
+        if higher is not None:
+            text += " " + tr("For higher stacks, raise the number of step {}, “{}”.").format(
+                higher + 1, cell.describe(self.panel.owner(), self.steps.steps[higher]))
+        self.amount.setText(text)
 
     def _fill_hits(self, run):
         text = ""

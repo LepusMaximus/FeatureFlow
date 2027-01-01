@@ -5548,6 +5548,16 @@ def cell_steps():
         slipped = max(np.hypot(*r["off"][:2]) for r in card.run.cell.rows)
         check("slipping shows", .1 < slipped < 1.6, slipped)
     panel._leave_run()
+    check("says which number makes stacks higher", cell.amount(card.steps.steps, cellplan.measure(
+        owner)[0]) == (3, 1) and " 2," in card.amount.text(), card.amount.text())
+    steps.set("times", 30)
+    yield from _run_cell(panel, 1)
+    done = len(card.run.cell.rows) if card.run else 0
+    check("a stack that is too high is told as such", done > 4 and card.run.error and str(
+        done) in card.run.error and "high" in card.run.error, card.run and card.run.error)
+    panel._leave_run()
+    steps.row = 1  # the step that failed was chosen
+    steps.set("times", 3)
     post = cellparts.add(doc, "light", {"height": 400.}, (400, 0, 0), "Post")
     panel.refresh()
     check("a sensor without a belt is told", post.Name in card.belts.wrong)
@@ -5678,7 +5688,11 @@ def form_steps():
     c.ribbon.show_tab("robot")
     yield 200
     panel = c.robots()
-    for name, kind, shape in (("stepped", "scara", stepped), ("bent", "six", bent), ("cut", "five", cut)):
+    corners = box(160, 90, 10, V(-80, -45, 0)).cut(rod(15, 10))
+    for x, y in ((-62, 27), (62, 27), (-62, -27)):
+        corners = corners.cut(rod(6, 10, V(x, y, 0)))
+    for name, kind, shape in (("stepped", "scara", stepped), ("bent", "six", bent), ("cut", "five", cut),
+                              ("corners", "six", corners)):
         doc = App.newDocument("Form_" + name)
         panel.refresh()
         panel.create(kind)
@@ -5692,14 +5706,17 @@ def form_steps():
             _add_part(panel, part)
         steps, other = panel.cell.steps, cellplan.standard(doc, "belt")[1]
         steps.add("belt", belt=other.Name, until=cellplan.lights_of(other)[0].Name)
+        if name == "corners":  # its openings go on in the parts below
+            steps.add("repeat", times=6)
         for part in ("belt", "photo", "pick", "photo", "place"):
             steps.add(part)
         check(f"{name}: nothing is wrong", not steps.bad and not panel.cell.belts.wrong,
               (steps.bad, panel.cell.belts.wrong))
         check(f"{name}: the steps for any outline", [s["kind"] for s in cell.vision(
             panel.owner(), cellplan.standard(doc, "camera")[0].Name)] == ["on", "match", "fit"])
-        yield from _run_cell(panel, 2)
-        _check_run(panel, name, .25)
+        yield from _run_cell(panel, 1 if name == "corners" else 2)
+        if _check_run(panel, name, .25) and name == "corners":
+            check("six in a stack", [r["level"] for r in panel.cell.run.cell.rows] == [1, 2, 3, 4, 5, 6])
         panel._leave_run()
         if name == "stepped":
             size = dict(robot.data(panel.owner())["sizes"], open=15.)

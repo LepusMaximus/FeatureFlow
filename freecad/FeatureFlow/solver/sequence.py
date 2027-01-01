@@ -494,7 +494,7 @@ class Cell:
             if found is not None:
                 break
         if found is None:
-            raise Fault("reach", None)
+            raise self._too_far(places[0], height, carried)
         above, near, at = found
         out = [{"kind": "ptp", "joints": near, "speed": s["ptp"], "blend": .4 * lift}]
         if travel - height > 2.5 * LIFT + carried:  # down between other things
@@ -503,6 +503,32 @@ class Cell:
         return out + [{"kind": "lin", "joints": at, "speed": s["lin"], "blend": 0.},
                       {"kind": grip},
                       {"kind": "lin", "joints": above, "speed": 2 * s["lin"], "blend": 0.}]
+
+    def _level(self, i, t):
+        """How many things lie under one."""
+        level = 0
+        while self.items[i].at(t)[1] == "item":
+            i, level = self.items[i].at(t)[2], level + 1
+        return level
+
+    def _alike(self, i, t):
+        """How many of the same things lie on top of each other, up to this one."""
+        kind, many = self.items[i].thing, 1
+        while self.items[i].at(t)[1] == "item":
+            i = self.items[i].at(t)[2]
+            many += self.items[i].thing == kind
+        return many
+
+    def _too_far(self, place, height, carried):
+        """What is wrong with a place: is it out of reach, or only because a stack is so high?"""
+        t = self.arm.time
+        high = max((self._alike(i, t) for i in range(len(self.items))), default=0)
+        if high > 1:
+            floor = [b["frame"][2, 3] for b in self.layout["belts"].values()]
+            low = min(height, max(floor, default=self.foot[2, 3]) + 2 * carried)
+            if self.help.ways(place[:2], place[2], [low + carried + GAPS[-1], low]):
+                return Fault("high", high)
+        return Fault("reach", None)
 
     def _cameras(self):
         return {s["camera"] for s in self.steps if s["kind"] == "photo"}
@@ -597,13 +623,10 @@ class Cell:
         self.note(opened, "release", item.thing)
         # Measured from where the thing that the camera saw really is.
         real = want if which is None else self.pose(which, opened) @ shift
-        level, low = 0, i
-        while self.items[low].at(opened)[1] == "item":
-            low, level = self.items[low].at(opened)[2], level + 1
         before = self.rows[-1]["end"] if self.rows else None
         taken = self.taken
         self.rows.append({
-            "part": len(self.rows), "item": i, "thing": item.thing, "level": level,
+            "part": len(self.rows), "item": i, "thing": item.thing, "level": self._level(i, opened),
             "on": self.items[under[0]].thing if under else belt, "photo": taken["photo"],
             "seen": taken["seen"], "grip": taken["grip"], "under": aim,
             "place": beside(place, self.layout["cameras"][step["at"]]["spot"]

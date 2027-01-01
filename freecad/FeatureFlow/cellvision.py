@@ -125,9 +125,8 @@ def known(picture, camera, height, size, form=None):
     and the form of the part are known."""
     import numpy as np
 
-    scale = robotcamera.focal(camera) / camera["distance"]  # pixels per mm
-    if height != camera.get("height", height):
-        scale = robotcamera.focal(camera) / (camera["eye"].Base.z - height)
+    # pixels per mm at the surface: it comes nearer to the camera as a stack grows
+    scale = robotcamera.focal(camera) / max(camera["eye"].Base.z - height, 1.)
     return {"gray": picture, "scale": scale, "size": [scale * x for x in size[:2]],
             "part": size, "place": lambda pixels: cellplan.on_plane(camera, pixels, height),
             "form": form, "base": height - size[2], "eye": np.array(tuple(camera["eye"].Base)),

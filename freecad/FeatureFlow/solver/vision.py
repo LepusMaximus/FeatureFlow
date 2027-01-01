@@ -12,6 +12,7 @@ import numpy as np
 
 FIELD = 8  # pixels per field in the rough picture in which surfaces are looked for
 SIDES = 4
+CLEAR = .8  # with so much of the outline found, there is no need to look for another one
 
 
 class Lost(Exception):
@@ -454,10 +455,10 @@ def _middle_of(points):
     return (points.min(0) + points.max(0)) / 2
 
 
-def _drawn(now, pose_):
+def _drawn(now, pose_, upper=False):
     """The outline at a place, in pixels."""
     eye, to = _cam(now, pose_)
-    return to(now["form"].outline(eye, to, 400)[0])
+    return to(now["form"].outline(eye, to, 400, upper=upper)[0])
 
 
 def _probe(gray, at, out, reach, contrast):
@@ -481,12 +482,12 @@ def _probe(gray, at, out, reach, contrast):
     return way[k - 1] - .5 * step, good
 
 
-def _settle(now, s, start):
+def _settle(now, s, start, upper=False):
     """Moves and turns the outline until it lies on the edges of the picture."""
     form, gray, here = now["form"], now["gray"], np.array(start, float)
     for number, reach in enumerate((3. * FIELD, 2. * FIELD, s["reach"], s["reach"], s["reach"])):
         eye, to = _cam(now, here)
-        places, out = form.outline(eye, to, int(s["count"]))
+        places, out = form.outline(eye, to, int(s["count"]), upper=upper)
         if len(places) < 12:
             return None
         at = to(places)
@@ -512,17 +513,29 @@ def _settle(now, s, start):
         if number > 2 and abs(move[:2]).max() < 1e-4:
             break
     fit = float(np.sqrt(np.mean(miss[keep] ** 2)))
-    return here, at + out * off[:, None], keep, good, fit, float(keep.sum() / len(at))
+    return here, at + out * off[:, None], keep, good, fit, float(keep.sum() / len(at)), upper
+
+
+def _upper_tells(now, pose_):
+    """Whether the edge of what faces up is most of the outline. A bent sheet has too little of it."""
+    eye, to = _cam(now, pose_)
+    zero = to(np.zeros((1, 3)))
+    a, b = (np.ptp(np.vstack([to(now["form"].outline(eye, to, 300, upper=u)[0]), zero]), axis=0)
+            for u in (False, True))
+    return bool((b > a - 2 * FIELD).all())
 
 
 def _fit(now, s):
     poses = _need(now, "poses")
     found = [f for f in (_settle(now, s, p) for p in poses) if f is not None]
+    if max((f[5] for f in found), default=0.) < max(s["least"] / 100, CLEAR):
+        found += [f for f in (_settle(now, s, p, True) for p in poses if _upper_tells(now, p))
+                  if f is not None]
     if not found:
         raise Lost("weak", ())
     mark = lambda f: f[5] - .15 * f[4]  # noqa: E731, as much of the outline as possible, near by
     found.sort(key=lambda f: -mark(f))
-    here, points, keep, good, fit, share = found[0]
+    here, points, keep, good, fit, share, upper = found[0]
     if share < s["least"] / 100:
         raise Lost("fit", (100 * share,))
     turns = now["form"].turns
@@ -533,7 +546,7 @@ def _fit(now, s):
             raise Lost("same", ())
     angle = (here[2] + math.pi) % (2 * math.pi) - math.pi
     return {"found": (float(here[0]), float(here[1]), float(angle)), "edge": points[good],
-            "kept": keep[good], "drawn": _drawn(now, here), "fits": share, "miss": fit}
+            "kept": keep[good], "drawn": _drawn(now, here, upper), "fits": share, "miss": fit}
 
 
 DO = {"crop": _crop, "smooth": _smooth, "stretch": _stretch, "even": _even, "part": _part,

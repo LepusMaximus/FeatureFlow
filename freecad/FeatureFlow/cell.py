@@ -212,6 +212,25 @@ def faults(owner, found, wrong, s):
     return out
 
 
+def amount(found, s):
+    """(parts put down in one run, number of the repetition that makes a stack higher or None)."""
+    parts, higher, open_ = 0, None, []
+    for n, step in enumerate(found):
+        if step["kind"] == "repeat":
+            open_.append(n)
+        elif step["kind"] == "end":
+            del open_[-1:]
+        elif step["kind"] == "place":
+            parts += math.prod(found[k]["times"] for k in open_)
+            # Each comes on the one before, as long as the belt below does not run on.
+            below = s["cameras"].get(step["at"], {}).get("belts", ())
+            if open_ and below and step["nx"] * step["ny"] == 1:
+                end = next((k for k in range(n, len(found)) if found[k]["kind"] == "end"), len(found))
+                if not any(p["kind"] == "belt" and p["belt"] in below for p in found[open_[-1]:end]):
+                    higher = open_[-1]
+    return parts, higher
+
+
 def levels(found):
     """How deep each step is inside of repetitions."""
     out, deep = [], 0
@@ -435,6 +454,8 @@ def explain(owner, fault):
         "view": N("The robot finds no place beside the picture of {}. Move the camera away, or make "
                   "its angle smaller."),
         "reach": N("The robot does not reach this place, or not deep enough."),
+        "high": N("The stack is too high for this robot: it does not get over {} parts on top of each "
+                  "other. Stack fewer, or give the robot more stroke or reach at “Set Up…”."),
         "empty": N("Nothing comes on {} any more that could reach the light barrier."),
         "unseen": N("{} has found nothing new since the last part was taken. Put a photo before."),
         "full": N("There is a part in the gripper already."),
@@ -445,7 +466,7 @@ def explain(owner, fault):
                   "room between the fingers."),
         "long": N("The sequence is too long."),
     }[reason]
-    return tr(text).format(label(owner, name) if isinstance(name, str) else "")
+    return tr(text).format(label(owner, name) if isinstance(name, str) else "" if name is None else name)
 
 
 def event_text(owner, event):

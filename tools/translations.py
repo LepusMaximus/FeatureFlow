@@ -1367,7 +1367,13 @@ DE = {
     "Nothing": "Nichts",
     "Robot and Cameras": "Roboter und Kameras",
     "Run Sequence": "Ablauf starten",
-    "How many times the whole sequence runs": "Wie oft der ganze Ablauf läuft",
+    "How many times the whole sequence runs, from the first step on. This does not make stacks higher":
+        "Wie oft der ganze Ablauf läuft, jedes Mal ab dem ersten Schritt. Stapel werden dadurch nicht höher",
+    "Parts: {} in each run, {} in all.": "Teile: {} je Durchlauf, {} insgesamt.",
+    "For higher stacks, raise the number of step {}, “{}”.":
+        "Für höhere Stapel erhöhst du die Zahl in Schritt {}, „{}“.",
+    "The stack is too high for this robot: it does not get over {} parts on top of each other. Stack fewer, or give the robot more stroke or reach at “Set Up…”.":
+        "Der Stapel ist zu hoch für diesen Roboter: Über {} Teile aufeinander kommt er nicht hinweg. Stapele weniger oder gib dem Roboter unter „Einrichten…“ mehr Hub oder Reichweite.",
     "Pick and place: corrections from the middle of the picture, X and Y in mm and the angle. The offset in mm is how far the part lies from where it belongs":
         "Greifen und Ablegen: Korrekturen gegenüber der Bildmitte, X und Y in mm und der Winkel. Die Abweichung in mm ist, wie weit das Teil von seinem Platz entfernt liegt",
     "Speeds of the robot, and what is never quite exact":

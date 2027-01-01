@@ -426,9 +426,9 @@ To stack two parts on each carrier, for example:
    Confirm each with OK.
 3. *Conveyor Belt*, *Carrier*, *Light Barrier*, *Camera on a Stand*: the belt with the carriers.
 4. In the card *Sequence* choose *+ Add Step*, one after the other: *Run a Belt* (choose belt 2),
-   *Repeat* (2 times), *Run a Belt* (belt 1), *Photo*, *Pick*, *Photo*, *Place*. Each step proposes the
-   belt or camera that suits those before it.
-5. *Run Sequence*.
+   *Repeat* (2 times: so many parts come on top of each other), *Run a Belt* (belt 1), *Photo*, *Pick*,
+   *Photo*, *Place*. Each step proposes the belt or camera that suits those before it.
+5. *Run Sequence*. The number beside it says how often all steps run, each time with a new carrier.
 
 Any other order works, too. There are these steps:
 
