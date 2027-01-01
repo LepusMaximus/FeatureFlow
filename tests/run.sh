@@ -24,7 +24,7 @@ FEATUREFLOW_TEST_OUT=$out FREECAD_USER_HOME=$profile PYTHONDONTWRITEBYTECODE=1 \
 pid=$!
 (
   i=0
-  while [ $i -lt 110 ] && ! grep -q "Exception while processing" "$out/freecad.log"; do
+  while [ $i -lt ${LIMIT:-110} ] && ! grep -q "Exception while processing" "$out/freecad.log"; do
     sleep 1; i=$((i + 1))
   done
   kill -9 $pid 2>/dev/null

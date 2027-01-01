@@ -7,6 +7,7 @@ import tempfile
 
 import FreeCAD as App
 import numpy as np
+from PySide import QtWidgets
 
 from . import femsetup, simulation, simview
 from .catalog import tr
@@ -47,6 +48,8 @@ def tell_reactions(target, data):
 
 
 def _picture(view):
+    if QtWidgets.QApplication.platformName() == "offscreen":
+        return ""  # FreeCAD would end itself: there is no 3D view to draw
     path = os.path.join(tempfile.mkdtemp(), "view.png")
     try:
         view._view.saveImage(path, 1400, 900, "White")

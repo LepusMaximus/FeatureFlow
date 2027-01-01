@@ -699,6 +699,10 @@ def load(prefix):
                 App.Console.PrintWarning(f"FeatureFlow: {module}: {err}\n")
         if prefix == "Assembly":
             Gui.addIconPath(":/icons")
+        if prefix == "FEM":
+            from . import femfix
+
+            femfix.apply()
 
 
 def command(name):

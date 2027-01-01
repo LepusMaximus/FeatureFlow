@@ -1376,6 +1376,12 @@ DE = {
     "A flat part that the robot is to carry": "Ein flaches Teil, das der Roboter tragen soll",
     "A cell of your own, from standard parts and parts of your model, step by step":
         "Eine eigene Zelle aus Standardteilen und Teilen deines Modells, Schritt für Schritt",
+    "This study needs the solver {}, which is not installed.":
+        "Diese Studie braucht den Löser {}, der nicht installiert ist.",
+    "With Homebrew, type this in the Terminal: {}":
+        "Mit Homebrew gibst du dafür im Terminal ein: {}",
+    "Download it from {}, then choose the program in FreeCAD's preferences under FEM.":
+        "Lade ihn von {} herunter und wähle das Programm dann in FreeCADs Einstellungen unter FEM aus.",
 }
 
 

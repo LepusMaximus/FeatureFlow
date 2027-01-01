@@ -3598,6 +3598,115 @@ def native_steps():
           panel.start_text.text())
 
 
+def example_steps():
+    """Every example of FreeCAD's FEM: opens, each tab stands it, and it is calculated.
+
+    EXAMPLES=1/3 takes the first of three parts, EXAMPLES=name a single one.
+    """
+    import importlib
+    import pathlib
+    import time
+
+    import femexamples
+    from femexamples import manager
+    from freecad.FeatureFlow import controller, femfix, simulation
+
+    mw = Gui.getMainWindow()
+    mw.resize(1500, 950)
+    Gui.activateWorkbench("FeatureFlowWorkbench")
+    yield 800
+    c = controller.instance()
+    names = sorted(p.stem for p in pathlib.Path(femexamples.__file__).parent.glob("*.py")
+                   if "def setup(" in p.read_text() and "def get_information" in p.read_text())
+    which = os.environ.get("EXAMPLES", "1/1")
+    names = [which] if which in names else names[int(which.split("/")[0]) - 1::int(which.split("/")[1])]
+    raised = []
+    hook, sys.excepthook = sys.excepthook, lambda *e: raised.append(
+        "".join(traceback.format_exception(*e))[-700:])
+    log = pathlib.Path(OUT, "freecad.log")
+
+    def news(start):
+        said = [x for x in log.read_text(errors="replace")[start:].split("\n")
+                if re.search(r"Traceback|Error\b|Exception|rror:", x)
+                # FreeCAD tries a quick way first, says this and goes on with the other one.
+                and "femelements_count_ok" not in x]
+        out = raised + said
+        raised.clear()
+        return out
+
+    for name in names:
+        begin, start = time.time(), log.stat().st_size
+        print("....", name, file=LOG, flush=True)
+        module = importlib.import_module("femexamples." + name)
+        info = module.get_information()
+        c.ribbon.show_tab("fem")
+        yield 50
+        try:
+            doc = module.setup()
+        except Exception:
+            check(name + ": opens", False, traceback.format_exc()[-600:])
+            continue
+        doc.recompute()
+        for tab in ("simulation", "fem", "print", "robot", "features", "assembly", "simulation"):
+            c.ribbon.show_tab(tab)
+            yield 60
+        found = simulation.candidates()
+        panel = c.simulation()
+        said = news(start)
+        check(name + ": every tab stands it", not said, said)
+        if found and panel.start_button.isVisible() and panel.start_button.isEnabled():
+            panel.start_button.click()
+            yield 100
+            study = simulation.study()
+            check(name + ": a study of its own", study is not None, panel._message)
+            for kind in ("frequency", "buckling", "dynamic", "heat", "flow", "static"):
+                panel.choose_study(kind)
+                yield 30
+        said = news(start)
+        check(name + ": the panel stands it", not said, said)
+        c.ribbon.show_tab("fem")
+        yield 50
+        start = log.stat().st_size
+        solver = next(o for o in doc.Analysis.Group
+                      if o.isDerivedFrom("Fem::FemSolverObjectPython"))
+        absent = femfix.missing(solver)
+        try:  # just as the button "Run" of FreeCAD's list of examples does it
+            manager.run_analysis(doc, name, run_solver=True)
+        except Exception:
+            raised.append(traceback.format_exc()[-600:])
+        yield 50
+        results = [o.Name for o in doc.Objects if o.isDerivedFrom("Fem::FemResultObject")
+                   or o.isDerivedFrom("Fem::FemPostPipeline")]
+        said = news(start)
+        if absent:
+            check(name + ": says that " + absent + " is missing", not results and not said
+                  and femfix._box.isVisible() and not QtWidgets.QApplication.overrideCursor(),
+                  (results, said))
+            femfix._box.close()
+        else:
+            check(name + ": calculated", results and not said,
+                  (info["solvers"], solver.Proxy.Type, results, said))
+            pipes = [o for o in doc.Objects if o.isDerivedFrom("Fem::FemPostPipeline")]
+            check(name + ": its result is in colour", all(
+                o.ViewObject.Visibility and o.ViewObject.Field != "None" for o in pipes),
+                [(o.ViewObject.Visibility, o.ViewObject.Field) for o in pipes])
+        start = log.stat().st_size
+        for tab in ("simulation", "print", "robot", "fem"):
+            c.ribbon.show_tab(tab)
+            yield 60
+        said = news(start)
+        check(name + ": the tabs stand its result", not said,
+              said or "%.1f s" % (time.time() - begin))
+        if os.environ.get("SHOTS"):
+            Gui.ActiveDocument.ActiveView.viewIsometric()
+            Gui.SendMsgToActiveView("ViewFit")
+            yield 150
+            shot("example_" + name)
+        App.closeDocument(doc.Name)
+        yield 30
+    sys.excepthook = hook
+
+
 def sheet_steps():
     """Sheet metal with the addon SheetMetal: tools, flat pattern against the formula, DXF."""
     from freecad.FeatureFlow import controller, ribbon, sheet
@@ -5570,6 +5679,7 @@ QtCore.QTimer.singleShot(2500, lambda: drive(
      "theme_restart": theme_restart_steps, "drawing": drawing_steps, "dims": dims_steps,
      "simulation": simulation_steps, "studies": studies_steps, "motion": motion_steps, "flow": flow_steps,
              "strength": strength_steps, "fem": fem_steps, "native": native_steps,
+             "examples": example_steps,
              "sheet": sheet_steps, "robot": robot_steps, "axes": axes_steps, "cell": cell_steps,
              "owncell": owncell_steps, "vision": vision_steps,
      "print": print_steps, "corner": corner_steps, "claude": claude_steps}.get(

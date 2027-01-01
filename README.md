@@ -232,7 +232,9 @@ over as a solid body, or save it as STL for 3D printing.
 - No fatigue. *Buckling* is for a perfectly straight part; real ones give way earlier, so keep a
   reserve of 3 or more.
 - Beams and shells, electric and flow studies are in the *FEM* tab. There FreeCAD's own windows
-  open. The solvers Elmer, Mystran and Z88 have to be installed separately.
+  open. The solvers Elmer, Mystran and Z88 have to be installed separately, and FeatureFlow says so when
+  one is missing. Electric, magnetic and flow studies need Elmer. On a Mac with Homebrew:
+  `brew install elmercsc/elmerfem/elmer`. FeatureFlow then finds it by itself.
 - *Dynamic* adds up the lowest natural vibrations, which suits small deformations. Together with
   *Large deformations* it follows each step without damping, and that can take many minutes.
 - *Heat* lets faces radiate to their surroundings, not to each other, and material values do not change with temperature.
@@ -498,7 +500,7 @@ Remove private details, such as file paths, before you post.
 ## Development
 
 `tests/run.sh` (also with `FEATUREFLOW_TEST=relations`, `mates`, `mates2`, `drawing`, `dims`,
-`dimension`, `layout`, `simulation`, `studies`, `motion`, `flow`, `strength`, `fem`, `native`, `robot`, `axes`, `cell`, `print`, `sheet`, `theme`, `corner` or `claude`) drives a real FreeCAD with a throwaway profile
+`dimension`, `layout`, `simulation`, `studies`, `motion`, `flow`, `strength`, `fem`, `native`, `examples`, `robot`, `axes`, `cell`, `print`, `sheet`, `theme`, `corner` or `claude`) drives a real FreeCAD with a throwaway profile
 (macOS paths by default, set `FREECAD` for others). No window opens, but the plain run,
 `dimension`, `theme` and `claude` need one: `VISIBLE=1 tests/run.sh`.
 FreeCAD's Python runs `tests/solver_test.py`, which checks the calculation alone. `python3 tools/translations.py <lrelease>`

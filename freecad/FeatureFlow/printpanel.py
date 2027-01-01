@@ -203,7 +203,9 @@ class Panel(QtWidgets.QDockWidget):
     def piece(self):
         """The part that is checked: the one chosen, else what is selected, else the first."""
         found = printing.pieces()
-        if self._piece is None or self._piece.key not in [p.key for p in found]:
+        if (self._piece is None or not self._piece.alive()
+                or self._piece.obj.Document != App.ActiveDocument
+                or self._piece.key not in [p.key for p in found]):
             self._piece = printing.picked(found)[0] or (found[0] if found else None)
         return self._piece
 

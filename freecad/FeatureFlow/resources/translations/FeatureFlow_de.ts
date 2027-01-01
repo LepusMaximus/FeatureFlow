@@ -672,6 +672,9 @@ Gleich öffnet sich die Claude-App und fragt, ob sie die FeatureFlow-Erweiterung
 <message><source>This edge does not fit. Click its end points instead.</source><translation>Diese Kante passt nicht. Klick stattdessen ihre Endpunkte an.</translation></message>
 <message><source>This is at the zero point itself.</source><translation>Das liegt am Nullpunkt selbst.</translation></message>
 <message><source>This dimension is already there.</source><translation>Dieses Maß gibt es schon.</translation></message>
+<message><source>With Homebrew, type this in the Terminal: {}</source><translation>Mit Homebrew gibst du dafür im Terminal ein: {}</translation></message>
+<message><source>Download it from {}, then choose the program in FreeCAD's preferences under FEM.</source><translation>Lade ihn von {} herunter und wähle das Programm dann in FreeCADs Einstellungen unter FEM aus.</translation></message>
+<message><source>This study needs the solver {}, which is not installed.</source><translation>Diese Studie braucht den Löser {}, der nicht installiert ist.</translation></message>
 <message><source>Young's modulus</source><translation>E-Modul</translation></message>
 <message><source>Poisson's ratio</source><translation>Querkontraktionszahl</translation></message>
 <message><source>Yield strength</source><translation>Streckgrenze</translation></message>

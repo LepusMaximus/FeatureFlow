@@ -265,6 +265,7 @@ class Ribbon(QtWidgets.QDockWidget):
                 if name == "Std_ViewFitAll":  # needed all the time, so with its name
                     button.setText(tr(title))
                     button.setToolButtonStyle(Qt.ToolButtonTextBesideIcon)
+                    self.fit = button
                 head.addWidget(button)
                 self._head_buttons.append(button)
         self.claude = ClaudeButton(controller.claude)
@@ -290,12 +291,22 @@ class Ribbon(QtWidgets.QDockWidget):
 
     def resizeEvent(self, event):
         super().resizeEvent(event)
-        if settings.get("Toolbars"):  # a narrow window needs the room for the tabs
-            self.bench.setToolButtonStyle(Qt.ToolButtonTextBesideIcon)
+        # A narrow window needs the room for the tabs: names beside icons go, one after the other.
+        named = [self.fit, self.claude]
+        if settings.get("Toolbars"):
+            named.insert(0, self.bench)
+        for button in named:
+            button.setToolButtonStyle(Qt.ToolButtonTextBesideIcon)
+            button.setMinimumWidth(0)
+        if settings.get("Toolbars"):
             self.bench.setMinimumWidth(self.bench.sizeHint().width() + 14)
-            if self._head.sizeHint().width() + 8 > self.width():
-                self.bench.setToolButtonStyle(Qt.ToolButtonIconOnly)
-                self.bench.setMinimumWidth(self.bench.sizeHint().width() + 14)
+        for button in named:
+            self._head.invalidate()
+            if self._head.sizeHint().width() + 8 <= self.width():
+                break
+            button.setToolButtonStyle(Qt.ToolButtonIconOnly)
+            if button is not self.fit and button is not self.claude:
+                button.setMinimumWidth(button.sizeHint().width() + 14)
 
     def _quick(self, head):
         """Workbench, file and undo, so that no toolbar of FreeCAD is needed above."""
@@ -342,6 +353,7 @@ class Ribbon(QtWidgets.QDockWidget):
             self._guests.append((action, button))
 
     def _show_page(self, index):
+        self.tabs.updateGeometry()  # the open tab is bold and so wider than before
         key = self.tabs.tabData(index)
         if key not in self._pages:  # built on first use, which loads its module
             if key in ("simulation", "fem"):

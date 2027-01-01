@@ -331,15 +331,7 @@ class Panel(QtWidgets.QDockWidget):
             width = self._scroll.widget().minimumSizeHint().width()
             width += bar.sizeHint().width() if bar.maximum() > 0 else 0
             self.setMinimumWidth(max(WIDTH, width))
-            QtCore.QTimer.singleShot(0, self._show_numbers)
-            QtCore.QTimer.singleShot(60, self._show_numbers)  # rows inside rows come later
         return super().eventFilter(watched, event)
-
-    def _show_numbers(self):
-        """Newer versions of Qt leave a field without arrows no room for its number."""
-        for field in self._scroll.findChildren(QtWidgets.QAbstractSpinBox):
-            if field.width() > 40 and field.lineEdit().width() < 10:
-                field.lineEdit().setGeometry(field.rect().adjusted(5, 1, -5, -1))
 
     # --- layout -----------------------------------------------------------------------
     def _build(self, column):
