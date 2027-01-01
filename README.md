@@ -436,9 +436,14 @@ Any other order works, too. There are these steps:
   what lies there already. A pattern such as 2 × 2 fills a pallet, layer by layer.
 - **Move** to a point that you have taught, **Wait** and **Repeat**.
 
-*On the Belts* says what comes on each belt: a workpiece, a carrier or any flat part of your model with
-four straight sides, also with holes. *…* sets speed, direction and how far things lie off. What does
-not fit is said in red, at the part or at the step.
+*On the Belts* says what comes on each belt: a workpiece, a carrier or any part of your model that
+lies on it: cut or bent sheet metal, shafts, rings. *…* sets speed, direction and how far things lie
+off. What does not fit is said in red, at the part or at the step.
+
+- The robot finds by itself where it can hold a part: on an even surface, or with the fingers on both
+  sides of a shaft. *Set Up* has the room between the fingers.
+- A part comes to lie as its form allows, for example shafts in the V grooves of a tray that you have
+  drawn. That they roll away from an even surface is not calculated.
 
 - While a sequence runs, the step at work is bold. The table shows the corrections, how far each part
   lies from where it belongs, and the time it took. Collisions are listed; click one to see it.
@@ -451,7 +456,8 @@ not fit is said in red, at the part or at the step.
 in them. *Image Processing* shows in the picture what each step does. Put the steps together as you
 like, without programming: cut, smooth, more contrast, find even surfaces or separate bright and dark,
 fill holes, remove spots, choose the surface, feel the edges, lines and corners, and pixels to
-millimeters. At the end it says how far the result is from where the part really lies.
+millimeters. Parts that are no plain rectangles are found by their outline, which is known from the
+model. At the end it says how far the result is from where the part really lies.
 
 ![The steps of the image processing and what one of them finds](docs/robot-vision.png)
 

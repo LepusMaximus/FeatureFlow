@@ -31,6 +31,7 @@ class Setup(QtWidgets.QDialog):
         self.pin.setToolTip(tr("As soon as the belt stands. How far things lie off then is the play "
                                "that is left."))
         self.pin.setChecked(own["pin"])
+        self.pin.toggled.connect(self._pinned)
         self.back = QtWidgets.QCheckBox(tr("The belt runs the other way"))
         self.back.setChecked(own["back"])
         form.addRow(self.pin)
@@ -41,6 +42,12 @@ class Setup(QtWidgets.QDialog):
         buttons.accepted.connect(self.accept)
         buttons.rejected.connect(self.reject)
         form.addRow(buttons)
+
+    def _pinned(self, on):
+        """With a pin, little play is left; without one, things lie as they like."""
+        for key, _title, _unit, usual, heavy, _low, _high in cellplan.BELT:
+            if key in ("scatter", "turn"):
+                self.fields[key].setValue(heavy if on else usual)
 
     def values(self):
         out = {key: field.value() for key, field in self.fields.items()}

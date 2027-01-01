@@ -1208,8 +1208,6 @@ DE = {
         "An einer Seite ist die Kante zu schwach: Die Helligkeit unterscheidet sich nur um {}. Verlange weniger Unterschied oder gib dem Teil eine andere Farbe.",
     "{} × {} mm were measured, but the part has {} × {} mm.":
         "Gemessen wurden {} × {} mm, das Teil hat aber {} × {} mm.",
-    "With these points, no rectangle can be made.":
-        "Aus diesen Punkten lässt sich kein Rechteck machen.",
     "There are no steps yet. Add some with “+”.":
         "Es gibt noch keine Schritte. Füge mit „+“ welche ein.",
     "The steps do not lead to a place yet. “Pixels to Millimeters” must be the last one.":
@@ -1334,8 +1332,6 @@ DE = {
     "Choose a light barrier.": "Wähle eine Lichtschranke.",
     "This light barrier stands at another belt.":
         "Diese Lichtschranke steht an einem anderen Band.",
-    "The thing on the belt below is as long as it is wide. The camera cannot tell which way it points.":
-        "Das Teil auf dem Band darunter ist so lang wie breit. Die Kamera kann nicht erkennen, wohin es zeigt.",
     "This camera has taken no photo yet. Put a photo before this step.":
         "Diese Kamera hat noch kein Foto gemacht. Setze ein Foto vor diesen Schritt.",
     "There is nothing in the gripper yet.": "Im Greifer ist noch nichts.",
@@ -1404,6 +1400,38 @@ DE = {
     "A photo with another place and angle, as far as things may lie off on this belt":
         "Ein Foto mit anderer Lage und anderem Winkel, so weit die Teile auf diesem Band danebenliegen dürfen",
     "Nothing comes into the picture of this camera. Put a thing on the belt below it.": "Nichts",
+    "The gripper finds no place to hold “{}”: no even surface is large enough, and it is too thick to fit between the fingers. At “Set Up…” of the robot, you can change the room between the fingers.":
+        "Der Greifer findet an „{}“ keine Stelle zum Greifen: Keine ebene Fläche ist groß genug, und zwischen die Finger passt es nicht. Den Abstand der Finger änderst du beim Roboter unter „Einrichten…“.",
+    "The image processing of this camera finds rectangles only. In its window, “Usual Steps” suits it to the part.":
+        "Die Bildverarbeitung dieser Kamera findet nur Rechtecke. In ihrem Fenster stellst du sie mit „Übliche Schritte“ auf das Teil ein.",
+    "Find What Lies on It": "Finden, was darauf liegt",
+    "The belt, or what the part lies on, is evenly bright. Whatever interrupts it becomes a surface, also something round that is bright in the middle and dark at the edge.":
+        "Das Band, oder worauf das Teil sonst liegt, ist gleichmäßig hell. Was es unterbricht, wird zu einer Fläche, auch etwas Rundes, das in der Mitte hell und am Rand dunkel ist.",
+    "Lay the Form over It": "Form darüberlegen",
+    "The outline of the part is known from the model, as the camera sees it. It is laid over each surface and turned all the way round. Where it fits best, the part is.":
+        "Der Umriss des Teils ist aus dem Modell bekannt, so wie die Kamera ihn sieht. Er wird über jede Fläche gelegt und ganz herum gedreht. Wo er am besten passt, liegt das Teil.",
+    "Fit the Outline": "Umriss einpassen",
+    "Short lines run across the outline and find the edge in the picture, finer than one pixel. The outline is moved and turned until it lies on them. Openings count, too, and tell which way the part points. The result is X, Y and the angle for the robot.":
+        "Kurze Linien laufen quer über den Umriss und finden die Kante im Bild, feiner als ein Pixel. Der Umriss wird verschoben und gedreht, bis er darauf liegt. Auch Öffnungen zählen und zeigen, wohin das Teil zeigt. Das Ergebnis ist X, Y und der Winkel für den Roboter.",
+    "Nothing lies on an even surface. Is the part as bright as what it lies on? Then another color, or the step “More Contrast”, helps.":
+        "Nichts",
+    "No surface is as large as the part. The nearest has {} % of its area.":
+        "Keine Fläche ist so groß wie das Teil. Die nächste hat {} % davon.",
+    "Too few edges were found along the outline. Lower the difference an edge needs, or give the part another color.":
+        "Am Umriss wurden zu wenige Kanten gefunden. Verringere den nötigen Unterschied oder gib dem Teil eine andere Farbe.",
+    "Only {} % of the outline fits what is in the picture.":
+        "Nur {} % des Umrisses passen zum Bild.",
+    "From above, the part looks the same after a turn. The camera cannot tell which way it points.":
+        "Von oben sieht das Teil nach einer Drehung gleich aus. Die Kamera kann nicht erkennen, wohin es zeigt.",
+    "With these points, no place can be found.":
+        "Mit diesen Punkten lässt sich keine Lage bestimmen.",
+    "Lines along the outline": "Linien am Umriss",
+    "So much of the outline must fit": "So viel vom Umriss muss passen",
+    "The form covers {} % of the surface. {} ways to lie are left to look at.":
+        "Die Form deckt {} % der Fläche. {} mögliche Lagen werden noch genauer angesehen.",
+    "X {} mm, Y {} mm, turned by {}°. {} % of the outline fits.":
+        "X {} mm, Y {} mm, gedreht um {}°. {} % des Umrisses passen.",
+    "Room between the fingers": "Abstand der Finger",
 }
 
 

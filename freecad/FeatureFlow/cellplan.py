@@ -8,7 +8,7 @@ import FreeCAD as App
 
 from . import cellparts, robot, robotcamera, robotclash
 from .catalog import N, tr
-from .solver import sequence
+from .solver import forms, sequence
 
 V = App.Vector
 CELL = "FeatureFlowCell"
@@ -92,11 +92,8 @@ def world(obj):
 _lying = {}
 
 
-def lying(obj):
-    """(length, width, height, its frame in the document, whether it lies flat) of a part.
-
-    The frame: the middle of the lower side, X along the longer side, Z up.
-    """
+def _lay(obj):
+    """(sizes, its frame in the part, its form, the part's place, whether it lies flat)"""
     import numpy as np
 
     bare, place = robotclash._bare(world(obj))
@@ -107,7 +104,8 @@ def lying(obj):
     way[axis] = math.copysign(1, up[axis])
     key = robotclash._key(obj, bare), axis, way[axis]
     if key not in _lying:
-        points = np.array([tuple(p) for p in bare.tessellate(.1)[0]])
+        points, triangles = bare.tessellate(.1)
+        points = np.array([tuple(p) for p in points])
         one = np.eye(3)[(axis + 1) % 3]
         basis = np.column_stack([one, np.cross(way, one), way])
         low, high = (points @ basis).min(0), (points @ basis).max(0)
@@ -119,9 +117,28 @@ def lying(obj):
         frame = np.eye(4)
         frame[:3, :3] = basis
         frame[:3, 3] = basis @ [(low[0] + high[0]) / 2, (low[1] + high[1]) / 2, low[2]]
-        _lying[key] = tuple(float(x) for x in high - low), frame
-    sizes, frame = _lying[key]
-    return (*sizes, robot._matrix(place) @ frame, float(up @ way) > math.cos(math.radians(.5)))
+        form = forms.Form((points - frame[:3, 3]) @ basis, triangles)
+        if form.turns > 2 and form.turns % 2:  # a triangle turns about its center of mass
+            frame[:3, 3] += basis[:, :2] @ form.middle
+            form = forms.Form(form.points - [*form.middle, 0], form.triangles)
+        _lying[key] = tuple(float(x) for x in high - low), frame, form
+    return (*_lying[key], robot._matrix(place), float(up @ way) > math.cos(math.radians(.5)))
+
+
+def lying(obj):
+    """(length, width, height, its frame in the document, whether it lies flat) of a part.
+
+    The frame: the middle of the lower side, X along the longer side, Z up.
+    """
+    sizes, frame, _form, place, flat = _lay(obj)
+    return (*sizes, place @ frame, flat)
+
+
+def form_of(obj):
+    """The form of a part as it lies, see solver/forms.py."""
+    return _lay(obj)[2]
+
+
 
 
 def belt_frame(obj, back):
@@ -186,14 +203,15 @@ def belt_data(owner, belt):
     else:
         thing = next((o for o in things(owner) if _lies_on(belt, o)), None)
     tray = (cellparts.data(thing) or {}).get("kind") == "carrier" if thing else False
-    out = {key: kept.get(key, heavy if tray else usual)
+    pin = kept.get("pin", tray)
+    out = {key: kept.get(key, heavy if pin else usual)
            for key, _title, _unit, usual, heavy, _low, _high in BELT}
     back = kept.get("back")
     if back is None:  # so that things come to the light
         frame, sizes, _level = belt_frame(belt, False)
         ways = [on_belt(frame, o.getGlobalPlacement().Base)[0] for o in lights_of(belt)]
         back = bool(ways) and max(ways) < -.1 * sizes["length"]
-    return dict(out, thing=thing, back=bool(back), pin=kept.get("pin", tray))
+    return dict(out, thing=thing, back=bool(back), pin=pin)
 
 
 def set_belt(owner, belt, title=None, **new):
@@ -229,16 +247,29 @@ def lens(obj):
         V(0, 0, sizes["height"]), App.Rotation(V(1, 0, 0), 180))), sizes["angle"]
 
 
+def gripper(owner):
+    """(room between the fingers, how far they reach out of the gripper) in mm."""
+    sizes = robot.data(owner)["sizes"]
+    long, room = sizes.get("grip", 100.), sizes.get("open", 25.)
+    return float(room), float(max(.65 * long - 15, 0.))
+
+
 def measure(owner):
     """({belts, lights, cameras, things, frames, still}, {object's name: what is wrong})"""
     import numpy as np
 
     doc, wrong = owner.Document, {}
-    s = {"belts": {}, "lights": {}, "cameras": {}, "things": {}, "frames": {}, "still": []}
+    s = {"belts": {}, "lights": {}, "cameras": {}, "things": {}, "frames": {}, "still": [],
+         "forms": {}, "grips": {}}
+    hand = gripper(owner)
 
     def thing(obj):
         *size, place, flat = lying(obj)
         s["things"][obj.Name], s["frames"][obj.Name] = tuple(size), place
+        form = s["forms"][obj.Name] = form_of(obj)
+        if hand not in form.grips:
+            form.grips[hand] = form.grip(*hand)
+        s["grips"][obj.Name] = form.grips[hand]
         if not flat:
             wrong[obj.Name] = tr("It does not lie flat.")
         return place
@@ -256,12 +287,16 @@ def measure(owner):
             place = thing(own["thing"])
             x, y, angle = sequence.spot(np.linalg.inv(frame) @ place)
             found["thing"] = own["thing"].Name
-            found["angle"] = math.pi / 2 if abs(math.sin(angle)) > .75 else 0.
+            if s["forms"][found["thing"]].turns == 2:
+                found["angle"] = math.pi / 2 if abs(math.sin(angle)) > .75 else 0.
+            else:  # it matters which way it points
+                found["angle"] = round(angle / (math.pi / 2)) * math.pi / 2
             if not lights_of(belt) and abs(x) < sizes["length"] / 2:
                 found["first"] = x, y, angle
             long, wide, _high = s["things"][own["thing"].Name]
             loose = own["turn"] > 12 and not own["pin"]
-            need = math.hypot(long, wide) if loose else (long if found["angle"] else wide)
+            need = math.hypot(long, wide) if loose else (
+                long if abs(math.sin(found["angle"])) > .5 else wide)
             if need + 2 * own["scatter"] > sizes["width"] + 1:
                 wrong[belt.Name] = tr("Too narrow: things that lie like that need {} mm.").format(
                     f"{need + 2 * own['scatter']:.0f}")
@@ -335,7 +370,8 @@ def on_plane(camera, pixels, height):
 
 
 def in_picture(camera, points, height):
-    """Pixels of places in the document, or None if some are behind the camera."""
+    """Pixels of places in the document, or None if some are behind the camera. height: of all, or
+    one for each."""
     import numpy as np
 
     f, (wide, high) = robotcamera.focal(camera), camera["size"]

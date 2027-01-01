@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: LGPL-2.1-or-later
-"""Image processing from building blocks: a list of steps finds a flat part in a gray picture.
+"""Image processing from building blocks: a list of steps finds a part in a gray picture.
 
 Each step takes what the steps before it found and adds something: a better picture, surfaces, the
 chosen surface, points on its edges, its corners, and at last its place in mm. What a step finds is
@@ -343,9 +343,202 @@ def _measure(now, s):
     return {"found": (float(x), float(y), angle), "sizes": (long, short)}
 
 
+# --- parts of any form -------------------------------------------------------------------------------
+# These also know form (see forms.py), base (the height of its lower side), eye (where the camera is)
+# and project (pixels of places in mm).
+
+def _on(now, s):
+    """What interrupts an even surface: the holes in the most common levels of brightness."""
+    small = rough(now["gray"])
+    area = _inside(now, small.shape)
+    left, bodies, grounds, around = area.copy(), [], 0, ~area
+    for _try in range(12):
+        if left.sum() < .03 * area.sum() or grounds == 8:
+            break
+        count = np.convolve(np.histogram(small[left], 256, (0, 256))[0], np.ones(5), "same")
+        level = float(count.argmax()) + .5
+        level = float(np.median(small[left & (abs(small - level) < 4)]))
+        same = (abs(small - level) < s["like"]) & area
+        left &= ~same
+        fields = apart(same)
+        many = np.bincount(fields.ravel())
+        many[0] = 0
+        for n in np.argsort(-many, kind="stable")[:2]:
+            if many[n] < .03 * area.sum():
+                continue
+            grounds += 1
+            ground = fields == n
+            if not whole(ground):
+                around |= ground
+            bodies += _pieces(filled(ground) & ~ground & area)
+    # What touches the edge of a belt is inside of several surfaces, with thin lines between them.
+    thin = _wider(~_wider(around))
+    bodies += [b for b in _pieces(thin & ~around) if whole(b) and not any(
+        (b ^ other).sum() < .2 * b.sum() for other in bodies)]
+    if not bodies:
+        raise Lost("lies", ())
+    return _numbered(bodies)
+
+
+def _wider(mask):
+    out = mask.copy()
+    for axis in (0, 1):
+        out = out | np.roll(out, 1, axis) | np.roll(out, -1, axis)
+    return out
+
+
+def _pieces(mask):
+    """The largest separate surfaces, each with its holes."""
+    fields = apart(mask)
+    sizes = np.bincount(fields.ravel())
+    sizes[0] = 0
+    return [filled(fields == k) for k in np.argsort(-sizes, kind="stable")[:20] if sizes[k] >= 6]
+
+
+def _cam(now, pose_):
+    """(the camera, and the way from places to pixels, both in the frame of the part)"""
+    x, y, angle = pose_
+    c, s = math.cos(angle), math.sin(angle)
+    turn = np.array([[c, -s, 0], [s, c, 0], [0, 0, 1.]])
+    at = np.array([x, y, now["base"]])
+    return (now["eye"] - at) @ turn, lambda p: now["project"](p @ turn.T + at)
+
+
+def _match(now, s):
+    """Lays the form over each surface, turned in all ways. Keeps the ways that suit best."""
+    form, found = now["form"], []
+    inner = form.under[::max(1, len(form.under) // 700)].copy()
+    inner[:, 2] = form.height(*inner[:, :2].T)
+    nearest = None
+    for body in _need(now, "bodies"):
+        y, x = np.nonzero(body)
+        middle = np.array([x.min() + x.max() + 1, y.min() + y.max() + 1]) * FIELD / 2
+        place = now["place"](middle[None])[0][:2]
+        rim, _out = form.outline(*_cam(now, (*place, 0.)), 300)
+        drawn = _cam(now, (*place, 0.))[1](rim)
+        one, two = _cam(now, (*place, 0.))[1](np.array([[0, 0, form.high[2]], [10, 0, form.high[2]]]))
+        size = form.area * float(np.linalg.norm(two - one) / 10) ** 2
+        share = len(x) * FIELD * FIELD / max(size, 1.)
+        if nearest is None or abs(math.log(share)) < abs(math.log(nearest)):
+            nearest = share
+        blur = np.ptp(drawn, axis=0).sum() * 2 * .8 * FIELD / max(size, 1.)  # the fields are coarse
+        if abs(share - 1) > s["tolerance"] / 100 + blur:
+            continue
+        angles = np.radians(np.arange(0., 360., 360. if form.turns == 0 else 3.))
+        marks, spots, zero = [], [], np.array([[0, 0, form.high[2]]])
+        for angle in angles:
+            _eye, to = _cam(now, (*place, angle))
+            at = to(inner)
+            shift = middle - _middle_of(to(rim))
+            spots.append(now["place"](to(zero) + shift)[0][:2])
+            at += shift
+            i, j = np.floor(at / FIELD).astype(int).T
+            good = (i >= 0) & (j >= 0) & (i < body.shape[1]) & (j < body.shape[0])
+            marks.append(body[j[good], i[good]].sum() / len(at))
+        marks = np.array(marks)
+        for n in np.argsort(-marks, kind="stable"):
+            if marks[n] < max(marks.max() - .12, .6):
+                break
+            if all(abs((angles[n] - a + math.pi) % (2 * math.pi) - math.pi) > .3
+                   for b, _m, (_x, _y, a) in found if b is body):
+                found.append((body, float(marks[n]), (*map(float, spots[n]), float(angles[n]))))
+    if not found:
+        raise Lost("form", (100 * (nearest or 0.),))
+    found.sort(key=lambda f: -f[1])
+    best = found[0]
+    return {"body": best[0], "poses": [f[2] for f in found[:10]],
+            "drawn": _drawn(now, best[2]), "fits": best[1]}
+
+
+def _middle_of(points):
+    return (points.min(0) + points.max(0)) / 2
+
+
+def _drawn(now, pose_):
+    """The outline at a place, in pixels."""
+    eye, to = _cam(now, pose_)
+    return to(now["form"].outline(eye, to, 400)[0])
+
+
+def _probe(gray, at, out, reach, contrast):
+    """Where the edge is along lines from outside in: (how far out it is, where one was found)."""
+    way = np.arange(reach, -reach - .01, -.5)
+    seen = _sample(gray, at[:, :1] + out[:, :1] * way, at[:, 1:] + out[:, 1:] * way)
+    n = max(3, len(way) // 8)
+    outside = seen[:, :n].mean(1)
+    off = abs(seen - outside[:, None])
+    first = (off > contrast).argmax(1)
+    row = np.arange(len(at))
+    good = (off[row, first] > contrast) & (first >= n) & (first < len(way) - 2)
+    # the brightness just inside: the next pixels after the first change
+    near = np.minimum(first[:, None] + np.arange(0, 4), len(way) - 1)
+    inside = off[row[:, None], near].max(1)
+    k = (off >= inside[:, None] / 2).argmax(1)
+    good &= k > 0
+    k = np.maximum(k, 1)
+    one, two = off[row, k - 1], off[row, k]
+    step = np.clip((inside / 2 - one) / np.where(two > one, two - one, 1.), 0, 1)
+    return way[k - 1] - .5 * step, good
+
+
+def _settle(now, s, start):
+    """Moves and turns the outline until it lies on the edges of the picture."""
+    form, gray, here = now["form"], now["gray"], np.array(start, float)
+    for number, reach in enumerate((3. * FIELD, 2. * FIELD, s["reach"], s["reach"], s["reach"])):
+        eye, to = _cam(now, here)
+        places, out = form.outline(eye, to, int(s["count"]))
+        if len(places) < 12:
+            return None
+        at = to(places)
+        off, good = _probe(gray, at, out, reach, s["contrast"])
+        if good.sum() < .3 * len(at):
+            return None
+        rows = []
+        for n, much in enumerate((.1, .1, 1e-3)):
+            other = here.copy()
+            other[n] += much
+            rows.append(((_cam(now, other)[1](places) - at) * out).sum(1) / much)
+        rows = np.column_stack(rows[:2] if form.turns == 0 else rows)
+        keep, move = good.copy(), None
+        for _round in range(6):
+            move = np.linalg.lstsq(rows[keep], off[keep], rcond=None)[0]
+            miss = abs(off - rows @ move)
+            limit = max(.3, 2.5 * 1.4826 * float(np.median(miss[good])))
+            near = good & (miss < limit)
+            if near.sum() < .3 * len(at) or (near == keep).all():
+                break
+            keep = near
+        here[:len(move)] += move
+        if number > 2 and abs(move[:2]).max() < 1e-4:
+            break
+    fit = float(np.sqrt(np.mean(miss[keep] ** 2)))
+    return here, at + out * off[:, None], keep, good, fit, float(keep.sum() / len(at))
+
+
+def _fit(now, s):
+    poses = _need(now, "poses")
+    found = [f for f in (_settle(now, s, p) for p in poses) if f is not None]
+    if not found:
+        raise Lost("weak", ())
+    mark = lambda f: f[5] - .15 * f[4]  # noqa: E731, as much of the outline as possible, near by
+    found.sort(key=lambda f: -mark(f))
+    here, points, keep, good, fit, share = found[0]
+    if share < s["least"] / 100:
+        raise Lost("fit", (100 * share,))
+    turns = now["form"].turns
+    for other in found[1:]:
+        turn = (other[0][2] - here[2]) * (turns or 0) / (2 * math.pi)
+        if mark(found[0]) - mark(other) < .02 and turns and abs(turn - round(turn)) > .1 * turns / 2 and (
+                np.linalg.norm(other[0][:2] - here[:2]) < 20):
+            raise Lost("same", ())
+    angle = (here[2] + math.pi) % (2 * math.pi) - math.pi
+    return {"found": (float(here[0]), float(here[1]), float(angle)), "edge": points[good],
+            "kept": keep[good], "drawn": _drawn(now, here), "fits": share, "miss": fit}
+
+
 DO = {"crop": _crop, "smooth": _smooth, "stretch": _stretch, "even": _even, "part": _part,
       "holes": _holes, "clean": _clean, "choose": _choose, "edges": _edges, "lines": _lines,
-      "middle": _middle, "measure": _measure}
+      "middle": _middle, "measure": _measure, "on": _on, "match": _match, "fit": _fit}
 
 
 def work(known, steps):

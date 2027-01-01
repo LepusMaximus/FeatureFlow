@@ -184,10 +184,11 @@ def faults(owner, found, wrong, s):
         elif kind == "photo":
             if step["camera"] not in s["cameras"]:
                 text = tr("Choose a camera.")
-            elif any(own[0] < 1.05 * own[1] for b in s["cameras"][step["camera"]]["belts"]
-                     for own in [s["things"].get(s["belts"][b]["thing"])] if own):
-                text = tr("The thing on the belt below is as long as it is wide. The camera cannot tell "
-                          "which way it points.")
+            elif any(p["kind"] == "measure" for p in vision(owner, step["camera"], s)) and any(
+                    not s["forms"][s["belts"][b]["thing"]].plain
+                    for b in s["cameras"][step["camera"]]["belts"] if s["belts"][b]["thing"]):
+                text = tr("The image processing of this camera finds rectangles only. In its window, "
+                          "“Usual Steps” suits it to the part.")
             photos.add(step["camera"])
         elif kind in ("pick", "place"):
             if step["at"] and step["at"] not in photos:
@@ -224,9 +225,15 @@ def levels(found):
 
 # --- the cameras ----------------------------------------------------------------------------------------
 
-def vision(owner, camera):
+def usual_steps(owner, s=None):
+    """What a new camera begins with: it suits the things that there are."""
+    s = s or cellplan.measure(owner)[0]
+    return cellvision.usual(not all(form.plain for form in s["forms"].values()))
+
+
+def vision(owner, camera, s=None):
     """The image processing of a camera."""
-    return (data(owner) or {}).get("vision", {}).get(camera) or cellvision.usual()
+    return (data(owner) or {}).get("vision", {}).get(camera) or usual_steps(owner, s)
 
 
 def set_vision(owner, camera, found):
@@ -332,14 +339,17 @@ class Run:
         if image is None:
             raise RuntimeError("no picture")
         gray = cellvision.gray(image, self.numbers["noise"], self._random)
-        known = cellvision.known(gray, found, height, self.cell.items[item].size)
-        last, _new, lost = cellvision.work(known, vision(owner, camera))[-1]
+        known = cellvision.known(gray, found, height, self.cell.items[item].size,
+                                 self.cell.items[item].form)
+        last, _new, lost = cellvision.work(known, vision(owner, camera, self.s))[-1]
         seen = None if lost else last.get("found")
         small = image.scaledToWidth(640, QtCore.Qt.SmoothTransformation)
         moment = camera, time, item, height
         self.photos.append({
             "camera": camera, "time": time, "item": item, "image": small, "moment": moment,
-            "corners": None if seen is None else last["corners"] / found["size"], "place": seen})
+            "corners": None if seen is None else last.get("drawn", last.get("corners")) / found["size"],
+            "dots": "drawn" in last, "cross": None if seen is None else cellvision._cross(
+                known, seen) / found["size"], "place": seen})
         if seen is None:
             self.lost = moment, cellvision.why(lost)
         return seen
@@ -359,7 +369,7 @@ class Run:
                 x, y, z = (self.back[light["belt"]] @ cell.pose(i, time)[:, 3])[:3]
                 if abs(z) < 20 and abs(y) < belt["wide"] / 2 and abs(x - light["x"]) < 2000:
                     angle = sequence.spot(self.back[light["belt"]] @ cell.pose(i, time))[2]
-                    out[name] |= abs(x - light["x"]) < cell._reach(item.size, angle)
+                    out[name] |= -item.ahead(angle) < x - light["x"] < item.ahead(angle + math.pi)
         return out
 
     # --- collisions --------------------------------------------------------------------------
@@ -430,6 +440,9 @@ def explain(owner, fault):
         "full": N("There is a part in the gripper already."),
         "none": N("There is nothing in the gripper."),
         "bare": N("Nothing lies there that the robot could take."),
+        "hold": N("The gripper finds no place to hold “{}”: no even surface is large enough, and it is "
+                  "too thick to fit between the fingers. At “Set Up…” of the robot, you can change the "
+                  "room between the fingers."),
         "long": N("The sequence is too long."),
     }[reason]
     return tr(text).format(label(owner, name) if isinstance(name, str) else "")

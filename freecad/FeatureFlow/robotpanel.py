@@ -67,7 +67,7 @@ class Setup(QtWidgets.QDialog):
             form = QtWidgets.QFormLayout(box)
             for key, title, _value, low, high in robotshapes.SIZES[info["kind"]]:
                 self.sizes[key] = field = _field(" mm", 1, low, high)
-                field.setValue(info["sizes"][key])
+                field.setValue(info["sizes"].get(key, robotshapes.usual(info["kind"])[key]))
                 form.addRow(tr(title), field)
             column.addWidget(box)
         box = QtWidgets.QGroupBox(tr("Axes"))

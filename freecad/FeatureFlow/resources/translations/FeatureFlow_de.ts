@@ -336,6 +336,7 @@
 <message><source>There is a part in the gripper already.</source><translation>Im Greifer ist schon ein Teil.</translation></message>
 <message><source>There is nothing in the gripper.</source><translation>Im Greifer ist nichts.</translation></message>
 <message><source>Nothing lies there that the robot could take.</source><translation>Dort liegt nichts, was der Roboter greifen könnte.</translation></message>
+<message><source>The gripper finds no place to hold “{}”: no even surface is large enough, and it is too thick to fit between the fingers. At “Set Up…” of the robot, you can change the room between the fingers.</source><translation>Der Greifer findet an „{}“ keine Stelle zum Greifen: Keine ebene Fläche ist groß genug, und zwischen die Finger passt es nicht. Den Abstand der Finger änderst du beim Roboter unter „Einrichten…“.</translation></message>
 <message><source>The sequence is too long.</source><translation>Der Ablauf ist zu lang.</translation></message>
 <message><source>Log</source><translation>Protokoll</translation></message>
 <message><source>Part</source><translation>Teil</translation></message>
@@ -367,7 +368,7 @@
 <message><source>Choose a camera.</source><translation>Wähle eine Kamera.</translation></message>
 <message><source>Choose a light barrier.</source><translation>Wähle eine Lichtschranke.</translation></message>
 <message><source>This light barrier stands at another belt.</source><translation>Diese Lichtschranke steht an einem anderen Band.</translation></message>
-<message><source>The thing on the belt below is as long as it is wide. The camera cannot tell which way it points.</source><translation>Das Teil auf dem Band darunter ist so lang wie breit. Die Kamera kann nicht erkennen, wohin es zeigt.</translation></message>
+<message><source>The image processing of this camera finds rectangles only. In its window, “Usual Steps” suits it to the part.</source><translation>Die Bildverarbeitung dieser Kamera findet nur Rechtecke. In ihrem Fenster stellst du sie mit „Übliche Schritte“ auf das Teil ein.</translation></message>
 <message><source>This camera has taken no photo yet. Put a photo before this step.</source><translation>Diese Kamera hat noch kein Foto gemacht. Setze ein Foto vor diesen Schritt.</translation></message>
 <message><source>There is nothing in the gripper yet.</source><translation>Im Greifer ist noch nichts.</translation></message>
 <message><source>Take the place over from the robot again.</source><translation>Übernimm die Stelle noch einmal vom Roboter.</translation></message>
@@ -485,6 +486,12 @@
 <message><source>Takes middle and direction straight from the surface, without feeling the edges. Fast, but only to about one pixel. It replaces the two steps for edges and lines.</source><translation>Nimmt Mitte und Richtung direkt aus der Fläche, ohne die Kanten abzutasten. Schnell, aber nur auf etwa einen Bildpunkt genau. Ersetzt die beiden Schritte für Kanten und Geraden.</translation></message>
 <message><source>Pixels to Millimeters</source><translation>Bildpunkte in Millimeter</translation></message>
 <message><source>From the place of the camera and the height of the part, each pixel gets its place in the model. The result is X, Y and the angle for the robot. If the size does not fit, it is not the part.</source><translation>Aus dem Platz der Kamera und der Höhe des Teils bekommt jeder Bildpunkt seine Stelle im Modell. Heraus kommen X, Y und der Winkel für den Roboter. Passt die Größe nicht, ist es nicht das Teil.</translation></message>
+<message><source>Find What Lies on It</source><translation>Finden, was darauf liegt</translation></message>
+<message><source>The belt, or what the part lies on, is evenly bright. Whatever interrupts it becomes a surface, also something round that is bright in the middle and dark at the edge.</source><translation>Das Band, oder worauf das Teil sonst liegt, ist gleichmäßig hell. Was es unterbricht, wird zu einer Fläche, auch etwas Rundes, das in der Mitte hell und am Rand dunkel ist.</translation></message>
+<message><source>Lay the Form over It</source><translation>Form darüberlegen</translation></message>
+<message><source>The outline of the part is known from the model, as the camera sees it. It is laid over each surface and turned all the way round. Where it fits best, the part is.</source><translation>Der Umriss des Teils ist aus dem Modell bekannt, so wie die Kamera ihn sieht. Er wird über jede Fläche gelegt und ganz herum gedreht. Wo er am besten passt, liegt das Teil.</translation></message>
+<message><source>Fit the Outline</source><translation>Umriss einpassen</translation></message>
+<message><source>Short lines run across the outline and find the edge in the picture, finer than one pixel. The outline is moved and turned until it lies on them. Openings count, too, and tell which way the part points. The result is X, Y and the angle for the robot.</source><translation>Kurze Linien laufen quer über den Umriss und finden die Kante im Bild, feiner als ein Pixel. Der Umriss wird verschoben und gedreht, bis er darauf liegt. Auch Öffnungen zählen und zeigen, wohin das Teil zeigt. Das Ergebnis ist X, Y und der Winkel für den Roboter.</translation></message>
 <message><source>Improve the picture</source><translation>Bild verbessern</translation></message>
 <message><source>Find the part</source><translation>Teil finden</translation></message>
 <message><source>The picture is smoother now.</source><translation>Das Bild ist jetzt glatter.</translation></message>
@@ -496,7 +503,12 @@
 <message><source>No surface is as large as the part. The nearest is {} × {} mm.</source><translation>Keine Fläche ist so groß wie das Teil. Am nächsten kommt {} × {} mm.</translation></message>
 <message><source>At one side, the edge is too weak: the brightness differs by only {}. Lower the difference it needs, or give the part another color.</source><translation>An einer Seite ist die Kante zu schwach: Die Helligkeit unterscheidet sich nur um {}. Verlange weniger Unterschied oder gib dem Teil eine andere Farbe.</translation></message>
 <message><source>{} × {} mm were measured, but the part has {} × {} mm.</source><translation>Gemessen wurden {} × {} mm, das Teil hat aber {} × {} mm.</translation></message>
-<message><source>With these points, no rectangle can be made.</source><translation>Aus diesen Punkten lässt sich kein Rechteck machen.</translation></message>
+<message><source>Nothing lies on an even surface. Is the part as bright as what it lies on? Then another color, or the step “More Contrast”, helps.</source><translation>Nichts</translation></message>
+<message><source>No surface is as large as the part. The nearest has {} % of its area.</source><translation>Keine Fläche ist so groß wie das Teil. Die nächste hat {} % davon.</translation></message>
+<message><source>Too few edges were found along the outline. Lower the difference an edge needs, or give the part another color.</source><translation>Am Umriss wurden zu wenige Kanten gefunden. Verringere den nötigen Unterschied oder gib dem Teil eine andere Farbe.</translation></message>
+<message><source>Only {} % of the outline fits what is in the picture.</source><translation>Nur {} % des Umrisses passen zum Bild.</translation></message>
+<message><source>From above, the part looks the same after a turn. The camera cannot tell which way it points.</source><translation>Von oben sieht das Teil nach einer Drehung gleich aus. Die Kamera kann nicht erkennen, wohin es zeigt.</translation></message>
+<message><source>With these points, no place can be found.</source><translation>Mit diesen Punkten lässt sich keine Lage bestimmen.</translation></message>
 <message><source>There are no steps yet. Add some with “+”.</source><translation>Es gibt noch keine Schritte. Füge mit „+“ welche ein.</translation></message>
 <message><source>The steps do not lead to a place yet. “Pixels to Millimeters” must be the last one.</source><translation>Die Schritte führen noch nicht zu einer Lage. „Bildpunkte in Millimeter“ muss der letzte sein.</translation></message>
 <message><source>There were no holes.</source><translation>Es gab keine Löcher.</translation></message>
@@ -523,6 +535,8 @@
 <message><source>An edge needs a difference of</source><translation>Eine Kante braucht Unterschied</translation></message>
 <message><source>Leave out beyond</source><translation>Weglassen ab</translation></message>
 <message><source>× usual</source><translation>× üblich</translation></message>
+<message><source>Lines along the outline</source><translation>Linien am Umriss</translation></message>
+<message><source>So much of the outline must fit</source><translation>So viel vom Umriss muss passen</translation></message>
 <message><source>Before this step, another one is missing, such as “{}”.</source><translation>Vor diesem Schritt fehlt ein anderer, zum Beispiel „{}“.</translation></message>
 <message><source>{} × {} pixels are left.</source><translation>{} × {} Bildpunkte bleiben übrig.</translation></message>
 <message><source>The brightness went from {} to {}, now from 0 to 255.</source><translation>Die Helligkeit ging von {} bis {}, jetzt von 0 bis 255.</translation></message>
@@ -532,6 +546,8 @@
 <message><source>This is the part: about {} × {} mm.</source><translation>Das ist das Teil: etwa {} × {} mm.</translation></message>
 <message><source>{} points on the edges. The brightness changes there by {}.</source><translation>{} Punkte auf den Kanten. Die Helligkeit springt dort um {}.</translation></message>
 <message><source>Four lines and four corners. {} points were off and left out.</source><translation>Vier Geraden und vier Ecken. {} Ausreißer wurden weggelassen.</translation></message>
+<message><source>The form covers {} % of the surface. {} ways to lie are left to look at.</source><translation>Die Form deckt {} % der Fläche. {} mögliche Lagen werden noch genauer angesehen.</translation></message>
+<message><source>X {} mm, Y {} mm, turned by {}°. {} % of the outline fits.</source><translation>X {} mm, Y {} mm, gedreht um {}°. {} % des Umrisses passen.</translation></message>
 <message><source>The steps run from top to bottom. Click on one to see in the picture what it does. Pull it to move it.</source><translation>Die Schritte laufen von oben nach unten. Klicke einen an und sieh im Bild, was er macht. Zieh ihn, um ihn zu verschieben.</translation></message>
 <message><source>Usual Steps</source><translation>Übliche Schritte</translation></message>
 <message><source>Back to the steps that a new camera has</source><translation>Zurück zu den Schritten, die eine neue Kamera hat</translation></message>
@@ -963,6 +979,7 @@ Gleich öffnet sich die Claude-App und fragt, ob sie die FeatureFlow-Erweiterung
 <message><source>Second arm</source><translation>Zweiter Arm</translation></message>
 <message><source>Stroke</source><translation>Hub</translation></message>
 <message><source>Gripper length</source><translation>Greiferlänge</translation></message>
+<message><source>Room between the fingers</source><translation>Abstand der Finger</translation></message>
 <message><source>Height of the shoulder</source><translation>Höhe der Schulter</translation></message>
 <message><source>Upper arm</source><translation>Oberarm</translation></message>
 <message><source>Forearm</source><translation>Unterarm</translation></message>

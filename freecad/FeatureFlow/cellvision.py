@@ -73,19 +73,39 @@ BLOCKS = {
         "From the place of the camera and the height of the part, each pixel gets its place in the "
         "model. The result is X, Y and the angle for the robot. If the size does not fit, it is "
         "not the part."), [("tolerance", N("Size may differ by"), "mm", 2., .1, 50.)]),
+    "on": (N("Find What Lies on It"), N(
+        "The belt, or what the part lies on, is evenly bright. Whatever interrupts it becomes a "
+        "surface, also something round that is bright in the middle and dark at the edge."), [
+            ("like", N("Brightness may differ by"), "", 10., 2., 80.)]),
+    "match": (N("Lay the Form over It"), N(
+        "The outline of the part is known from the model, as the camera sees it. It is laid over "
+        "each surface and turned all the way round. Where it fits best, the part is."), [
+            ("tolerance", N("Size may differ by"), "%", 15., 1., 60.)]),
+    "fit": (N("Fit the Outline"), N(
+        "Short lines run across the outline and find the edge in the picture, finer than one pixel. "
+        "The outline is moved and turned until it lies on them. Openings count, too, and tell "
+        "which way the part points. The result is X, Y and the angle for the robot."), [
+            ("count", N("Lines along the outline"), "", 500, 60, 2000),
+            ("reach", N("Look this far to both sides"), "px", 6., 3., 40.),
+            ("contrast", N("An edge needs a difference of"), "", 12., 2., 120.),
+            ("least", N("So much of the outline must fit"), "%", 60., 20., 100.)]),
 }
 GROUPS = [(N("Improve the picture"), ("crop", "smooth", "stretch")),
-          (N("Find the part"), ("even", "part", "holes", "clean", "choose")),
-          (N("Measure"), ("edges", "lines", "middle", "measure"))]
-NEEDS = {"bodies": "even", "body": "choose", "points": "edges", "corners": "lines"}
+          (N("Find the part"), ("even", "on", "part", "holes", "clean", "choose",
+                               "match")),
+          (N("Measure"), ("fit", "edges", "lines", "middle", "measure"))]
+NEEDS = {"bodies": "even", "body": "choose", "points": "edges", "corners": "lines",
+         "poses": "match"}
 
 
 def block(kind):
     return dict({key: value for key, _t, _u, value, *_rest in BLOCKS[kind][2]}, kind=kind)
 
 
-def usual():
-    return [block(k) for k in ("even", "holes", "choose", "edges", "lines", "measure")]
+def usual(any_form=False):
+    """The steps that a new camera has: for rectangles by their four sides, else by the outline."""
+    return [block(k) for k in (("on", "match", "fit") if any_form else (
+        "even", "holes", "choose", "edges", "lines", "measure"))]
 
 
 def gray(image, noise=0., random=None):
@@ -100,14 +120,18 @@ def gray(image, noise=0., random=None):
     return out
 
 
-def known(picture, camera, height, size):
+def known(picture, camera, height, size, form=None):
     """What the steps begin with. Only the picture, where the camera is, how high the surface lies
-    and how large the part is are known."""
+    and the form of the part are known."""
+    import numpy as np
+
     scale = robotcamera.focal(camera) / camera["distance"]  # pixels per mm
     if height != camera.get("height", height):
         scale = robotcamera.focal(camera) / (camera["eye"].Base.z - height)
     return {"gray": picture, "scale": scale, "size": [scale * x for x in size[:2]],
-            "part": size, "place": lambda pixels: cellplan.on_plane(camera, pixels, height)}
+            "part": size, "place": lambda pixels: cellplan.on_plane(camera, pixels, height),
+            "form": form, "base": height - size[2], "eye": np.array(tuple(camera["eye"].Base)),
+            "project": lambda places: cellplan.in_picture(camera, places[:, :2], places[:, 2])}
 
 
 def work(start, steps):
@@ -137,7 +161,15 @@ def why(lost):
         "edge": tr("At one side, the edge is too weak: the brightness differs by only {}. Lower the "
                    "difference it needs, or give the part another color."),
         "measure": tr("{} × {} mm were measured, but the part has {} × {} mm."),
-        "odd": tr("With these points, no rectangle can be made."),
+        "lies": tr("Nothing lies on an even surface. Is the part as bright as what it lies on? Then "
+                   "another color, or the step “More Contrast”, helps."),
+        "form": tr("No surface is as large as the part. The nearest has {} % of its area."),
+        "weak": tr("Too few edges were found along the outline. Lower the difference an edge needs, or "
+                   "give the part another color."),
+        "fit": tr("Only {} % of the outline fits what is in the picture."),
+        "same": tr("From above, the part looks the same after a turn. The camera cannot tell which way "
+                   "it points."),
+        "odd": tr("With these points, no place can be found."),
         "empty": tr("There are no steps yet. Add some with “+”."),
         "unfinished": tr("The steps do not lead to a place yet. “Pixels to Millimeters” must be the "
                          "last one.")}[reason]
@@ -175,6 +207,15 @@ def told(kind, now, new):
     if kind == "lines":
         out = sum(int((~k).sum()) for k in new["kept"])
         return tr("Four lines and four corners. {} points were off and left out.").format(out)
+    if kind == "on":
+        return tr("{} surfaces found, each in its own color.").format(new["count"])
+    if kind == "match":
+        return tr("The form covers {} % of the surface. {} ways to lie are left to look at.").format(
+            round(100 * new["fits"]), len(new["poses"]))
+    if kind == "fit":
+        x, y, angle = new["found"]
+        return tr("X {} mm, Y {} mm, turned by {}°. {} % of the outline fits.").format(
+            fixed(x, 2), fixed(y, 2), fixed(math.degrees(angle), 2), round(100 * new["fits"]))
     if kind == "middle":
         return tr("Middle and direction from the surface.")
     x, y, angle = new["found"]
@@ -183,6 +224,17 @@ def told(kind, now, new):
 
 
 # --- the picture with what was found --------------------------------------------------------------------
+
+def _cross(now, found):
+    """Four corners around a place in the picture, for the cross that shows it."""
+    import numpy as np
+
+    c, s = math.cos(found[2]), math.sin(found[2])
+    a, b = now["part"][0] / 2, now["part"][1] / 2
+    return now["project"](np.array([
+        [found[0] + c * u - s * v, found[1] + s * u + c * v, now["base"] + now["part"][2]]
+        for u, v in ((-a, b), (a, b), (a, -b), (-a, -b))]))
+
 
 class Picture(QtWidgets.QGraphicsView):
     """Wheel: closer. Pull: move. Double-click: all of it."""
@@ -232,7 +284,7 @@ class Picture(QtWidgets.QGraphicsView):
             shade.addRect(0, 0, wide, high)
             shade.addRect(a, b, c - a, d - b)
             scene.addPath(shade, QtGui.QPen(Qt.NoPen), QtGui.QColor(20, 24, 30, 170))
-        if kind in ("even", "part", "clean", "holes") and "surfaces" in new:
+        if kind in ("even", "on", "part", "clean", "holes") and "surfaces" in new:
             self._tint(new["surfaces"], TONES)
         elif kind in ("choose", "middle") and now.get("body") is not None:
             self._tint(now["body"].astype(int), (GREEN,))
@@ -248,6 +300,14 @@ class Picture(QtWidgets.QGraphicsView):
             for points, kept in zip(now["points"], new["kept"]):
                 self._dots(points[kept], "#2f7fe0", 3)
                 self._dots(points[~kept], "#f0605a", 7)
+        if kind == "match" and new:
+            self._tint(new["body"].astype(int), (GREEN,))
+            self._dots(new["drawn"], "#f2b81f", 3)
+        if kind == "fit" and new:
+            self._dots(new["drawn"], GREEN, 3)
+            self._dots(new["edge"][new["kept"]], "#2f7fe0", 3)
+            self._dots(new["edge"][~new["kept"]], "#f0605a", 6)
+            self._result(_cross(now, new["found"]), new["found"])
         if kind in ("lines", "middle", "measure") and now.get("corners") is not None:
             self._outline(now["corners"])
         if kind == "measure" and new:
@@ -418,6 +478,7 @@ class Window(QtWidgets.QDialog):
             if moment is not None and run is not None:
                 _name, time, item, height = moment
                 camera, size = run.cameras[self.camera], run.cell.items[item].size
+                form = run.cell.items[item].form
                 before, real = robot.joints(owner), None
                 run.show(view, time)
                 robot.put(owner, robot.shown(owner, run.cell.arm.at(time)[0]))
@@ -430,7 +491,7 @@ class Window(QtWidgets.QDialog):
                 self.panel._leave_run()
                 s, _wrong = cellplan.measure(owner)
                 camera = s["cameras"][self.camera]
-                places, height, size, real = self._scene(s, anyhow, np.random.default_rng())
+                places, height, size, real, form = self._scene(s, anyhow, np.random.default_rng())
                 copies = self.cell.copies(owner, s)
                 arm = [owner.Document.getObject(n) for l in robot.data(owner)["links"] for n in l]
                 try:
@@ -444,7 +505,8 @@ class Window(QtWidgets.QDialog):
                 raise robot.Unfit(tr("There are no camera pictures on this computer."))
             self._truth = None if real is None else sequence.spot(real)
             self._start = known(gray(image, numbers["noise"], np.random.default_rng(
-                numbers["seed"])), camera, height, size)
+                numbers["seed"])), camera, height, size, form)
+            self._turns = form.turns
         except robot.Unfit as error:
             self._told = str(error)
         self.update_all()
@@ -476,9 +538,9 @@ class Window(QtWidgets.QDialog):
         self.loaded.setVisible(small is not None)
         if small is not None and self.loaded.isChecked():
             place = place @ sequence.flat(0, 0, size[2], 0)
-            places[small][1], size = place, s["things"][small]
+            places[small][1], size, name = place, s["things"][small], small
             height += size[2]
-        return places, height, size, place
+        return places, height, size, place, s["forms"][name]
 
     # --- steps ------------------------------------------------------------------------------------
     def update_all(self, keep=True):
@@ -525,11 +587,11 @@ class Window(QtWidgets.QDialog):
             good = lost is None
             text = told(kind, now, new) if good else why(lost)
             if good and "found" in new and self._truth is not None:
-                off = sequence.beside(new["found"], self._truth)
+                off = sequence.beside(new["found"], self._truth, self._turns)
                 self.check.setText(tr("In the model it really lies at X {}, Y {}, {}°. That is {} mm "
                                       "and {}° off.").format(
                     fixed(self._truth[0], 2), fixed(self._truth[1], 2),
-                    fixed(math.degrees(sequence.half(self._truth[2])), 2),
+                    fixed(math.degrees(new["found"][2] - off[2]), 2),
                     fixed(math.hypot(*off[:2]), 3), fixed(abs(math.degrees(off[2])), 3)))
         else:
             now, _new, _lost = self.states[-1]
@@ -621,7 +683,8 @@ class Window(QtWidgets.QDialog):
             self._changed()
 
     def reset(self):
-        self.steps, self.row = usual(), len(usual()) - 1
+        self.steps = self.cell.usual_steps(self.owner)
+        self.row = len(self.steps) - 1
         self._changed()
 
     def copy(self):

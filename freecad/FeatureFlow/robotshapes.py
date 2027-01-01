@@ -17,16 +17,19 @@ WHITE, BLUE, DARK = (.88, .90, .93), (.18, .49, .88), (.27, .30, .35)
 SIZES = {
     "scara": [("arm1", N("First arm"), 300, 60, 2000), ("arm2", N("Second arm"), 250, 60, 2000),
               ("stroke", N("Stroke"), 200, 10, 1500), ("height", N("Height"), 300, 80, 3000),
-              ("grip", N("Gripper length"), 100, 0, 1000)],
+              ("grip", N("Gripper length"), 100, 0, 1000),
+             ("open", N("Room between the fingers"), 25, 2, 500)],
     "five": [("height", N("Height of the shoulder"), 350, 80, 3000),
              ("upper", N("Upper arm"), 350, 60, 3000), ("fore", N("Forearm"), 330, 60, 3000),
              ("wrist", N("Wrist to flange"), 90, 30, 1000),
-             ("grip", N("Gripper length"), 120, 0, 1000)],
+             ("grip", N("Gripper length"), 120, 0, 1000),
+             ("open", N("Room between the fingers"), 25, 2, 500)],
     "six": [("height", N("Height of the shoulder"), 400, 80, 3000),
             ("offset", N("Shoulder offset"), 50, 0, 1000),
             ("upper", N("Upper arm"), 420, 60, 3000), ("elbow", N("Elbow offset"), 35, 0, 500),
             ("fore", N("Forearm"), 400, 60, 3000), ("wrist", N("Wrist to flange"), 90, 30, 1000),
-            ("grip", N("Gripper length"), 120, 0, 1000)],
+            ("grip", N("Gripper length"), 120, 0, 1000),
+             ("open", N("Room between the fingers"), 25, 2, 500)],
 }
 NAMES = {"scara": N("SCARA"), "five": N("5 Axes"), "six": N("6 Axes")}
 
@@ -75,8 +78,8 @@ def _limb(one, two, r1, r2, way, thick):
         return body
 
 
-def _gripper(at, way, side, length, size):
-    """A flange with two fingers whose tips meet at the given length."""
+def _gripper(at, way, side, length, size, room):
+    """A flange with two fingers that end at the given length and stand apart by the room."""
     out = [(_drum(at + way * size * .1, way, size * .42, size * .2), DARK)]
     if length < size * .8:
         return out
@@ -89,9 +92,9 @@ def _gripper(at, way, side, length, size):
         return body
 
     palm = size * .2
-    out.append((block(0, 0, palm, size * .9, size * .45, length * .35), WHITE))
+    out.append((block(0, 0, palm, max(size * .9, room + size * .28), size * .45, length * .35), WHITE))
     for way_ in (-1, 1):
-        out.append((block(way_ * size * .28, 0, palm + length * .35, size * .14, size * .3,
+        out.append((block(way_ * (room / 2 + size * .07), 0, palm + length * .35, size * .14, size * .3,
                           length * .65 - palm), DARK))
     return out
 
@@ -152,7 +155,7 @@ def _scara(_kind, s):
     return (axes, flange, s["grip"], [-35., 70., .2 * stroke, -35.],
             [foot, first, second, spindle,
              _suction(two + V(0, 0, low), -Z, Y, s["grip"], s["cups"]) if s.get("cups") else
-             _gripper(two + V(0, 0, low), -Z, Y, s["grip"], 60 * k)])
+             _gripper(two + V(0, 0, low), -Z, Y, s["grip"], 60 * k, s["open"])])
 
 
 def _arm(kind, s):
@@ -188,7 +191,7 @@ def _arm(kind, s):
     fork = (_limb(middle + X * (reach + .1 * r), hand, .46 * r, .42 * r, Y, .72 * r), WHITE)
     wrist_ = [(_drum(hand, Y, .4 * r, .96 * r), BLUE),
               (Part.makeCylinder(.33 * r, max(wrist - 4 * k, 5), hand, X), BLUE)]
-    tool = _gripper(end, X, Y, s["grip"], .85 * r)
+    tool = _gripper(end, X, Y, s["grip"], .85 * r, s["open"])
     # Z out of the flange; with the hand bent down, X points away from the robot.
     flange = App.Placement(end, App.Rotation(Z, -Y, X, "ZXY"))
     if six:

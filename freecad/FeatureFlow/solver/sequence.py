@@ -43,11 +43,19 @@ def half(angle):
     return (angle + math.pi / 2) % math.pi - math.pi / 2
 
 
-def beside(one, two):
+def folded(angle, turns=2):
+    """The smallest turn to what looks the same. turns: how often it does in a full turn, 0: always."""
+    if turns == 0:
+        return 0.
+    part = 2 * math.pi / turns
+    return (angle + part / 2) % part - part / 2
+
+
+def beside(one, two, turns=2):
     """How far a place is from another: along and across the other one, and turned."""
     x, y = one[0] - two[0], one[1] - two[1]
     c, s = math.cos(two[2]), math.sin(two[2])
-    return np.array([c * x + s * y, c * y - s * x, half(one[2] - two[2])])
+    return np.array([c * x + s * y, c * y - s * x, folded(one[2] - two[2], turns)])
 
 
 def brake(speed):
@@ -172,8 +180,12 @@ class Item:
     is how a pin shifts it on its belt in the time after that.
     """
 
-    def __init__(self, thing, size, *first):
-        self.thing, self.size, self.lies = thing, size, [(-1., *first)]
+    def __init__(self, thing, size, form, *first):
+        self.thing, self.size, self.form, self.lies = thing, size, form, [(-1., *first)]
+
+    def ahead(self, angle):
+        """How far it reaches ahead of its middle when it is turned."""
+        return self.form.ahead(angle)
 
     def at(self, t):
         return next(e for e in reversed(self.lies) if e[0] <= t + 1e-9 or e is self.lies[0])
@@ -183,7 +195,8 @@ class Cell:
     """layout: belts {name: frame, span, wide, speed, thing, scatter, turn, pin, gap, angle (of
     the things on it), first (where the first one lies, or None: it comes to the light)}, lights
     {name: belt, x}, cameras {name: belts (in its picture), sees (a place is in its picture),
-    spot}, things {name: length, width, height}, still [(thing, pose)], ptp, lin, slip, repeat,
+    spot}, things {name: length, width, height}, forms {name: see forms.py},
+    grips {name: where to hold it (x, y, height, angle, ...) in its frame, or None}, still [(thing, pose)], ptp, lin, slip, repeat,
     seed.
 
     help has clear(camera, axes, thing, pose in the tool or None): whether a camera sees nothing
@@ -201,7 +214,8 @@ class Cell:
         self.random = np.random.default_rng(layout["seed"])
         self.items, self.queue = [], {}
         for thing, place in layout["still"]:
-            self.items.append(Item(thing, layout["things"][thing], "world", None, place, None))
+            self.items.append(Item(thing, layout["things"][thing], layout["forms"][thing],
+                                   "world", None, place, None))
         for name in self.belts:
             self._supply(name)
         self.seen, self.seeds, self.placed = {}, {}, {}
@@ -232,7 +246,8 @@ class Cell:
                 last = before - pitch * (1 + (0 if belt["pin"] else self.random.uniform(-.06, .06)))
             if belt["pin"]:
                 dy = turn = 0.
-            self.items.append(Item(belt["thing"], size, "belt", name, flat(
+            self.items.append(Item(belt["thing"], size, s["forms"][
+                belt["thing"]], "belt", name, flat(
                 last, dy, 0, belt["angle"] + turn), None))
             self.queue[name] = last
 
@@ -240,7 +255,7 @@ class Cell:
         """Where the middle of a thing comes to rest before the first light of a belt."""
         belt = self.layout["belts"][name]
         x = min((l["x"] for l in self.layout["lights"].values() if l["belt"] == name), default=0.)
-        return x - self._reach(self.layout["things"][belt["thing"]], belt["angle"]) + brake(
+        return x - self.layout["forms"][belt["thing"]].ahead(belt["angle"]) + brake(
             belt["speed"])
 
     @staticmethod
@@ -335,7 +350,7 @@ class Cell:
                 entry = item.at(start)
                 if entry[1] == "belt" and entry[2] == name:
                     x, _y, angle = spot(back @ self.pose(i, start))
-                    ahead = light["x"] - self._reach(item.size, angle) - x
+                    ahead = light["x"] - item.ahead(angle) - x
                     if ahead > 1e-6 and (best is None or ahead < best[0]):
                         best = ahead, i
             if best is None:
@@ -393,7 +408,10 @@ class Cell:
         if seen is None:
             raise Fault("lost", name)
         self.note(t, "photo", name)
-        self.seen[name] = np.array(seen, float), best[1], t
+        # Of all ways it could point, the one that is nearest to how things should lie here.
+        seen = np.array(seen, float)
+        seen[2] = camera["spot"][2] + folded(seen[2] - camera["spot"][2], self.items[best[1]].form.turns)
+        self.seen[name] = seen, best[1], t
         arm.hold(t + LOOK)
 
     def _load(self):
@@ -426,40 +444,42 @@ class Cell:
     def goal(self, place, height, angle):
         return self.back @ flat(place[0], place[1], height, angle) @ np.diag([1., -1., -1., 1.])
 
-    def _axes(self, seed, place, height, angle):
-        """Axes that bring the tool there; of both ways to hold a bar the nearer one."""
+    def _axes(self, seed, places, height):
+        """(axes that bring the tool there, which place) for the place with the smallest turn."""
         now, best = self.arm.q[-1], None
-        for turn in (0., math.pi):
-            for q in spun(self.chain, self.goal(place, height, angle + turn), seed):
-                if best is None or abs(q[-1] - now) < abs(best[-1] - now):
-                    best = q
+        for place in places:
+            for q in spun(self.chain, self.goal(place, height, place[2]), seed):
+                if best is None or abs(q[-1] - now) < abs(best[0][-1] - now):
+                    best = q, place
         return best
 
-    def _way(self, seed, place, angle, height, travel, lift):
-        above = self._axes(seed, place, travel, angle)
-        if above is None:
+    def _way(self, seed, places, height, travel, lift):
+        found = self._axes(seed, places, travel)
+        if found is None:
             return None
+        above, place = found
         ways, goal = [above], self.chain.tip(above)
         for z in (height + lift, height):
             goal = goal.copy()
-            goal[:3, 3] = self.goal(place, z, angle)[:3, 3]
+            goal[:3, 3] = self.goal(place, z, place[2])[:3, 3]
             q, miss = self.chain.solve(goal, ways[-1])
             if q is None or miss > TILT:
                 return None
             ways.append(q)
         return ways
 
-    def _moves(self, station, place, angle, height, carried, grip):
-        """Over the place, down, close or open, and up again."""
+    def _moves(self, station, places, height, carried, grip):
+        """Over the place, down, close or open, and up again. places: (x, y, angle) of the tool,
+        each as good as the others."""
         s, base = self.layout, self._travel(carried)
-        found = None
+        found, place = None, places[0]
         for gap in GAPS:
             travel = max(base, height) + gap
             lift = min(LIFT, .6 * (travel - height))
             if station in self.seeds:
-                found = self._way(self.seeds[station], place, angle, height, travel, lift)
+                found = self._way(self.seeds[station], places, height, travel, lift)
             if found is None:
-                ways = self.help.ways(place[:2], angle, [travel, height + lift, height])
+                ways = self.help.ways(place[:2], place[2], [travel, height + lift, height])
                 if ways:
                     load = self._load()
                     others = [c for c in self._cameras() if not s["cameras"][c]["sees"](
@@ -467,7 +487,7 @@ class Cell:
                     ways.sort(key=lambda q: np.abs(q - self.arm.q)[:-1].max() + 2 * sum(
                         not self.help.clear(c, q, *load) for c in others))
                     for way in ways:
-                        found = self._way(way, place, angle, height, travel, lift)
+                        found = self._way(way, places, height, travel, lift)
                         if found is not None:
                             self.seeds[station] = way
                             break
@@ -500,16 +520,24 @@ class Cell:
     def _pick(self, step):
         if self.held_ is not None:
             raise Fault("full", None)
-        place, _which, station = self._target(step)
+        place, which, station = self._target(step)
         belt, arm = self.belt_at(place), self.arm
         arm.hold(self.still.get(belt, 0.))
         found = self.on_top(place, arm.time)
         if found is None:
             raise Fault("bare", None)
-        i, top = found
+        i = found[0] if which is None else which
         item, begin = self.items[i], arm.time
-        spans = arm.go(self._moves(station, place, place[2], top, item.size[2], "close"), None)
+        hold = self.layout["grips"][item.thing]
+        if hold is None:
+            raise Fault("hold", item.thing)
+        base = self.pose(i, begin)[2, 3]
+        hand = spot(flat(*place[:2], 0, place[2]) @ flat(*hold[:2], 0, hold[3]))
+        spans = arm.go(self._moves(station, [hand, hand + [0, 0, math.pi]], base + hold[2],
+                                   item.size[2], "close"), None)
         closed = spans[-2][1]
+        # How the part is in the tool, as far as the controller knows.
+        self.known = np.linalg.inv(self.tip(closed)) @ flat(*place[:2], base, place[2])
         real = self.pose(i, closed).copy()
         slip = self.layout["slip"]
         real[:2, 3] += self.random.uniform(-slip, slip, 2)
@@ -519,7 +547,8 @@ class Cell:
         self.note(closed, "grip", item.thing)
         spot_ = self.layout["cameras"][step["at"]]["spot"] if step["at"] else place
         photo = self.seen[step["at"]][2] if step["at"] else None
-        self.taken = {"begin": begin, "photo": photo, "seen": place, "grip": beside(place, spot_)}
+        self.taken = {"begin": begin, "photo": photo, "seen": place, "grip": beside(
+            place, spot_, item.form.turns)}
         if step["at"]:  # taken away: to go there again needs a new photo
             del self.seen[step["at"]]
 
@@ -534,20 +563,24 @@ class Cell:
                      step["y"] + (line - (step["ny"] - 1) / 2) * step["dy"], 0,
                      math.radians(step["turn"]))
         want = flat(*place[:2], 0, place[2]) @ shift
-        x, y, angle = aim = spot(want)
+        aim = spot(want)
         arm, (i, grip) = self.arm, self.held_
         belt = self.belt_at(aim)
         arm.hold(self.still.get(belt, 0.))
         begin, item = arm.time, self.items[i]
-        under = self.on_top(aim, begin, i)
+        under = self._below(item, want, begin, i)
         if under is not None:
             floor = under[1]
         elif belt is not None:
             floor = self.layout["belts"][belt]["frame"][2, 3]
         else:
             floor = step["point"][2]
-        way = arm.go(self._moves(station, aim, angle, floor + item.size[2], item.size[2], "open"),
-                     None)
+        back, places = np.linalg.inv(self.known), []
+        for n in range(item.form.turns or 24):
+            hand = want @ flat(0, 0, 0, 2 * math.pi * n / (item.form.turns or 24)) @ back
+            places.append(spot(hand @ np.diag([1., -1., -1., 1.])))
+        high = floor + self.layout["grips"][item.thing][2]
+        way = arm.go(self._moves(station, places, high, item.size[2], "open"), None)
         opened, loose = way[-2][1], self.layout["repeat"]
         lying = self.tip(opened) @ grip
         lying[:2, 3] += self.random.uniform(-loose, loose, 2)
@@ -574,9 +607,30 @@ class Cell:
             "on": self.items[under[0]].thing if under else belt, "photo": taken["photo"],
             "seen": taken["seen"], "grip": taken["grip"], "under": aim,
             "place": beside(place, self.layout["cameras"][step["at"]]["spot"]
-                            if step["at"] else place),
-            "off": beside(spot(lying), spot(real)), "begin": taken["begin"], "end": arm.time,
+                            if step["at"] else place, self.items[which].form.turns
+                            if which is not None else 1),
+            "off": self._off(spot(lying), spot(real), item, which), "begin": taken["begin"], "end": arm.time,
             "cycle": arm.time - before if before is not None else None})
+
+    def _off(self, lies, should, item, which):
+        """How far it lies from its place. What it lies on may look the same after a turn, too."""
+        turns = [item.form.turns] + ([self.items[which].form.turns] if which is not None else [])
+        return min((beside(lies, should, n) for n in turns), key=lambda o: abs(o[2]))
+
+    def _below(self, item, place, t, skip):
+        """(number, height) of the thing that something comes to lie on, or None."""
+        best, far = None, math.hypot(*item.size[:2])
+        for i, other in enumerate(self.items):
+            if i == skip or other.at(t)[1] == "tool":
+                continue
+            there = self.pose(i, t)
+            if math.dist(there[:2, 3], place[:2, 3]) > (far + math.hypot(*other.size[:2])) or (
+                    not self.there(i, t)):
+                continue
+            height = item.form.rests_on(place, other.form, there)
+            if math.isfinite(height) and (best is None or height > best[1]):
+                best = i, height
+        return best
 
     def _move(self, step):
         self.arm.go([{"kind": "lin" if step["line"] else "ptp", "joints": self.help.inner(

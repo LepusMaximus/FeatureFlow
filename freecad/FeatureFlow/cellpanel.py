@@ -102,10 +102,13 @@ def draw_photos(painter, area, photos):
                 text += ":  {} / {} / {}°".format(*(simulation.fixed(v, 2) for v in (
                     x, y, math.degrees(angle))))
                 painter.setPen(QtGui.QPen(QtGui.QColor("#35d07f"), 2))
-                ends = [QtCore.QPointF(frame.left() + u * frame.width(),
-                                       frame.top() + v * frame.height())
-                        for u, v in photo["corners"]]
-                painter.drawPolygon(QtGui.QPolygonF(ends))
+                found, ends = ([QtCore.QPointF(frame.left() + u * frame.width(),
+                                               frame.top() + v * frame.height())
+                                for u, v in photo[key]] for key in ("corners", "cross"))
+                if photo["dots"]:
+                    painter.drawPoints(QtGui.QPolygonF(found))
+                else:
+                    painter.drawPolygon(QtGui.QPolygonF(found))
                 painter.drawLine((ends[0] + ends[3]) / 2, (ends[1] + ends[2]) / 2)
                 painter.drawLine((ends[0] + ends[1]) / 2, (ends[2] + ends[3]) / 2)
         painter.save()

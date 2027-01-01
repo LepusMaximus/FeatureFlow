@@ -4344,7 +4344,8 @@ def axes_steps():
     check("kept with circ", robot.steps(owner)[-1]["kind"] == "circ")
     yield 600
     shot("axes_six")
-    view.saveImage(os.path.join(OUT, "axes_view.png"), 1200, 800)
+    if not HIDDEN:  # macOS cannot draw a view without a window
+        view.saveImage(os.path.join(OUT, "axes_view.png"), 1200, 800)
 
     # everything else goes on to FreeCAD
     cube = App.ActiveDocument.addObject("Part::Box", "Cube")
@@ -4354,10 +4355,11 @@ def axes_steps():
     yield 200
     home, at = robot.joints(owner), robotdrag.spot(view, V(360, -500, 60))
     Gui.Selection.clearSelection()
-    pull(at, [at + 1], Qt.NoModifier)
-    yield 100
-    check("other parts can still be chosen", [o.Name for o in Gui.Selection.getSelection()] == ["Cube"]
-          and robot.joints(owner) == home, Gui.Selection.getSelection())
+    if not HIDDEN:  # FreeCAD's navigation cube needs a window as soon as the mouse moves
+        pull(at, [at + 1], Qt.NoModifier)
+        yield 100
+        check("other parts can still be chosen", [o.Name for o in Gui.Selection.getSelection()] == ["Cube"]
+              and robot.joints(owner) == home, Gui.Selection.getSelection())
     Gui.Selection.clearSelection()
     panel.play()
     yield 300
@@ -5566,6 +5568,146 @@ def cell_steps():
     _check_run(panel, "after opening", 1.6)
 
 
+def form_steps():
+    """Parts of any form: shafts, bent and cut sheet metal, round ones, and where they come to lie."""
+    import Part
+
+    import numpy as np
+
+    from freecad.FeatureFlow import cell, cellparts, cellplan, controller, robot
+    from freecad.FeatureFlow.solver import forms, sequence, vision
+
+    V, box, rod = App.Vector, Part.makeBox, Part.makeCylinder
+    shaft = rod(10, 160, V(-80, 0, 10), V(1, 0, 0))
+    stepped = rod(8, 100, V(-80, 0, 12), V(1, 0, 0)).fuse(rod(12, 60, V(20, 0, 12), V(1, 0, 0)))
+    cut = box(150, 40, 2, V(-75, -50, 0)).fuse(box(40, 60, 2, V(-75, -10, 0))).removeSplitter()
+    bent = box(120, 80, 2, V(-60, -40, 0)).fuse(box(2, 80, 40, V(-60, -40, 0))).removeSplitter()
+    ring = rod(50, 8).cut(rod(30, 8))
+    bored = box(160, 90, 3, V(-80, -45, 0)).cut(rod(9, 3, V(-55, 20, 0)))
+    triangle = Part.Face(Part.makePolygon([V(), V(80, 0, 0), V(40, 69.282, 0), V()])).extrude(V(0, 0, 5))
+
+    def form(shape, **fine):
+        points, triangles = shape.tessellate(.1)
+        return forms.Form([tuple(p) for p in points], triangles, **fine)
+
+    made = {name: form(shape) for name, shape in (
+        ("shaft", shaft), ("stepped", stepped), ("cut", cut), ("bent", bent), ("ring", ring),
+        ("bored", bored), ("triangle", triangle), ("plate", box(230, 110, 10, V(-115, -55, 0))),
+        ("square", box(80, 80, 5)), ("thick", rod(20, 160, V(-80, 0, 20), V(1, 0, 0))))}
+    turns = {"shaft": 2, "stepped": 1, "cut": 1, "bent": 1, "ring": 0, "bored": 1, "triangle": 3,
+             "plate": 2, "square": 4, "thick": 2}
+    check("after which turn each looks the same", {n: f.turns for n, f in made.items()} == turns,
+          {n: f.turns for n, f in made.items()})
+    check("only the plate is a plain rectangle", [n for n, f in made.items() if f.plain] == ["plate"])
+    hold = {n: f.grip(25., 50.) for n, f in made.items()}
+    check("fingers beside the shafts, on the sheets", hold["shaft"][4] and hold["stepped"][4]
+          and not hold["cut"][4] and not hold["bent"][4], hold)
+    check("a ring is held where there is material", 30 < np.hypot(*hold["ring"][:2]) < 50, hold["ring"])
+    check("the plate in its middle", np.allclose(hold["plate"][:3], (0, 0, 10)), hold["plate"])
+    check("too thick for the fingers, unless they stand further apart", hold["thick"] is None
+          and made["thick"].grip(45., 50.)[4], hold["thick"])
+
+    # A shaft in a V groove with 90 degrees: its axis is 1.414 times its radius above the bottom.
+    block = box(200, 60, 30, V(-100, -30, 0)).cut(Part.Face(Part.makePolygon([
+        V(-100, -11, 30), V(-100, 11, 30), V(-100, 0, 19), V(-100, -11, 30)])).extrude(V(200, 0, 0)))
+    high = made["shaft"].rests_on(sequence.flat(30, 20, 0, .4), form(block), sequence.flat(
+        30, 20, 5, .4))
+    check("a shaft lies in a groove", abs(high - (5 + 19 + 10 * math.sqrt(2) - 10)) < .05, high)
+    yield 50
+
+    # Pictures with a known answer, from 800 mm above.
+    eye, f = np.array([0., 0., 800.]), 2000.
+
+    def seen(thing, place, noise=1.5):
+        y, x = np.mgrid[0:1024, 0:1224]
+        out = np.zeros(x.shape)
+        top = float(thing.high[2])
+        for i in (.25, .75):
+            for j in (.25, .75):
+                a, b = (x + i - 612) / f * (800 - top), -(y + j - 512) / f * (800 - top)
+                c, s = math.cos(place[2]), math.sin(place[2])
+                u, v = a - place[0], b - place[1]
+                out += np.isfinite(thing.height(c * u + s * v, c * v - s * u))
+        gray = 48 + 110 * out / 4
+        return np.clip(gray + np.random.default_rng(1).normal(0, noise, x.shape), 0, 255)
+
+    def project(p):
+        deep = 800 - p[:, 2]
+        return np.column_stack([612 + p[:, 0] / deep * f, 512 - p[:, 1] / deep * f])
+
+    def found(thing, gray):
+        top = float(thing.high[2])
+        known = {"gray": gray, "form": thing, "base": 0., "eye": eye, "project": project, "place":
+                 lambda p: np.column_stack([(p[:, 0] - 612) / f * (800 - top),
+                                            (512 - p[:, 1]) / f * (800 - top), 0 * p[:, 0] + top])}
+        from freecad.FeatureFlow import cellvision
+
+        return vision.work(known, cellvision.usual(True))[-1]
+
+    for name in ("cut", "bored", "ring", "triangle", "plate"):
+        worst, sharp = [0., 0.], forms.Form(made[name].points, made[name].triangles, cells=1500)
+        for place in ((31.3, -12.7, .4), (-20.2, 14.9, 2.9), (5.5, 8.1, -1.8)):
+            now, _new, lost = found(made[name], seen(sharp, place))
+            if lost is not None:
+                worst = [lost.args]
+                break
+            off = sequence.beside(now["found"], place, made[name].turns)
+            middle = made[name].middle  # a triangle is not in the middle of its frame here
+            if np.linalg.norm(middle) > .01:
+                at = [sequence.flat(*p[:2], 0, p[2]) @ [*middle, 0, 1] for p in (now["found"], place)]
+                off[:2] = (at[0] - at[1])[:2]
+            worst = [max(worst[0], math.hypot(*off[:2])), max(worst[1], abs(math.degrees(off[2])))]
+        check(f"{name}: found by its outline", len(worst) == 2 and worst[0] < .15 and worst[1] < .1,
+              worst)
+        yield 10
+    _now, _new, lost = found(made["cut"], seen(made["bored"], (0., 0., 0.)))
+    check("another part is not taken for it", lost is not None)
+
+    if HIDDEN:  # the rest needs pictures of the 3D view
+        return
+    mw = Gui.getMainWindow()
+    mw.resize(1600, 1000)
+    Gui.activateWorkbench("FeatureFlowWorkbench")
+    yield 800
+    c = controller.instance()
+    c.ribbon.show_tab("robot")
+    yield 200
+    panel = c.robots()
+    for name, kind, shape in (("stepped", "scara", stepped), ("bent", "six", bent), ("cut", "five", cut)):
+        doc = App.newDocument("Form_" + name)
+        panel.refresh()
+        panel.create(kind)
+        belt = _add_part(panel, "belt")
+        own = doc.addObject("Part::Feature", "Own")
+        own.Shape = shape
+        own.ViewObject.ShapeColor = (.75, .77, .8)
+        own.Placement.Base = belt.Placement.Base + V(-60, 0, cellparts.sizes(belt)["height"])
+        doc.recompute()
+        for part in ("light", "camera", "belt", "carrier", "light", "camera"):
+            _add_part(panel, part)
+        steps, other = panel.cell.steps, cellplan.standard(doc, "belt")[1]
+        steps.add("belt", belt=other.Name, until=cellplan.lights_of(other)[0].Name)
+        for part in ("belt", "photo", "pick", "photo", "place"):
+            steps.add(part)
+        check(f"{name}: nothing is wrong", not steps.bad and not panel.cell.belts.wrong,
+              (steps.bad, panel.cell.belts.wrong))
+        check(f"{name}: the steps for any outline", [s["kind"] for s in cell.vision(
+            panel.owner(), cellplan.standard(doc, "camera")[0].Name)] == ["on", "match", "fit"])
+        yield from _run_cell(panel, 2)
+        _check_run(panel, name, .25)
+        panel._leave_run()
+        if name == "stepped":
+            size = dict(robot.data(panel.owner())["sizes"], open=15.)
+            robot.change(panel.owner(), size)
+            panel.refresh()
+            yield from _run_cell(panel, 1)
+            check("fingers too close together are named", panel.cell.run is not None
+                  and "Own" in (panel.cell.run.error or ""), panel.cell._told)
+            panel._leave_run()
+        App.closeDocument(doc.Name)
+        yield 200
+
+
 def owncell_steps():
     """Other sequences than stacking: patterns, fixed places, any arm, belts anywhere, own parts."""
     import Part
@@ -5792,6 +5934,6 @@ QtCore.QTimer.singleShot(2500, lambda: drive(
              "strength": strength_steps, "fem": fem_steps, "native": native_steps,
              "examples": example_steps,
              "sheet": sheet_steps, "robot": robot_steps, "axes": axes_steps, "cell": cell_steps,
-             "owncell": owncell_steps, "vision": vision_steps,
+             "owncell": owncell_steps, "form": form_steps, "vision": vision_steps,
      "print": print_steps, "corner": corner_steps, "claude": claude_steps}.get(
         os.environ.get("FEATUREFLOW_TEST"), steps)()))
