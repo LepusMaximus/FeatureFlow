@@ -2660,7 +2660,8 @@ def simulation_steps():
     Gui.Selection.addSelection(doc.Name, "Body", "Box." + face(x=0))
     yield 300
     bar = c.relation_bar
-    check("bar", bar.isVisible() and set(bar.add_buttons) == {"fixed", "force", "pressure", "keep"},
+    check("bar", bar.isVisible() and set(bar.add_buttons) == {
+        "fixed", "slide", "force", "pressure", "keep"},
           list(bar.add_buttons))
     bar.add_buttons["fixed"].click()
     yield 300
@@ -2865,6 +2866,12 @@ def studies_steps():
         res = simulation.result(study, simulation.result_kind(study))
         return res, simulation.load(res) if res else {}
 
+    def seen():
+        """The result is on the screen without scrolling, even if the page is longer."""
+        card, port = panel.result_card, panel._scroll.viewport()
+        top = card.mapTo(port, QtCore.QPoint(0, 0)).y()
+        return top >= 0 and top + card.height() <= port.height()
+
     def fits():
         page = panel._scroll.widget()
         return page.sizeHint().height() <= panel._scroll.viewport().height()
@@ -2903,13 +2910,16 @@ def studies_steps():
     res, data = found()
     check("sudden load is almost twice as bad", res and 1.8 < res.MaxMove / static < 2.05,
           (res and res.MaxMove, static, panel._message))
-    check("time curve", panel.timeline.isVisible() and fits())
+    check("time curve", panel.timeline.isVisible())
+    yield 100
+    check("result is in view with a time curve", seen())
     panel.show_moment(10)
     check("a moment", panel.view.moment == 10 and not panel.highest.isChecked())
     simulation.set_option(study, simulation.CURVE, "pulse")
     check("curve is noticed", simulation.outdated(study, res))
     panel._again()
-    check("panel fits", fits())
+    yield 100
+    check("result is in view", seen())
 
     simulation.set_option(study, simulation.LARGE, True)
     yield from run("static")
@@ -2922,8 +2932,7 @@ def studies_steps():
     check("heat needs something", bool(simulation.missing(study)))
     simulation.apply(study, "temperature", ["LinkFoot.Face1"], 20.)
     simulation.apply(study, "heat", ["LinkArm.Face2"], 40.)
-    check("force is kept, but not used", len(simulation.conditions(study, "force")) == 1
-          and not simulation.active(study, "force"))
+    check("force counts for the stress from heat, too", len(simulation.active(study, "force")) == 1)
     yield from run()
     res, data = found()
     theory = 20 + 40 * .1 / (50 * .02 ** 2)  # P L / k A
@@ -2938,7 +2947,8 @@ def studies_steps():
     warm, data = found()
     check("still warming up", warm and 25 < warm.MaxTemperature < final,
           (warm and warm.MaxTemperature, panel._message))
-    check("panel fits with heat", fits())
+    yield 100
+    check("result is in view with heat", seen())
 
     panel.choose_study("static")
     arm.Placement.Base = V(60, 0, 0)
@@ -3109,7 +3119,7 @@ def flow_steps():
 
 def strength_steps():
     """Parts that only touch, and material that stays bent, compared with formulas."""
-    from freecad.FeatureFlow import controller, simulation
+    from freecad.FeatureFlow import controller, femsetup, simulation
 
     mw = Gui.getMainWindow()
     mw.resize(1500, 950)
@@ -3126,6 +3136,12 @@ def strength_steps():
                 break
             yield 50
         yield 100
+
+    def seen():
+        """The result is on the screen without scrolling, even if the page is longer."""
+        card, port = panel.result_card, panel._scroll.viewport()
+        top = card.mapTo(port, QtCore.QPoint(0, 0)).y()
+        return top >= 0 and top + card.height() <= port.height()
 
     def fits():
         page = panel._scroll.widget()
@@ -3154,26 +3170,34 @@ def strength_steps():
     res = simulation.result(study)
     check("joined beams bend like one", res and abs(res.MaxMove / (one / 8) - 1) < .05,
           (res and res.MaxMove, one / 8, panel._message))
-    panel.contact_box.click()
+    panel.touch_all.setCurrentIndex(panel.touch_all.findData("friction"))
+    panel.touch_all.activated.emit(panel.touch_all.currentIndex())
     yield 200
     check("contact is chosen", simulation.option(study, simulation.CONTACT)
-          and simulation.outdated(study, res) and panel.rub_field.isVisible())
+          and simulation.outdated(study, res))
+    panel.touch_open.click()
+    yield 200
     check("touching parts are known", simulation.touching(study) == [("Lower", "Upper")]
-          and len(panel.glued_menu.actions()) == 1, simulation.touching(study))
+          and len(panel.pair_rows) == 1 and "friction" in panel.pair_rows[0][2],
+          simulation.touching(study))
     yield from run()
     res = simulation.result(study)
     check("loose beams slide on each other", res and abs(res.MaxMove / (one / 2) - 1) < .05,
           (res and res.MaxMove, one / 2, panel._message))
-    check("panel fits with contact", fits())
-    panel.glued_menu.actions()[0].trigger()
+    yield 100
+    check("result is in view with contact", seen())
+    kinds = panel.pair_rows[0][1]
+    kinds.setCurrentIndex(kinds.findData("bonded"))
+    kinds.activated.emit(kinds.currentIndex())
     yield 200
-    check("joined all the same", simulation.option(study, simulation.GLUED) == ["Lower|Upper"]
-          and "1" in panel.glued_button.text(), panel.glued_button.text())
+    check("joined all the same",
+          femsetup.rule(study, ("Lower", "Upper"))["kind"] == "bonded"
+          and panel.touch_all.currentData() == "bonded", panel.touch_all.currentText())
     yield from run()
     res = simulation.result(study)
     check("they bend like one again", res and abs(res.MaxMove / (one / 8) - 1) < .05,
           (res and res.MaxMove, one / 8, panel._message))
-    simulation.set_glued(study, ("Lower", "Upper"), False)
+    femsetup.set_rule(study, ("Lower", "Upper"), kind="friction")
     simulation.set_direction(study, simulation.active(study, "force")[0][0], flip=False)
     fixed = simulation.active(study, "fixed")[0][0]
     simulation._take_faces(study, fixed, ["Upper.Face1"])
@@ -3194,7 +3218,7 @@ def strength_steps():
     simulation.apply(study, "force", ["Face2"], 20000.)
     simulation.set_direction(study, simulation.active(study, "force")[0][0], axis="x", flip=False)
     panel.refresh()
-    check("no contact for a single part", panel.touch_row.isHidden())
+    check("no contact for a single part", panel.touch_card.isHidden())
     panel.bent_box.click()
     yield 100
     yield from run()
@@ -3222,6 +3246,329 @@ def strength_steps():
     simulation.set_value(study, force, 60000.)
     yield from run()
     check("tells when it gives way", "%" in panel._message, panel._message)
+
+
+def fem_steps():
+    """Mesh quality, every support and load, contact rules, buckling, looking closer, and the
+    way to FreeCAD's own FEM."""
+    import numpy as np
+    from freecad.FeatureFlow import catalog, controller, femreport, femsetup, simulation, simview
+
+    mw = Gui.getMainWindow()
+    mw.resize(1500, 950)
+    Gui.activateWorkbench("FeatureFlowWorkbench")
+    yield 800
+    c = controller.instance()
+
+    def wait():
+        yield 100
+        for _i in range(2400):
+            if not panel.runner.running():
+                break
+            yield 50
+        yield 100
+
+    def run():
+        panel.refresh()
+        panel.run_button.click()
+        yield from wait()
+
+    def fits():
+        page = panel._scroll.widget()
+        return page.sizeHint().height() <= panel._scroll.viewport().height()
+
+    def last(kind):
+        return simulation.active(study, kind)[-1][0]
+
+    doc = App.newDocument("Shaft")
+    part = doc.addObject("Part::Feature", "Shaft")
+    part.Shape = Part.makeCylinder(5, 100)
+    doc.recompute()
+    Gui.ActiveDocument.ActiveView.viewIsometric()
+    Gui.SendMsgToActiveView("ViewFit")
+    Gui.Selection.addSelection(part)
+    c.ribbon.show_tab("simulation")
+    yield 300
+    panel = c.simulation()
+    panel.start_button.click()
+    yield 200
+    study = simulation.study()
+    side, top, bottom = (next(f"Face{i}" for i, f in enumerate(part.Shape.Faces, 1) if t(f)) for t in (
+        lambda f: f.Surface.TypeId == "Part::GeomCylinder",
+        lambda f: abs(f.CenterOfMass.z - 100) < 1e-6, lambda f: abs(f.CenterOfMass.z) < 1e-6))
+
+    # Mesh
+    panel.mesh_button.click()
+    yield from wait()
+    net = simulation.result(study, "net")
+    check("mesh alone", net is not None and panel.view.shown() and panel.view.kind == "net"
+          and panel.view.field == "rank", panel._message)
+    data = simulation.load(net)
+    check("quality told", femsetup.judge_mesh(data)[1] <= 1 and panel.mesh_text.text(),
+          panel.mesh_text.text())
+    check("no stresses for a mesh", panel.result_card.isHidden())
+    check("panel fits with the mesh", fits())
+    shot("fem_mesh")
+    before = net.Elements
+    panel.mesh_open.click()
+    yield 100
+    panel.size_field.setValue(4)
+    panel.size_field.editingFinished.emit()
+    yield 100
+    check("own element size", femsetup.edge(study) == 4 and simulation.outdated(study, net))
+    Gui.Selection.addSelection(part, top)
+    panel.add("finer")
+    yield 100
+    femsetup.change_finer(study, 0, .8)
+    panel.mesh_button.click()
+    yield from wait()
+    check("finer at a face", simulation.result(study, "net").Elements > 2 * before
+          or simulation.result(study, "net").Elements > 3000,
+          (before, simulation.result(study, "net").Elements))
+    shot("fem_mesh_finer")
+    femsetup.change_finer(study, 0)
+    simulation.set_option(study, simulation.SIZE, 0.)
+    panel.mesh_open.click()
+    yield 100
+
+    # Supports and loads
+    simulation.set_option(study, simulation.FINE, "fast")
+    check("bar offers what suits", set(simulation.applicable(study, [side])) >= {
+        "round", "torque", "bearing"} and "round" not in simulation.applicable(study, [top]),
+        (simulation.applicable(study, [side]), simulation.applicable(study, [top])))
+    check("no bearing on a flat face", simulation.apply(study, "round", [top]) != "")
+    Gui.Selection.clearSelection()
+    Gui.Selection.addSelection(part, bottom)
+    panel.add("fixed")
+    Gui.Selection.addSelection(part, top)
+    panel.add("torque")
+    yield 100
+    check("torque", abs(simulation.value(last("torque")) - 10) < 1e-6, panel._message)
+    yield from run()
+    res = simulation.result(study)
+    stress = np.median(simulation.load(res)["mises"][
+        np.abs(np.hypot(*simulation.load(res)["points"][:, :2].T) - 5) < 1e-3]) if res else 0
+    wanted = 3 ** .5 * 10000 * 5 / (np.pi * 5 ** 4 / 2)
+    check("stress of a twisted shaft", abs(stress / wanted - 1) < .05,
+          (stress, wanted, panel._message))
+    check("lists the forces of the supports", panel.detail_text.isVisible()
+          and "Z -10 N m" in panel.detail_text.text(), panel.detail_text.text())
+    check("panel fits with the result", fits(), (panel._scroll.widget().sizeHint().height(),
+                                                 panel._scroll.viewport().height()))
+    shot("fem_result")
+    check("more fields", {"p1", "p3", "shear", "sx", "ux", "error"} <= set(
+        simview.more_fields(panel.view.data())), simview.more_fields(panel.view.data()))
+    for field in simview.more_fields(panel.view.data()):
+        panel.show_field(field)
+        check("field " + field, panel.view.field == field)
+    panel.show_field("stress")
+    panel.lines_button.click()
+    panel.cut_button.click()
+    yield 100
+    check("section", panel.view.section and panel.view._second_faces.numVertices.getNum() > 10,
+          panel.view.section)
+    panel._cut(axis=2, share=.3)
+    panel.show_field("sz")
+    panel.show_field("stress")
+    panel._cut(axis=0, share=.5)
+    yield 200
+    shot("fem_section")
+    panel.cut_button.click()
+    panel.probe_button.click()
+    text = panel.view.value_at((0, -50, 50), (0, 50, 50))
+    check("value at a place", text and "MPa" in text, text)
+    panel.probe_button.click()
+    panel.lines_button.click()
+    page = femreport.page(study, res, panel.view)
+    check("report", "<h1>Shaft</h1>" in page and "MPa" in page and page.count("<table>") >= 4)
+    with open(os.path.join(OUT, "report.html"), "w", encoding="utf-8") as file:
+        file.write(page)
+
+    simulation.delete(study, last("torque"))
+    for kind, face in (("remote", top), ("bearing", side), ("weight", None), ("spin", side)):
+        simulation.apply(study, kind, [face] if face else [], simulation.START.get(kind))
+        check("made: " + kind, [k for _o, k in simulation.active(study)][-1] == kind)
+    panel.refresh()
+    yield 100
+    femsetup.set_data(study, last("remote"), fz=0., fx=100., pz=150.)
+    check("numbers kept", femsetup.data(last("remote"))["fx"] == 100
+          and abs(last("remote").ForceX.getValueAs("N") - 100) < 1e-6)
+    check("weight needs no face", not simulation.missing(study), simulation.missing(study))
+    shot("fem_loads")
+    yield from run()
+    res = simulation.result(study)
+    check("all loads at once", res and not simulation.outdated(study, res), panel._message)
+    sums = simulation.load(res)
+    check("forces balance", np.abs(sums["reactions"][:, :3].sum(axis=0) + sums["force"]).max() < 1,
+          (sums["reactions"], sums["force"]))
+    for kind in ("remote", "bearing", "weight", "spin"):
+        simulation.delete(study, last(kind))
+
+    # Supports
+    simulation.delete(study, last("fixed"))
+    simulation.apply(study, "slide", [bottom])
+    simulation.apply(study, "force", [top], 1000.)
+    panel.refresh()
+    yield from run()
+    check("says what can still move", "Shaft" in panel._message, panel._message)
+    simulation.apply(study, "round", [side])
+    femsetup.set_data(study, last("round"), turn=True)
+    simulation.apply(study, "elastic", [bottom], 1000.)
+    simulation.apply(study, "shift", [top])
+    femsetup.set_data(study, last("shift"), z=-.01)
+    panel.refresh()
+    yield 100
+    shot("fem_supports")
+    yield from run()
+    res = simulation.result(study)
+    check("supports of every kind", res and not simulation.outdated(study, res), panel._message)
+    check("given movement", abs(simulation.load(res)["move"][:, 2].min() + .01) < 1e-4)
+    for kind in ("round", "elastic", "shift"):
+        if simulation.active(study, kind):
+            simulation.delete(study, last(kind))
+
+    # Buckling
+    for obj, _kind in simulation.active(study):
+        doc.removeObject(obj.Name)
+    simulation.apply(study, "fixed", [bottom])
+    simulation.apply(study, "force", [top], 1000.)
+    panel.study_buttons["buckling"].click()
+    yield 100
+    yield from run()
+    res = simulation.result(study, "buckling")
+    euler = np.pi ** 2 * 210000 * np.pi * 5 ** 4 / 4 / 200 ** 2 / 1000
+    check("buckling", res and abs(res.Factors[0] / euler - 1) < .03,
+          (res and list(res.Factors), euler, panel._message))
+    check("buckling is judged", "×" in panel.mode_tiles[0].value.text() and panel.verdict.text(),
+          panel.verdict.text())
+    shot("fem_buckling")
+
+    # Refining
+    panel.study_buttons["static"].click()
+    panel.mesh_open.click()
+    yield 50
+    panel.refine_box.click()
+    yield from run()
+    res = simulation.result(study)
+    rounds = simulation.load(res)["history"] if res else []
+    check("refines", len(rounds) > 1 and len(simulation.load(res)["points"]) > 100, rounds)
+    check("tells the rounds", "→" in panel.detail_text.text(), panel.detail_text.text())
+    panel.refine_box.click()
+    panel.mesh_open.click()
+
+    # Heat
+    panel.study_buttons["heat"].click()
+    yield 100
+    simulation.apply(study, "source", [side], 20.)
+    simulation.apply(study, "radiation", [top], .9)
+    panel.refresh()
+    yield from run()
+    res = simulation.result(study, "heat")
+    check("heat source and radiation", res and res.MaxTemperature > 100,
+          (res and res.MaxTemperature, panel._message))
+
+    # Parts with a gap
+    doc = App.newDocument("Gap")
+    assembly = doc.addObject("Assembly::AssemblyObject", "Assembly")
+    for i, name in enumerate(("Lower", "Upper")):
+        one = doc.addObject("Part::Feature", name + "Part")
+        one.Shape, one.Visibility = Part.makeBox(100, 10, 5), False
+        link = assembly.newObject("App::Link", name)
+        link.LinkedObject, link.Placement.Base = one, V(0, 0, 5.05 * i)
+    doc.recompute()
+    c.ribbon.show_tab("features")
+    c.ribbon.show_tab("simulation")
+    yield 300
+    panel.start_button.click()
+    yield 200
+    study = simulation.study()
+    simulation.set_option(study, simulation.FINE, "fast")
+    simulation.apply(study, "fixed", ["Lower.Face1"])
+    simulation.apply(study, "force", ["Upper.Face2"], 100.)
+    simulation.set_direction(study, last("force"), axis="z", flip=True)
+    yield from run()
+    check("a gap is no joint", "Upper" in panel._message, panel._message)
+    simulation.set_option(study, simulation.GAP, .1)
+    check("the gap is found", [(p, round(g, 3)) for p, g in femsetup.near(study)] == [
+        (("Lower", "Upper"), .05)], femsetup.near(study))
+    simulation.apply(study, "fixed", ["Upper.Face1"])
+    yield from run()
+    res = simulation.result(study)
+    one = 100 * 100 ** 3 / (3 * 210000 * 10 * 10 ** 3 / 12)
+    check("joined over the gap", res and .95 < res.MaxMove / one < 1.1,
+          (res and res.MaxMove, one, panel._message))
+    panel.touch_open.click() if not panel._touch_open else None
+    yield 100
+    check("pair with its gap", len(panel.pair_rows) == 1)
+    shot("fem_contact")
+    femsetup.set_all(study, "slide")
+    check("one kind for all", femsetup.rule(study, ("Lower", "Upper"))["kind"] == "slide")
+
+
+def native_steps():
+    """FreeCAD's own FEM: its tools in the ribbon, and the same answer from it."""
+    import numpy as np
+    from freecad.FeatureFlow import catalog, controller, femsetup, simulation
+
+    mw = Gui.getMainWindow()
+    mw.resize(1500, 950)
+    Gui.activateWorkbench("FeatureFlowWorkbench")
+    yield 800
+    c = controller.instance()
+    doc = App.newDocument("Shaft")
+    part = doc.addObject("Part::Feature", "Shaft")
+    part.Shape = Part.makeCylinder(5, 200)
+    doc.recompute()
+    Gui.ActiveDocument.ActiveView.viewIsometric()
+    Gui.SendMsgToActiveView("ViewFit")
+    Gui.Selection.addSelection(part)
+    c.ribbon.show_tab("simulation")
+    yield 300
+    panel = c.simulation()
+    panel.start_button.click()
+    yield 200
+    study = simulation.study()
+    simulation.set_option(study, simulation.FINE, "fast")
+    top, bottom = (next(f"Face{i}" for i, f in enumerate(part.Shape.Faces, 1)
+                        if abs(f.CenterOfMass.z - z) < 1e-6) for z in (200, 0))
+    simulation.apply(study, "fixed", [bottom])
+    simulation.apply(study, "force", [top], 1000.)
+    missing = [i[0] for k, _t, groups in catalog.TABS if k == "fem" for g in groups
+               for item in g for i in (item, *(item[2] if len(item) > 2 else ()))
+               if catalog.command(i[0]) is None]
+    check("FreeCAD's FEM tools are all there", not missing, missing)
+    c.ribbon.show_tab("fem")
+    yield 300
+    import FemGui
+    check("they work on the study", FemGui.getActiveAnalysis() == study)
+    check("the panel makes room", not panel.isVisible())
+    shot("fem_tab")
+    c.ribbon.show_tab("simulation")
+    yield 200
+    notes = femsetup.to_fem(study)
+    yield 300
+    solver = next(o for o in study.Group if o.isDerivedFrom("Fem::FemSolverObjectPython"))
+    mesh = next(o for o in study.Group if o.isDerivedFrom("Fem::FemMeshShapeBaseObject"))
+    check("opened in FreeCAD's FEM", Gui.activeWorkbench().name() == "FemWorkbench"
+          and mesh.FemMesh.VolumeCount > 100 and not notes, (notes, mesh.FemMesh.VolumeCount))
+    from femtools import ccxtools
+    tools = ccxtools.FemToolsCcx(study, solver, test_mode=False)
+    tools.update_objects()
+    tools.setup_working_dir()
+    tools.setup_ccx()
+    said = tools.check_prerequisites()
+    if not said:
+        tools.purge_results()
+        tools.write_inp_file()
+        tools.ccx_run()
+        tools.load_results()
+    native = next((o for o in study.Group if o.isDerivedFrom("Fem::FemResultObject")), None)
+    check("FreeCAD's FEM comes to the same", native and abs(
+        max(native.DisplacementLengths) / (1000 * 200 / (210000 * np.pi * 25)) - 1) < .02,
+        (said, native and max(native.DisplacementLengths)))
+    shot("fem_native")
+    Gui.activateWorkbench("FeatureFlowWorkbench")
+    yield 300
 
 
 def sheet_steps():
@@ -4961,6 +5308,7 @@ QtCore.QTimer.singleShot(2500, lambda: drive(
      "dimension": dimension_steps, "layout": layout_steps, "theme": theme_steps,
      "theme_restart": theme_restart_steps, "drawing": drawing_steps, "dims": dims_steps,
      "simulation": simulation_steps, "studies": studies_steps, "motion": motion_steps, "flow": flow_steps,
-             "strength": strength_steps, "sheet": sheet_steps, "robot": robot_steps, "axes": axes_steps, "cell": cell_steps,
+             "strength": strength_steps, "fem": fem_steps, "native": native_steps,
+             "sheet": sheet_steps, "robot": robot_steps, "axes": axes_steps, "cell": cell_steps,
      "print": print_steps, "corner": corner_steps, "claude": claude_steps}.get(
         os.environ.get("FEATUREFLOW_TEST"), steps)()))

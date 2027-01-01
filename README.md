@@ -106,8 +106,10 @@ For the matching look, choose *FeatureFlow Dark* or *FeatureFlow Light* under
 - **Simulation:** choose a material, click the faces that are held and those that carry a force
   or pressure, and press *Calculate*. Mesh and calculation run by themselves, and stress,
   deflection and safety factor appear in color on the part. Also for assemblies, natural
-  frequencies, shocks and vibration, large deformations, contact, permanent bending, heat, moving mechanisms
-  and a wind tunnel. See below.
+  frequencies, buckling, shocks and vibration, large deformations, contact, permanent bending, heat,
+  moving mechanisms and a wind tunnel. The mesh shows its quality and refines itself. See below.
+- **FEM:** all tools of FreeCAD's own FEM workbench in one tab, in the same style: every load and
+  support, beams and shells, electric and flow studies, all solvers, filters and diagrams.
 - **Print Check:** finds what a filament printer cannot make well, leads you from spot to spot, says
   what to change, and changes it with one click where the way is clear. See below.
 - **Optimize Shape:** takes away the material that carries little and shows how strong the
@@ -157,12 +159,36 @@ The *Simulation* tab leads through the steps in a panel at the right. A tick mar
 4. The panel says whether the part holds and how much reserve it has. Switch between safety
    factor, stress and deflection, or let the deformation move.
 
+![A shaft cut open, with the mesh, the stress inside and the forces of its support](docs/fem-section.png)
+
+**Look closer:** *More …* shows principal and shear stresses, single directions, contact pressure and
+the error of the mesh. *Section* cuts the part open, *Value* reads the number at a place, and
+*Report* writes a page with all inputs, results, forces of the supports and a picture.
+
+**Supports and loads**, in the menus of *Fix*, *Force* and *Heat*:
+
+| Held | Loaded | Heat |
+|---|---|---|
+| Fixed | Force, pressure | Temperature |
+| Sliding support, also for symmetry | Torque | Heating power at a face |
+| Bearing: outward, along, turning | Bearing load on half a bore | Heat made inside the part |
+| Elastic support | Remote force with moment | Cooling by air or a liquid |
+| Given movement | Weight, rotation | Radiation |
+
+**Mesh:** *Check mesh* makes the mesh alone, colors each element by its quality and tells its size,
+aspect ratio and smallest angle. Behind ⚙ you set the edge length, the elements per circle and
+finer places, or let the mesh refine itself until the result is steady. Each result names its
+estimated error.
+
+![The mesh of a shaft, colored by quality, with a bar chart of its elements](docs/fem-mesh.png)
+
 **Other studies**, chosen at the top of the panel:
 
 - **Frequency:** the six lowest natural frequencies, with the shape of each vibration.
+- **Buckling:** at how many times the load a thin part gives way to the side, with six shapes.
 - **Dynamic:** a load that comes suddenly, rises, hits like a shock or vibrates. A curve shows the
   stress over time. Click it to see the part at that moment.
-- **Heat:** temperatures, heating power, and cooling by air or a liquid. You get the temperatures
+- **Heat:** temperatures, heating power, radiation, and cooling by air or a liquid. You get the temperatures
   and, if a face is fixed, the stresses from them, in the end or while the part warms up.
 - **Motion:** an assembly moves as its mates allow, with real masses. Add motors with a speed or a
   torque, springs, dampers, forces and gravity. The movement plays in the model, and curves show the
@@ -175,8 +201,9 @@ The *Simulation* tab leads through the steps in a panel at the right. A tick mar
 - **Large deformations:** a switch for thin and soft parts that bend a lot. The load is then
   followed step by step.
 
-- **Contact:** a switch for the strength of assemblies. Parts that touch then slide on each other,
-  rub and lift off. Pairs that are welded or screwed can stay firmly joined.
+- **How parts touch:** for all parts of an assembly or for each pair: firmly joined, sliding, with
+  friction, without friction, gripping, or not connected. Small gaps can be bridged, and a press fit
+  pushes the faces apart.
 - **Permanent bending:** beyond the yield strength the material yields and gets stronger. The load is
   put on and taken away again, and you see what stays bent and how far the material is stretched.
 
@@ -194,18 +221,21 @@ over as a solid body, or save it as STL for 3D printing.
 
 **What to know**
 
-- Without *Contact* the parts of an assembly are firmly joined where they touch, as if glued. Screws
+- At first all parts of an assembly are firmly joined where they touch, as if glued. Screws
   have no preload, and parts that do not touch are not connected. Mates do not count.
-- *Contact* is for the strength study and for faces that touch from the start, not for gaps that
-  close under load. A part that nothing but contact holds has to be pressed on. Several loose
+- Parts that lift off and rub are for the strength study. Frequency, buckling and the quick dynamic
+  study treat such pairs as sliding or joined. A part that nothing but contact holds has to be pressed on. Several loose
   layers can take minutes.
 - Without *Permanent bending* the material springs back completely: beyond the yield strength the
   numbers are too high to be true. With it, tensile strength and stretch are usual values for the
   material, a part does not tear, and materials of your own yield without getting stronger.
-- No buckling or fatigue.
+- No fatigue. *Buckling* is for a perfectly straight part; real ones give way earlier, so keep a
+  reserve of 3 or more.
+- Beams and shells, electric and flow studies are in the *FEM* tab. There FreeCAD's own windows
+  open. The solvers Elmer, Mystran and Z88 have to be installed separately.
 - *Dynamic* adds up the lowest natural vibrations, which suits small deformations. Together with
   *Large deformations* it follows each step without damping, and that can take many minutes.
-- *Heat* has no radiation, and material values do not change with temperature.
+- *Heat* lets faces radiate to their surroundings, not to each other, and material values do not change with temperature.
 - In *Motion* the parts are rigid. Limits of mates act as end stops. Mates have no play and no
   friction of their own; use a damper. When several mates hold the same direction, how they share
   the force is an assumption.
@@ -230,7 +260,9 @@ over as a solid body, or save it as STL for 3D printing.
 - It does not replace the check by an engineer where people or property depend on the part.
 
 It uses the mesher Gmsh and the solver CalculiX, which come with FreeCAD's downloads. The study is a
-normal FreeCAD FEM analysis, so the *FEM* workbench can open it. The optimization, the motion and the wind
+normal FreeCAD FEM analysis. *Open in FEM* hands it to the *FEM* workbench with FreeCAD's own mesh and
+solver, and names what is different there. `tests/solver_test.py` compares about 45 results with
+formulas from books. The optimization, the motion and the wind
 tunnel are FeatureFlow's own; VTK, which comes with FreeCAD as well, finds where parts touch.
 Everything is calculated on your computer.
 
@@ -452,9 +484,10 @@ Remove private details, such as file paths, before you post.
 ## Development
 
 `tests/run.sh` (also with `FEATUREFLOW_TEST=relations`, `mates`, `mates2`, `drawing`, `dims`,
-`dimension`, `layout`, `simulation`, `studies`, `motion`, `flow`, `strength`, `robot`, `axes`, `print`, `sheet`, `theme`, `corner` or `claude`) drives a real FreeCAD with a throwaway profile
+`dimension`, `layout`, `simulation`, `studies`, `motion`, `flow`, `strength`, `fem`, `native`, `robot`, `axes`, `cell`, `print`, `sheet`, `theme`, `corner` or `claude`) drives a real FreeCAD with a throwaway profile
 (macOS paths by default, set `FREECAD` for others). No window opens, but the plain run,
-`dimension`, `theme` and `claude` need one: `VISIBLE=1 tests/run.sh`. `python3 tools/translations.py <lrelease>`
+`dimension`, `theme` and `claude` need one: `VISIBLE=1 tests/run.sh`.
+FreeCAD's Python runs `tests/solver_test.py`, which checks the calculation alone. `python3 tools/translations.py <lrelease>`
 rebuilds the German texts,
 `python3 tools/build_theme.py <share/Gui>` the themes.
 

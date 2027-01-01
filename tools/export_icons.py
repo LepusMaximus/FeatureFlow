@@ -12,7 +12,7 @@ from PySide import QtCore
 
 TARGET = pathlib.Path(os.environ["ICON_FOLDER"])
 WORKBENCHES = ("PartDesign", "Sketcher", "Assembly", "Part", "TechDraw", "Surface", "Spreadsheet",
-               "Inspection", "Draft", "Mesh")
+               "Inspection", "Draft", "Mesh", "Fem")
 
 
 def export():

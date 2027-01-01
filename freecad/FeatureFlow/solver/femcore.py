@@ -101,17 +101,54 @@ def _gmsh(job, folder, name, lines):
     return Mesh(target)
 
 
-def mesh_part(job, folder, straight=False):
-    size = job["size"]
+def mesh_part(job, folder, straight=False, field=None):
+    """The mesh of part.brep. field: a file with the size wanted at each place."""
+    size, options = job["size"], job.get("mesh") or {}
     sizes = job.get("sizes") or [size]
+    local = options.get("local") or []
     # Large solids first, so that a shared face gets the size of the smaller one.
     each = [f"MeshSize {{ PointsOf {{ Volume{{{i + 1}}}; }} }} = {sizes[i]};" for i in sorted(
         range(len(sizes)), key=lambda i: -sizes[i])] if len(sizes) > 1 else []
+    least = min([*sizes, *(x["size"] for x in local)])
+    lines, use, number = [], [], 0
+    for x in local:  # fine at these faces, then coarser with the distance
+        a, b = number + 1, number + 2
+        number = b
+        use.append(b)
+        lines += [f"Field[{a}] = Distance;",
+                  f"Field[{a}].SurfacesList = {{{', '.join(map(str, x['faces']))}}};",
+                  f"Field[{a}].Sampling = 60;", f"Field[{b}] = Threshold;",
+                  f"Field[{b}].InField = {a};", f"Field[{b}].SizeMin = {x['size']};",
+                  f"Field[{b}].SizeMax = {size};", f"Field[{b}].DistMin = {x['size']};",
+                  f"Field[{b}].DistMax = {x['size'] + 3 * size};"]
+    if field:
+        number += 1
+        lines += [f'Merge "{field}";', f"Field[{number}] = PostView;",
+                  f"Field[{number}].ViewIndex = 0;"]
+        use.append(number)
+        least = min(least, job.get("least") or least)
+    if use:
+        lines += [f"Field[{number + 1}] = Min;",
+                  f"Field[{number + 1}].FieldsList = {{{', '.join(map(str, use))}}};",
+                  f"Background Field = {number + 1};"]
     return _gmsh(job, folder, "part", [
-        'Merge "part.brep";', *each, f"Mesh.MeshSizeMax = {size};",
-        f"Mesh.MeshSizeMin = {min(sizes) / 6};",
-        "Mesh.MeshSizeFromCurvature = 14;", "Mesh.Optimize = 1;",
+        'Merge "part.brep";', *each, *lines, f"Mesh.MeshSizeMax = {size};",
+        f"Mesh.MeshSizeMin = {least / 6};",
+        f"Mesh.MeshSizeFromCurvature = {options.get('round', 14)};",
+        *(["Mesh.MeshSizeExtendFromBoundary = 0;"] if field else []),
+        "Mesh.Optimize = 1;", *(["Mesh.OptimizeNetgen = 1;"] if options.get("repair") else []),
         f"Mesh.SecondOrderLinear = {int(straight)};"])
+
+
+def write_sizes(path, mesh, sizes):
+    """The size wanted at each node, as a view that Gmsh can read."""
+    corners = mesh.cells[:, :4]
+    with open(path, "w", encoding="utf-8") as file:
+        file.write('View "size" {\n')
+        for points, values in zip(mesh.nodes[corners].reshape(-1, 12), sizes[corners]):
+            file.write("SS(" + ",".join(f"{v:.7g}" for v in points) + "){"
+                       + ",".join(f"{v:.5g}" for v in values) + "};\n")
+        file.write("};\n")
 
 
 def mesh_shape(job, folder, points, triangles):
@@ -147,29 +184,80 @@ def _shapes(r, s):
     return value, by_r, by_s
 
 
+def traction(load, points, normals, sizes):
+    """Force per area (times the size of each piece) at points of the loaded faces."""
+    kind = load["type"]
+    if kind == "pressure":  # onto the face, so against its outward normal
+        return -load["value"] * normals
+    if kind == "force":
+        return sizes[:, None] / sizes.sum() * np.array(load["vector"], float)
+    if kind == "bearing":  # a shaft in its bore presses on one half, most in the middle
+        force = np.array(load["vector"], float)
+        push = np.maximum(0, -normals @ (force / np.linalg.norm(force)))
+        press = -normals * (push / np.maximum(sizes, 1e-300))[:, None]
+        along = (press @ force).sum() / np.linalg.norm(force)
+        if along <= 0:
+            raise Failed("load")
+        return press * np.linalg.norm(force) / along
+    # A force and a moment that reach the faces from elsewhere: the same force everywhere and
+    # a part that grows with the distance from the middle, as if the face stayed flat.
+    middle = (points * sizes[:, None]).sum(axis=0) / sizes.sum()
+    arm = points - middle
+    force = np.array(load.get("vector") or (0, 0, 0), float)
+    moment = np.array(load.get("moment") or (0, 0, 0), float)
+    if load.get("point"):
+        moment = moment + np.cross(np.array(load["point"], float) - middle, force)
+    square = (arm ** 2).sum(axis=1)
+    inertia = (np.eye(3) * (square * sizes).sum()
+               - np.einsum("ni,nj,n->ij", arm, arm, sizes))
+    if np.linalg.cond(inertia) > 1e9:
+        raise Failed("load")
+    turn = np.linalg.solve(inertia, moment)
+    return sizes[:, None] * (force / sizes.sum() + np.cross(turn, arm))
+
+
 def nodal_loads(mesh, loads):
-    """Forces on the nodes that do the same work as the loads on the faces."""
+    """Forces on the nodes that do the same work as the loads on the faces and in the parts."""
     out = np.zeros_like(mesh.nodes)
     for load in loads:
+        if load["type"] in ("gravity", "spin"):
+            _body_force(out, mesh, load)
+            continue
         faces = mesh.faces[np.isin(mesh.tags, load["faces"])]
         if not len(faces):
             raise Failed("load")
         corner = mesh.nodes[faces]
-        parts, area = [], 0
+        values, points, normals, sizes = [], [], [], []
         for r, s in _POINTS:
             value, by_r, by_s = _shapes(r, s)
             normal = np.cross(np.einsum("n,fnj->fj", by_r, corner),
                               np.einsum("n,fnj->fj", by_s, corner)) / 6
-            size = np.linalg.norm(normal, axis=1)
-            area += size.sum()
-            parts.append((value, normal, size))
-        for value, normal, size in parts:
-            if load["type"] == "pressure":  # onto the face, so against its outward normal
-                force = -load["value"] * normal
-            else:
-                force = size[:, None] / area * np.array(load["vector"], float)
-            np.add.at(out, faces, value[None, :, None] * force[:, None, :])
+            values.append(value)
+            normals.append(normal)
+            points.append(np.einsum("n,fnj->fj", value, corner))
+            sizes.append(np.linalg.norm(normal, axis=1))
+        force = traction(load, np.concatenate(points), np.concatenate(normals),
+                          np.concatenate(sizes)).reshape(len(_POINTS), -1, 3)
+        for value, part in zip(values, force):
+            np.add.at(out, faces, value[None, :, None] * part[:, None, :])
     return out
+
+
+def _body_force(out, mesh, load):
+    """Weight or another acceleration (mm/s2), or the pull outward of a turning part."""
+    from quality import GAUSS, jacobian, shape
+
+    points = mesh.nodes[mesh.cells]
+    for at in GAUSS:
+        value = shape(at)[0]
+        mass = np.abs(jacobian(points, at)[1]) / 24 * mesh.density
+        if load["type"] == "gravity":
+            pull = np.broadcast_to(np.array(load["vector"], float), (len(points), 3))
+        else:
+            axis = np.array(load["axis"], float) / np.linalg.norm(load["axis"])
+            arm = np.einsum("n,cnj->cj", value, points) - np.array(load["point"], float)
+            pull = load["omega"] ** 2 * (arm - np.outer(arm @ axis, axis))
+        np.add.at(out, mesh.cells, value[None, :, None] * (pull * mass[:, None])[:, None, :])
 
 
 SIDES = ((0, 1, 2), (0, 1, 3), (1, 2, 3), (0, 2, 3))  # in the order of CalculiX
@@ -205,15 +293,16 @@ def separate(mesh, group):
     """Gives each group of solids its own nodes where it touches another one.
 
     group holds a number for each solid. Returns the places of contact: a dictionary from
-    two groups to (cells, sides) of the first and of the second one. Needs outward().
+    two solids to ((solid, cells and sides), the same for the other one, the faces with the
+    nodes of the first one, their tags, {node of the first: node of the second}).
+    Needs outward().
     """
     group = np.asarray(group, int)
     of = group[mesh.solids]
     size = len(mesh.nodes)
     pairs = np.unique(np.column_stack([np.repeat(of, 10), mesh.cells.ravel()]), axis=0)
-    _nodes, first = np.unique(pairs[:, 1][np.argsort(pairs[:, 1], kind="stable")],
-                              return_index=True)
     order = np.argsort(pairs[:, 1], kind="stable")
+    _nodes, first = np.unique(pairs[order, 1], return_index=True)
     again = np.ones(len(pairs), bool)
     again[order[first]] = False  # the first group keeps the node, the others get a copy
     new = pairs[:, 1].copy()
@@ -245,12 +334,19 @@ def separate(mesh, group):
     mesh.faces = own(np.repeat(of[mesh.side[:, 0]], 6), before.ravel()).reshape(-1, 6)
     more = own(np.repeat(of[other[:, 0]], 6),
                before[inner][:, [0, 2, 1, 5, 4, 3]].ravel()).reshape(-1, 6)
+    one, two = mesh.solids[mesh.side[inner, 0]], mesh.solids[other[:, 0]]
     found = {}
-    for a, b, one, two in zip(of[mesh.side[inner, 0]], of[other[:, 0]], mesh.side[inner], other):
-        place = found.setdefault((min(a, b), max(a, b)), ([], []))
-        place[0].append(tuple(one if a < b else two))
-        place[1].append(tuple(two if a < b else one))
+    for i, j in sorted(set(zip(np.minimum(one, two).tolist(), np.maximum(one, two).tolist()))):
+        ahead, back = (one == i) & (two == j), (one == j) & (two == i)
+        rows = np.concatenate([mesh.faces[inner[ahead]], more[back]])
+        opposite = np.concatenate([more[ahead], mesh.faces[inner[back]]])[:, [0, 2, 1, 5, 4, 3]]
+        found[i, j] = (
+            (i, np.concatenate([mesh.side[inner[ahead]], other[back]])),
+            (j, np.concatenate([other[ahead], mesh.side[inner[back]]])), rows,
+            np.concatenate([mesh.tags[inner[ahead]], mesh.tags[inner[back]]]),
+            dict(zip(rows.ravel().tolist(), opposite.ravel().tolist())))
     mesh.between[inner] = False
+    mesh.touching = np.concatenate([inner, len(mesh.faces) + np.arange(len(more))])
     mesh.faces = np.concatenate([mesh.faces, more])
     mesh.tags = np.concatenate([mesh.tags, np.zeros(len(more), int)])
     mesh.side = np.concatenate([mesh.side, other])
@@ -309,12 +405,6 @@ def write_model(file, job, mesh, heat=False):
         file.write(f"*SOLID SECTION, ELSET=P{number}, MATERIAL=M{number}\n")
 
 
-def write_fixed(file, nodes):
-    file.write("*BOUNDARY\n")
-    for i in nodes + 1:
-        file.write(f"{i}, 1, 3\n")
-
-
 def write_forces(file, forces, options=""):
     file.write(f"*CLOAD{options}\n")
     for i in np.nonzero(np.abs(forces).max(axis=1) > 0)[0]:
@@ -359,7 +449,8 @@ def surface(mesh, job):
     if len(data) > 1:  # where two parts meet, the weaker one counts
         for number in sorted(range(len(data)), key=lambda i: -data[i].get("strength", 0)):
             solid[mesh.cells[mesh.solids == number]] = number
-    held = on_faces(mesh, job["fixed"]) if job["fixed"] else []
+    held = on_faces(mesh, job["fixed"] + [f for s in job.get("supports") or ()
+                                          for f in s["faces"]])
     return used, {
         "points": mesh.nodes[used], "triangles": triangles.reshape(-1, 3).astype(np.int32),
         "fixed": np.isin(used, held), "solid": solid[used], "cells": len(mesh.cells)}
@@ -367,7 +458,7 @@ def surface(mesh, job):
 
 def read_frd(path, count):
     """The frames of CalculiX's result file: dictionaries with "value" (time or frequency)
-    and the fields DISP, STRESS and NDTEMP for all nodes."""
+    and the fields DISP, STRESS, NDTEMP, FORC and CONTACT for all nodes."""
     if not os.path.exists(path):
         return []
     with open(path, "rb") as file:
@@ -381,7 +472,8 @@ def read_frd(path, count):
         if not line.startswith(b" -4"):
             continue
         name = line.split()[1].decode()
-        number = {"DISP": 3, "STRESS": 6, "NDTEMP": 1, "PE": 1}.get(name)
+        number = {"DISP": 3, "STRESS": 6, "NDTEMP": 1, "PE": 1, "FORC": 3,
+                  "CONTACT": 6}.get(name)
         if number is None:
             continue
         first = start
@@ -397,7 +489,8 @@ def read_frd(path, count):
         ids = np.ascontiguousarray(text[:, 3:13]).view("S10").ravel().astype(int)
         values = np.ascontiguousarray(text[:, 13:]).view("S12").reshape(-1, number).astype(float)
         out = np.zeros((count, number))
-        out[ids - 1] = values
+        own = ids <= count  # the others belong to supports
+        out[ids[own] - 1] = values[own]
         if not frames or name in frames[-1]:
             frames.append({"value": value})
         frames[-1][name] = out

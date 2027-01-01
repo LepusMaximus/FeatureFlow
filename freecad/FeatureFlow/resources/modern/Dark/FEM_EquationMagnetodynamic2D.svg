@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" id="svg2869" version="1.1" viewBox="0 0 64 64">
+  <defs id="defs2871">
+    <marker style="" id="Arrow2_Fnone_Sblack" refX="0" refY="0" orient="auto" markerWidth="8" markerHeight="4" viewBox="0 0 7.7 5.6" preserveAspectRatio="xMidYMid">
+      <path transform="scale(0.7)" d="M -2,-4 9,0 -2,4 c 2,-2.33 2,-5.66 0,-8 z" style="fill:#d3dae3;fill-rule:evenodd;stroke:none" id="path299" />
+    </marker>
+    <marker style="" id="marker1" refX="0" refY="0" orient="auto" markerWidth="8" markerHeight="4" viewBox="0 0 7.7 5.6" preserveAspectRatio="xMidYMid">
+      <path transform="scale(0.7)" d="M -2,-4 9,0 -2,4 c 2,-2.33 2,-5.66 0,-8 z" style="fill:#d3dae3;fill-rule:evenodd;stroke:none" id="path1-1" />
+    </marker>
+    <marker style="" id="Arrow2-9_Fnone_Sblack" refX="0" refY="0" orient="auto" markerWidth="8" markerHeight="4" viewBox="0 0 7.7 5.6" preserveAspectRatio="xMidYMid">
+      <path transform="scale(0.7)" d="M -2,-4 9,0 -2,4 c 2,-2.33 2,-5.66 0,-8 z" style="fill:#d3dae3;fill-rule:evenodd;stroke:none" id="path302" />
+    </marker>
+    <marker style="" id="marker2" refX="0" refY="0" orient="auto" markerWidth="8" markerHeight="4" viewBox="0 0 7.7 5.6" preserveAspectRatio="xMidYMid">
+      <path transform="scale(0.7)" d="M -2,-4 9,0 -2,4 c 2,-2.33 2,-5.66 0,-8 z" style="fill:#d3dae3;fill-rule:evenodd;stroke:none" id="path2" />
+    </marker>
+    <marker style="" id="marker3" refX="0" refY="0" orient="auto" markerWidth="8" markerHeight="4" viewBox="0 0 7.7 5.6" preserveAspectRatio="xMidYMid">
+      <path transform="scale(0.7)" d="M -2,-4 9,0 -2,4 c 2,-2.33 2,-5.66 0,-8 z" style="fill:#d3dae3;fill-rule:evenodd;stroke:none" id="path3" />
+    </marker>
+    <marker style="" id="marker4" refX="0" refY="0" orient="auto" markerWidth="8" markerHeight="4" viewBox="0 0 7.7 5.6" preserveAspectRatio="xMidYMid">
+      <path transform="scale(0.7)" d="M -2,-4 9,0 -2,4 c 2,-2.33 2,-5.66 0,-8 z" style="fill:#d3dae3;fill-rule:evenodd;stroke:none" id="path4" />
+    </marker>
+    <marker style="" id="Arrow2-1_Fnone_Sblack" refX="0" refY="0" orient="auto" markerWidth="8" markerHeight="4" viewBox="0 0 7.7 5.6" preserveAspectRatio="xMidYMid">
+      <path transform="scale(0.7)" d="M -2,-4 9,0 -2,4 c 2,-2.33 2,-5.66 0,-8 z" style="fill:#d3dae3;fill-rule:evenodd;stroke:none" id="path305" />
+    </marker>
+    <marker style="" id="marker5" refX="0" refY="0" orient="auto" markerWidth="8" markerHeight="4" viewBox="0 0 7.7 5.6" preserveAspectRatio="xMidYMid">
+      <path transform="scale(0.7)" d="M -2,-4 9,0 -2,4 c 2,-2.33 2,-5.66 0,-8 z" style="fill:#d3dae3;fill-rule:evenodd;stroke:none" id="path5-8" />
+    </marker>
+    <marker style="" id="Arrow2-9-1_Fnone_Sblack" refX="0" refY="0" orient="auto" markerWidth="8" markerHeight="4" viewBox="0 0 7.7 5.6" preserveAspectRatio="xMidYMid">
+      <path transform="scale(0.7)" d="M -2,-4 9,0 -2,4 c 2,-2.33 2,-5.66 0,-8 z" style="fill:#d3dae3;fill-rule:evenodd;stroke:none" id="path308" />
+    </marker>
+    <marker style="" id="marker6" refX="0" refY="0" orient="auto" markerWidth="8" markerHeight="4" viewBox="0 0 7.7 5.6" preserveAspectRatio="xMidYMid">
+      <path transform="scale(0.7)" d="M -2,-4 9,0 -2,4 c 2,-2.33 2,-5.66 0,-8 z" style="fill:#d3dae3;fill-rule:evenodd;stroke:none" id="path6-1" />
+    </marker>
+    </defs>
+  <g id="g2" style="display:inline">
+    <path style="display:inline;fill:none;stroke:#677384;stroke-width:4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:1" d="m 35.436,48.182 c 0,0 9.983,28.768 18.886,28.768 8.903,0 15.479,-16.239 18.886,-28.768 2.710,-9.966 2.710,-22.397 0,-32.364 -3.407,-12.529 -9.983,-28.768 -18.886,-28.768 -8.903,0 -18.886,28.768 -18.886,28.768" id="path49" />
+    <path style="display:inline;fill:none;stroke:#c3ccd7;stroke-width:1;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:1" d="m 35.436,48.182 c 0,0 9.983,28.768 18.886,28.768 8.903,0 15.479,-16.239 18.886,-28.768 2.710,-9.966 2.710,-22.397 0,-32.364 -3.407,-12.529 -9.983,-28.768 -18.886,-28.768 -8.903,0 -18.886,28.768 -18.886,28.768" id="path556-9" />
+    <path style="display:inline;fill:none;stroke:#677384;stroke-width:4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:1" d="m 41.338,46.193 c 0,0 1.568,12.616 6.157,12.616 9.179,0 12.107,-16.631 12.315,-26.033 C 60.041,22.424 57.602,5.425 47.496,5.189 42.908,5.083 41.338,17.806 41.338,17.806" id="path621-3" />
+    <path style="display:inline;fill:none;stroke:#677384;stroke-width:4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:1" d="m 47.496,46.193 c 0,0 5.967,-8.678 6.157,-13.376 0.229,-5.656 -6.157,-15.010 -6.157,-15.010" id="path623-3" />
+    <path style="display:inline;fill:none;stroke:#c3ccd7;stroke-width:1;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:1" d="m 41.338,46.193 c 0,0 1.568,12.616 6.157,12.616 9.179,0 12.107,-16.631 12.315,-26.033 C 60.041,22.424 57.602,5.425 47.496,5.189 42.908,5.083 41.338,17.806 41.338,17.806" id="path50" />
+    <path style="display:inline;fill:none;stroke:#c3ccd7;stroke-width:1;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:1" d="m 47.496,46.193 c 0,0 5.967,-8.678 6.157,-13.376 0.229,-5.656 -6.157,-15.010 -6.157,-15.010" id="path51" />
+    <path style="display:inline;fill:none;stroke:#677384;stroke-width:4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:1" d="m 28.563,48.182 c 0,0 -9.983,28.768 -18.886,28.768 -8.903,0 -15.479,-16.239 -18.886,-28.768 -2.710,-9.966 -2.710,-22.397 0,-32.364 3.407,-12.529 9.983,-28.768 18.886,-28.768 8.903,0 18.886,28.768 18.886,28.768" id="path52" />
+    <path style="display:inline;fill:none;stroke:#677384;stroke-width:4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:1" d="m 22.661,46.193 c 0,0 -1.568,12.616 -6.157,12.616 C 7.323,58.810 4.396,42.178 4.187,32.776 3.958,22.424 6.397,5.425 16.503,5.189 21.091,5.083 22.661,17.806 22.661,17.806" id="path53" />
+    <path style="display:inline;fill:none;stroke:#677384;stroke-width:4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:1" d="m 16.503,46.193 c 0,0 -5.967,-8.678 -6.157,-13.376 -0.229,-5.656 6.157,-15.010 6.157,-15.010" id="path54" />
+    <path style="display:inline;fill:none;stroke:#c3ccd7;stroke-width:1;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:1" d="m 28.563,48.182 c 0,0 -9.983,28.768 -18.886,28.768 -8.903,0 -15.479,-16.239 -18.886,-28.768 -2.710,-9.966 -2.710,-22.397 0,-32.364 3.407,-12.529 9.983,-28.768 18.886,-28.768 8.903,0 18.886,28.768 18.886,28.768" id="path55" />
+    <path style="display:inline;fill:none;stroke:#c3ccd7;stroke-width:1;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:1" d="m 22.661,46.193 c 0,0 -1.568,12.616 -6.157,12.616 C 7.323,58.810 4.396,42.178 4.187,32.776 3.958,22.424 6.397,5.425 16.503,5.189 21.091,5.083 22.661,17.806 22.661,17.806" id="path56" />
+    <path style="display:inline;fill:none;stroke:#c3ccd7;stroke-width:1;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:1" d="m 16.503,46.193 c 0,0 -5.967,-8.678 -6.157,-13.376 -0.229,-5.656 6.157,-15.010 6.157,-15.010" id="path57" />
+  </g>
+  <g id="layer3" style="display:inline">
+    <path style="fill:#4c9aff;fill-opacity:1;stroke:#d3dae3;stroke-width:2.000;stroke-linecap:butt;stroke-linejoin:round;stroke-opacity:1" d="m 48.065,15.974 h -32.130 v 32.051 h 32.130 z" id="path987" />
+    <path style="display:inline;fill:none;fill-opacity:1;stroke:#4c9aff;stroke-width:2.000;stroke-linecap:butt;stroke-linejoin:round;stroke-opacity:1" d="m 46.190,17.844 h -28.380 v 28.310 h 28.380 z" id="path58" />
+  </g>
+</svg>

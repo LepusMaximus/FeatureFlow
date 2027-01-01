@@ -344,7 +344,7 @@ class Ribbon(QtWidgets.QDockWidget):
     def _show_page(self, index):
         key = self.tabs.tabData(index)
         if key not in self._pages:  # built on first use, which loads its module
-            if key == "simulation":
+            if key in ("simulation", "fem"):
                 catalog.load("FEM")
             if key == "sheet":
                 sheet.load()

@@ -9,7 +9,8 @@ import FreeCADGui as Gui
 from PySide import QtCore, QtWidgets
 
 from . import (claude_link, corner, dimension, drawdims, drawing, drawlayout, drawtool, icons,
-               layout, mates, printpanel, relationbar, ribbon, robotpanel, settings, sheet, simpanel, workflow)
+               layout, mates, printpanel, relationbar, ribbon, robotpanel, settings, sheet, simpanel,
+               simulation, workflow)
 from .catalog import tr
 from .keys import KeyFilter
 
@@ -169,6 +170,8 @@ class Controller:
         elif self.simulating():
             self._panel.close_panel()
             self.relation_bar.dismiss()
+        if key in ("simulation", "fem") and self.running:
+            simulation.activate()  # FreeCAD's own FEM tools add to the active analysis
         if key == "robot" and self.running:
             if self._robots is None:
                 self._robots = robotpanel.Panel(self.window, self)

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" id="svg2869" version="1.1" viewBox="0 0 64 64">
+  <defs id="defs2871">
+    <marker style="" id="Arrow2_Fnone_Sblue" refX="0" refY="0" orient="auto" markerWidth="4.583" markerHeight="3.333" viewBox="0 0 7.7 5.6" preserveAspectRatio="xMidYMid">
+      <path transform="scale(0.7)" d="M -2,-4 9,0 -2,4 c 2,-2.33 2,-5.66 0,-8 z" style="fill:#3b8ce8;fill-rule:evenodd;stroke:none" id="path467" />
+    </marker>
+    <marker style="" id="Arrow2-7_Fnone_Sblue" refX="0" refY="0" orient="auto" markerWidth="4.583" markerHeight="3.333" viewBox="0 0 7.7 5.6" preserveAspectRatio="xMidYMid">
+      <path transform="scale(0.7)" d="M -2,-4 9,0 -2,4 c 2,-2.33 2,-5.66 0,-8 z" style="fill:#3b8ce8;fill-rule:evenodd;stroke:none" id="path470" />
+    </marker>
+    <marker style="" id="Arrow2-7-8_Fnone_Sblue" refX="0" refY="0" orient="auto" markerWidth="4.583" markerHeight="3.333" viewBox="0 0 7.7 5.6" preserveAspectRatio="xMidYMid">
+      <path transform="scale(0.7)" d="M -2,-4 9,0 -2,4 c 2,-2.33 2,-5.66 0,-8 z" style="fill:#3b8ce8;fill-rule:evenodd;stroke:none" id="path473" />
+    </marker>
+    </defs>
+  <g id="layer3" style="display:inline">
+    <path id="path459" style="fill:#3b8ce8;fill-opacity:1;stroke:#3c4857;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:1" d="M 58.619,3.999 17.423,4.041 C 4.646,6.052 5.142,21.854 5.257,32.040 5.372,42.226 4.440,57.792 17.423,59.958 l 41.195,0.041 0.148,-15.208 H 26.275 c -4.420,0 -4.659,-8.255 -4.643,-12.791 0.015,-4.547 0.322,-12.791 4.742,-12.791 h 32.392 z" />
+    <path id="path16" style="fill:#1b5fb0;fill-opacity:1;stroke:#3b8ce8;stroke-width:1.786;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:1" d="m 53.583,8.773 0.095,10.011 H 26.544 c -5.823,0 -6.009,9.084 -6.023,13.208 -0.014,4.113 0.039,13.220 5.935,13.220 h 27.222 l -0.095,10.011 -34.863,-0.035 C 8.894,53.449 9.569,41.233 9.464,32.017 9.361,22.910 9.022,10.428 18.718,8.808 Z" transform="matrix(1.119,0,0,1.119,-3.336,-3.817)" />
+    <path id="path21" style="fill:#d2dae3;fill-rule:evenodd;stroke:#77869a;stroke-width:0.999" d="M 40.847,7.177 V 10.406 H 27.624 v 2.399 h 13.223 v 3.231 l 7.665,-4.431 z" />
+    <path id="path26" style="fill:#d2dae3;fill-rule:evenodd;stroke:#77869a;stroke-width:0.999" d="m 34.437,47.962 -7.665,4.431 7.665,4.429 v -3.229 h 13.223 v -2.399 h -13.223 z" />
+    <path id="path31" style="fill:#d2dae3;fill-rule:evenodd;stroke:#77869a;stroke-width:0.999" d="m 13.319,21.555 -4.430,7.664 h 3.231 v 13.224 h 2.399 V 29.220 h 3.231 z" />
+  </g>
+</svg>

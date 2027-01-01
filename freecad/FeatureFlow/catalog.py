@@ -219,14 +219,33 @@ MATE = (
 
 SIM_RUN = ("FeatureFlow_Sim_run", N("Calculate"))
 SIM_LOADS = [
-    ("FeatureFlow_Sim_fixed", N("Fix")),
-    ("FeatureFlow_Sim_force", N("Force")),
+    ("FeatureFlow_Sim_fixed", N("Fix"), [
+        ("FeatureFlow_Sim_fixed", N("Fix")),
+        ("FeatureFlow_Sim_slide", N("Sliding Support")),
+        ("FeatureFlow_Sim_round", N("Bearing")),
+        ("FeatureFlow_Sim_elastic", N("Elastic Support")),
+        ("FeatureFlow_Sim_shift", N("Given Movement")),
+    ]),
+    ("FeatureFlow_Sim_force", N("Force"), [
+        ("FeatureFlow_Sim_force", N("Force")),
+        ("FeatureFlow_Sim_torque", N("Torque")),
+        ("FeatureFlow_Sim_bearing", N("Bearing Load")),
+        ("FeatureFlow_Sim_remote", N("Remote Force")),
+        ("FeatureFlow_Sim_weight", N("Weight")),
+        ("FeatureFlow_Sim_spin", N("Rotation")),
+    ]),
     ("FeatureFlow_Sim_pressure", N("Pressure")),
 ]
+SIM_MESH = ("FeatureFlow_Sim_mesh", N("Mesh"), [
+    ("FeatureFlow_Sim_mesh", N("Check mesh")),
+    ("FeatureFlow_Sim_finer", N("Finer Mesh")),
+])
 SIM_HEAT = [
     ("FeatureFlow_Sim_temperature", N("Temperature")),
     ("FeatureFlow_Sim_heat", N("Heating Power")),
     ("FeatureFlow_Sim_convection", N("Air or Liquid")),
+    ("FeatureFlow_Sim_radiation", N("Radiation")),
+    ("FeatureFlow_Sim_source", N("Heat Source Inside")),
 ]
 
 ROBOT_MOVES = [
@@ -425,6 +444,7 @@ TABS = [
             [("FeatureFlow_Sim_temperature", N("Heat"), SIM_HEAT),
              ("FeatureFlow_Sim_flow", N("Wind Tunnel"))],
             [
+                SIM_MESH,
                 SIM_RUN,
                 ("FeatureFlow_Sim_stress", N("Stress")),
                 ("FeatureFlow_Sim_move", N("Deflection")),
@@ -435,6 +455,135 @@ TABS = [
                 ("FeatureFlow_Sim_optimize", N("Optimize Shape")),
                 ("FeatureFlow_Sim_solid", N("Use as Body")),
                 ("FeatureFlow_Sim_stl", N("Save STL")),
+            ],
+            [("FeatureFlow_Sim_fem", N("Open in FEM"))],
+        ],
+    ),
+    (
+        "fem",
+        "FEM",
+        [
+            [
+                ("FeatureFlow_Sim_guide", N("Guided Simulation")),
+                ("FEM_Analysis", N("Analysis")),
+            ],
+            [
+                ("FEM_MaterialSolid", N("Material"), [
+                    ("FEM_MaterialSolid", N("Solid Material")),
+                    ("FEM_MaterialFluid", N("Fluid Material")),
+                    ("FEM_MaterialMechanicalNonlinear", N("Yielding Material")),
+                    ("FEM_MaterialReinforced", N("Reinforced Concrete")),
+                    ("FEM_MaterialEditor", N("Material Editor")),
+                ]),
+                ("FEM_ElementGeometry2D", N("Beams and Shells"), [
+                    ("FEM_ElementGeometry1D", N("Beam Section")),
+                    ("FEM_ElementRotation1D", N("Beam Rotation")),
+                    ("FEM_ElementGeometry2D", N("Shell Thickness")),
+                    ("FEM_ElementFluid1D", N("Pipe Section")),
+                ]),
+            ],
+            [
+                ("FEM_ConstraintFixed", N("Supports"), [
+                    ("FEM_ConstraintFixed", N("Fix")),
+                    ("FEM_ConstraintDisplacement", N("Given Movement")),
+                    ("FEM_ConstraintRigidBody", N("Rigid Body")),
+                    ("FEM_ConstraintPlaneRotation", N("Stays Flat")),
+                    ("FEM_ConstraintTransform", N("Local Directions")),
+                    ("FEM_ConstraintSpring", N("Spring")),
+                ]),
+                ("FEM_ConstraintContact", N("Contact"), [
+                    ("FEM_ConstraintContact", N("Contact")),
+                    ("FEM_ConstraintTie", N("Firm Connection")),
+                ]),
+                ("FEM_ConstraintForce", N("Loads"), [
+                    ("FEM_ConstraintForce", N("Force")),
+                    ("FEM_ConstraintPressure", N("Pressure")),
+                    ("FEM_ConstraintCentrif", N("Rotation")),
+                    ("FEM_ConstraintSelfWeight", N("Weight")),
+                    ("FEM_ConstraintSectionPrint", N("Force in a Section")),
+                ]),
+                ("FEM_ConstraintTemperature", N("Heat"), [
+                    ("FEM_ConstraintInitialTemperature", N("Temperature at the Start")),
+                    ("FEM_ConstraintTemperature", N("Temperature")),
+                    ("FEM_ConstraintHeatflux", N("Heat Flux")),
+                    ("FEM_ConstraintBodyHeatSource", N("Heat Source Inside")),
+                ]),
+                ("FEM_ConstraintElectrostaticPotential", N("Electric and Flow"), [
+                    ("FEM_ConstraintElectrostaticPotential", N("Electric Potential")),
+                    ("FEM_ConstraintCurrentDensity", N("Current Density")),
+                    ("FEM_ConstraintElectricChargeDensity", N("Charge Density")),
+                    ("FEM_ConstraintMagnetization", N("Magnetization")),
+                    ("FEM_ConstantVacuumPermittivity", N("Permittivity of Vacuum")),
+                    ("FEM_ConstraintFlowVelocity", N("Flow Velocity")),
+                    ("FEM_ConstraintInitialFlowVelocity", N("Flow Velocity at the Start")),
+                    ("FEM_ConstraintInitialPressure", N("Pressure at the Start")),
+                ]),
+            ],
+            [
+                ("FEM_MeshGmshFromShape", N("Mesh"), [
+                    ("FEM_MeshGmshFromShape", N("Mesh with Gmsh")),
+                    ("FEM_MeshNetgenFromShape", N("Mesh with Netgen")),
+                    ("FEM_MeshRegion", N("Finer Mesh")),
+                    ("FEM_MeshBoundaryLayer", N("Boundary Layer")),
+                    ("FEM_MeshGroup", N("Mesh Group")),
+                    ("FEM_CreateNodesSet", N("Set of Nodes")),
+                    ("FEM_CreateElementsSet", N("Set of Elements")),
+                    ("FEM_MeshDisplayInfo", N("Mesh Info")),
+                    ("FEM_MeshClear", N("Clear the Mesh")),
+                    ("FEM_FEMMesh2Mesh", N("Turn into a Surface Mesh")),
+                ]),
+            ],
+            [
+                ("FEM_SolverCalculiXCcxTools", N("Solver"), [
+                    ("FEM_SolverCalculiXCcxTools", "CalculiX"),
+                    ("FEM_SolverElmer", "Elmer"),
+                    ("FEM_SolverMystran", "Mystran"),
+                    ("FEM_SolverZ88", "Z88"),
+                ]),
+                ("FEM_EquationElasticity", N("Equations"), [
+                    ("FEM_EquationElasticity", N("Elasticity")),
+                    ("FEM_EquationDeformation", N("Large Deformation")),
+                    ("FEM_EquationElectrostatic", N("Electrostatics")),
+                    ("FEM_EquationElectricforce", N("Electric Force")),
+                    ("FEM_EquationMagnetodynamic", N("Magnetodynamics")),
+                    ("FEM_EquationMagnetodynamic2D", N("Magnetodynamics 2D")),
+                    ("FEM_EquationStaticCurrent", N("Direct Current")),
+                    ("FEM_EquationFlow", N("Flow")),
+                    ("FEM_EquationFlux", N("Flux")),
+                    ("FEM_EquationHeat", N("Heat")),
+                ]),
+                ("FEM_SolverControl", N("Solver Settings")),
+                ("FEM_SolverRun", N("Calculate")),
+            ],
+            [
+                ("FEM_ResultShow", N("Result"), [
+                    ("FEM_ResultShow", N("Show Result")),
+                    ("FEM_ResultsPurge", N("Delete Results")),
+                    ("FEM_PostApplyChanges", N("Apply Changes at Once")),
+                    ("FEM_PostPipelineFromResult", N("Prepare Result for Filters")),
+                ]),
+                ("FEM_PostFilterCutFunction", N("Filters"), [
+                    ("FEM_PostFilterWarp", N("Show Deformation")),
+                    ("FEM_PostFilterCutFunction", N("Section")),
+                    ("FEM_PostFilterClipRegion", N("Cut Away")),
+                    ("FEM_PostFilterClipScalar", N("Limit to a Range")),
+                    ("FEM_PostFilterContours", N("Contour Lines")),
+                    ("FEM_PostFilterGlyph", N("Arrows")),
+                    ("FEM_PostFilterCalculator", N("Own Formula")),
+                    ("FEM_PostBranchFilter", N("Branch")),
+                    ("FEM_PostCreateFunctions", N("Plane, Ball, Cylinder, Box")),
+                ]),
+                ("FEM_PostFilterDataAlongLine", N("Curves"), [
+                    ("FEM_PostFilterDataAlongLine", N("Values along a Line")),
+                    ("FEM_PostFilterDataAtPoint", N("Value at a Point")),
+                    ("FEM_PostFilterLinearizedStresses", N("Linearized Stresses")),
+                    ("FEM_PostVisualization", N("Diagram or Table")),
+                ]),
+                ("FEM_ClippingPlaneAdd", N("Clipping Plane"), [
+                    ("FEM_ClippingPlaneAdd", N("Add Clipping Plane")),
+                    ("FEM_ClippingPlaneRemoveAll", N("Remove Clipping Planes")),
+                ]),
+                ("FEM_Examples", N("Examples")),
             ],
         ],
     ),
@@ -527,7 +676,7 @@ _MODULES = {
     "Inspection": ["InspectionGui"],
     "Spreadsheet": ["SpreadsheetGui"],
     "TechDraw": ["TechDrawGui"],
-    "FEM": ["FemGui"],  # for its icons
+    "FEM": ["FemGui", "femcommands.commands"],
     "Assembly": [
         "AssemblyGui", "Assembly_rc", "CommandCreateAssembly", "CommandInsertLink",
         "CommandInsertNewPart", "CommandCreateJoint", "CommandSolveAssembly",

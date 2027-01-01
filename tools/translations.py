@@ -496,12 +496,6 @@ DE = {
     "away again, to see what remains":
         "Über der Streckgrenze bleibt das Material verformt. Die Last wird aufgebracht und "
         "wieder weggenommen, damit du siehst, was bleibt",
-    "Parts that touch can slide on each other and lift off. Without this they are joined firmly":
-        "Teile, die sich berühren, können aufeinander gleiten und abheben. "
-        "Sonst sind sie fest verbunden",
-    "Parts that are welded, glued or screwed together, so that they cannot slide":
-        "Teile, die verschweißt, verklebt oder verschraubt sind und deshalb nicht gleiten",
-    "Firmly joined: {}": "Fest verbunden: {}",
     "Stays stretched": "Bleibt gedehnt",
     "Permanent Stretch": "Bleibende Dehnung",
     "The material yields at the highest place and stretches by {}. When the load "
@@ -1030,6 +1024,179 @@ DE = {
     "A plate that carries parts on a belt": "Eine Platte, die Teile auf einem Band trägt",
     "A tunnel over a belt": "Ein Tunnel über einem Band",
     "New sizes for the selected standard part": "Neue Maße für das gewählte Standardteil",
+    "Mesh": "Netz", "Radiation": "Abstrahlung", "Heat Source Inside": "Wärmequelle im Teil",
+    "Check mesh": "Netz prüfen", "Finer Mesh": "Feineres Netz", "Sliding Support": "Gleitlager",
+    "Bearing": "Lager", "Elastic Support": "Federnde Auflage",
+    "Given Movement": "Vorgegebener Weg", "Torque": "Drehmoment", "Bearing Load": "Lagerlast",
+    "Remote Force": "Entfernte Kraft", "Weight": "Gewicht", "Rotation": "Drehzahl",
+    "Open in FEM": "In FEM öffnen", "Guided Simulation": "Geführte Simulation",
+    "Analysis": "Analyse", "Beams and Shells": "Balken und Schalen", "Supports": "Lagerung",
+    "Loads": "Lasten", "Electric and Flow": "Elektrik und Strömung", "Solver": "Löser",
+    "Equations": "Gleichungen", "Solver Settings": "Löser einstellen", "Filters": "Filter",
+    "Curves": "Kurven", "Clipping Plane": "Schnittebene", "Solid Material": "Festes Material",
+    "Fluid Material": "Flüssigkeit oder Gas", "Yielding Material": "Fließendes Material",
+    "Reinforced Concrete": "Stahlbeton", "Material Editor": "Materialeditor",
+    "Beam Section": "Balkenquerschnitt", "Beam Rotation": "Balkendrehung",
+    "Shell Thickness": "Schalendicke", "Pipe Section": "Rohrabschnitt",
+    "Rigid Body": "Starrer Körper", "Stays Flat": "Bleibt eben",
+    "Local Directions": "Eigene Richtungen", "Firm Connection": "Feste Verbindung",
+    "Force in a Section": "Kraft in einem Schnitt",
+    "Temperature at the Start": "Temperatur am Anfang", "Heat Flux": "Wärmestrom",
+    "Electric Potential": "Elektrisches Potential", "Current Density": "Stromdichte",
+    "Charge Density": "Ladungsdichte", "Magnetization": "Magnetisierung",
+    "Permittivity of Vacuum": "Permittivität des Vakuums",
+    "Flow Velocity": "Strömungsgeschwindigkeit",
+    "Flow Velocity at the Start": "Strömungsgeschwindigkeit am Anfang",
+    "Pressure at the Start": "Druck am Anfang", "Mesh with Gmsh": "Netz mit Gmsh",
+    "Mesh with Netgen": "Netz mit Netgen", "Boundary Layer": "Grenzschicht",
+    "Mesh Group": "Netzgruppe", "Set of Nodes": "Gruppe von Knoten",
+    "Set of Elements": "Gruppe von Elementen", "Mesh Info": "Angaben zum Netz",
+    "Clear the Mesh": "Netz leeren", "Turn into a Surface Mesh": "In Oberflächennetz umwandeln",
+    "Elasticity": "Elastizität", "Large Deformation": "Große Verformung",
+    "Electrostatics": "Elektrostatik", "Electric Force": "Elektrische Kraft",
+    "Magnetodynamics": "Magnetodynamik", "Magnetodynamics 2D": "Magnetodynamik 2D",
+    "Direct Current": "Gleichstrom", "Flow": "Strömung", "Flux": "Fluss",
+    "Show Result": "Ergebnis zeigen", "Delete Results": "Ergebnisse löschen",
+    "Apply Changes at Once": "Änderungen sofort anwenden",
+    "Prepare Result for Filters": "Ergebnis für Filter vorbereiten",
+    "Show Deformation": "Verformung zeigen", "Section": "Schnitt", "Cut Away": "Wegschneiden",
+    "Limit to a Range": "Auf Bereich begrenzen", "Contour Lines": "Höhenlinien",
+    "Arrows": "Pfeile", "Own Formula": "Eigene Formel", "Branch": "Zweig",
+    "Plane, Ball, Cylinder, Box": "Ebene, Kugel, Zylinder, Quader",
+    "Values along a Line": "Werte entlang einer Linie", "Value at a Point": "Wert an einem Punkt",
+    "Linearized Stresses": "Linearisierte Spannungen", "Diagram or Table": "Diagramm oder Tabelle",
+    "Add Clipping Plane": "Schnittebene hinzufügen",
+    "Remove Clipping Planes": "Schnittebenen entfernen",
+    "The selected faces can slide, but not move at right angles. Also for symmetry":
+        "Die gewählten Flächen können gleiten, aber nicht senkrecht dazu ausweichen. Auch für Symmetrie",
+    "Holds a bore or a shaft outward, along or against turning":
+        "Hält eine Bohrung oder Welle radial, längs oder gegen Verdrehen",
+    "The selected faces rest on something that gives way":
+        "Die gewählten Flächen liegen auf etwas, das nachgibt",
+    "Moves the selected faces by a distance, or holds single directions":
+        "Verschiebt die gewählten Flächen um einen Weg oder hält einzelne Richtungen",
+    "Turns the selected faces around their axis": "Verdreht die gewählten Flächen um ihre Achse",
+    "A shaft or bolt that presses on one half of a bore":
+        "Eine Welle oder ein Bolzen, der auf eine Hälfte der Bohrung drückt",
+    "A force and a moment that act away from the selected faces":
+        "Eine Kraft und ein Moment, die entfernt von den gewählten Flächen angreifen",
+    "The weight of the parts, or another acceleration":
+        "Das Gewicht der Teile oder eine andere Beschleunigung",
+    "The pull outward while everything turns around the axis of the selected face":
+        "Die Fliehkraft, wenn sich alles um die Achse der gewählten Fläche dreht",
+    "The selected faces radiate heat": "Die gewählten Flächen strahlen Wärme ab",
+    "Heat that arises in the whole part, in watts": "Wärme, die im ganzen Teil entsteht, in Watt",
+    "Smaller elements at the selected faces": "Kleinere Elemente an den gewählten Flächen",
+    "Makes the mesh only and shows how good its elements are":
+        "Erzeugt nur das Netz und zeigt, wie gut seine Elemente sind",
+    "The same study in FreeCAD's own FEM workbench, with its solver and mesh":
+        "Dieselbe Studie in FreeCADs eigenem FEM-Arbeitsbereich, mit dessen Löser und Netz",
+    "Back to the panel that leads through a study":
+        "Zurück zur Seitenleiste, die durch eine Studie führt",
+    "Forces of the supports: {}.": "Kräfte der Lager: {}.",
+    "Highest stress (von Mises)": "Höchste Spannung (von Mises)",
+    "Made with FeatureFlow for FreeCAD, Gmsh and CalculiX. It does not replace the check by an engineer where people or property depend on the part.":
+        "Erstellt mit FeatureFlow für FreeCAD, Gmsh und CalculiX. Der Bericht ersetzt nicht die "
+        "Prüfung durch Fachleute, wenn Menschen oder Sachwerte vom Teil abhängen.",
+    "direction {}": "Richtung {}", "{} times the load": "{}-fache Last",
+    "Supports and loads": "Lagerung und Lasten", "Balance of forces": "Kräftebilanz",
+    "{}: moment": "{}: Moment", "Firmly joined": "Fest verbunden",
+    "Slides, cannot lift off": "Gleitet, hebt nicht ab",
+    "Friction, can lift off": "Reibung, kann abheben",
+    "No friction, can lift off": "Reibungsfrei, kann abheben",
+    "Grips, can lift off": "Haftet, kann abheben", "No connection": "Keine Verbindung",
+    "Welded, glued or screwed: the parts are one piece there":
+        "Verschweißt, verklebt oder verschraubt: Die Teile sind dort ein Stück",
+    "The faces slide on each other without friction but stay together. Calculated in one step":
+        "Die Flächen gleiten reibungsfrei aufeinander, bleiben aber zusammen. Rechnet in einem Schritt",
+    "The faces press, rub and open. For parts that only lie on each other":
+        "Die Flächen drücken, reiben und öffnen sich. Für Teile, die nur aufeinander liegen",
+    "Like friction, for greased faces": "Wie Reibung, für geschmierte Flächen",
+    "The faces do not slip as long as they are pressed together, but they can open":
+        "Die Flächen rutschen nicht, solange sie aufeinander drücken, können sich aber öffnen",
+    "The parts do not feel each other": "Die Teile spüren einander nicht",
+    "very good": "sehr gut", "good": "gut", "usable": "brauchbar", "poor": "schlecht",
+    "Outward": "Radial", "Along": "Längs", "Turning": "Verdrehen", "Sideways": "Seitlich",
+    "Direction": "Richtung", "Surroundings": "Umgebung",
+    "Click a round face: its axis is needed.":
+        "Klick eine runde Fläche an: Ihre Achse wird gebraucht.",
+    "A bearing needs a round face, such as a bore or a shaft.":
+        "Ein Lager braucht eine runde Fläche, zum Beispiel eine Bohrung oder Welle.",
+    "A bearing load needs a round face, such as a bore.":
+        "Eine Lagerlast braucht eine runde Fläche, zum Beispiel eine Bohrung.",
+    "{} elements, {} nodes. Quality: {}.": "{} Elemente, {} Knoten. Qualität: {}.",
+    "Shape from {} to 1, on average {} (1 is perfect). Largest aspect ratio {}, smallest angle {}°. {} poor elements.":
+        "Form von {} bis 1, im Mittel {} (1 ist ideal). Größtes Seitenverhältnis {}, kleinster "
+        "Winkel {}°. {} schlechte Elemente.",
+    "Estimated error of the calculation: {} %.": "Geschätzter Fehler der Rechnung: {} %.",
+    "FreeCAD's FEM has no study of this kind.": "FreeCADs FEM kennt diese Art von Studie nicht.",
+    "There all parts are firmly joined.": "Dort sind alle Teile fest verbunden.",
+    "Give the parts their materials again there.":
+        "Gib den Teilen dort noch einmal ihre Materialien.",
+    "It keeps rising: a sharp inner corner or the edge of a support. Only a rounding there gives a real value.":
+        "Sie steigt immer weiter: eine scharfe Innenkante oder der Rand eines Lagers. Erst eine "
+        "Rundung dort ergibt einen echten Wert.",
+    "Use a finer mesh, or let it refine itself.":
+        "Nimm ein feineres Netz oder lass es sich selbst verfeinern.",
+    "Mesh refined, highest stress {} MPa.": "Netz verfeinert, höchste Spannung {} MPa.",
+    "Not the same there, please set it again: {}.":
+        "Dort anders, bitte neu festlegen: {}.",
+    "At how many times the load thin parts give way to the side":
+        "Bei dem Wievielfachen der Last dünne Teile seitlich ausweichen",
+    "Number of elements by quality: poor at the left, perfect at the right":
+        "Anzahl der Elemente nach Qualität: links schlecht, rechts ideal",
+    "Refine the mesh until the result is steady":
+        "Netz verfeinern, bis das Ergebnis stabil ist",
+    "Calculates several times. The mesh gets finer where the error is large, until stress and deflection hardly change":
+        "Rechnet mehrmals. Das Netz wird dort feiner, wo der Fehler groß ist, bis sich Spannung "
+        "und Verformung kaum noch ändern",
+    "How do the parts touch?": "Wie berühren sich die Teile?",
+    "Different for each pair": "Je Paar verschieden", "Set each pair of parts": "Jedes Paar einstellen",
+    "Bridge gaps up to": "Spalte überbrücken bis",
+    "Parts that are this close count as touching, although there is a little air between them":
+        "So nahe Teile gelten als berührend, obwohl etwas Luft dazwischen ist",
+    "Size of the elements": "Größe der Elemente", "Further results": "Weitere Ergebnisse",
+    "Edges of the elements": "Kanten der Elemente", "Look inside the part": "In das Teil hineinsehen",
+    "Value": "Wert", "Click a place on the part to read its value":
+        "Klick eine Stelle am Teil an, um den Wert abzulesen",
+    "Report": "Bericht",
+    "All inputs and results with a picture, as a page to print or pass on":
+        "Alle Eingaben und Ergebnisse mit Bild, als Seite zum Drucken oder Weitergeben",
+    "Show the parts in the model": "Teile im Modell zeigen", "Edge length": "Kantenlänge",
+    "That is enough reserve against buckling. The stress has to be checked separately.":
+        "Das ist genug Reserve gegen Knicken. Die Spannung muss getrennt geprüft werden.",
+    "Click a place on the part.": "Klick eine Stelle am Teil an.",
+    "Press fit: how much thicker the first part is at this face than it is drawn. Below 0 it leaves a gap":
+        "Presspassung: um wie viel das erste Teil an dieser Fläche dicker ist als gezeichnet. "
+        "Unter 0 bleibt ein Spalt",
+    "Hide mesh": "Netz ausblenden", "It buckles at {} times the load.": "Es knickt bei {}-facher Last.",
+    "So it does not carry this load.": "Diese Last trägt es also nicht.",
+    "That is too little reserve: real parts are never quite straight, so 3 or more is usual.":
+        "Das ist zu wenig Reserve: Echte Teile sind nie ganz gerade, üblich ist 3 oder mehr.",
+    "More …": "Mehr …", "Elements per circle": "Elemente je Kreis", "1 pair": "1 Paar",
+    "Show mesh": "Netz zeigen", "Held in this direction": "In dieser Richtung gehalten",
+    "Held in this direction, at this distance from where it is":
+        "In dieser Richtung gehalten, um diesen Weg verschoben",
+    "It only buckles when the load acts the other way round, at {} times the load.":
+        "Es knickt nur, wenn die Last andersherum wirkt, bei {}-facher Last.",
+    "Elements with edges of about {}.": "Elemente mit Kanten von etwa {}.", "{} pairs": "{} Paare",
+    "Where the force acts": "Wo die Kraft angreift", "Moment": "Moment", "Buckling": "Knicken",
+    "“{}” can still {}. Hold it in this direction as well, or join it to another part.":
+        "„{}“ kann sich noch {}. Halte es auch in dieser Richtung oder verbinde es mit einem anderen Teil.",
+    "No buckling was found for this load. Does it press the part together?":
+        "Für diese Last wurde kein Knicken gefunden. Drückt sie das Teil zusammen?",
+    "The weight is already there.": "Das Gewicht ist schon dabei.",
+    "turn around {}": "um {} drehen", "move along {}": "entlang {} bewegen",
+    "Round {} with a finer mesh": "Runde {} mit feinerem Netz",
+    "Largest Principal Stress": "Größte Hauptspannung",
+    "Smallest Principal Stress": "Kleinste Hauptspannung",
+    "Shear Stress (Tresca)": "Schubspannung (Tresca)", "Stress along X": "Spannung entlang X",
+    "Stress along Y": "Spannung entlang Y", "Stress along Z": "Spannung entlang Z",
+    "Shear Stress XY": "Schubspannung XY", "Shear Stress YZ": "Schubspannung YZ",
+    "Shear Stress ZX": "Schubspannung ZX", "Movement along X": "Verschiebung entlang X",
+    "Movement along Y": "Verschiebung entlang Y", "Movement along Z": "Verschiebung entlang Z",
+    "Contact Pressure": "Kontaktdruck", "Error of the Mesh": "Fehler durch das Netz",
+    "Mesh Quality": "Netzqualität",
 }
 
 

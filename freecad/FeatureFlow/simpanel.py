@@ -5,7 +5,7 @@ import os
 import FreeCADGui as Gui
 from PySide import QtCore, QtGui, QtWidgets
 
-from . import flow, icons, motion, simulation, simview
+from . import femreport, femsetup, flow, icons, motion, simulation, simview
 from .catalog import N, tr
 
 Qt = QtCore.Qt
@@ -13,6 +13,7 @@ WIDTH = 310
 STUDY_TIPS = {
     "static": N("A load that stays: stress, deflection and safety"),
     "frequency": N("How the part vibrates by itself, and at which frequencies"),
+    "buckling": N("At how many times the load thin parts give way to the side"),
     "dynamic": N("Loads that change with time: shocks, vibration, sudden loads"),
     "heat": N("Temperatures, and the stresses that come from them"),
     "motion": N("How an assembly moves with motors, springs, forces and weight"),
@@ -218,6 +219,35 @@ class Timeline(QtWidgets.QWidget):
     mousePressEvent = mouseMoveEvent = _pick
 
 
+class Bars(QtWidgets.QWidget):
+    """How many elements of a mesh have which quality, from poor at the left to perfect."""
+
+    def __init__(self):
+        super().__init__()
+        self._counts = None
+        self.setFixedHeight(46)
+        self.setToolTip(tr("Number of elements by quality: poor at the left, perfect at the right"))
+
+    def fill(self, counts):
+        self._counts = counts
+        self.update()
+
+    def paintEvent(self, _event):
+        if self._counts is None:
+            return
+        painter = QtGui.QPainter(self)
+        painter.setRenderHint(QtGui.QPainter.Antialiasing)
+        painter.setPen(Qt.NoPen)
+        scale = simview.colors("rank", len(self._counts))
+        most, wide = max(int(self._counts.max()), 1), self.width() / len(self._counts)
+        for i, count in enumerate(self._counts.tolist()):
+            # Even a single poor element has to be seen.
+            tall = max(3., (self.height() - 4) * count / most) if count else 1.
+            painter.setBrush(QtGui.QColor(*scale[i]))
+            painter.drawRoundedRect(QtCore.QRectF(
+                i * wide + 1.5, self.height() - tall, wide - 3, tall), 2, 2)
+
+
 class ShortNumber(QtWidgets.QDoubleSpinBox):
     """A field without zeros at the end: 10,000 m/s could be read as ten thousand."""
 
@@ -273,6 +303,8 @@ class Panel(QtWidgets.QDockWidget):
         self.runner.finished.connect(self._finished)
         self._target = self._state = None
         self._message = ""
+        self._mesh_open = self._touch_open = False
+        self._net, self._net_data, self.pair_rows = None, {}, []
         self._parts = False  # whether an assembly is calculated
         self._curve, self._joint = "force", None  # what is drawn over time in a motion
         scroll = QtWidgets.QScrollArea()
@@ -299,7 +331,15 @@ class Panel(QtWidgets.QDockWidget):
             width = self._scroll.widget().minimumSizeHint().width()
             width += bar.sizeHint().width() if bar.maximum() > 0 else 0
             self.setMinimumWidth(max(WIDTH, width))
+            QtCore.QTimer.singleShot(0, self._show_numbers)
+            QtCore.QTimer.singleShot(60, self._show_numbers)  # rows inside rows come later
         return super().eventFilter(watched, event)
+
+    def _show_numbers(self):
+        """Newer versions of Qt leave a field without arrows no room for its number."""
+        for field in self._scroll.findChildren(QtWidgets.QAbstractSpinBox):
+            if field.width() > 40 and field.lineEdit().width() < 10:
+                field.lineEdit().setGeometry(field.rect().adjusted(5, 1, -5, -1))
 
     # --- layout -----------------------------------------------------------------------
     def _build(self, column):
@@ -320,15 +360,15 @@ class Panel(QtWidgets.QDockWidget):
         column.addWidget(self.steps)
         column.addStretch()
 
-        row = QtWidgets.QHBoxLayout()
-        row.setSpacing(2)
+        grid = QtWidgets.QGridLayout()
+        grid.setSpacing(2)
+        self.study_grid = grid
         self.study_buttons = {}
         for key, text in simulation.STUDIES.items():
             button = _tool(tr(text), lambda k=key: self.choose_study(k), tr(STUDY_TIPS[key]), True)
             button.setSizePolicy(QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Fixed)
             self.study_buttons[key] = button
-            row.addWidget(button)
-        steps.addLayout(row)
+        steps.addLayout(grid)
 
         self.material_card = card = Card(1, tr("Material"))
         self.member_box = QtWidgets.QComboBox()
@@ -348,18 +388,24 @@ class Panel(QtWidgets.QDockWidget):
 
         self.fixed_card = card = Card(2, tr("Where is it held?"))
         self.fix_button = self._adder(card, "fixed")
+        self._with_more(self.fix_button, simulation.SUPPORTS)
         self.fixed_rows = QtWidgets.QVBoxLayout()
         card.body.addLayout(self.fixed_rows)
         steps.addWidget(card)
 
+        self._build_touch(steps)
+
         self.load_card = card = Card(3, tr("What acts on it?"))
         self.pressure_button = self._adder(card, "pressure")
         self.force_button = self._adder(card, "force")
+        self.more_loads = self._with_more(self.force_button, (
+            "force", "pressure", "torque", "bearing", "remote", "weight", "spin"))
         self.heat_row = QtWidgets.QWidget()
         row = QtWidgets.QHBoxLayout(self.heat_row)
         row.setContentsMargins(0, 0, 0, 0)
         row.setSpacing(0)
-        self.heat_buttons = [self._adder(card, k, row) for k in simulation.LOADS["heat"]]
+        self.heat_buttons = [self._adder(card, k, row) for k in simulation.THERMAL[:3]]
+        self._with_more(self.heat_buttons[-1], simulation.THERMAL + simulation.MECHANICAL)
         row.addStretch()
         card.body.addWidget(self.heat_row)
         self.motion_row = QtWidgets.QWidget()
@@ -416,6 +462,8 @@ class Panel(QtWidgets.QDockWidget):
         card.body.addLayout(form)
         steps.addWidget(card)
 
+        self._build_mesh(steps)
+
         self.run_card = card = Card(5, tr("Calculate"))
         self.fine_buttons = {}
         for key, text in (("fast", tr("Fast")), ("normal", tr("Normal")), ("fine", tr("Fine"))):
@@ -437,27 +485,6 @@ class Panel(QtWidgets.QDockWidget):
         row.addWidget(self.bent_box)
         row.addStretch(1)
         card.body.addLayout(row)
-        self.touch_row = QtWidgets.QWidget()
-        row = QtWidgets.QHBoxLayout(self.touch_row)
-        row.setContentsMargins(0, 0, 0, 0)
-        self.contact_box = QtWidgets.QCheckBox(tr("Contact"))
-        self.contact_box.setToolTip(tr("Parts that touch can slide on each other and lift off. "
-                                       "Without this they are joined firmly"))
-        self.contact_box.clicked.connect(lambda on: self._option(simulation.CONTACT, bool(on)))
-        row.addWidget(self.contact_box)
-        self.rub_text = _quiet(tr("Friction"), False)
-        row.addWidget(self.rub_text)
-        self.rub_field = self._number(simulation.FRICTION, "", 0, 5, 2, 1)
-        self.rub_field.setMaximumWidth(60)
-        row.addWidget(self.rub_field)
-        row.addStretch(1)
-        self.glued_button = _tool("", lambda: None, tr("Parts that are welded, glued or screwed "
-                                                       "together, so that they cannot slide"))
-        self.glued_button.setPopupMode(QtWidgets.QToolButton.InstantPopup)
-        self.glued_menu = QtWidgets.QMenu(self.glued_button)
-        self.glued_button.setMenu(self.glued_menu)
-        row.addWidget(self.glued_button)
-        card.body.addWidget(self.touch_row)
         self.warm_row = QtWidgets.QWidget()
         row = QtWidgets.QHBoxLayout(self.warm_row)
         row.setContentsMargins(0, 0, 0, 0)
@@ -538,6 +565,7 @@ class Panel(QtWidgets.QDockWidget):
             self.tiles[field] = Tile(title, lambda f=field: self.show_field(f))
             tiles.addWidget(self.tiles[field])
         card.body.addLayout(tiles)
+        self._build_looks(card)
         self.mode_grid = QtWidgets.QWidget()
         grid = QtWidgets.QGridLayout(self.mode_grid)
         grid.setContentsMargins(0, 0, 0, 0)
@@ -586,6 +614,10 @@ class Panel(QtWidgets.QDockWidget):
         card.body.addLayout(row)
         steps.addWidget(card)
 
+        self.detail_text = _quiet()
+        self.detail_text.setTextInteractionFlags(Qt.TextSelectableByMouse)
+        card.body.addWidget(self.detail_text)
+
         self.light_card = card = Card(7, tr("Save material"))
         self.keep_button = self._adder(card, "keep")
         self.keep_text = _quiet()
@@ -613,6 +645,350 @@ class Panel(QtWidgets.QDockWidget):
         row.addWidget(_button(tr("Save STL"), self.save_stl, tip=tr("For 3D printing")))
         card.body.addWidget(self.use_row)
         steps.addWidget(card)
+
+    def _with_more(self, button, kinds):
+        """A menu with the further kinds of support or load beside a button."""
+        menu = QtWidgets.QMenu(button)
+        for kind in kinds:
+            label, pixmap = simulation.TABLE[kind]
+            action = menu.addAction(icons.icon("FeatureFlow_Sim_" + kind, pixmap), tr(label))
+            action.triggered.connect(lambda _=False, k=kind: self.add(k))
+        button.setMenu(menu)
+        button.setPopupMode(QtWidgets.QToolButton.MenuButtonPopup)
+        return menu
+
+    def _build_touch(self, steps):
+        """How the parts of an assembly hold together."""
+        self.touch_card = card = Card(3, tr("How do the parts touch?"))
+        self.touch_all = QtWidgets.QComboBox()
+        for kind, text in femsetup.KINDS.items():
+            self.touch_all.addItem(tr(text), kind)
+            self.touch_all.setItemData(self.touch_all.count() - 1, tr(femsetup.KIND_TIPS[kind]),
+                                       Qt.ToolTipRole)
+        self.touch_all.addItem(tr("Different for each pair"), "")
+        self.touch_all.activated.connect(self._touch_all)
+        row = QtWidgets.QHBoxLayout()
+        row.addWidget(self.touch_all, 1)
+        self.touch_open = _tool("", self._toggle_touch, tr("Set each pair of parts"), True)
+        row.addWidget(self.touch_open)
+        card.body.addLayout(row)
+        self.touch_box = QtWidgets.QWidget()
+        column = QtWidgets.QVBoxLayout(self.touch_box)
+        column.setContentsMargins(0, 0, 0, 0)
+        column.setSpacing(3)
+        self.touch_rows = QtWidgets.QVBoxLayout()
+        column.addLayout(self.touch_rows)
+        row = QtWidgets.QHBoxLayout()
+        label = _quiet(tr("Bridge gaps up to"), False)
+        label.setToolTip(tr("Parts that are this close count as touching, although there is a "
+                            "little air between them"))
+        row.addWidget(label)
+        self.gap_field = self._number(simulation.GAP, " mm", 0, 1000, 3, 1, ShortNumber)
+        row.addWidget(self.gap_field, 1)
+        column.addLayout(row)
+        card.body.addWidget(self.touch_box)
+        steps.addWidget(card)
+
+    def _build_mesh(self, steps):
+        self.mesh_card = card = Card(4, tr("Mesh"))
+        self.mesh_button = _tool(tr("Check mesh"), self.show_mesh, tr(
+            "Makes the mesh only and shows how good its elements are"))
+        card.head.addWidget(self.mesh_button)
+        self.mesh_open = _tool("⚙", self._toggle_mesh, tr("Size of the elements"), True)
+        card.head.addWidget(self.mesh_open)
+        self.mesh_text = _quiet()
+        card.body.addWidget(self.mesh_text)
+        self.mesh_bars = Bars()
+        card.body.addWidget(self.mesh_bars)
+        self.mesh_box = QtWidgets.QWidget()
+        column = QtWidgets.QVBoxLayout(self.mesh_box)
+        column.setContentsMargins(0, 0, 0, 0)
+        column.setSpacing(3)
+        form = QtWidgets.QGridLayout()
+        self.size_field = self._number(simulation.SIZE, " mm", 0, 1e5, 3, 1, ShortNumber)
+        self.size_field.setSpecialValueText(tr("Automatic"))
+        self.round_field = self._number(simulation.ROUND, "", 4, 100, 0, 1)
+        for i, (text, field) in enumerate(((tr("Edge length"), self.size_field),
+                                           (tr("Elements per circle"), self.round_field))):
+            form.addWidget(_quiet(text, False), 0, 2 * i)
+            form.addWidget(field, 0, 2 * i + 1)
+        column.addLayout(form)
+        row = QtWidgets.QHBoxLayout()
+        self.finer_button = self._adder(card, "finer", row)
+        row.addStretch(1)
+        column.addLayout(row)
+        self.finer_rows = QtWidgets.QVBoxLayout()
+        column.addLayout(self.finer_rows)
+        card.body.addWidget(self.mesh_box)
+        self.refine_box = QtWidgets.QCheckBox(tr("Refine the mesh until the result is steady"))
+        self.refine_box.setToolTip(tr(
+            "Calculates several times. The mesh gets finer where the error is large, until stress "
+            "and deflection hardly change"))
+        self.refine_box.clicked.connect(lambda on: self._option(simulation.REFINE, bool(on)))
+        card.body.addWidget(self.refine_box)
+        steps.addWidget(card)
+
+    def _build_looks(self, card):
+        """Further fields, the edges of the elements, a section and values at a place."""
+        self.looks = QtWidgets.QWidget()
+        column = QtWidgets.QVBoxLayout(self.looks)
+        column.setContentsMargins(0, 0, 0, 0)
+        column.setSpacing(3)
+        row = QtWidgets.QHBoxLayout()
+        row.setSpacing(2)
+        self.more_box = QtWidgets.QComboBox()
+        self.more_box.setToolTip(tr("Further results"))
+        self.more_box.setSizeAdjustPolicy(QtWidgets.QComboBox.AdjustToMinimumContentsLengthWithIcon)
+        self.more_box.setMinimumContentsLength(9)
+        self.more_box.activated.connect(self._pick_more)
+        row.addWidget(self.more_box, 1)
+        self.lines_button = _tool(tr("Mesh"), self._toggle_lines, tr("Edges of the elements"), True)
+        self.cut_button = _tool(tr("Section"), self._toggle_cut, tr("Look inside the part"), True)
+        self.probe_button = _tool(tr("Value"), self._toggle_probe,
+                                  tr("Click a place on the part to read its value"), True)
+        self.report_button = _tool(tr("Report"), self.report, tr(
+            "All inputs and results with a picture, as a page to print or pass on"))
+        for button in (self.lines_button, self.cut_button, self.probe_button, self.report_button):
+            row.addWidget(button)
+        column.addLayout(row)
+        self.cut_row = QtWidgets.QWidget()
+        row = QtWidgets.QHBoxLayout(self.cut_row)
+        row.setContentsMargins(0, 0, 0, 0)
+        row.setSpacing(2)
+        self.cut_axes = []
+        for i, axis in enumerate("XYZ"):
+            button = _tool(axis, lambda k=i: self._cut(axis=k), tr("Along {}").format(axis), True)
+            self.cut_axes.append(button)
+            row.addWidget(button)
+        self.cut_slider = QtWidgets.QSlider(Qt.Horizontal)
+        self.cut_slider.setRange(0, 200)
+        self.cut_slider.setFocusPolicy(Qt.NoFocus)
+        self.cut_slider.valueChanged.connect(lambda v: self._cut(share=v / 200))
+        row.addWidget(self.cut_slider, 1)
+        column.addWidget(self.cut_row)
+        self.probe_text = QtWidgets.QLabel()
+        column.addWidget(self.probe_text)
+        card.body.addWidget(self.looks)
+        self.view.probed = self._probed
+
+    # --- looking closer ---------------------------------------------------------------
+    def _pick_more(self, index):
+        field = self.more_box.itemData(index)
+        if field:
+            self.show_field(field)
+
+    def _toggle_lines(self):
+        self.view.show_lines(not self.view.lines)
+        self.refresh()
+
+    def _toggle_cut(self):
+        self.view.show_section(None if self.view.section else (0, .5))
+        self.refresh()
+
+    def _cut(self, axis=None, share=None):
+        if self.view.section is None:
+            return
+        now = self.view.section
+        self.view.show_section((now[0] if axis is None else axis,
+                                now[1] if share is None else share))
+        self.refresh()
+
+    def _toggle_probe(self):
+        self.probe_text.setText(tr("Click a place on the part.") if not self.view.probing else "")
+        self.view.probe(not self.view.probing)
+        self.refresh()
+
+    def _probed(self, text):
+        self.probe_text.setText(text)
+
+    def report(self):
+        target = self.target()
+        if not self.view.shown():
+            self.show_result()
+        start = os.path.join(os.path.dirname(target.Document.FileName) or os.path.expanduser("~"),
+                             simulation.part(target).Label + ".html")
+        path, _kind = QtWidgets.QFileDialog.getSaveFileName(
+            Gui.getMainWindow(), tr("Report"), start, "HTML (*.html)")
+        if path:
+            femreport.write(path, target, simulation.result(target, self._kind()), self.view)
+            QtGui.QDesktopServices.openUrl(QtCore.QUrl.fromLocalFile(path))
+            self._say(tr("Saved: {}").format(os.path.basename(path)))
+
+    def open_fem(self):
+        """The same study in FreeCAD's own FEM workbench."""
+        target = self.target()
+        if target is None or self.runner.running():
+            return
+        self.view.hide()
+        try:
+            notes = femsetup.to_fem(target)
+        except Exception as error:
+            return self._say(str(error))
+        self._message = notes
+        if notes:
+            QtWidgets.QMessageBox.information(Gui.getMainWindow(), "FEM", notes)
+
+    # --- mesh and contact -------------------------------------------------------------
+    def show_mesh(self):
+        target = self.target()
+        if target is None or self.runner.running():
+            return
+        found = simulation.result(target, "net")
+        if found is not None and not simulation.outdated(target, found):
+            if self.view.shown() and self.view.kind == "net":
+                self.view.hide()
+                return self.refresh()
+            self.view.show(target, "net")
+            return self.refresh()
+        self.view.hide()
+        self._message = self.runner.start(target, net=True)
+        self.refresh()
+
+    def _toggle_mesh(self):
+        self._mesh_open = not self._mesh_open
+        self._again()
+
+    def _toggle_touch(self):
+        self._touch_open = not self._touch_open
+        self._again()
+
+    def _touch_all(self, index):
+        kind = self.touch_all.itemData(index)
+        if kind:
+            femsetup.set_all(self.target(), kind)
+        else:
+            self._touch_open = True
+        self._again()
+
+    def _fill_touch(self, target):
+        pairs = femsetup.near(target)
+        rules = [femsetup.rule(target, pair) for pair, _gap in pairs]
+        kinds = {r["kind"] for r in rules}
+        self.touch_all.setCurrentIndex(self.touch_all.findData(
+            kinds.pop() if len(kinds) == 1 else "" if kinds else "bonded"))
+        self.touch_all.setToolTip(tr(femsetup.KIND_TIPS.get(
+            self.touch_all.currentData(), N("Set each pair of parts"))))
+        self.touch_card.set_done(bool(pairs))
+        self.touch_open.setText((tr("1 pair") if len(pairs) == 1 else tr("{} pairs").format(
+            len(pairs))) + (" ▴" if self._touch_open else " ▾"))
+        self.touch_open.setChecked(self._touch_open)
+        self.touch_box.setVisible(self._touch_open)
+        self.gap_field.setValue(simulation.option(target, simulation.GAP))
+        self._clear(self.touch_rows)
+        self.pair_rows = []
+        for (pair, gap), how in zip(pairs, rules) if self._touch_open else ():
+            self.touch_rows.addWidget(self._pair_row(target, pair, gap, how))
+
+    def _pair_row(self, target, pair, gap, how):
+        """Two parts, how they touch, and the numbers that belong to it."""
+        row = QtWidgets.QWidget()
+        column = QtWidgets.QVBoxLayout(row)
+        column.setContentsMargins(0, 2, 0, 2)
+        column.setSpacing(1)
+        labels = " – ".join(target.Document.getObject(n).Label for n in pair)
+        name = _tool(labels + (f"  ({simulation.text(round(gap, 3), 'mm')})" if gap else ""),
+                     lambda: self._show_pair(target, pair), tr("Show the parts in the model"))
+        column.addWidget(name)
+        line = QtWidgets.QHBoxLayout()
+        kinds = QtWidgets.QComboBox()
+        for kind, text in femsetup.KINDS.items():
+            kinds.addItem(tr(text), kind)
+            kinds.setItemData(kinds.count() - 1, tr(femsetup.KIND_TIPS[kind]), Qt.ToolTipRole)
+        kinds.setCurrentIndex(kinds.findData(how["kind"]))
+        kinds.setToolTip(tr(femsetup.KIND_TIPS[how["kind"]]))
+        kinds.activated.connect(lambda i: self._later(
+            lambda: femsetup.set_rule(target, pair, kind=kinds.itemData(i))))
+        line.addWidget(kinds, 1)
+        fields = {}
+        for key, sign, unit, tip, there in (
+                ("friction", "µ ", "", tr("Coefficient of friction: about 0.15 for steel on steel"),
+                 how["kind"] == "friction"),
+                ("overlap", "δ ", " mm", tr("Press fit: how much thicker the first part is at this "
+                                            "face than it is drawn. Below 0 it leaves a gap"),
+                 how["kind"] in femsetup.STEPWISE and not gap)):
+            if not there:
+                continue
+            field = ShortNumber()
+            field.setDecimals(3)
+            field.setRange(0 if key == "friction" else -100, 100)
+            field.setPrefix(sign)
+            field.setSuffix(unit)
+            field.setValue(how[key])
+            field.setButtonSymbols(QtWidgets.QAbstractSpinBox.NoButtons)
+            field.setKeyboardTracking(False)
+            field.setToolTip(tip)
+            field.editingFinished.connect(lambda k=key, f=field: abs(f.value() - how[k]) > 1e-9
+                                          and self._later(lambda: femsetup.set_rule(
+                                              target, pair, **{k: f.value()})))
+            line.addWidget(field)
+            fields[key] = field
+        column.addLayout(line)
+        self.pair_rows.append((pair, kinds, fields))
+        return row
+
+    def _show_pair(self, target, pair):
+        self.view.hide()
+        Gui.Selection.clearSelection()
+        owner = simulation.part(target)
+        for name in pair:
+            Gui.Selection.addSelection(owner.Document.Name, owner.Name, name + ".")
+        self._controller.relation_bar.dismiss()
+
+    def _fill_mesh(self, target):
+        found = simulation.result(target, "net")
+        fresh = found is not None and not simulation.outdated(target, found)
+        self.mesh_card.set_done(fresh)
+        self.mesh_open.setChecked(self._mesh_open)
+        self.mesh_box.setVisible(self._mesh_open)
+        on = self.view.shown() and self.view.kind == "net"
+        self.mesh_button.setText(tr("Hide mesh") if on else tr("Show mesh") if fresh else
+                                 tr("Check mesh"))
+        self.mesh_button.setEnabled(not self.runner.running())
+        text, detail = "", ""
+        if fresh:
+            if self._net != found.Signature:
+                self._net, self._net_data = found.Signature, {
+                    k: v for k, v in simulation.load(found).items()
+                    if k in ("quality", "quality_counts", "poor", "cells", "nodes")}
+            text, detail = femsetup.tell_mesh(self._net_data)
+            self.mesh_bars.fill(self._net_data["quality_counts"])
+        elif self._mesh_open:
+            text = tr("Elements with edges of about {}.").format(simulation.text(
+                float(f"{femsetup.edge(target):.2g}"), "mm"))
+        self.mesh_text.setText(text + (" " + detail if self._mesh_open and detail else ""))
+        self.mesh_text.setToolTip(detail)
+        self.mesh_text.setVisible(bool(text))
+        self.mesh_bars.setVisible(fresh and (on or self._mesh_open))
+        if not self._mesh_open:
+            return
+        self.size_field.setValue(simulation.option(target, simulation.SIZE))
+        self.round_field.setValue(simulation.option(target, simulation.ROUND))
+        self._clear(self.finer_rows)
+        for number, (names, size) in enumerate(femsetup.finer(target)):
+            self.finer_rows.addWidget(self._finer_row(target, number, names, size))
+
+    def _finer_row(self, target, number, names, size):
+        row = QtWidgets.QWidget()
+        line = QtWidgets.QHBoxLayout(row)
+        line.setContentsMargins(0, 0, 0, 0)
+        field = ShortNumber()
+        field.setDecimals(3)
+        field.setRange(.001, 1e5)
+        field.setValue(size)
+        field.setSuffix(" mm")
+        field.setButtonSymbols(QtWidgets.QAbstractSpinBox.NoButtons)
+        field.setKeyboardTracking(False)
+        field.setToolTip(tr("Edge length"))
+        field.editingFinished.connect(lambda: abs(field.value() - size) > 1e-9 and self._later(
+            lambda: femsetup.change_finer(target, number, field.value())))
+        line.addWidget(field)
+        text = tr("1 face") if len(names) == 1 else tr("{} faces").format(len(names))
+        line.addWidget(_tool(text, lambda: self._mark_names(names),
+                             tr("Show the faces in the model")))
+        line.addStretch(1)
+        line.addWidget(_tool("✕", lambda: self._later(
+            lambda: femsetup.change_finer(target, number)), tr("Delete")))
+        return row
 
     def _build_flow(self, steps):
         """What flows, and where: only for the wind tunnel."""
@@ -787,15 +1163,25 @@ class Panel(QtWidgets.QDockWidget):
             if simulation.study_kind(target) != "flow":
                 self.choose_study("flow")
             simulation.set_option(target, simulation.INSIDE, True)
-        elif (simulation.study_kind(target) == "flow" or kind not in ("fixed", "keep")
+        elif (simulation.study_kind(target) in ("flow", "motion") and kind != "force"
+              or kind not in (*simulation.SUPPORTS, "keep", "finer")
               and kind not in simulation.LOADS[simulation.study_kind(target)]):
-            self.choose_study("heat" if kind in simulation.LOADS["heat"] else "static")
+            self.choose_study("heat" if kind in simulation.THERMAL else "static")
             self.view.hide()
         names = simulation.selected(target)
-        if not names:
+        if kind in femsetup.WITHOUT_FACES:
+            names = []
+        elif not names:
+            self._waiting = kind if kind not in ("fixed", "force", "pressure") else None
             self._controller.relation_bar.ask()
             return self._say(tr(CLICK))
-        self._message = simulation.apply(target, kind, names)
+        if kind == "finer":
+            femsetup.add_finer(target, names)
+            self._message, self._mesh_open = "", True
+        else:
+            self._message = simulation.apply(
+                target, kind, names, simulation.START.get(kind) if kind not in (
+                    "force", "pressure", "temperature", "heat", "convection") else None)
         self._controller.relation_bar.dismiss()
         Gui.Selection.clearSelection()
         self.refresh()
@@ -878,6 +1264,8 @@ class Panel(QtWidgets.QDockWidget):
         if target is None or self.runner.running():
             return
         self.view.hide()
+        if self.view.kind == "net":
+            self.view.kind = "part"
         self._message = self.runner.start(target, optimize)
         self.refresh()
 
@@ -895,13 +1283,19 @@ class Panel(QtWidgets.QDockWidget):
         if (target is not None and self.isVisible() and message != tr("Cancelled.")
                 and simulation.result(target, kind) is not None
                 and (not message or self.runner._optimize and simulation.shape_mesh(target))):
+            if kind == "net":
+                self.view.field = "rank"
             checked = self.runner._optimize and simulation.result(target, "shape") is not None
             self.show_result("shape" if checked else kind)
+            seen = self.mesh_card if kind == "net" else self.result_card
+            QtCore.QTimer.singleShot(50, lambda: self._scroll.ensureWidgetVisible(seen, 0, 6))
         self.refresh()
 
     # --- results ----------------------------------------------------------------------
     def _kind(self):
         """The kind of result on show: that of the study, or the optimized shape."""
+        if self.view.shown() and self.view.kind == "net":
+            return "net"
         kind = simulation.result_kind(self._target or self.target())
         if kind == "part" and self.view.kind == "shape" and simulation.result(
                 self.target(), "shape") is not None:
@@ -995,6 +1389,7 @@ class Panel(QtWidgets.QDockWidget):
             found.append((obj.Name, obj.Label, kind, tuple(simulation.faces(obj)),
                           simulation.value(obj) if kind != "fixed" else 0,
                           simulation.ambient(obj) if kind == "convection" else 0,
+                          str(femsetup.data(obj)) if kind in femsetup.FIELDS else "",
                           getattr(obj, simulation.AXIS, ""), getattr(obj, simulation.FLIP, False)))
         results = [(o.Name, o.Signature) for o in target.Group
                    if simulation.KIND in o.PropertiesList]
@@ -1005,7 +1400,8 @@ class Panel(QtWidgets.QDockWidget):
                 tuple(simulation.kept_faces(target)), getattr(target, simulation.SHARE),
                 getattr(target, simulation.FINE), results, simulation.signature(target),
                 self.runner.running(), self.view.shown(), self.view.kind, self.view.field,
-                self.view.playing(), self._message)
+                self.view.playing(), self._message, self.view.lines, self.view.section,
+                self.view.probing, self._mesh_open, self._touch_open)
 
     def refresh(self):
         if not self.isVisible():
@@ -1051,6 +1447,12 @@ class Panel(QtWidgets.QDockWidget):
         for key, button in self.study_buttons.items():
             button.setChecked(key == kind)
             button.setVisible(key != "motion" or self._parts)
+        there = [b for k, b in self.study_buttons.items() if k != "motion" or self._parts]
+        if self.study_grid.count() != len(there):
+            while self.study_grid.count():
+                self.study_grid.takeAt(0)
+            for i, button in enumerate(there):
+                self.study_grid.addWidget(button, i // 4, i % 4)
         self._fill_members(members)
         data = simulation.material(target, self._member())
         index = self.material_box.findData(data["key"]) if data else -1
@@ -1075,10 +1477,10 @@ class Panel(QtWidgets.QDockWidget):
         self.material_card.set_done(bool(data and data["strength"] > 0 and data["young"] > 0))
         self._clear(self.fixed_rows)
         self._clear(self.load_rows)
-        fixed = simulation.active(target, "fixed")
-        loads = [(o, k) for o, k in simulation.active(target) if k != "fixed"]
-        for obj, _kind in fixed:
-            self.fixed_rows.addWidget(self._row(target, obj, "fixed"))
+        fixed = [(o, k) for o, k in simulation.active(target) if k in simulation.SUPPORTS]
+        loads = [(o, k) for o, k in simulation.active(target) if k not in simulation.SUPPORTS]
+        for obj, support in fixed:
+            self.fixed_rows.addWidget(self._row(target, obj, support))
         for obj, load in loads:
             self.load_rows.addWidget(self._row(target, obj, load))
         drives = motion.drives(target) if kind == "motion" else []
@@ -1161,9 +1563,20 @@ class Panel(QtWidgets.QDockWidget):
         self.large_box.setChecked(simulation.option(target, simulation.LARGE))
         self.bent_box.setVisible(kind == "static")
         self.bent_box.setChecked(simulation.option(target, simulation.BENT))
-        self.touch_row.setVisible(kind == "static" and self._parts)
-        if kind == "static" and self._parts:
+        touching = self._parts and kind in ("static", "frequency", "buckling", "dynamic")
+        self.touch_card.setVisible(touching)
+        if touching:
             self._fill_touch(target)
+        self.mesh_card.setVisible(not runs and not wind)
+        if not runs and not wind:
+            self._fill_mesh(target)
+        refines = simulation.option(target, simulation.REFINE)
+        self.refine_box.setVisible(
+            kind == "static" and (refines or self._mesh_open)
+            and not simulation.option(target, simulation.LARGE)
+            and not simulation.option(target, simulation.BENT)
+            and not (touching and femsetup.stepwise(target)))
+        self.refine_box.setChecked(refines)
         self.warm_row.setVisible(heat)
         warm = simulation.option(target, simulation.WARMING)
         self.warm_box.setChecked(warm)
@@ -1182,17 +1595,21 @@ class Panel(QtWidgets.QDockWidget):
 
     def _count_cards(self):
         number = 0
-        for card in (self.material_card, self.fluid_card, self.where_card, self.fixed_card, self.load_card, self.time_card,
-                     self.run_card, self.result_card, self.light_card):
+        for card in (self.material_card, self.fluid_card, self.where_card,
+                     self.fixed_card, self.touch_card, self.load_card, self.time_card,
+                     self.mesh_card, self.run_card, self.result_card, self.light_card):
             if not card.isHidden():
                 number += 1
                 card.set_done(card.done, str(number))
 
     def _row(self, target, obj, kind):
         row = QtWidgets.QWidget()
-        line = QtWidgets.QHBoxLayout(row)
-        line.setContentsMargins(0, 0, 0, 0)
+        column = QtWidgets.QVBoxLayout(row)
+        column.setContentsMargins(0, 0, 0, 0)
+        column.setSpacing(1)
+        line = QtWidgets.QHBoxLayout()
         line.setSpacing(2)
+        column.addLayout(line)
         number = len(simulation.faces(obj))
         text = tr("1 face") if number == 1 else tr("{} faces").format(number)
         name = QtWidgets.QToolButton()
@@ -1201,10 +1618,15 @@ class Panel(QtWidgets.QDockWidget):
         name.setText(text)
         name.setToolTip(tr("Show the faces in the model"))
         name.clicked.connect(lambda: self._mark_faces(target, obj))
-        if kind != "fixed":
-            field = QtWidgets.QDoubleSpinBox()
-            field.setDecimals(3 if kind == "pressure" else 1)
-            field.setRange({"temperature": -273.1, "convection": .1}.get(kind, -1e9), 1e9)
+        if kind not in ("fixed", "force", "pressure", "temperature", "heat", "convection"):
+            name.setText(tr(simulation.TABLE[kind][0]))  # these need their name to be told apart
+            name.setToolTip(f"{text}: {name.toolTip()}")
+        if kind in simulation.UNITS:
+            new = kind in ("torque", "weight", "spin", "elastic", "radiation", "source")
+            field = (ShortNumber if new else QtWidgets.QDoubleSpinBox)()
+            field.setDecimals(3 if new or kind == "pressure" else 1)
+            field.setRange({"temperature": -273.1, "convection": .1, "elastic": 0, "weight": 0,
+                            "radiation": 0}.get(kind, -1e9), 1 if kind == "radiation" else 1e9)
             field.setValue(simulation.value(obj))
             field.setSuffix(" " + simulation.UNITS[kind])
             field.setButtonSymbols(QtWidgets.QAbstractSpinBox.NoButtons)
@@ -1228,9 +1650,14 @@ class Panel(QtWidgets.QDockWidget):
             line.addWidget(around)
         line.addWidget(name)
         line.addStretch()
-        if kind == "force":
+        if kind in femsetup.FIELDS:
+            self._more_fields(target, obj, kind, column, line)
+        if kind == "torque":
+            line.addWidget(_tool("⇅", lambda: self._later(lambda: simulation.set_direction(
+                target, obj, flip=not getattr(obj, simulation.FLIP, False))), tr("Reverse")))
+        if kind in ("force", "bearing"):
             now = getattr(obj, simulation.AXIS, "normal") or "normal"
-            for axis, sign in AXES:
+            for axis, sign in AXES if kind == "force" else AXES[1:]:
                 tip = tr("Straight onto the face; for holes downwards") if axis == "normal" else tr(
                     "Along {}").format(sign)
                 button = _tool(sign, lambda a=axis: self._later(
@@ -1238,10 +1665,69 @@ class Panel(QtWidgets.QDockWidget):
                 button.setChecked(axis == now)
                 line.addWidget(button)
             line.addWidget(_tool("⇅", lambda: self._later(lambda: simulation.set_direction(
-                target, obj, flip=not getattr(obj, simulation.FLIP))), tr("Reverse")))
+                target, obj, flip=not getattr(obj, simulation.FLIP, False))), tr("Reverse")))
         line.addWidget(_tool("✕", lambda: self._later(
             lambda: simulation.delete(target, obj)), tr("Delete")))
         return row
+
+    def _more_fields(self, target, obj, kind, column, line):
+        """The further numbers of a support or load, below its name."""
+        now = femsetup.data(obj)
+        fields = femsetup.FIELDS[kind]
+
+        def change(**values):
+            self._later(lambda: femsetup.set_data(target, obj, **values))
+
+        grid = QtWidgets.QGridLayout()
+        grid.setContentsMargins(6, 0, 0, 2)
+        grid.setHorizontalSpacing(3)
+        grid.setVerticalSpacing(1)
+        for i, (key, label, unit, usual, low) in enumerate(fields):
+            title = tr(label)
+            if key == "way":
+                box = QtWidgets.QComboBox()
+                for way in femsetup.WAYS:
+                    box.addItem(("+" if len(way) == 1 else "−") + way[-1].upper(), way)
+                box.setCurrentIndex(box.findData(now[key]))
+                box.setToolTip(title)
+                box.activated.connect(lambda n, b=box: change(way=b.itemData(n)))
+                line.addWidget(box)
+                continue
+            if usual is True or usual is False:
+                box = QtWidgets.QCheckBox(title)
+                box.setChecked(bool(now[key]))
+                box.setToolTip(tr("Held in this direction"))
+                box.clicked.connect(lambda on, k=key: change(**{k: bool(on)}))
+                grid.addWidget(box, 0, i)
+                continue
+            field = ShortNumber()
+            field.setDecimals(4)
+            field.setRange(-1e9 if low is None else low, 1e9)
+            field.setButtonSymbols(QtWidgets.QAbstractSpinBox.NoButtons)
+            field.setKeyboardTracking(False)
+            field.setSuffix(f" {unit}")
+            field.setMinimumWidth(56)
+            if kind == "shift":
+                held = QtWidgets.QCheckBox(title)
+                held.setToolTip(tr("Held in this direction, at this distance from where it is"))
+                held.setChecked(now[key] is not None)
+                held.clicked.connect(lambda on, k=key: change(**{k: 0. if on else None}))
+                grid.addWidget(held, 0, 2 * i)
+                field.setEnabled(now[key] is not None)
+                grid.addWidget(field, 0, 2 * i + 1)
+            elif kind == "remote":
+                grid.addWidget(_quiet(title, False), i // 3, 2 * (i % 3))
+                grid.addWidget(field, i // 3, 2 * (i % 3) + 1)
+                field.setToolTip((tr("Force"), tr("Where the force acts"), tr("Moment"))[i // 3])
+            else:
+                field.setToolTip(title)
+                line.insertWidget(1, field)
+            field.setValue(now[key] or 0.)
+            field.editingFinished.connect(
+                lambda k=key, f=field: abs(f.value() - (now[k] or 0.)) > 1e-9 and change(
+                    **{k: f.value()}))
+        if grid.count():
+            column.addLayout(grid)
 
     def _drive_row(self, target, number, drive):
         """A motor, spring or damper: its value, unit and mate."""
@@ -1300,7 +1786,7 @@ class Panel(QtWidgets.QDockWidget):
 
     @staticmethod
     def _change(target, obj, number):
-        if (number or simulation.kind_of(obj) == "temperature") and abs(
+        if (number or simulation.kind_of(obj) in ("temperature", "elastic", "radiation")) and abs(
                 number - simulation.value(obj)) > 1e-9:
             simulation.set_value(target, obj, number)
 
@@ -1319,39 +1805,22 @@ class Panel(QtWidgets.QDockWidget):
         for name in names:  # with the component in front in an assembly
             Gui.Selection.addSelection(owner.Document.Name, owner.Name, name)
 
-    def _fill_touch(self, target):
-        """Contact between the parts, and which of them are joined firmly all the same."""
-        on = simulation.option(target, simulation.CONTACT)
-        self.contact_box.setChecked(on)
-        self.rub_field.setValue(simulation.option(target, simulation.FRICTION))
-        for item in (self.rub_text, self.rub_field, self.glued_button):
-            item.setVisible(on)
-        self.glued_menu.clear()
-        if not on:
-            return
-        pairs, chosen = simulation.touching(target), simulation.option(target, simulation.GLUED)
-        for pair in pairs:
-            action = self.glued_menu.addAction(" – ".join(
-                target.Document.getObject(n).Label for n in pair))
-            action.setCheckable(True)
-            action.setChecked("|".join(pair) in chosen)
-            action.triggered.connect(lambda checked, p=pair: self._later(
-                lambda: simulation.set_glued(target, p, checked)))
-        count = sum("|".join(p) in chosen for p in pairs)
-        self.glued_button.setText(tr("Firmly joined: {}").format(count))
-        self.glued_button.setEnabled(bool(pairs))
-
     def _fill_results(self, target):
         main = simulation.result_kind(target)
         kinds = [k for k in ((main, "shape") if main == "part" else (main,))
                  if simulation.result(target, k) is not None]
         kind = self._kind() if self._kind() in kinds else main
-        obj = simulation.result(target, kind)
+        net = self.view.shown() and self.view.kind == "net"
+        obj = simulation.result(target, kind) if not net else None
         self.result_card.setVisible(obj is not None)
         # A part that stays bent needs more material first, not less.
         self.light_card.setVisible(main == "part" and not self._parts and (
             simulation.shape_mesh(target) is not None
-            or obj is not None and not getattr(obj, "MaxPlastic", 0)))
+            or obj is not None and not getattr(obj, "MaxPlastic", 0)) and all(
+                k == "fixed" or k not in simulation.SUPPORTS
+                for _o, k in simulation.active(target)) and any(
+                k not in femsetup.WHOLE + simulation.SUPPORTS
+                for _o, k in simulation.active(target)))
         if obj is None:
             self.run_card.set_done(False)
             return
@@ -1362,12 +1831,15 @@ class Panel(QtWidgets.QDockWidget):
             button.setVisible(len(kinds) > 1)
             button.setChecked(key == kind)
         shown = self.view.shown()
-        modes = list(getattr(obj, "Frequencies", ()))
+        factors = list(getattr(obj, "Factors", ()))
+        modes = list(getattr(obj, "Frequencies", ())) or factors
         self.mode_grid.setVisible(bool(modes))
         for i, tile in enumerate(self.mode_tiles):
             tile.setVisible(i < len(modes))
             if i < len(modes):
-                tile.set(simulation.text(float(f"{modes[i]:.4g}"), "Hz"))
+                tile.set(simulation.text(float(f"{modes[i]:.4g}"), "" if factors else "Hz")
+                         + ("×" if factors else ""), (RED if abs(modes[i]) < 1 else AMBER if abs(
+                             modes[i]) < 3 else "") if factors else "")
                 tile.mark(shown and i == self.view.mode)
         hot, strained = kind == "heat", bool(obj.MaxStress)
         bent = getattr(obj, "MaxPlastic", 0) > 0
@@ -1406,6 +1878,8 @@ class Panel(QtWidgets.QDockWidget):
             text = ""
         elif wind:
             text = flow.judge(target, obj, float(data["across"]))
+        elif factors:
+            text = self._judge_buckling(factors[0])
         elif modes:
             text = tr("Nothing should shake it near these frequencies. The lowest one is {} "
                       "turns per minute.").format(simulation.text(round(modes[0] * 60), "").strip())
@@ -1428,8 +1902,55 @@ class Panel(QtWidgets.QDockWidget):
                              else tr("Move the deformation"))
         self.slider.setVisible(strained or bool(modes))
         self._fill_timeline(target)
+        self._fill_looks(target, obj, old)
         if not self.light_card.isHidden():
             self._fill_light(target)
+
+    @staticmethod
+    def _judge_buckling(factor):
+        shown = simulation.text(round(abs(factor), 2), "").strip()
+        if factor < 0:
+            return tr("It only buckles when the load acts the other way round, at {} times the "
+                      "load.").format(shown)
+        text = tr("It buckles at {} times the load.").format(shown)
+        if factor < 1:
+            return text + " " + tr("So it does not carry this load.")
+        if factor < 3:
+            return text + " " + tr("That is too little reserve: real parts are never quite "
+                                   "straight, so 3 or more is usual.")
+        return text + " " + tr("That is enough reserve against buckling. The stress has to be "
+                               "checked separately.")
+
+    def _fill_looks(self, target, obj, old):
+        """The tools for looking closer, and the numbers for those who check them."""
+        shown = self.view.shown()
+        data = self.view.data() if shown else {}
+        more = simview.more_fields(data)
+        self.looks.setVisible(bool(more))
+        self.detail_text.setVisible(bool(more) and not old)
+        if not more:
+            return
+        if [self.more_box.itemData(i) for i in range(1, self.more_box.count())] != more:
+            self.more_box.clear()
+            self.more_box.addItem(tr("More …"), "")
+            for field in more:
+                self.more_box.addItem(tr(simview.FIELDS[field]), field)
+        self.more_box.setCurrentIndex(max(self.more_box.findData(self.view.field), 0))
+        self.lines_button.setChecked(self.view.lines)
+        self.cut_button.setVisible(self.view.can_cut())
+        section = self.view.section
+        self.cut_button.setChecked(section is not None)
+        self.cut_row.setVisible(section is not None and self.view.can_cut())
+        if section is not None:
+            for i, button in enumerate(self.cut_axes):
+                button.setChecked(i == section[0])
+            self.cut_slider.blockSignals(True)
+            self.cut_slider.setValue(round(section[1] * 200))
+            self.cut_slider.blockSignals(False)
+        self.probe_button.setChecked(self.view.probing)
+        self.probe_text.setVisible(self.view.probing)
+        self.detail_text.setText(" ".join(t for t in (
+            femsetup.tell_accuracy(data), femreport.tell_reactions(target, data)) if t))
 
     def _fill_motion(self, target, obj):
         """The highest values of a movement. Returns what is worth saying about it."""

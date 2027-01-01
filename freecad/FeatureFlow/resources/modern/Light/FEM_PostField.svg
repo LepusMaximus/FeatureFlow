@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-table" viewBox="0 0 16 16" version="1.1" id="svg1">
+  <rect style="fill:#ea6352;stroke:#3c4857;stroke-width:0.463;stroke-linecap:square;stroke-linejoin:round;stroke-dasharray:none" id="rect5" width="10.440" height="2.036" x="2.133" y="-5.036" rx="1.916" ry="2.036" transform="rotate(90)" />
+  <rect style="fill:#ea6352;stroke:#3c4857;stroke-width:0.463;stroke-linecap:square;stroke-linejoin:round;stroke-dasharray:none" id="rect6" width="10.440" height="2.036" x="2.220" y="-13.056" rx="1.916" ry="2.036" transform="rotate(90)" />
+  <rect style="fill:#ea6352;stroke:#3c4857;stroke-width:0.463;stroke-linecap:square;stroke-linejoin:round;stroke-dasharray:none" id="rect4" width="10.440" height="2.036" x="2.710" y="11.254" rx="1.916" ry="2.036" />
+  <rect style="fill:#ea6352;stroke:#3c4857;stroke-width:0.463;stroke-linecap:square;stroke-linejoin:round;stroke-dasharray:none" id="rect3" width="10.440" height="2.036" x="2.508" y="2.741" rx="1.916" ry="2.036" />
+  <ellipse style="fill:#ea6352;stroke:#3c4857;stroke-width:0.4;stroke-linecap:square;stroke-linejoin:round;stroke-dasharray:none" id="path1" cx="4.092" cy="3.776" rx="2.713" ry="2.713" />
+  <ellipse style="fill:#ea6352;stroke:#3c4857;stroke-width:0.4;stroke-linecap:square;stroke-linejoin:round;stroke-dasharray:none" id="circle1" cx="12.092" cy="3.776" rx="2.713" ry="2.713" />
+  <ellipse style="fill:#ea6352;stroke:#3c4857;stroke-width:0.4;stroke-linecap:square;stroke-linejoin:round;stroke-dasharray:none" id="circle2" cx="4.092" cy="12.276" rx="2.713" ry="2.713" />
+  <ellipse style="fill:#ea6352;stroke:#3c4857;stroke-width:0.4;stroke-linecap:square;stroke-linejoin:round;stroke-dasharray:none" id="circle3" cx="12.092" cy="12.276" rx="2.713" ry="2.713" />
+</svg>

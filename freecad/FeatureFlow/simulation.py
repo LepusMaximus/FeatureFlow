@@ -36,6 +36,9 @@ CONTACT, GLUED, BENT = "FeatureFlowContact", "FeatureFlowGlued", "FeatureFlowBen
 FLUID, INSIDE, WIND = "FeatureFlowFluid", "FeatureFlowInside", "FeatureFlowWind"
 RATE, BY_RATE = "FeatureFlowRate", "FeatureFlowByRate"
 INLET, OUTLET, TOWARDS = "FeatureFlowInlet", "FeatureFlowOutlet", "FeatureFlowTowards"
+RULES, GAP = "FeatureFlowRules", "FeatureFlowGap"
+SIZE, ROUND = "FeatureFlowSize", "FeatureFlowRound"
+FINER, REFINE = "FeatureFlowFiner", "FeatureFlowRefine"
 OPTIONS = {  # property: (type, value of a new study); times in ms for LENGTH and DURATION
     STUDY: ("String", "static"), LARGE: ("Bool", False), CURVE: ("String", "step"),
     LENGTH: ("Float", 10.), HERTZ: ("Float", 50.), DAMPING: ("Float", .02),
@@ -45,9 +48,11 @@ OPTIONS = {  # property: (type, value of a new study); times in ms for LENGTH an
     CONTACT: ("Bool", False), GLUED: ("StringList", []), BENT: ("Bool", False),
     FLUID: ("String", "air"), INSIDE: ("Bool", False), WIND: ("Float", 10.),
     TOWARDS: ("String", "x"), RATE: ("Float", 10.), BY_RATE: ("Bool", False),
-    INLET: ("StringList", []), OUTLET: ("StringList", [])}
-STUDIES = {"static": N("Static"), "frequency": N("Frequency"), "dynamic": N("Dynamic"),
-           "heat": N("Heat"), "motion": N("Motion"), "flow": N("Wind Tunnel")}
+    INLET: ("StringList", []), OUTLET: ("StringList", []),
+    RULES: ("StringList", []), GAP: ("Float", 0.), SIZE: ("Float", 0.), ROUND: ("Float", 14.),
+    FINER: ("StringList", []), REFINE: ("Bool", False)}
+STUDIES = {"static": N("Static"), "frequency": N("Frequency"), "buckling": N("Buckling"),
+           "dynamic": N("Dynamic"), "heat": N("Heat"), "motion": N("Motion"), "flow": N("Wind Tunnel")}
 CURVES = {"step": N("Suddenly, then constant"), "ramp": N("Rising evenly"),
           "pulse": N("Shock"), "sine": N("Vibration")}
 MODES = 6
@@ -85,32 +90,62 @@ FINENESS = {  # factor on the element size, cells and steps of the optimization
 TITLE = N("Set here:")
 TABLE = {
     "fixed": (N("Fix"), "FEM_ConstraintFixed"),
+    "slide": (N("Sliding Support"), "FEM_ConstraintDisplacement"),
+    "round": (N("Bearing"), "FEM_ConstraintPlaneRotation"),
+    "elastic": (N("Elastic Support"), "FEM_ConstraintSpring"),
+    "shift": (N("Given Movement"), "FEM_ConstraintDisplacement"),
     "force": (N("Force"), "FEM_ConstraintForce"),
     "pressure": (N("Pressure"), "FEM_ConstraintPressure"),
+    "torque": (N("Torque"), "FEM_ConstraintRigidBody"),
+    "bearing": (N("Bearing Load"), "FEM_ConstraintBearing"),
+    "remote": (N("Remote Force"), "FEM_ConstraintRigidBody"),
+    "weight": (N("Weight"), "FEM_ConstraintSelfWeight"),
+    "spin": (N("Rotation"), "FEM_ConstraintCentrif"),
     "temperature": (N("Temperature"), "FEM_ConstraintTemperature"),
     "heat": (N("Heating Power"), "FEM_ConstraintHeatflux"),
     "convection": (N("Air or Liquid"), "FEM_ConstraintHeatflux"),
+    "radiation": (N("Radiation"), "FEM_ConstraintHeatflux"),
+    "source": (N("Heat Source Inside"), "FEM_ConstraintBodyHeatSource"),
     "keep": (N("Keep Material"), "Part_Box_Parametric"),
+    "finer": (N("Finer Mesh"), "FEM_MeshRegion"),
     "inlet": (N("Inlet"), "FEM_ConstraintFluidBoundary"),
     "outlet": (N("Outlet"), "FEM_ConstraintFluidBoundary"),
 }
 UNITS = {"force": "N", "pressure": "MPa", "temperature": "°C", "heat": "W",
-         "convection": "W/(m²·K)"}
-START = {"force": 1000., "pressure": 1., "temperature": 100., "heat": 10., "convection": 10.}
+         "convection": "W/(m²·K)", "torque": "N·m", "bearing": "N", "weight": "m/s²",
+         "spin": "1/min", "elastic": "N/mm³", "radiation": "", "source": "W"}
+START = {"force": 1000., "pressure": 1., "temperature": 100., "heat": 10., "convection": 10.,
+         "torque": 10., "bearing": 1000., "weight": 9.81, "spin": 3000., "elastic": 100.,
+         "radiation": .8, "source": 10.}
 EDITABLE = tuple(UNITS)
-LOADS = {"static": ("force", "pressure"), "dynamic": ("force", "pressure"), "frequency": (),
-         "heat": ("temperature", "heat", "convection"), "motion": ("force",), "flow": ()}
+SUPPORTS = ("fixed", "slide", "round", "elastic", "shift")
+THERMAL = ("temperature", "heat", "convection", "radiation", "source")
+MECHANICAL = ("force", "pressure", "torque", "bearing", "remote", "weight", "spin")
+LOADS = {"static": MECHANICAL, "dynamic": MECHANICAL, "buckling": MECHANICAL, "frequency": (),
+         "heat": THERMAL + MECHANICAL, "motion": ("force",), "flow": ()}
 _TYPES = {"Fem::ConstraintFixed": "fixed", "Fem::ConstraintForce": "force",
           "Fem::ConstraintPressure": "pressure", "Fem::ConstraintTemperature": "temperature",
-          "Fem::ConstraintHeatflux": "heat"}
+          "Fem::ConstraintHeatflux": "heat", "Fem::ConstraintDisplacement": "shift",
+          "Fem::ConstraintSpring": "elastic", "Fem::ConstraintRigidBody": "remote"}
+_PYTHON = {"Fem::ConstraintSelfWeight": "weight", "Fem::ConstraintCentrif": "spin",
+           "Fem::ConstraintBodyHeatSource": "source"}
 
 
 def kind_of(obj):
-    """The key in TABLE of a support or load, or None."""
-    kind = _TYPES.get(obj.TypeId)
-    if kind == "heat" and obj.ConstraintType == "Convection":
-        return "convection"
+    """The key in TABLE of a support or load, or None. Also for those made in the FEM workbench."""
+    own = getattr(obj, "FeatureFlowSort", "")
+    if own:
+        return own
+    kind = _TYPES.get(obj.TypeId) or _PYTHON.get(getattr(getattr(obj, "Proxy", None), "Type", ""))
+    if kind == "heat":
+        return {"Convection": "convection", "Radiation": "radiation"}.get(obj.ConstraintType, kind)
     return kind
+
+
+def _setup():
+    from . import femsetup  # needs this module itself
+
+    return femsetup
 
 
 def _motion():
@@ -150,6 +185,15 @@ def study(doc=None):
         if PART in obj.PropertiesList and getattr(obj, PART) is not None:
             return obj
     return None
+
+
+def activate(target=None):
+    """Makes the study the one that FreeCAD's own FEM tools work on."""
+    target = target or study()
+    if target is not None:
+        gui = _fem()[1]
+        if gui.getActiveAnalysis() != target:
+            gui.setActiveAnalysis(target)
 
 
 def part(target):
@@ -417,7 +461,7 @@ def conditions(target, kind=None):
 def active(target, kind=None):
     """Those that count in the chosen kind of study."""
     chosen = study_kind(target)
-    kinds = (() if chosen in ("motion", "flow") else ("fixed",)) + LOADS[chosen]
+    kinds = (() if chosen in ("motion", "flow") else SUPPORTS) + LOADS[chosen]
     return [(o, k) for o, k in conditions(target, kind) if k in kinds]
 
 
@@ -425,6 +469,8 @@ def faces(obj):
     """Names of the faces a support or load acts on; with the component in an assembly."""
     if FACES in obj.PropertiesList:
         return list(getattr(obj, FACES))
+    if kind_of(obj) in _setup().WITHOUT_FACES:
+        return []
     return [n for _o, names in obj.References for n in names if n.startswith("Face")]
 
 
@@ -516,27 +562,6 @@ def touching(target):
     return _near["pairs"]
 
 
-def set_glued(target, pair, on):
-    """Whether two parts are joined firmly although the others only touch."""
-    text = "|".join(pair)
-    now = [p for p in option(target, GLUED) if p != text]
-    set_option(target, GLUED, now + [text] if on else now)
-
-
-def _groups(target):
-    """A number for each member; those joined firmly have the same one."""
-    names = [o.Name for o, _s in members(target)]
-    group = list(range(len(names)))
-    if not option(target, CONTACT):
-        return [0] * len(names)
-    for pair in option(target, GLUED):
-        one, two = pair.split("|")
-        if one in names and two in names:
-            old, new = group[names.index(two)], group[names.index(one)]
-            group = [new if g == old else g for g in group]
-    return group
-
-
 def _curve(data):
     """Stress over plastic strain: from the yield strength to the tensile strength."""
     start = data["strength"]
@@ -575,6 +600,8 @@ def _geometry(target):
 
 def _refer(target, obj, names):
     """Puts a support or load on these faces."""
+    if not names:
+        return
     if not is_assembly(part(target)):
         obj.References = [(part(target), n) for n in names]
         return
@@ -612,6 +639,8 @@ def _inward(target, names):
 def direction(target, obj):
     axis = getattr(obj, AXIS, "") or "normal"
     way = {"x": V(1, 0, 0), "y": V(0, 1, 0), "z": V(0, 0, 1)}.get(axis)
+    if axis == "normal" and not hasattr(obj, AXIS) and hasattr(obj, "DirectionVector"):
+        return V(obj.DirectionVector)  # made with FreeCAD's own tool, which knows an edge
     if way is None:
         try:
             way = _inward(target, faces(obj))
@@ -623,7 +652,9 @@ def direction(target, obj):
 
 def show_directions(target):
     """Turns the arrows; FreeCAD resets them when the face moves."""
-    for obj, _kind in conditions(target, "force"):
+    for obj, kind in conditions(target):
+        if kind not in ("force", "bearing"):
+            continue
         way = direction(target, obj)
         if (obj.DirectionVector - way).Length > 1e-6:
             obj.DirectionVector = way
@@ -640,6 +671,8 @@ def value(obj):
         return getattr(obj, POWER, 0.)
     if kind == "convection":
         return float(obj.FilmCoef.getValueAs("W/m^2/K"))
+    if kind != "pressure":
+        return _setup().number(obj)
     return float(obj.Pressure.getValueAs("MPa")) * (-1 if obj.Reversed else 1)
 
 
@@ -659,6 +692,8 @@ def _put(target, obj, number):
         obj.Temperature = f"{max(number, -273.15) + 273.15} K"
     elif kind == "convection":
         obj.FilmCoef = f"{abs(number)} W/m^2/K"
+    elif kind != "heat":
+        _setup().put(target, obj, number)
     else:
         _add(obj, "Float", POWER, number)
         area = sum(get_face(target, n).Area for n in faces(obj)) * 1e-6
@@ -667,9 +702,10 @@ def _put(target, obj, number):
 
 def set_value(target, obj, number):
     def change():
-        if kind_of(obj) == "force" and number < 0:
-            setattr(obj, FLIP, not getattr(obj, FLIP))
-        _put(target, obj, number)
+        turned = kind_of(obj) in ("force", "torque", "bearing") and number < 0
+        if turned:
+            _add(obj, "Bool", FLIP, not getattr(obj, FLIP, False))
+        _put(target, obj, abs(number) if turned else number)
 
     _undoable(target.Document, tr(TABLE[kind_of(obj)][0]), change)
     show_directions(target)
@@ -685,13 +721,19 @@ def set_ambient(target, obj, number):
 def set_direction(target, obj, axis=None, flip=None):
     def change():
         if axis is not None:
-            setattr(obj, AXIS, axis)
+            _add(obj, "String", AXIS, axis)
         if flip is not None:
-            setattr(obj, FLIP, flip)
-        obj.DirectionVector = direction(target, obj)
+            _add(obj, "Bool", FLIP, flip)
+        if kind_of(obj) == "torque":
+            _setup().mirror(target, obj)
+        else:
+            obj.DirectionVector = direction(target, obj)
 
-    _undoable(target.Document, tr("Force"), change)
+    _undoable(target.Document, tr(TABLE[kind_of(obj)][0]), change)
     show_directions(target)
+
+
+_numbered = ("force", "pressure", "temperature", "heat", "convection")
 
 
 def add(target, kind, names, number=None):
@@ -704,12 +746,16 @@ def add(target, kind, names, number=None):
             now = kept_faces(target)
             setattr(target, KEEP, [(owner, n) for n in now + [n for n in names if n not in now]])
             return target
+        if kind == "weight" and conditions(target, "weight"):
+            raise ValueError(tr("The weight is already there."))
         # A face is either held or loaded, and has a temperature or takes up heat.
         for obj, other in conditions(target):
-            if ((kind == "fixed" and other in ("force", "pressure"))
-                    or (other == "fixed" and kind in ("force", "pressure"))
-                    or (kind == "temperature" and other in LOADS["heat"])
-                    or (other == "temperature" and kind in LOADS["heat"])):
+            onto = ("force", "pressure", "torque", "bearing", "remote")
+            if ((kind == "fixed" and other in onto + SUPPORTS[1:])
+                    or (other == "fixed" and kind in onto + SUPPORTS[1:])
+                    or (kind == other and kind in SUPPORTS)
+                    or (kind == "temperature" and other in THERMAL[:4])
+                    or (other == "temperature" and kind in THERMAL[:4])):
                 _take_faces(target, obj, names)
         if kind == "fixed":
             present = conditions(target, "fixed")
@@ -727,18 +773,23 @@ def add(target, kind, names, number=None):
             obj = objects_fem.makeConstraintPressure(doc, "Pressure")
         elif kind == "temperature":
             obj = objects_fem.makeConstraintTemperature(doc, "Temperature")
+        elif kind not in ("heat", "convection"):
+            obj = _setup().make(target, kind, names, doc, objects_fem)
         else:
             obj = objects_fem.makeConstraintHeatflux(doc, "Heat")
             obj.ConstraintType = "Convection" if kind == "convection" else "DFlux"
             obj.AmbientTemp = f"{ROOM + 273.15} K"
         number_of = len(conditions(target, kind))
-        obj.Label = tr(TABLE[kind][0]) + (f" {number_of + 1}" if kind != "fixed" else "")
+        obj.Label = tr(TABLE[kind][0]) + (
+            f" {number_of + 1}" if kind != "fixed" and (number_of or kind in _numbered) else "")
         _refer(target, obj, names)
         target.addObject(obj)
-        if kind == "force":
+        if kind in ("force", "bearing"):
             obj.DirectionVector = direction(target, obj)
-        if kind != "fixed":
+        if kind in START:
             _put(target, obj, START[kind] if number is None else number)
+        elif kind != "fixed":
+            _setup().mirror(target, obj)
         return obj
 
     obj = _undoable(doc, tr(TABLE[kind][0]), make)
@@ -777,21 +828,26 @@ def missing(target):
     elif not _solid(part(target)):
         return [tr("The part has no solid body.")]
     given = [k for _o, k in active(target)]
-    if kind not in ("heat", "motion") and "fixed" not in given:
+    if kind not in ("heat", "motion") and not set(given) & set(SUPPORTS):
         out.append(tr("Fix at least one face."))
-    if kind in ("static", "dynamic") and not set(given) & {"force", "pressure"}:
+    moved = any(k == "shift" and any(_setup().data(o)[a] for a in "xyz")
+                for o, k in active(target))
+    pressed = kind == "static" and is_assembly(part(target)) and any(
+        float(text.split("|")[4]) for text in option(target, RULES))
+    if kind in ("static", "dynamic", "buckling") and not set(given) & set(MECHANICAL) and not (
+            kind == "static" and (moved or pressed)):
         out.append(tr("Add a force or a pressure."))
     if kind == "heat":
-        if not set(given) & set(LOADS["heat"]):
+        if not set(given) & set(THERMAL):
             out.append(tr("Add a temperature or a heating power."))
-        elif "heat" in given and not option(target, WARMING) and not (
-                set(given) & {"temperature", "convection"}):
+        elif set(given) & {"heat", "source"} and not option(target, WARMING) and not (
+                set(given) & {"temperature", "convection", "radiation"}):
             out.append(tr("The heat has to go somewhere: add a temperature, or air or liquid."))
-    for obj, _kind in active(target):
-        if not _has_faces(target, obj):
+    for obj, sort in active(target):
+        if sort not in _setup().WHOLE[:2] and not _has_faces(target, obj):
             out.append(tr("“{}” has lost its face. Set it again.").format(obj.Label))
     needed = ["young", "strength"] if kind != "motion" else []
-    if kind in ("frequency", "dynamic", "motion"):
+    if kind in ("frequency", "dynamic", "motion") or set(given) & {"weight", "spin"}:
         needed.append("density")
     if kind == "heat":
         needed += ["conductivity", "expansion", "density", "capacity"]
@@ -832,7 +888,10 @@ def applicable(target, names):
     kind = study_kind(target)
     if kind == "flow":
         return _flow().applicable(target, names)
-    offered = (("fixed",) if kind != "motion" else ()) + LOADS[kind]
+    flat = not _setup().is_round(target, names)
+    offered = ((("fixed",) + (("slide",) if flat else ("round",))) if kind != "motion" else ()) + {
+        "motion": ("force",), "frequency": (), "heat": THERMAL[:3]}.get(kind, (
+            "force", "pressure") + (() if flat else ("torque", "bearing")))
     if kind == "static" and not is_assembly(part(target)):
         offered += ("keep",)
     return [k for k in offered if not (k == "fixed" and set(names) <= held)
@@ -853,7 +912,7 @@ def describe(target, name):
     """The value to show beside an entry of the bar."""
     obj = target.Document.getObject(name)
     kind = kind_of(obj) if obj else None
-    return text(value(obj), UNITS[kind]) if kind in EDITABLE else ""
+    return text(value(obj), UNITS[kind]).strip() if kind in EDITABLE else ""
 
 
 def text(number, unit):
@@ -881,7 +940,10 @@ def apply(target, kind, names, number=None):
         if number is None:
             return ""
     turned = kind == "force" and number < 0
-    obj = add(target, kind, names, -number if turned else number)
+    try:
+        obj = add(target, kind, names, -number if turned else number)
+    except ValueError as error:  # the face does not suit
+        return str(error)
     if turned:
         set_value(target, obj, number)
     return ""
@@ -937,13 +999,16 @@ def _geometry_mark(target):
 def signature(target, kind=None):
     """Changes with everything that changes the result of this kind of study."""
     kind = kind or study_kind(target)
+    if kind == "net":
+        return _hash([_geometry_mark(target), getattr(target, FINE), *_setup().mesh_mark(target)])
     whole_, parts = is_assembly(part(target)), []
     for item, shape in members(target):
         data = material(target, item) or {}
         parts += ([item.Name] if whole_ else []) + _shape_facts(shape)
         if kind not in ("motion", "flow"):
             parts += [data.get("young"), data.get("poisson")]
-        if kind in ("frequency", "dynamic", "motion"):
+        if kind in ("frequency", "dynamic", "motion") or kind in ("static", "buckling", "heat") and (
+                conditions(target, "weight") or conditions(target, "spin")):
             parts.append(data.get("density"))
         if kind == "heat":
             parts += [data.get(k) for k in ("conductivity", "expansion")]
@@ -953,8 +1018,12 @@ def signature(target, kind=None):
         parts.append(kind)
     if kind in ("static", "dynamic") and option(target, LARGE):
         parts.append("large")
-    if kind == "static" and whole_ and option(target, CONTACT):
-        parts += ["contact", _groups(target), option(target, FRICTION)]
+    if kind in ("static", "frequency", "buckling", "dynamic") and whole_:
+        rules = [[pair, gap, _setup().rule(target, pair)] for pair, gap in _setup().near(target)]
+        if any(gap or how["kind"] != "bonded" for _p, gap, how in rules):
+            parts += ["contact", rules]
+    if kind not in ("motion", "flow"):
+        parts += _setup().mesh_mark(target)
     if kind == "static" and option(target, BENT):
         parts.append("bent")
         parts += [_curve(material(target, o)) for o, _s in members(target) if material(target, o)]
@@ -970,12 +1039,16 @@ def signature(target, kind=None):
     if kind == "heat" and option(target, WARMING):
         parts.append(option(target, WARM_TIME))
     for obj, name in conditions(target):
-        if name not in LOADS[kind] and (name != "fixed" or kind in ("motion", "flow")):
+        if name not in LOADS[kind] and (name not in SUPPORTS or kind in ("motion", "flow")):
             continue
         parts += [name, sorted(faces(obj))]
         if name != "fixed":
             parts.append(round(value(obj), 6))
-        if name == "force":
+        if name in _setup().FIELDS:
+            parts.append(sorted(_setup().data(obj).items()))
+        if name == "torque":
+            parts.append(getattr(obj, FLIP, False))
+        if name in ("force", "bearing"):
             parts += [round(x, 5) for x in direction(target, obj)]
         if name == "convection":
             parts.append(ambient(obj))
@@ -1001,11 +1074,11 @@ def _solver_material(data):
             "expansion": data["expansion"] * 1e-6, "capacity": data["capacity"] * 1e6}
 
 
-def job(target, folder, optimize):
+def job(target, folder, optimize, net=False):
     """Writes the files for solver/simsolver.py. Returns the member's name for each solid."""
     import numpy as np
 
-    kind = "static" if optimize else study_kind(target)
+    kind = "net" if net else "static" if optimize else study_kind(target)
     if kind == "motion":
         return _motion().job(target, folder)
     if kind == "flow":
@@ -1023,8 +1096,9 @@ def job(target, folder, optimize):
         def ids(names):
             return [int(n[4:]) for n in names]
 
-    loads, more = [], {"temperatures": [], "heat": [], "convection": []}
-    for obj, name in active(target):
+    loads, more = [], {"temperatures": [], "heat": [], "convection": [], "radiation": [],
+                       "sources": [], "supports": []}
+    for obj, name in () if net else active(target):
         if name == "force":
             way = direction(target, obj) * value(obj)
             loads.append({"type": name, "faces": ids(faces(obj)), "vector": list(way)})
@@ -1033,29 +1107,43 @@ def job(target, folder, optimize):
         elif name == "convection":
             more[name].append({"faces": ids(faces(obj)), "film": value(obj),
                                "ambient": ambient(obj)})
+        elif name not in ("fixed", "temperature", "heat"):
+            place, entry = _setup().for_job(target, obj, name, ids)
+            if place == "sources":
+                owners = {n.split(".")[0] for n in entry.pop("names") if "." in n}
+                entry["solids"] = [i for i, k in enumerate(owner)
+                                   if not owners or items[k][0].Name in owners]
+            (loads if place == "loads" else more[place]).append(entry)
         elif name != "fixed":
             more["temperatures" if name == "temperature" else name].append(
                 {"faces": ids(faces(obj)), "value": value(obj)})
     fixed = sorted({i for o, _k in active(target, "fixed") for i in ids(faces(o))})
-    sizes = [element_size(s, factor) for s in shape.Solids]
-    limit = element_size(shape, factor, True)
+    own = option(target, SIZE)
+    sizes = [min(own, s.BoundBox.DiagonalLength / 3) if own > 0 else element_size(s, factor)
+             for s in shape.Solids]
+    limit = element_size(shape, factor, True) * (.5 if own > 0 else 1)
     out = {"fixed": fixed, "loads": loads, "sizes": [max(s, limit) for s in sizes],
            "materials": [_solver_material(material(target, items[k][0])) for k in owner],
-           "size": max(*sizes, limit), "gmsh": program("gmsh"), "ccx": program("ccx"),
-           "keep": [fixed] + [x["faces"] for x in loads] + (
+           "size": max(*sizes, limit), "least": max(min(sizes) / 12, limit / 4),
+           "mesh": _setup().mesh_job(target, ids), "supports": more.pop("supports"), "gmsh": program("gmsh"), "ccx": program("ccx"),
+           "keep": [fixed] + [x["faces"] for x in loads if "faces" in x] + (
                [ids(kept_faces(target))] if kept_faces(target) else [])}
     out["poisson"] = out["materials"][0]["poisson"]
     large = option(target, LARGE) and kind in ("static", "dynamic") and not optimize
-    group = _groups(target) if is_assembly(part(target)) else [0]
+    steps_ = False
+    if is_assembly(part(target)) and kind in ("static", "frequency", "buckling", "dynamic"):
+        out.update(_setup().touch_job(target, owner))
+        steps_ = kind == "static" and _setup().stepwise(target)
     bent = kind == "static" and option(target, BENT) and not optimize
     out["study"] = kind
-    if kind == "static" and not optimize and (large or bent or len(set(group)) > 1):
-        out.update(study="gradual", large=large, group=[group[k] for k in owner],
-                   friction=option(target, FRICTION))
+    if kind == "static" and not optimize and (large or bent or steps_):
+        out.update(study="gradual", large=large)
         for data, k in zip(out["materials"], owner):
             if bent:
                 data["curve"] = _curve(material(target, items[k][0]))
-    if kind == "frequency":
+    elif kind == "static" and not optimize and option(target, REFINE):
+        out["refine"] = {"rounds": 5, "most": 150000}
+    if kind in ("frequency", "buckling"):
         out["modes"] = MODES
     elif kind == "dynamic":
         out.update(large=large, curve=option(target, CURVE), length=option(target, LENGTH) / 1000,
@@ -1103,6 +1191,8 @@ ERRORS = {
     "loose": N("“{}” is not connected to anything that is held. Do the parts touch?"),
     "slides": N("“{}” slides away or lifts off, because nothing but contact holds it. Fix it, "
                 "press it on, or join it firmly to its neighbor."),
+    "moves": N("“{}” can still {}. Hold it in this direction as well, or join it to another part."),
+    "buckle": N("No buckling was found for this load. Does it press the part together?"),
     "cold": N("“{}” has no way to give off heat. Add a temperature, or air or liquid."),
     "gives": N("At {} % of the way no balance was found: the part gives way there, or the "
                "deformation is too large for this mesh."),
@@ -1138,13 +1228,13 @@ class Runner(QtCore.QObject):
     def running(self):
         return self._process is not None
 
-    def start(self, target, optimize=False):
-        """Returns what is missing, or an empty text."""
+    def start(self, target, optimize=False, net=False):
+        """Returns what is missing, or an empty text. net: only the mesh."""
         from freecad.utils import get_python_exe
 
         if self.running():
             return ""
-        lacking = missing(target)
+        lacking = missing(target) if not net else []
         if lacking:
             return lacking[0]
         python = get_python_exe()
@@ -1155,11 +1245,11 @@ class Runner(QtCore.QObject):
         if study_kind(target) not in ("motion", "flow"):
             settle(target)
         self._target, self._optimize = target, optimize
-        self._kind = "part" if optimize else result_kind(target)
+        self._kind = "net" if net else "part" if optimize else result_kind(target)
         self._signature = signature(target, _study_of(self._kind))
         self._folder = tempfile.mkdtemp(prefix="featureflow_")
         try:
-            self._names = job(target, self._folder, optimize)
+            self._names = job(target, self._folder, optimize, net)
         except Exception as error:
             self._clean()
             return str(error)
@@ -1203,6 +1293,10 @@ class Runner(QtCore.QObject):
                 self._report(0)
             elif words[0] == "STEP":
                 self._report(int(words[1]) / int(words[2]))
+            elif words[0] == "ROUND":
+                self._report(0)
+                self.progress.emit(tr("Round {} with a finer mesh").format(words[1])
+                                   if words[1] != "1" else tr(PHASES["solve"]), self._share)
             elif words[0] == "ERROR":
                 self._error, self._detail = words[1], (words[2:] or [""])[0]
             elif words[0] == "UNCHECKED":
@@ -1252,6 +1346,11 @@ class Runner(QtCore.QObject):
         if self._error in ("loose", "cold", "slides") and detail.isdigit():
             obj = self._target.Document.getObject(self._names[min(int(detail), len(self._names) - 1)])
             detail = obj.Label if obj else ""
+        if self._error == "moves":
+            number, way, axis = detail.split("|")
+            obj = self._target.Document.getObject(self._names[int(number)])
+            return tr(ERRORS["moves"]).format(obj.Label if obj else "?", (
+                tr("turn around {}") if way == "turn" else tr("move along {}")).format(axis.upper()))
         if self._error == "jammed":
             moment, *parts = detail.split("|")
             parts = [self._target.Document.getObject(self._names[int(k)]) for k in parts]
@@ -1277,7 +1376,7 @@ def shape_mesh(target):
 
 def _study_of(kind):
     """The kind of study that makes this kind of result."""
-    return kind if kind in STUDIES else "static"
+    return kind if kind in STUDIES or kind == "net" else "static"
 
 
 def outdated(target, obj):
@@ -1337,12 +1436,12 @@ def _store_result(target, kind, path, mark, volume):
         _add(obj, "Integer", "Elements")
         target.addObject(obj)
         obj.Label = (tr("Result") if kind == "part" else tr("Result of the Optimized Shape")
-                     if kind == "shape" else f"{tr('Result')} ({tr(STUDIES[kind])})")
+                     if kind == "shape" else tr("Mesh") if kind == "net" else f"{tr('Result')} ({tr(STUDIES[kind])})")
         if obj.ViewObject:
             obj.ViewObject.Proxy = 0
     for sort, name in (("Float", "MaxTemperature"), ("Float", "MinTemperature"),
                        ("Float", "MaxSpeed"), ("Float", "MaxPlastic"), ("Float", "MaxStays"),
-                       ("FloatList", "Frequencies"), ("FloatList", "PartStress"),
+                       ("FloatList", "Frequencies"), ("FloatList", "Factors"), ("FloatList", "PartStress"),
                        ("Float", "Drag"), ("Float", "DragCoefficient"), ("Float", "FrontArea"),
                        ("Float", "PressureLoss"), ("Float", "Reynolds"), ("Vector", "FlowForce"),
                        ("StringList", "Members")):  # not in results of version 0.10
@@ -1366,6 +1465,7 @@ def _store_result(target, kind, path, mark, volume):
                 hot, cold = data["history_hot"], data["history_cold"]
             obj.MaxTemperature, obj.MinTemperature = float(hot.max()), float(cold.min())
         obj.Frequencies = [float(f) for f in data["frequencies"]] if "frequencies" in data else []
+        obj.Factors = [float(f) for f in data["factors"]] if "factors" in data else []
         obj.Elements = int(data["cells"])
         if "history_speed" in data:
             obj.MaxSpeed = float(data["history_speed"].max())

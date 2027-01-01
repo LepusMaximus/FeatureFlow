@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 16.933 16.933" version="1.1" id="svg5">
+  <g id="layer4">
+    <g id="g9878" transform="translate(-0.492)">
+      <path id="path7099-1-3-3" style="display:inline;fill:none;fill-opacity:1;stroke:#3c4857;stroke-width:2.645;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1" d="M 2.910,15.081 H 15.081 c 0,0 -11.045,-1.118 -11.045,-2.248 0,-1.130 9.722,-1.005 9.722,-2.248 0,-1.243 -9.731,-1.155 -9.731,-2.285 0,-1.130 9.835,-0.678 9.835,-2.193 0,-1.514 -9.645,-1.180 -9.645,-2.296 0,-1.116 10.864,-1.955 10.864,-1.955 H 2.910" />
+    </g>
+  </g>
+  <g id="layer2" style="display:inline">
+    <g id="g1022" transform="matrix(0.999,0,0,0.927,-0.707,0.870)" style="display:inline">
+      <g id="layer1-5" transform="translate(0.264,0.062)">
+        <path id="path7099-1" style="fill:none;fill-opacity:1;stroke:#eeb033;stroke-width:1.648;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1" d="M 3.353,15.262 H 14.465 c 0,0 -10.516,-1.206 -10.516,-2.425 0,-1.218 9.722,-1.084 9.722,-2.425 0,-1.341 -9.731,-1.245 -9.731,-2.464 0,-1.218 9.835,-0.732 9.835,-2.365 0,-1.633 -9.645,-1.272 -9.645,-2.476 0,-1.203 10.335,-2.109 10.335,-2.109 H 3.353" />
+      </g>
+    </g>
+  </g>
+  <g id="layer1" style="display:inline">
+    <g id="g1022-0-6" transform="matrix(0.999,0,0,0.927,-4.147,-1.245)" style="display:inline">
+      <g id="layer1-5-9-0" transform="translate(0.264,0.062)">
+        <path id="path7099-1-3-6" style="fill:none;fill-opacity:1;stroke:#b87a0c;stroke-width:0.549;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1" d="M 6.792,18.115 H 17.905 m -6.085,-1.141 c 0,0 -3.175,0.285 -4.497,-1.141 m 1.322,-0.285 c 0,-1.218 6.879,-0.570 8.731,-2.282 M 16.053,12.979 C 14.730,11.553 9.645,12.591 7.322,10.982 m 0.793,-0.856 c 1.058,-0.285 7.408,0 9.260,-1.426 M 16.317,7.843 C 11.819,6.417 11.290,7.558 7.586,6.131 m 0.793,-0.856 C 10.232,4.705 17.905,3.848 17.905,3.848 m 0,0 H 6.792" />
+      </g>
+    </g>
+  </g>
+  <g id="layer3" style="display:inline">
+    <g id="g1022-0" transform="matrix(1,0,0,0.927,-4.147,-2.304)" style="display:inline">
+      <g id="layer1-5-9" transform="translate(0.264,0.062)">
+        <path id="path7099-1-3" style="fill:none;fill-opacity:1;stroke:#eeb033;stroke-width:0.549;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1" d="M 6.792,18.115 H 17.905 c 0,0 -10.516,-1.206 -10.516,-2.425 0,-1.218 9.722,-1.084 9.722,-2.425 0,-1.341 -9.731,-1.245 -9.731,-2.464 0,-1.218 9.835,-0.732 9.835,-2.365 0,-1.633 -9.645,-1.272 -9.645,-2.476 0,-1.203 10.335,-2.109 10.335,-2.109 H 6.792" />
+      </g>
+    </g>
+  </g>
+</svg>

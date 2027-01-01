@@ -22,8 +22,8 @@ import femcore
 import multibody
 import studies
 import toposolver as topo
-from femcore import (Failed, check_held, mesh_part, mesh_shape, mises, nodal_loads, on_faces,
-                     outward, say, solve_file, surface, write_fixed, write_forces, write_model)
+from femcore import Failed, mesh_part, mesh_shape, say, traction
+from quality import summary
 
 
 def _watch():
@@ -34,27 +34,19 @@ def _watch():
     os._exit(2)
 
 
-def solve(job, folder, name, mesh):
-    outward(mesh)
-    forces = nodal_loads(mesh, job["loads"])
-    fixed = on_faces(mesh, job["fixed"])
-    if not len(fixed):
-        raise Failed("fixed")
-    check_held(mesh, fixed, "loose")
-    with open(os.path.join(folder, name + ".inp"), "w", encoding="utf-8") as file:
-        write_model(file, job, mesh)
-        file.write("*STEP\n*STATIC\n")
-        write_fixed(file, fixed)
-        write_forces(file, forces)
-        file.write("*NODE FILE\nU\n*EL FILE\nS\n*END STEP\n")
-    frames = solve_file(job, folder, name, len(mesh.nodes))
-    if not frames or "STRESS" not in frames[0] or not np.isfinite(frames[0]["DISP"]).all():
-        raise Failed("solve")
-    move = frames[0]["DISP"]
-    used, shown = surface(mesh, job)
-    np.savez(os.path.join(folder, name + "_result.npz"), move=move[used],
-             mises=mises(frames[0]["STRESS"][used]), force=forces.sum(axis=0),
-             energy=float((forces * move).sum()), **shown)
+def _good_mesh(job, folder):
+    """A mesh without bad elements, if another way of improving it gets there."""
+    mesh = mesh_part(job, folder)
+    found = summary(mesh)[0]
+    if found["bad"]:
+        job["mesh"] = {**(job.get("mesh") or {}), "repair": True}
+        try:
+            other = mesh_part(job, folder)
+        except Failed:
+            return mesh
+        if summary(other)[0]["bad"] < found["bad"]:
+            return other
+    return mesh
 
 
 def solve_part(job, folder):
@@ -62,9 +54,9 @@ def solve_part(job, folder):
         return multibody.motion(job, folder)
     if job.get("study") == "flow":
         return airflow.study(job, folder)
-    task = studies.TASKS.get(job.get("study"), solve)
+    task = studies.TASKS.get(job.get("study"), studies.static)
     say("PHASE mesh")
-    mesh = mesh_part(job, folder)
+    mesh = _good_mesh(job, folder)
     say("PHASE solve")
     try:
         task(job, folder, "part", mesh)
@@ -93,11 +85,10 @@ def optimize(job, folder):
     force = 0
     ends = [on(job["fixed"])[0]]
     for load in job["loads"]:
+        if load["type"] in ("gravity", "spin"):
+            continue  # small beside the others; the check afterwards has them
         points, normals, areas = on(load["faces"])
-        if load["type"] == "pressure":
-            values = -load["value"] * normals * areas[:, None]
-        else:
-            values = areas[:, None] / areas.sum() * np.array(load["vector"], float)
+        values = traction(load, points, normals * areas[:, None], areas)
         force = force + grid.spread(points, values)
         ends.append(points)
     fixed = grid.nodes_at(ends[0])
@@ -125,7 +116,7 @@ def optimize(job, folder):
                 if shift == .65:
                     raise
         mesh.tags = tags_from_body(mesh, vertices, triangles, face, grid.size)
-        solve(job, folder, "shape", mesh)
+        studies.static({**job, "refine": None}, folder, "shape", mesh)
     except Failed as error:
         say("UNCHECKED", *error.args)
 

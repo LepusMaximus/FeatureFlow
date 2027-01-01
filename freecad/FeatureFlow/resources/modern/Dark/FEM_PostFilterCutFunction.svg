@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" id="svg2" version="1.1" width="64" height="64">
+  <path style="fill:none;stroke:#677384;stroke-width:6;stroke-linecap:butt;stroke-linejoin:round;stroke-opacity:1" d="M 5,13 5,53 33,41 33,5 z" id="path2993-3" />
+  <path style="fill:none;stroke:#677384;stroke-width:6;stroke-linecap:round;stroke-linejoin:round;stroke-opacity:1" d="m 5,53 26,6 0,-40" id="path2991" />
+  <path style="fill:none;stroke:#677384;stroke-width:6;stroke-linecap:round;stroke-linejoin:miter;stroke-opacity:1" d="m 51,45 8,2" id="path3845" />
+  <path style="fill:none;stroke:#c3ccd7;stroke-width:2;stroke-linecap:round;stroke-linejoin:miter;stroke-opacity:1" d="m 50.812,44.789 8,2" id="path3845-5" />
+  <path style="fill:none;stroke:#c3ccd7;stroke-width:2;stroke-linecap:butt;stroke-linejoin:round;stroke-opacity:1" d="M 5,13 5,53 33,41 33,5 z" id="path2993-7-6" />
+  <g id="g3834" transform="translate(-80,0)">
+    <path id="path3812" d="M 119,5 131,45 104,56 90,14 z" style="fill:#35b873;fill-opacity:1;stroke:#d3dae3;stroke-width:2;stroke-linecap:butt;stroke-linejoin:round;stroke-miterlimit:4;stroke-opacity:1;stroke-dasharray:none" />
+    <path id="path3824" d="m 92.262,15.491 13.381,37.703 23.144,-9.483 -11.432,-36.194 z" style="fill:none;stroke:#35b873;stroke-width:2;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1" />
+  </g>
+  <path style="fill:none;stroke:#677384;stroke-width:6;stroke-linecap:round;stroke-linejoin:round;stroke-opacity:1" d="M 5,13 31,19 59,11 33,5" id="path2989" />
+  <path style="fill:none;stroke:#677384;stroke-width:6;stroke-linecap:butt;stroke-linejoin:round;stroke-opacity:1" d="M 31,19 31,59 59,47 59,11 z" id="path2993" />
+  <path style="fill:none;stroke:#c3ccd7;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;stroke-opacity:1" d="M 5,13 31,19 59,11 33,5" id="path2989-3" />
+  <path style="fill:none;stroke:#c3ccd7;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;stroke-opacity:1" d="m 5,53 26,6 0,-40" id="path2991-6" />
+  <path style="fill:none;stroke:#c3ccd7;stroke-width:2;stroke-linecap:butt;stroke-linejoin:round;stroke-opacity:1" d="M 31,19 31,59 59,47 59,11 z" id="path2993-7" />
+  <path style="fill:none;stroke:#c3ccd7;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;stroke-opacity:1" d="M 5,17 5,13 33,5 59,11" id="path3044" />
+</svg>

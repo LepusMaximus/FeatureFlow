@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" id="svg2" version="1.1">
+  <g id="layer1" transform="translate(0,-988.362)">
+    <path style="fill:#238a54;stroke:#d3dae3;stroke-width:2;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1;fill-opacity:1" d="M 6,11.291 C 38,-11.708 74.047,20 56.047,56" id="path2989" transform="translate(0,988.362)" />
+    <path style="fill:#238a54;fill-opacity:1;stroke:#d3dae3;stroke-width:1.599;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:9.6" id="path2987" d="m 64,29 a 27,13 0 1 1 -54,0 27,13 0 1 1 54,0 z" transform="matrix(0.900,0.867,-0.900,0.867,22.793,966.111)" />
+    <g id="g3844" transform="matrix(0.663,0,0,0.663,74.523,351.000)" style="stroke:#d3dae3;stroke-width:1">
+      <path id="path2989-1" d="m -90,987.654 c 6.386,-4.590 15.711,-9.104 21.427,-6.506 16.569,7.531 22.594,15.063 33.138,31.632 3.041,4.779 -1.380,13.305 -4.518,19.581" style="fill:#2c70cf;fill-opacity:1;stroke:#d3dae3;stroke-width:3.012;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1" />
+      <path transform="matrix(0.900,0.867,-0.900,0.867,-73.206,954.111)" d="M 64,29 C 64,36.179 51.911,42 37,42 22.088,42 10,36.179 10,29 10,21.820 22.088,16 37,16 c 14.911,0 27,5.820 27,13 z" id="path2987-2" style="fill:#2c70cf;fill-opacity:1;stroke:#d3dae3;stroke-width:2.409;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:9.6" />
+    </g>
+    <path style="fill:#2c70cf;stroke:#d3dae3;stroke-width:2;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1" d="M 26.842,25.284 C 28.309,24.523 29.536,23.436 34,23 c 3.392,2.410 6.607,5.089 9,9 0.004,3.435 -1.146,5.492 -2.315,7" id="path3898" transform="translate(0,988.362)" />
+    <path transform="matrix(0.261,0.251,-0.261,0.251,31.518,1004.041)" d="m 64,29 a 27,13 0 1 1 -54,0 27,13 0 1 1 54,0 z" id="path2987-2-6" style="fill:#2c70cf;fill-opacity:1;stroke:#d3dae3;stroke-width:5.521;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:9.6" />
+  </g>
+</svg>

@@ -65,6 +65,15 @@ def _panel(action, *args):
     return run
 
 
+def _tab(key):
+    def run():
+        from . import controller
+
+        controller.instance().ribbon.show_tab(key)
+
+    return run
+
+
 def _simulation(key):
     """Whether the study has what the command needs."""
     def active():
@@ -72,6 +81,8 @@ def _simulation(key):
 
         if App.ActiveDocument is None:
             return False
+        if key == "guide":
+            return True
         target = simulation.study()
         if key == "study":
             return target is None
@@ -83,6 +94,8 @@ def _simulation(key):
                 simulation.study_kind(target) != "static"
                 or simulation.is_assembly(simulation.part(target))):
             return False
+        if key == "fem":
+            return simulation.study_kind(target) in ("static", "frequency", "buckling", "heat")
         if key in ("run", "optimize"):
             return not simulation.missing(target)
         if key in ("solid", "stl"):
@@ -316,6 +329,40 @@ for _key, _label, _tip, _pixmap, _run in (
      _own("Sim_heat"), _panel("add", "heat")),
     ("convection", N("Air or Liquid"), N("The selected faces give off heat to air or a liquid"),
      _own("Sim_convection"), _panel("add", "convection")),
+    ("slide", N("Sliding Support"),
+     N("The selected faces can slide, but not move at right angles. Also for symmetry"),
+     _own("Sim_slide"), _panel("add", "slide")),
+    ("round", N("Bearing"), N("Holds a bore or a shaft outward, along or against turning"),
+     _own("Sim_round"), _panel("add", "round")),
+    ("elastic", N("Elastic Support"), N("The selected faces rest on something that gives way"),
+     _own("Sim_elastic"), _panel("add", "elastic")),
+    ("shift", N("Given Movement"), N("Moves the selected faces by a distance, or holds single "
+                                     "directions"),
+     _own("Sim_shift"), _panel("add", "shift")),
+    ("torque", N("Torque"), N("Turns the selected faces around their axis"),
+     _own("Sim_torque"), _panel("add", "torque")),
+    ("bearing", N("Bearing Load"), N("A shaft or bolt that presses on one half of a bore"),
+     _own("Sim_bearing"), _panel("add", "bearing")),
+    ("remote", N("Remote Force"), N("A force and a moment that act away from the selected faces"),
+     _own("Sim_remote"), _panel("add", "remote")),
+    ("weight", N("Weight"), N("The weight of the parts, or another acceleration"),
+     _own("Sim_weight"), _panel("add", "weight")),
+    ("spin", N("Rotation"), N("The pull outward while everything turns around the axis of the "
+                              "selected face"),
+     _own("Sim_spin"), _panel("add", "spin")),
+    ("radiation", N("Radiation"), N("The selected faces radiate heat"),
+     _own("Sim_radiation"), _panel("add", "radiation")),
+    ("source", N("Heat Source Inside"), N("Heat that arises in the whole part, in watts"),
+     _own("Sim_source"), _panel("add", "source")),
+    ("finer", N("Finer Mesh"), N("Smaller elements at the selected faces"),
+     _own("Sim_finer"), _panel("add", "finer")),
+    ("mesh", N("Check mesh"), N("Makes the mesh only and shows how good its elements are"),
+     _own("Sim_mesh"), _panel("show_mesh")),
+    ("fem", N("Open in FEM"),
+     N("The same study in FreeCAD's own FEM workbench, with its solver and mesh"),
+     _own("Sim_fem"), _panel("open_fem")),
+    ("guide", N("Guided Simulation"), N("Back to the panel that leads through a study"),
+     _own("Sim_guide"), _tab("simulation")),
     ("keep", N("Keep Material"), N("These faces stay when the shape is optimized"),
      "Part_Box_Parametric", _panel("add", "keep")),
     ("flow", N("Wind Tunnel"),
