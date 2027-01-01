@@ -221,6 +221,12 @@ def spot(view, place):
 
 
 # --- the mode --------------------------------------------------------------------------------------
+def _still_open(view):
+    """Whether a 3D view is not being closed: what belongs to a closed one may be gone already, and
+    FreeCAD crashes when it is touched."""
+    return view is not None and any(view == v for name in App.listDocuments() for v in (
+        Gui.getDocument(name).mdiViewsOfType("Gui::View3DInventor")))
+
 
 class Drag(QtCore.QObject):
     def __init__(self, panel, window):
@@ -278,11 +284,14 @@ class Drag(QtCore.QObject):
         if view == self._view:
             return
         try:
-            if self._area is not None:
+            if self._area is not None and _still_open(self._view):
                 for widget in (self._area, self._area.viewport()):
                     widget.removeEventFilter(self)
         except RuntimeError:  # the view is closed
             pass
+        # Let go first: a new view may get the place of the closed one in memory, and Python would
+        # take it for that one.
+        self._area = widget = None
         # The viewport belongs to the area: kept by itself, Python loses it.
         self._view, self._area = view, view.graphicsView() if view is not None else None
         if view is not None:
@@ -298,6 +307,8 @@ class Drag(QtCore.QObject):
         self._cursor(None)
 
     def _cursor(self, shape):
+        if not _still_open(self._view):
+            return
         try:
             if self._port is None:
                 return
@@ -340,6 +351,8 @@ class Drag(QtCore.QObject):
         return False
 
     def _left(self):
+        if not _still_open(self._view):  # closed since the pointer has left
+            self._owner = self._hover = self._pull = self._view = self._area = None
         if self._owner is not None and self._pull is None:
             self._look(None)
 

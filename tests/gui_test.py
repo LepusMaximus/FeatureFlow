@@ -5959,6 +5959,30 @@ def names_steps():
           and longer(old, 90.) and longer(old, 60.), old.Fillet.getStatusString())
 
 
+def closing_steps():
+    """A document is closed while the pointer is over its robot: FreeCAD crashed now and then."""
+    from freecad.FeatureFlow import controller
+
+    Gui.activateWorkbench("FeatureFlowWorkbench")
+    yield 800
+    c = controller.instance()
+    c.ribbon.show_tab("robot")
+    App.newDocument("Start")
+    panel = c.robots()
+    for k in range(25):
+        doc = App.newDocument(f"Closing{k}")
+        panel.refresh()
+        panel.create("scara")
+        yield 120
+        drag = panel.drag
+        drag._hover = 0
+        drag._cursor(QtCore.Qt.OpenHandCursor)
+        QtCore.QCoreApplication.sendEvent(drag._area.viewport(), QtCore.QEvent(QtCore.QEvent.Leave))
+        App.closeDocument(doc.Name)
+        yield 100
+    check("a robot under the pointer can be closed", panel.drag._owner is None)
+
+
 class NoPaint(QtCore.QObject):
     """Without a window there is no OpenGL, and the 3D view crashes when it paints."""
 
@@ -5999,7 +6023,7 @@ QtCore.QTimer.singleShot(2500, lambda: drive(
      "simulation": simulation_steps, "studies": studies_steps, "motion": motion_steps, "flow": flow_steps,
              "strength": strength_steps, "fem": fem_steps, "native": native_steps,
              "examples": example_steps,
-             "sheet": sheet_steps, "robot": robot_steps, "axes": axes_steps, "cell": cell_steps, "names": names_steps,
+             "sheet": sheet_steps, "robot": robot_steps, "axes": axes_steps, "cell": cell_steps, "closing": closing_steps, "names": names_steps,
              "owncell": owncell_steps, "form": form_steps, "vision": vision_steps,
      "print": print_steps, "corner": corner_steps, "claude": claude_steps}.get(
         os.environ.get("FEATUREFLOW_TEST"), steps)()))
