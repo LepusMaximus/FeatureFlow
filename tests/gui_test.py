@@ -4185,6 +4185,7 @@ def axes_steps():
     Gui.activateWorkbench("FeatureFlowWorkbench")
     yield 800
     c = controller.instance()
+    c.window.isActiveWindow = lambda: True  # FeatureFlow rests behind other windows
     c.ribbon.show_tab("robot")
     yield 300
     panel, tap = c.robots(), QtTest.QTest
