@@ -5959,6 +5959,255 @@ def names_steps():
           and longer(old, 90.) and longer(old, 60.), old.Fillet.getStatusString())
 
 
+def _table_begin(name):
+    from freecad.FeatureFlow import controller
+
+    Gui.getMainWindow().resize(1600, 1000)
+    Gui.activateWorkbench("FeatureFlowWorkbench")
+    yield 800
+    c = controller.instance()
+    c.ribbon.show_tab("robot")
+    yield 200
+    App.newDocument(name)
+    c.robots().refresh()
+    yield 200
+    return c.robots()
+
+
+def _plan_table(panel, places=1, clockwise=False):
+    """The window for a table as it opens, then the table made from it."""
+    from freecad.FeatureFlow import tableplan
+
+    window = tableplan.Window(Gui.getMainWindow(), App.ActiveDocument, None)
+    window.show()
+    if places > 1:
+        window.feed.setCurrentIndex(places - 1)
+        window.feed.activated.emit(places - 1)
+        window.diameter.setValue(900)
+    if clockwise:
+        window.back.click()
+    window.grab().save(os.path.join(OUT, f"plan_{places}.png"))
+    table = tableplan.realize(App.ActiveDocument, window.plan, window.placement())
+    window.close()
+    panel.refresh()
+    return table, window.plan
+
+
+def _check_table(panel, rounds):
+    run = panel.cell.run
+    good = run is not None and run.record is not None
+    check("table: run without a fault", good, (panel.cell._told, run and run.error))
+    if good:
+        check("table: nothing hits anything", run.hits == [], [h[:3] for h in run.hits or ()])
+        check("table: all parts are taken off", len(run.line.members[-1].rows) == rounds
+              and not any(any(t.nests) for t in run.line.tables.values()))
+        off = max(math.hypot(*r["off"][:2]) for m in run.line.members for r in m.rows)
+        check("table: parts lie where they should", off < .2, off)
+    return good
+
+
+def table_steps():
+    """An indexing table with a robot that loads and one that unloads, one step at a time."""
+    import numpy as np
+
+    from freecad.FeatureFlow import cell, cellparts, cellplan, celltable, library, robot, tableplan
+    from freecad.FeatureFlow.solver.line import Table, passes, stop_of
+
+    t = Table({"frame": np.eye(4), "many": 8, "ring": 100., "steps": 2, "time": .5})
+    t.turns = [1., 3.]
+    check("a table turns by its feed", abs(t.angle(2) - math.pi / 2) < 1e-9 and abs(
+        t.angle(9) - math.pi) < 1e-9 and t.angle(1) == 0)
+    check("what was at stop 1 is at stop 5 now", t.nest(5) == 0)
+    check("with 90 degrees, odd stops only meet odd ones", passes(t.found, 1, {2, 8}) == (
+        None, [3, 5, 7, 1, 3, 5, 7, 1]) and passes(t.found, 2, {8}) == (8, [4, 6]))
+    check("stops have names", stop_of("Table#3") == ("Table", 3) and stop_of("Camera") is None)
+    for stops, feed, places in ((8, 90, 2), (8, 45, 1), (8, -90, -2), (7, 51.43, 1), (8, 50, None),
+                                (8, 360, None), (12, 90, 3)):
+        check(f"{feed} degrees with {stops} stops", celltable.pitches(
+            {"stops": stops, "feed": feed}) == places)
+
+    panel = yield from _table_begin("Table")
+    window = library.open_()
+    check("the library has all", set(window.tiles) == set(cellparts.KINDS))
+    window.search.setText(window.tiles["table"].text().split()[0])
+    check("the library finds", not window.tiles["table"].isHidden()
+          and window.tiles["light"].isHidden())
+    window.search.clear()
+    window.grab().save(os.path.join(OUT, "library.png"))
+    window.close()
+    table, plan = _plan_table(panel)
+    doc = table.Document
+    yield 200
+    loader, unloader = robot.robots()
+    check("proposal", {k: r[0] for k, r in plan.roles.items()} == {1: "load", 7: "unload"}
+          and not plan.troubles(), plan.roles)
+    for one in (loader, unloader):
+        s, wrong = cellplan.measure(one)
+        bad = cell.faults(one, cell.steps(one), wrong, s)
+        check(f"{one.Label}: nothing wrong", not wrong and not bad, (wrong, bad))
+    check("one robot is no part of the other", not [o.Label for o in cellplan.things(loader)
+                                                    if o.Name in cellplan.links_of(doc)])
+    doc.saveAs(os.path.join(OUT, "table.FCStd"))
+    count, before = len(doc.Objects), robot.joints(unloader)
+    cell.view_all()
+    yield from _run_cell(panel, 4)
+    run = panel.cell.run
+    if not _check_table(panel, 4):
+        return
+    found = run.line.tables[table.Name]
+    check("nobody reaches onto a turning table", not any(
+        a < t0 + found.found["time"] and b > t0 for t0 in found.turns for a, b, *_r in run.line.visits))
+    panel.cell._clock.stop()
+    panel.cell.show_moment(int(run.record["times"].searchsorted(
+        run.line.members[1].rows[0]["begin"] + 1)))
+    panel.refresh()
+    yield 200
+    shot("table")
+    check("the other robot moves", robot.joints(unloader) != before)
+    check("the card tells the pace", panel.cell.tables.card.isVisible()
+          and table.Label in panel.cell.tables.sum.text(), panel.cell.tables.sum.text())
+    logs = [n for _p, _d, names in os.walk(cell.log_folder(loader)) for n in names]
+    check("each robot has its log", len(logs) == 6, logs)
+    panel._leave_run()
+    check("a run leaves nothing behind", len(doc.Objects) == count and robot.joints(
+        unloader) == before and table.ViewObject.Visibility)
+
+    # Another plan for the same table.
+    plan = tableplan.Plan(cellparts.sizes(table), tableplan.roles_of(table))
+    check("the plan is read back", {k: r[0] for k, r in plan.roles.items()} == {
+        1: "load", 7: "unload"}, plan.roles)
+    plan.sizes["diameter"] = 640.
+    plan.put(7, None)
+    plan.put(6, "unload", unloader.Name)
+    tableplan.realize(doc, plan, table.Placement, table)
+    check("steps follow the plan", cell.steps(unloader)[0]["at"] == f"{table.Name}#6"
+          and len(cell.steps(unloader)) == 2 and cellparts.sizes(table)["diameter"] == 640)
+    plan.sizes["feed"] = 90.
+    check("a plan that cannot work is told", plan.troubles())
+    tableplan.realize(doc, plan, table.Placement, table)
+    cell.set_steps(unloader, [dict(st, span=1) for st in cell.steps(unloader)])
+    s, wrong = cellplan.measure(unloader)
+    check("so are steps that cannot", 0 in cell.faults(unloader, cell.steps(unloader), wrong, s))
+
+
+def table2_steps():
+    """Two places further with each step, clockwise, from a file; then a table that nobody empties."""
+    from freecad.FeatureFlow import cell, robot, tableplan
+
+    panel = yield from _table_begin("Table2")
+    table, plan = _plan_table(panel, 2, True)
+    doc = table.Document
+    check("each robot works at two stops", {k: r[0] for k, r in plan.roles.items()} == {
+        1: "load", 2: "load", 3: "unload", 4: "unload"}, plan.roles)
+    path = os.path.join(OUT, "table2.FCStd")
+    doc.saveAs(path)
+    App.closeDocument(doc.Name)
+    yield 200
+    App.openDocument(path)
+    yield 400
+    panel.refresh()
+    cell.view_all()
+    yield from _run_cell(panel, 4)
+    if _check_table(panel, 4):
+        line = panel.cell.run.line
+        puts = [v[3] for v in line.visits if v[3] in (1, 2)]
+        check("loads its two stops in turn", sorted(puts) == [1, 1, 2, 2] and puts[0] != puts[1], puts)
+        turns = line.tables["Table"].turns
+        check("two parts with each step", len([v for v in line.visits if v[3] in (
+            1, 2) and turns[0] < v[0] < turns[1]]) == 2)
+    shot("table2")
+    panel._leave_run()
+    App.closeDocument(App.ActiveDocument.Name)
+    yield 200
+    doc = App.newDocument("One")
+    plan = tableplan.Plan(tableplan.cellparts.usual("table"))
+    plan.put(1, "load", tableplan.NEW)
+    table = tableplan.realize(doc, plan, App.Placement())
+    panel.refresh()
+    yield 200
+    yield from _run_cell(panel, 12)
+    run = panel.cell.run
+    check("a full table is told", run is not None and run.error and "Step 4" in run.error,
+          run and run.error)
+    panel._leave_run()
+    owner = robot.robots()[0]
+    place = owner.getGlobalPlacement().multVec(App.Vector(150, 330, 0))
+    cell.set_steps(owner, cell.steps(owner) + [
+        dict(cell.STEPS["pick"][2], kind="pick", at=f"{table.Name}#8"),
+        dict(cell.STEPS["place"][2], kind="place", point=[place.x, place.y, 150., 0.], nx=3, dx=50.)])
+    panel.refresh()
+    yield from _run_cell(panel, 10)
+    run = panel.cell.run
+    check("one robot loads and unloads", run is not None and run.record is not None and sum(
+        r["on"] is None for r in run.cell.rows) >= 2, run and run.error)
+
+
+def onrobot_steps():
+    """The camera on a robot that has belts around it takes the photos of its sequence."""
+    from freecad.FeatureFlow import catalog, cell, cellparts, cellplan, cellvision, robot, robotcamera
+    from freecad.FeatureFlow.solver.line import HAND
+
+    panel = yield from _table_begin("OnRobot")
+    panel.create("scara")
+    yield 200
+    owner, doc = panel.owner(), App.ActiveDocument
+    for kind in ("belt", "bush", "light", "camera"):
+        sizes, place = cellplan.fitting(owner, kind, doc)
+        cellparts.add(doc, kind, sizes).Placement = place
+        doc.recompute()
+    panel.refresh()
+    yield 200
+    check("the button is there with belts, too", catalog.active("FeatureFlow_Robot_camera")
+          and panel.camera_card.isVisible() and panel.camera_add.isVisible())
+    panel.camera_add.click()
+    yield 200
+    check("its picture is seen", robotcamera.data(owner) and panel.picture.isVisible())
+    steps = panel.cell.steps
+    for kind in ("belt", "photo", "pick", "place"):
+        steps.add(kind)
+    steps.row = 1
+    steps.refresh(owner, *cellplan.measure(owner))
+    steps.set("camera", HAND)
+    steps.row = 2
+    steps.set("at", HAND)
+    tip = robot.tip(owner).Base
+    steps.row = 3
+    steps.set("at", "")
+    steps.set("point", [round(tip.x * .5, 1), -250., 0., 0.])
+    yield 100
+    check("all steps fit", not steps.bad, steps.bad)
+    cellplan.set_belt(owner, cellplan.standard(doc, "belt")[0], scatter=10.)
+    steps.row = 1
+    steps.refresh(owner, *cellplan.measure(owner))
+    before = robot.joints(owner)
+    steps._go_there()
+    yield 100
+    check("goes to where it takes the photo", robot.joints(owner) != before)
+    yield from _run_cell(panel, 3)
+    run = panel.cell.run
+    check("on the robot: run without a fault", run is not None and run.record is not None,
+          (panel.cell._told, run and run.error))
+    if run is None or run.record is None:
+        return
+    off = [math.hypot(*(r["seen"][:2] - run.cell.pose(r["item"], r["photo"])[:2, 3]))
+           for r in run.cell.rows]
+    check("it sees where the part lies", len(off) == 3 and max(off) < .3, off)
+    panel.cell._clock.stop()
+    panel.cell.show_moment(int(run.record["times"].searchsorted(run.photos[1]["time"])))
+    yield 200
+    shot("onrobot")
+    for moment in (run.photos[1]["moment"], None):
+        window = cellvision.open_window(panel, HAND, moment)
+        yield 100
+        check("image processing shows its picture", window._start is not None and not window._told,
+              window._told)
+        window.close()
+    panel._leave_run()
+    steps.row = 1
+    steps._take_over()
+    check("a place of one's own is kept", cell.steps(owner)[1]["joints"] == robot.joints(owner))
+
+
 def closing_steps():
     """A document is closed while the pointer is over its robot: FreeCAD crashed now and then."""
     from freecad.FeatureFlow import controller
@@ -6023,7 +6272,8 @@ QtCore.QTimer.singleShot(2500, lambda: drive(
      "simulation": simulation_steps, "studies": studies_steps, "motion": motion_steps, "flow": flow_steps,
              "strength": strength_steps, "fem": fem_steps, "native": native_steps,
              "examples": example_steps,
-             "sheet": sheet_steps, "robot": robot_steps, "axes": axes_steps, "cell": cell_steps, "closing": closing_steps, "names": names_steps,
+             "sheet": sheet_steps, "robot": robot_steps, "axes": axes_steps, "cell": cell_steps, "closing": closing_steps,
+             "table": table_steps, "table2": table2_steps, "onrobot": onrobot_steps, "names": names_steps,
              "owncell": owncell_steps, "form": form_steps, "vision": vision_steps,
      "print": print_steps, "corner": corner_steps, "claude": claude_steps}.get(
         os.environ.get("FEATUREFLOW_TEST"), steps)()))

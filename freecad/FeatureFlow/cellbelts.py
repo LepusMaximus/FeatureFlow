@@ -3,9 +3,9 @@
 import html
 
 import FreeCADGui as Gui
-from PySide import QtCore, QtGui, QtWidgets
+from PySide import QtCore, QtWidgets
 
-from . import cellparts, cellplan
+from . import cellplan
 from .catalog import tr
 from .simpanel import RED, Card, _tool
 
@@ -63,7 +63,7 @@ class BeltCard(QtCore.QObject):
         self.rows, self._names = {}, None
         self.card = card = Card(2, tr("On the Belts"))
         card.head.addWidget(_tool("+ " + tr("Add"), self._menu, tr(
-            "Belts, light barriers, cameras and things, each where it suits the rest")))
+            "The library: belts, tables, light barriers, cameras and things, each where it suits the rest")))
         self.box = QtWidgets.QWidget()
         self.grid = QtWidgets.QGridLayout(self.box)
         self.grid.setContentsMargins(0, 2, 0, 2)
@@ -77,12 +77,9 @@ class BeltCard(QtCore.QObject):
         card.hide()
 
     def _menu(self):
-        menu = QtWidgets.QMenu(self.card)
-        for kind in ("belt", "part", "carrier", "light", "camera", "cover"):
-            menu.addAction(tr(cellparts.KINDS[kind][0])).triggered.connect(
-                lambda _=False, k=kind: cellparts.insert(k))
-        menu.popup(QtGui.QCursor.pos())
-        return menu
+        from . import library
+
+        return library.open_()
 
     def _choose(self, name, index):
         owner = self.panel.owner()

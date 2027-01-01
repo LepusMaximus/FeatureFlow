@@ -70,6 +70,17 @@ def field(found):
 
 # --- pictures -------------------------------------------------------------------------------------
 
+def parts_of(view):
+    """The node with the parts alone, without the marks in the view. Newer versions of FreeCAD have
+    it one level further down."""
+    graph = view.getSceneGraph()
+    first = [graph.getChild(i) for i in range(graph.getNumChildren())]
+    second = (node.getChild(i) for node in first if hasattr(node, "getNumChildren")
+              for i in range(node.getNumChildren()))
+    return next((node for nodes in (first, second) for node in nodes
+                 if node.getName().getString() == "ObjectGroup"), graph)
+
+
 class _Drawer:
     """Draws the parts of a 3D view once more, as the camera sees them, outside the screen."""
 
@@ -107,9 +118,7 @@ class _Drawer:
 
     def draw(self, view, place, found, width, height):
         coin = self._coin
-        graph = view.getSceneGraph()  # the parts only, without the marks in the view
-        group = next((graph.getChild(i) for i in range(graph.getNumChildren())
-                      if graph.getChild(i).getName().getString() == "ObjectGroup"), graph)
+        group = parts_of(view)
         if self._parts.getNumChildren() != 1 or self._parts.getChild(0) != group:
             self._parts.removeAllChildren()
             self._parts.addChild(group)

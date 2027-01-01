@@ -414,16 +414,17 @@ takes a picture. *Save All Photos* writes them as PNG files, together with `phot
 photo the time, the axes, where the camera and the robot's foot were (4 × 4 matrices in mm) and the
 camera matrix, as image processing needs them.
 
-**Belts, sensors and cameras:** put together how the robot works with belts, without programming. All
-parts are in the tab *Robot*; each comes where the robot reaches it and can be moved and resized.
+**Belts, tables and cameras:** put together how robots work with belts and indexing tables, without
+programming. All parts are in the *Library* of the tab *Robot*. A click puts one where the robot reaches
+it, and it can be moved and resized.
 
 ![A SCARA stacks parts from one belt on carriers on another](docs/robot-cell.png)
 
 To stack two parts on each carrier, for example:
 
 1. *New Robot*, *SCARA*.
-2. *Conveyor Belt*, *Workpiece*, *Light Barrier*, *Camera on a Stand*: the belt that brings the parts.
-   Confirm each with OK.
+2. *Library*: *Conveyor Belt*, *Workpiece*, *Light Barrier*, *Camera on a Stand*: the belt that brings
+   the parts. Confirm each with OK.
 3. *Conveyor Belt*, *Carrier*, *Light Barrier*, *Camera on a Stand*: the belt with the carriers.
 4. In the card *Sequence* choose *+ Add Step*, one after the other: *Run a Belt* (choose belt 2),
    *Repeat* (2 times: so many parts come on top of each other), *Run a Belt* (belt 1), *Photo*, *Pick*,
@@ -434,17 +435,20 @@ Any other order works, too. There are these steps:
 
 - **Run a Belt** until a light barrier is interrupted, or for a way. The next step begins at once;
   photos, picking and placing wait by themselves until the belt stands.
-- **Photo** with a fixed camera. The robot moves out of the picture by itself.
-- **Pick** and **Place** where a camera has seen something, or at a fixed place. Parts come on top of
-  what lies there already. A pattern such as 2 × 2 fills a pallet, layer by layer.
+- **Photo** with a fixed camera, out of whose picture the robot moves by itself, or with the camera on
+  the robot. That one finds by itself where to take the photo; *Take the Photo From Here* keeps a place of
+  your own.
+- **Pick** and **Place** where a camera has seen something, at a stop of an indexing table, or at a fixed
+  place. Parts come on top of what lies there already. A pattern such as 2 × 2 fills a pallet, layer by
+  layer.
 - **Move** to a point that you have taught, **Wait** and **Repeat**.
 
 *On the Belts* says what comes on each belt: a workpiece, a carrier or any part of your model that
 lies on it: cut or bent sheet metal, shafts, rings. *…* sets speed, direction and how far things lie
 off. What does not fit is said in red, at the part or at the step.
 
-- The robot finds by itself where it can hold a part: on an even surface, or with the fingers on both
-  sides of a shaft. *Set Up* has the room between the fingers.
+- The robot finds by itself where it can hold a part: on an even surface, with the fingers on both
+  sides of a shaft, or by what stands up from it, such as a hub. *Set Up* has the room between the fingers.
 - A part comes to lie as its form allows, for example shafts in the V grooves of a tray that you have
   drawn. That they roll away from an even surface is not calculated.
 
@@ -455,6 +459,22 @@ off. What does not fit is said in red, at the part or at the step.
 - *Save Video* makes a video of the run, from where you look at the model and at the chosen pace, with
   the pictures of the cameras.
 
+**Indexing table:** *Library*, *Indexing Table* shows the table from above.
+
+![Two SCARAs load and unload an indexing table with eight stops](docs/robot-table.png)
+
+1. Enter the diameter, the number of stops and the feed for each step, such as 45° or 90° with 8 stops.
+2. Click on a stop and choose which robot loads or unloads there, or *new SCARA*. *Propose* does it for
+   you.
+3. OK. With *Also a belt with parts and a tray, ready to run*, new robots get all they need at once.
+4. *Run Sequence*.
+
+- With 90° and 8 stops, the table goes two places further with each step, and each robot works at two
+  stops.
+- The table goes on as soon as all its robots are done. Several robots run together, and collisions are
+  looked for between them, too.
+- *Set Up* in the card *Indexing Table* opens the same window again; the steps of the robots follow.
+
 **Image processing:** the cameras see only pictures of the 3D view, and a row of steps finds the part
 in them. *Image Processing* shows in the picture what each step does. Put the steps together as you
 like, without programming: cut, smooth, more contrast, find even surfaces or separate bright and dark,
@@ -464,8 +484,8 @@ model. At the end it says how far the result is from where the part really lies.
 
 ![The steps of the image processing and what one of them finds](docs/robot-vision.png)
 
-**Standard parts:** belts, light barriers, cameras on a stand, workpieces, carriers and covers in your
-sizes. *Change Sizes* changes the selected one and where it stands. They move and give signals only
+**Standard parts:** belts, indexing tables, light barriers, cameras on a stand, workpieces, turned parts,
+carriers and covers in your sizes. *Change Sizes* changes the selected one and where it stands. They move and give signals only
 while a sequence runs.
 
 **Your own robot:** build an assembly whose parts follow one another with mates that turn or slide,
@@ -522,7 +542,7 @@ Remove private details, such as file paths, before you post.
 ## Development
 
 `tests/run.sh` (also with `FEATUREFLOW_TEST=relations`, `mates`, `mates2`, `drawing`, `dims`,
-`dimension`, `layout`, `simulation`, `studies`, `motion`, `flow`, `strength`, `fem`, `native`, `examples`, `robot`, `axes`, `cell`, `print`, `sheet`, `names`, `theme`, `corner` or `claude`) drives a real FreeCAD with a throwaway profile
+`dimension`, `layout`, `simulation`, `studies`, `motion`, `flow`, `strength`, `fem`, `native`, `examples`, `robot`, `axes`, `cell`, `table`, `table2`, `onrobot`, `print`, `sheet`, `names`, `theme`, `corner` or `claude`) drives a real FreeCAD with a throwaway profile
 (macOS paths by default, set `FREECAD` for others). No window opens, but the plain run,
 `dimension`, `theme` and `claude` need one: `VISIBLE=1 tests/run.sh`.
 FreeCAD's Python runs `tests/solver_test.py`, which checks the calculation alone. `python3 tools/translations.py <lrelease>`

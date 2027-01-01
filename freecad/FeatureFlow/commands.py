@@ -4,7 +4,7 @@ import os
 import FreeCAD as App
 import FreeCADGui as Gui
 
-from . import catalog, cell, cellpanel, cellparts, cellplan, centers, drawdims, drawdxf, drawing, drawlayout, mates, relations, robot, sheet, simulation, workflow
+from . import catalog, cell, cellpanel, cellparts, cellplan, centers, drawdims, drawdxf, drawing, drawlayout, library, mates, relations, robot, robotcamera, sheet, simulation, workflow
 from .catalog import N, tr
 
 
@@ -125,7 +125,8 @@ def _can_teach():
 
 
 def _has_vision():
-    return any(cellpanel.has(o) and cellplan.standard(o.Document, "camera") for o in robot.robots())
+    return any(cellpanel.has(o) and (cellplan.standard(o.Document, "camera") or robotcamera.data(o))
+               for o in robot.robots())
 
 
 def _has_program():
@@ -408,7 +409,7 @@ for _key, _label, _tip, _run, _active in (
      N("CIRC: an arc. Click once at a place on the arc and again at its end"),
      _robot("teach", "circ"), _can_teach),
     ("camera", N("Camera"), N("Put a camera on the robot, or set it up"),
-     _robot("set_up_camera"), _can_teach),
+     _robot("set_up_camera"), _has_robot),
     ("photo", N("Photo"), N("The robot stops and takes a picture with its camera"),
      _robot("teach", "photo"), _has_robot),
     ("wait", N("Wait"), N("The robot waits at this point of the program"),
@@ -437,6 +438,9 @@ for _key, _label, _tip, _run, _active in (
      lambda: cellparts.insert("carrier"), None),
     ("cover", N("Cover over a Belt"), N("A tunnel over a belt"), lambda: cellparts.insert("cover"),
      None),
+    ("library", N("Library"),
+     N("Belts, indexing tables, light barriers, cameras and parts to put around a robot"),
+     lambda: library.open_(), None),
     ("resize", N("Change Sizes"), N("New sizes for the selected standard part"),
      lambda: cellparts.resize(cellparts.chosen()), lambda: cellparts.chosen() is not None),
 ):

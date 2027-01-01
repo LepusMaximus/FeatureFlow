@@ -2,14 +2,7 @@
 """Workpieces and carriers of a running cell: copies in the 3D view, none in the document."""
 import FreeCADGui as Gui
 
-from . import robot, robotclash
-
-
-def _group(view):
-    """What the cameras see: the parts, without the marks in the view."""
-    graph = view.getSceneGraph()
-    return next((graph.getChild(i) for i in range(graph.getNumChildren())
-                 if graph.getChild(i).getName().getString() == "ObjectGroup"), graph)
+from . import robot, robotcamera, robotclash
 
 
 def _colors(obj, count):
@@ -71,7 +64,7 @@ class Copies:
         view = document.ActiveView if document else None
         if not hasattr(view, "getSceneGraph"):
             return
-        group = _group(view)
+        group = robotcamera.parts_of(view)
         if self._root is None or group != self._where:
             self.hide()
             self._root, self._where = coin.SoSeparator(), group

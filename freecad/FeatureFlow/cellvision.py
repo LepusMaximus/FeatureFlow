@@ -1,15 +1,17 @@
 # SPDX-License-Identifier: LGPL-2.1-or-later
 """The image processing of a cell as building blocks: what there is, and the window to put them
 together, to set them up, and to see in the picture what each of them does."""
+import copy
 import math
 
 from PySide import QtCore, QtGui, QtWidgets
 
-from . import cellplan, robot, robotcamera
+from . import cellhand, cellplan, robot, robotcamera
 from .catalog import N, tr
 from .simpanel import RED, _button, _quiet, _tool
 from .simulation import fixed
 from .solver import sequence, vision
+from .solver.line import HAND
 
 Qt = QtCore.Qt
 GREEN = "#35d07f"
@@ -129,8 +131,29 @@ def known(picture, camera, height, size, form=None):
     scale = robotcamera.focal(camera) / max(camera["eye"].Base.z - height, 1.)
     return {"gray": picture, "scale": scale, "size": [scale * x for x in size[:2]],
             "part": size, "place": lambda pixels: cellplan.on_plane(camera, pixels, height),
-            "form": form, "base": height - size[2], "eye": np.array(tuple(camera["eye"].Base)),
+            "form": _from_near(form, camera["eye"].Base.z - height), "base": height - size[2], "eye": np.array(tuple(camera["eye"].Base)),
             "project": lambda places: cellplan.in_picture(camera, places[:, :2], places[:, 2])}
+
+
+def _from_near(form, far):
+    """From near, the outline of a part is clearly smaller than its upper side: a flange below a hub
+    is further away. Its size in the picture is that of its rim. far: from the lens to the top."""
+    import numpy as np
+
+    if form is None:
+        return None
+    cover = form.cover
+    inner = cover.copy()
+    for axis in (0, 1):
+        for way in (1, -1):
+            inner &= np.roll(cover, way, axis)
+    inner[[0, -1]] = inner[:, [0, -1]] = False
+    rim = form.top[cover & ~inner]
+    share = math.sqrt(float(np.mean((far / (far + form.high[2] - rim)) ** 2)))
+    if share < .97:
+        form = copy.copy(form)
+        form.area *= share ** 2
+    return form
 
 
 def work(start, steps):
@@ -397,6 +420,8 @@ class Window(QtWidgets.QDialog):
         self.cameras = QtWidgets.QComboBox()
         for obj in cellplan.standard(self.owner.Document, "camera"):
             self.cameras.addItem(obj.Label, obj.Name)
+        if robotcamera.data(self.owner) is not None:
+            self.cameras.addItem(tr("Camera on the robot"), HAND)
         self.cameras.activated.connect(lambda _i: self.look(self.cameras.currentData()))
         row.addWidget(self.cameras, 1)
         left.addLayout(row)
@@ -476,7 +501,7 @@ class Window(QtWidgets.QDialog):
         try:
             if moment is not None and run is not None:
                 _name, time, item, height = moment
-                camera, size = run.cameras[self.camera], run.cell.items[item].size
+                camera, size = run.eye(self.camera, time), run.cell.items[item].size
                 form = run.cell.items[item].form
                 before, real = robot.joints(owner), None
                 run.show(view, time)
@@ -489,6 +514,8 @@ class Window(QtWidgets.QDialog):
             else:
                 self.panel._leave_run()
                 s, _wrong = cellplan.measure(owner)
+                if self.camera == HAND:
+                    s["cameras"][HAND] = self._eye_on_robot(s)
                 camera = s["cameras"][self.camera]
                 places, height, size, real, form = self._scene(s, anyhow, np.random.default_rng())
                 copies = self.cell.copies(owner, s)
@@ -509,6 +536,17 @@ class Window(QtWidgets.QDialog):
         except robot.Unfit as error:
             self._told = str(error)
         self.update_all()
+
+    def _eye_on_robot(self, s):
+        """The camera on the robot where it takes its first photo."""
+        steps = self.cell.steps(self.owner)
+        number = next((n for n, step in enumerate(steps) if step["kind"] == "photo" and (
+            step["camera"] == HAND)), None)
+        shown = robot.joints(self.owner) if number is None else cellhand.joints(
+            self.owner, s, steps, number)
+        if shown is None:
+            raise robot.Unfit(tr(self.cell.FAULTS["hand"]))
+        return cellhand.at(self.owner, shown, s)
 
     def _scene(self, s, anyhow, random):
         """(places, height of the surface, its size, where it really is) of what lies there."""

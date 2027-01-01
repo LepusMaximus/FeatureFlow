@@ -6,7 +6,7 @@ import math
 
 import FreeCAD as App
 
-from . import cellparts, robot, robotcamera, robotclash
+from . import cellparts, celltable, robot, robotcamera, robotclash
 from .catalog import N, tr
 from .solver import forms, sequence
 
@@ -164,6 +164,16 @@ def standard(doc, kind):
     return [o for o in doc.Objects if (cellparts.data(o) or {}).get("kind") == kind]
 
 
+def pieces(doc):
+    """Standard parts that are carried."""
+    return [o for kind in ("part", "bush", "carrier") for o in standard(doc, kind)]
+
+
+def links_of(doc):
+    """Names of all objects that robots consist of."""
+    return {n for o in robot.robots(doc) for names in robot.data(o)["links"] for n in names}
+
+
 def anything(doc):
     """Whether there is more than a robot: belts, sensors, cameras or things to carry."""
     return any(cellparts.PART in o.PropertiesList for o in doc.Objects)
@@ -172,10 +182,11 @@ def anything(doc):
 def things(owner):
     """Objects that can lie on a belt: workpieces, carriers and parts of one's own."""
     doc, info = owner.Document, data(owner) or {}
-    found = standard(doc, "part") + standard(doc, "carrier")
-    other = {o.Name for o in doc.Objects if cellparts.data(o)} | {*info.get("base", ())}
-    return found + [o for o, _shape in robot.loose_parts(owner)
-                    if o.Name not in other and o not in found]
+    robots = {o.Name for o in robot.robots(doc)}
+    other = {o.Name for o in doc.Objects if cellparts.data(o)} | {*info.get("base", ())} | (
+        links_of(doc)) | robots
+    return pieces(doc) + [o for o, _shape in robot.loose_parts(owner) if o.Name not in other
+                          and not any(n.Name in robots for n in o.InList + o.OutList)]
 
 
 def over(belt, point):
@@ -235,7 +246,9 @@ def mark(owner):
             bare, place = robotclash._bare(world(obj))
             parts.append((belt.Name, obj.Label, robotclash._key(obj, bare), str(place)))
     return (doc.Name, owner.Name, getattr(owner, CELL, ""), getattr(owner, robot.DATA),
-            str(owner.getGlobalPlacement()), tuple(parts))
+            str(owner.getGlobalPlacement()), tuple(parts), getattr(owner, robotcamera.CAMERA, ""),
+            tuple((o.Name, getattr(o, CELL, ""), str(o.getGlobalPlacement()), getattr(o, robot.DATA))
+                  for o in robot.robots(doc) if o != owner))
 
 
 # --- measuring ----------------------------------------------------------------------------------------
@@ -255,12 +268,12 @@ def gripper(owner):
 
 
 def measure(owner):
-    """({belts, lights, cameras, things, frames, still}, {object's name: what is wrong})"""
+    """({belts, lights, cameras, tables, things, frames, still}, {object's name: what is wrong})"""
     import numpy as np
 
     doc, wrong = owner.Document, {}
     s = {"belts": {}, "lights": {}, "cameras": {}, "things": {}, "frames": {}, "still": [],
-         "forms": {}, "grips": {}}
+         "forms": {}, "grips": {}, "tables": {}}
     hand = gripper(owner)
 
     def thing(obj):
@@ -317,13 +330,19 @@ def measure(owner):
                 f"{high:.0f}")
         s["lights"][light.Name] = {"belt": belt.Name, "x": float(on_belt(frame, place.Base)[0])}
     used = {b["thing"] for b in s["belts"].values()} | {*(data(owner) or {}).get("hide", ())}
-    for obj in standard(doc, "carrier") + standard(doc, "part"):  # what lies beside the belts
+    for obj in pieces(doc):  # what lies beside the belts
         if obj.Name not in used:
             place = lying(obj)[3]
             if not any(over(b, place[:3, 3]) for b in belts):
                 thing(obj)
                 s["still"].append((obj.Name, place))
     s["still"].sort(key=lambda e: e[1][2, 3])
+    for table in standard(doc, "table"):
+        s["tables"][table.Name] = found = celltable.data(table)
+        if celltable.pitches(cellparts.sizes(table)) is None:
+            wrong[table.Name] = tr("With its feed it would stop between two places.")
+        elif found["frame"][2, 2] < math.cos(math.radians(.1)):
+            wrong[table.Name] = tr("It is not level.")
     for camera in standard(doc, "camera"):
         s["cameras"][camera.Name] = _camera(camera, s)
     return s, wrong
@@ -587,6 +606,8 @@ def fitting(owner, kind, doc, belt=None):
     import numpy as np
 
     sizes, belts = cellparts.usual(kind), standard(doc, "belt")
+    if kind == "table":
+        return _fitting_table(owner, doc, sizes)
     if kind == "belt":
         x, y, z, yaw, reach = _in_front(owner, doc)
         if belts:
@@ -611,7 +632,7 @@ def fitting(owner, kind, doc, belt=None):
             return not lights_of(b)
         if kind == "camera":
             return not any(over(b, o.getGlobalPlacement().Base) for o in standard(doc, "camera"))
-        return not any(_lies_on(b, o) for o in standard(doc, "part") + standard(doc, "carrier"))
+        return not any(_lies_on(b, o) for o in pieces(doc))
 
     free = [b for b in belts if lacks(b)]
     belt = belt or (free or belts or [None])[-1 if kind == "carrier" else 0]
@@ -621,7 +642,7 @@ def fitting(owner, kind, doc, belt=None):
     back = belt_data(owner, belt)["back"] if owner is not None else False
     frame, size, _level = belt_frame(belt, back)
     yaw, floor = math.atan2(frame[1, 0], frame[0, 0]), frame[2, 3] - size["height"]
-    here = [o for o in standard(doc, "part") + standard(doc, "carrier") if _lies_on(belt, o)]
+    here = [o for o in pieces(doc) if _lies_on(belt, o)]
     own = belt_data(owner, belt) if owner is not None else None
     if own is not None and own["thing"] is not None:
         here = [own["thing"], *here]
@@ -666,6 +687,22 @@ def fitting(owner, kind, doc, belt=None):
             top + height - floor), angle=math.ceil(angle * 10) / 10), _upright(
                 x, y, floor, yaw + (0 if side > 0 else math.pi))
     return sizes, _upright(x, y, top, yaw)
+
+
+def _fitting_table(owner, doc, sizes):
+    """Its first stop is well in reach, on the free side of the robot."""
+    if owner is None:
+        return sizes, App.Placement(V(600. * len(standard(doc, "table")), 0, 0), App.Rotation())
+    x, y, z, yaw, reach = _in_front(owner, doc)
+    foot = robot._matrix(owner.getGlobalPlacement())[:3, 3]
+    way = V(x - foot[0], y - foot[1], 0).normalize()
+    first = foot[0] + way.x * .7 * reach, foot[1] + way.y * .7 * reach
+    sizes["height"] = max(50., next((high - sizes["seat"] for high in (
+        160., 120., 90., 200., 260., 340., 420., 520., 640., 800.) if ways_to(
+            owner, first, yaw, [z + high + 120, z + high + 10])), 120.))
+    far = .7 * reach + celltable.ring(sizes)
+    return sizes, App.Placement(V(foot[0] + way.x * far, foot[1] + way.y * far, z), App.Rotation(
+        V(0, 0, 1), math.degrees(math.atan2(-way.y, -way.x))))
 
 
 def _reach(arm):

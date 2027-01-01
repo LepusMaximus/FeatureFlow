@@ -4,6 +4,7 @@ of its edge, after which turn it looks the same, and where a gripper can hold it
 
 The thing stands in its own frame: the origin in the middle of its lower side, Z up, mm.
 """
+import copy
 import math
 
 import numpy as np
@@ -12,6 +13,7 @@ from . import vision
 
 FINGER, THICK = 9., 8.5  # mm, half the width of a finger, and its thickness, both with some room
 EVEN = .3  # mm by which a surface may be uneven where the fingers stand on it
+LEAST, AIR = 8., 1.5  # mm that the fingers need to hold, and that they stay above a step
 ROUND = 0  # the turn of a round thing
 
 
@@ -193,7 +195,26 @@ class Form:
         """(x, y, height of the finger tips, angle, whether they stand beside it), or None.
 
         room: between the fingers, which stand apart in Y of the tool; deep: how far they reach out
-        of the gripper. They stand on an even surface, or beside something that fits between them."""
+        of the gripper. They stand on an even surface, beside something that fits between them, or
+        beside what stands up from it, such as the hub of a flange."""
+        return self._grip(room, deep) or self._above(room, deep)
+
+    def _above(self, room, deep):
+        top = float(self.high[2])
+        highest = self.points[self.triangles][:, :, 2].max(1)
+        for level in np.unique(np.round(self.points[:, 2], 2)):
+            if level < .01 or top - level < LEAST + AIR:
+                continue
+            upper = copy.copy(self)  # only what is above the step
+            on = highest > level + .1
+            upper.triangles, upper.out = self.triangles[on], self.out[on]
+            held = upper._beside(self.fields.mean(0), room)
+            if held is not None:
+                x, y, _z, angle, beside = held
+                return x, y, max(float(level) + AIR, top - deep), angle, beside
+        return None
+
+    def _grip(self, room, deep):
         heavy = self.fields.mean(0)
         box = (self.low + self.high)[:2] / 2
         if np.linalg.norm(heavy - box) < 1.5 * self.step:

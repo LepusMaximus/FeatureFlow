@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: LGPL-2.1-or-later
-"""The sequence of a robot with belts, light barriers and fixed cameras, as steps put together by
-the user, and its runs.
+"""The sequence of a robot with belts, light barriers, indexing tables and cameras, as steps put
+together by the user, and its runs.
 
 Kept in the document, at the robot, are the steps, what comes on which belt, and the steps of the
 image processing. Everything else is measured on the parts as they stand (cellplan). A run is
@@ -14,11 +14,12 @@ import os
 import FreeCAD as App
 from PySide import QtCore
 
-from . import cellplan, cellvision, robot, robotcamera, robotclash, simulation
+from . import cellplan, celltable, cellvision, robot, robotcamera, robotclash, simulation
 from .catalog import N, tr
 from .cellcopies import Copies
 from .cellplan import data
 from .solver import clash, sequence
+from .solver.line import HAND, passes, span, stop_of
 
 V = App.Vector
 # name, title, unit, usual, lowest, highest
@@ -37,16 +38,17 @@ STEPS = {
         "way. The next step begins at once; photos, picking and placing wait by themselves until "
         "the belt below stands."), {"belt": "", "until": "", "way": 300.}),
     "photo": (N("Photo"), N(
-        "A fixed camera takes a picture, and the image processing finds out where the thing lies. "
-        "If the robot is in the picture, it moves aside first."), {"camera": "", "thing": ""}),
+        "A camera takes a picture, and the image processing finds out where the thing lies. If the "
+        "robot is in the picture of a fixed camera, it moves aside first. The camera on the robot goes "
+        "to where it sees the thing."), {"camera": "", "thing": "", "joints": []}),
     "pick": (N("Pick"), N(
         "The robot takes what the camera has found, or what lies at a fixed place."),
-        {"at": "", "point": [0., 0., 0., 0.]}),
+        {"at": "", "point": [0., 0., 0., 0.], "span": 0}),
     "place": (N("Place"), N(
         "The robot puts its part on what the camera has found, or at a fixed place. If something "
         "lies there already, the part comes on top of it. In a pattern each part gets the next place."),
         {"at": "", "point": [0., 0., 0., 0.], "x": 0., "y": 0., "turn": 0., "nx": 1, "ny": 1,
-         "dx": 100., "dy": 100.}),
+         "dx": 100., "dy": 100., "span": 0}),
     "move": (N("Move"), N("The robot moves to where it was when this step was made."),
              {"joints": [], "line": False}),
     "wait": (N("Wait"), N("Nothing new begins for this time."), {"time": 1.}),
@@ -57,7 +59,14 @@ STEPS = {
 TEXTS = {
     "belt_on": N("{} runs"), "belt_off": N("{} stands"), "light": N("{}: interrupted"),
     "pinned": N("{}: pulled into its place"), "photo": N("{}: photo"), "grip": N("{} taken"),
-    "release": N("{} put down"),
+    "release": N("{} put down"), "turn": N("{} goes on"),
+}
+FAULTS = {
+    "hand": N("The robot does not know where to take the photo. Move it to where its camera sees the "
+              "part, and take that place over in the step."),
+    "stuck": N("{} cannot go on: a place is still empty, or still full, and nobody is at work there."),
+    "full_table": N("There is no free place on {} any more. Somebody must take the parts off."),
+    "bare_table": N("Nothing comes to this stop of {}."),
 }
 
 
@@ -109,6 +118,8 @@ def suggest(owner, kind, before):
             last, c.getGlobalPlacement().Base)]
         for camera in (over or fresh or cameras)[:1]:
             step["camera"] = camera.Name
+        if robotcamera.data(owner) and not fresh:
+            step["camera"] = HAND
     elif kind in ("pick", "place"):
         last = next((s for s in reversed(before) if s["kind"] in ("photo", "pick", "place")), None)
         if last is not None and last["kind"] == "photo":
@@ -118,6 +129,10 @@ def suggest(owner, kind, before):
             photo = next((s["camera"] for s in reversed(before) if s["kind"] == "photo"
                           and s["camera"] not in used), "")
             step["at"] = photo
+        if kind == "place" and not step["at"]:  # a table to which nobody brings anything yet
+            took = stop_of(last["at"]) if last else None
+            step["at"] = next((f"{t.Name}#1" for t in cellplan.standard(doc, "table") if (
+                1 not in worked(t))), "") if last and not took else ""
         if not step["at"]:
             step["point"] = here_now(owner)
     elif kind == "move":
@@ -134,13 +149,30 @@ def here_now(owner):
 
 
 def label(owner, name):
+    where = stop_of(name)
+    if where:
+        return tr("{}, stop {}").format(label(owner, where[0]), where[1])
+    if name == HAND:
+        return tr("Camera on the robot")
     obj = owner.Document.getObject(name or "")
     return obj.Label if obj is not None else "?"
+
+
+def stops_text(stops):
+    """“1” or “1 and 2”"""
+    stops = [str(k) for k in stops]
+    return stops[0] if len(stops) == 1 else tr("{} and {}").format(", ".join(stops[:-1]), stops[-1])
 
 
 def describe(owner, step):
     """One line for the list."""
     kind, of = step["kind"], lambda name: label(owner, name)
+    where = stop_of(step["at"]) if kind in ("pick", "place") else None
+    if where:
+        table = owner.Document.getObject(where[0])
+        stops = stops_text(span(step, celltable.data(table))) if table is not None else where[1]
+        return (tr("Take from {}, stop {}") if kind == "pick" else tr("Put on {}, stop {}")).format(
+            of(where[0]), stops)
     if kind == "belt":
         return tr("{} runs until {}").format(of(step["belt"]), of(step["until"])) if (
             step["until"]) else tr("{} runs {}").format(
@@ -163,6 +195,53 @@ def describe(owner, step):
     return tr("Repeat {} times").format(step["times"]) if kind == "repeat" else tr(STEPS[kind][0])
 
 
+def crew(owner):
+    """The robots that work together with this one, because they share a table; itself first."""
+    names = {o: {w[0] for st in steps(o) if st["kind"] in ("pick", "place")
+                 for w in [stop_of(st["at"])] if w} for o in robot.robots(owner.Document)}
+    out, known = [owner], set(names.get(owner, ()))
+    grown = True
+    while grown:
+        grown = False
+        for other, tables in names.items():
+            if other not in out and tables & known:
+                out.append(other)
+                known |= tables
+                grown = True
+    return out
+
+
+def worked(table, kinds=("pick", "place")):
+    """The stops at which robots are at work."""
+    found = celltable.data(table)
+    return {k for o in robot.robots(table.Document) for st in steps(o)
+            if st["kind"] in kinds and (stop_of(st["at"]) or "")[:1] == (table.Name,)
+            for k in span(st, found)}
+
+
+def _at_table(owner, step, where, wrong, s):
+    """What is wrong with picking or placing at a stop, or None."""
+    name, stop = where
+    table = s["tables"].get(name)
+    if table is None:
+        return tr("Choose a table.")
+    if wrong.get(name):
+        return wrong[name]
+    if stop > table["many"]:
+        return tr("The table has only {} stops.").format(table["many"])
+    if step["kind"] == "place":
+        return None
+    obj = owner.Document.getObject(name)
+    puts, takes = worked(obj, ("place",)), worked(obj, ("pick",))
+    if not puts:
+        return tr("No robot puts anything on this table yet.")
+    for begin in sorted(puts):
+        if passes(table, begin, takes)[0] is None:
+            return tr("With this feed, parts from stop {} never come to stop {}.").format(
+                begin, stops_text(sorted(takes)))
+    return None
+
+
 def faults(owner, found, wrong, s):
     """{number of a step: what is wrong with it}, before anything runs."""
     out, photos, open_, hand = {}, set(), [], False
@@ -182,7 +261,13 @@ def faults(owner, found, wrong, s):
             else:
                 text = wrong.get(step["belt"]) or wrong.get(step["until"])
         elif kind == "photo":
-            if step["camera"] not in s["cameras"]:
+            if step["camera"] == HAND:
+                if robotcamera.data(owner) is None:
+                    text = tr("There is no camera on the robot yet. “Camera” in the command bar puts one "
+                              "there.")
+                elif step["joints"] and len(step["joints"]) != len(robot.joints(owner)):
+                    text = tr("Take the place over from the robot again.")
+            elif step["camera"] not in s["cameras"]:
                 text = tr("Choose a camera.")
             elif any(p["kind"] == "measure" for p in vision(owner, step["camera"], s)) and any(
                     not s["forms"][s["belts"][b]["thing"]].plain
@@ -191,11 +276,14 @@ def faults(owner, found, wrong, s):
                           "“Usual Steps” suits it to the part.")
             photos.add(step["camera"])
         elif kind in ("pick", "place"):
-            if step["at"] and step["at"] not in photos:
+            where = stop_of(step["at"])
+            if where:
+                text = _at_table(owner, step, where, wrong, s)
+            elif step["at"] and step["at"] not in photos:
                 text = tr("This camera has taken no photo yet. Put a photo before this step.")
-            if kind == "pick" and hand and not open_:
+            if text is None and kind == "pick" and hand and not open_:
                 text = tr("There is a part in the gripper already.")
-            if kind == "place" and not hand and not open_:
+            if text is None and kind == "place" and not hand and not open_:
                 text = tr("There is nothing in the gripper yet.")
             hand = kind == "pick"
         elif kind == "move" and len(step["joints"]) != len(robot.joints(owner)):
@@ -281,6 +369,13 @@ def hidden(owner, s):
     old = [doc.getObject(n) for n in (data(owner) or {}).get("hide", ())]
     return [doc.getObject(n) for n in s["things"]] + [
         o for o in old if o is not None and o.Name not in s["things"]]
+
+
+def start(owner, rounds):
+    """A run of the sequence. Robots that share a table run together."""
+    from . import cellline
+
+    return cellline.LineRun(owner, rounds) if cellline.needed(owner) else Run(owner, rounds)
 
 
 class Run:
@@ -374,6 +469,20 @@ class Run:
         return seen
 
     # --- what there is to show ---------------------------------------------------------------
+    def eye(self, camera, _time):
+        """A camera as it was for a photo."""
+        return self.cameras[camera]
+
+    def shown(self):
+        """The cameras whose photos are shown."""
+        return list(self.cameras)
+
+    def title(self, camera, _photo):
+        return label(self.owner, camera)
+
+    def log(self, folder):
+        return write_log(self, folder)
+
     def photo(self, camera, time):
         """The last photo of a camera at a time, or None."""
         found = [p for p in self.photos if p["camera"] == camera and p["time"] <= time + 1e-9]
@@ -449,6 +558,7 @@ class Run:
 def explain(owner, fault):
     reason, name = fault.args
     text = {
+        **FAULTS,
         "lost": N("{} does not find the thing in the picture."),
         "nothing": N("Nothing lies in the picture of {}."),
         "view": N("The robot finds no place beside the picture of {}. Move the camera away, or make "

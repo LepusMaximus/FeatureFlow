@@ -9,8 +9,8 @@ import time
 import FreeCADGui as Gui
 from PySide import QtCore, QtGui, QtWidgets
 
-from . import (cell, cellbelts, cellplan, cellsteps, cellvision, robot, robotclash, settings,
-               simulation, video)
+from . import (cell, cellbelts, cellplan, cellsteps, cellvision, robot, robotcamera, robotclash,
+               settings, simulation, tablecard, tableview, video)
 from .catalog import tr
 from .simpanel import RED, Card, Timeline, _button, _quiet, _tool
 
@@ -209,7 +209,8 @@ class CellCard(QtCore.QObject):
         self.marks, self.photos = Marks(), Photos(panel.parentWidget())
         self._told, self._since, self._log = "", (0., 0.), None
         self._film = self._clash = self._saved = None
-        self.belts = cellbelts.BeltCard(panel)
+        self.belts, self.tables = cellbelts.BeltCard(panel), tablecard.TableCard(panel)
+        self.signs = tableview.Signs()
         self._search = QtCore.QTimer(self)
         self._search.setInterval(5)
         self._search.timeout.connect(self._look_on)
@@ -327,7 +328,7 @@ class CellCard(QtCore.QObject):
         elif self.run is None:
             self._told = ""
             try:
-                self.run = cell.Run(owner, self.count.value())
+                self.run = cell.start(owner, self.count.value())
                 self._work.start()
             except robot.Unfit as error:
                 self._told = str(error)
@@ -462,14 +463,15 @@ class CellCard(QtCore.QObject):
         self.panel.refresh()
 
     def _photos(self, now):
-        return [(cell.label(self.run.owner, c), self.run.photo(c, now)) for c in self.run.cameras]
+        found = [(c, self.run.photo(c, now)) for c in self.run.shown()]
+        return [(self.run.title(c, photo), photo) for c, photo in found]
 
     def _write(self):
         folder = cell.log_folder(self.run.owner) if self.auto.isChecked() else None
         self._log = None
         if folder:
             try:
-                self._log = cell.write_log(self.run, folder)
+                self._log = self.run.log(folder)
             except OSError:  # open in a spreadsheet, or a folder without the right to write
                 self._told = tr("The log could not be written.")
 
@@ -477,7 +479,7 @@ class CellCard(QtCore.QObject):
         folder = QtWidgets.QFileDialog.getExistingDirectory(self.panel.window(), tr("Save Log"))
         if folder:
             try:
-                self._log, self._told = cell.write_log(self.run, folder), ""
+                self._log, self._told = self.run.log(folder), ""
             except OSError:
                 self._told = tr("The log could not be written.")
             self.panel.refresh()
@@ -514,6 +516,9 @@ class CellCard(QtCore.QObject):
         self.panel.view.move()
         self.panel.view.strike([])
         self.marks.show(run.s, run.lights(now), owner.Document)
+        self.signs.show(owner.Document)
+        if robotcamera.data(owner):
+            self.panel._see()
         view = Gui.ActiveDocument.ActiveView if Gui.ActiveDocument else None
         if hasattr(view, "graphicsView"):
             self.photos.put(view.graphicsView(), self._photos(now))
@@ -549,6 +554,7 @@ class CellCard(QtCore.QObject):
     def close(self):
         self.leave()
         self.marks.hide()
+        self.signs.hide()
         self.photos.hide()
 
     # --- showing ----------------------------------------------------------------------------
@@ -558,6 +564,7 @@ class CellCard(QtCore.QObject):
         self.card.setVisible(here)
         if not here:
             self.belts.hide()
+            self.tables.card.hide()
             self.close()
             return False
         if self.run is not None and self.run.owner != owner:
@@ -567,6 +574,7 @@ class CellCard(QtCore.QObject):
         if run is None:
             s = self.belts.refresh(owner)
             self.marks.show(s, {}, owner.Document)
+            self.signs.show(owner.Document)
             self.steps.refresh(owner, s, self.belts.wrong)
             self.button.setEnabled(bool(self.steps.steps) and not self.steps.bad)
             self._fill_amount(s)
@@ -574,6 +582,7 @@ class CellCard(QtCore.QObject):
             self.steps.fold()
         if run is not None and run.error:
             self.steps.refresh(owner, *cellplan.measure(owner), run.at)
+        self.tables.refresh()
         self.film_button.setEnabled(record is not None)
         self.film_button.setText(tr("Cancel") if self._film is not None else tr("Save Video…"))
         self.button.setText(tr("Pause") if self.playing() else tr("Run Sequence"))

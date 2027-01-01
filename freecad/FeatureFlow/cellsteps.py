@@ -2,9 +2,10 @@
 """The list of the steps of a sequence: add, move and set them up without writing a program."""
 from PySide import QtCore, QtGui, QtWidgets
 
-from . import cell, cellplan, robot
+from . import cell, cellhand, cellplan, celltable, robot, robotcamera
 from .catalog import N, tr
 from .simpanel import RED, _quiet, _tool
+from .solver.line import HAND, stop_of
 
 Qt = QtCore.Qt
 # What can be set for each kind: name, title, unit, lowest, highest, digits
@@ -142,15 +143,21 @@ class StepList(QtCore.QObject):
     def _take_over(self):
         owner = self.panel.owner()
         step = self.steps[self.row]
-        if step["kind"] == "move":
+        if step["kind"] in ("move", "photo"):
             step["joints"] = robot.joints(owner)
         else:
             step["point"] = cell.here_now(owner)
         self._store()
 
     def _go_there(self):
-        joints = self.steps[self.row]["joints"]
-        self.panel._by_hand(lambda o: robot.put(o, joints))
+        step, owner = self.steps[self.row], self.panel.owner()
+        joints = step["joints"] if step["kind"] == "move" else cellhand.joints(
+            owner, cellplan.measure(owner)[0], self.steps, self.row)
+        if joints is None:
+            self.trouble.setText(tr(cell.FAULTS["hand"]))
+            self.trouble.show()
+        else:
+            self.panel._by_hand(lambda o: robot.put(o, joints))
 
     # --- showing ----------------------------------------------------------------------------
     def fold(self):
@@ -227,6 +234,7 @@ class StepList(QtCore.QObject):
     def _rows(self, owner, step):
         """[(pick, number, check or button, setting, title, what it can be, value)]"""
         doc, kind, out = owner.Document, step["kind"], []
+        hand = [(tr("Camera on the robot"), HAND)] if robotcamera.data(owner) else []
 
         def of(what):
             return [(o.Label, o.Name) for o in what]
@@ -244,10 +252,20 @@ class StepList(QtCore.QObject):
             if step["until"]:
                 return out
         elif kind == "photo":
-            choice("camera", N("Camera"), of(cellplan.standard(doc, "camera")))
+            choice("camera", N("Camera"), of(cellplan.standard(doc, "camera")) + hand)
             choice("thing", N("Looks for"), [(tr("what lies on top"), "")] + of(cellplan.things(owner)))
+            if step["camera"] == HAND:
+                out.append(("button", "take", tr("Take the Photo From Here"), self._take_over, None))
+                out.append(("button", "go", tr("Go There"), self._go_there, None))
+                if step["joints"]:
+                    out.append(("button", "auto", tr("Find the Place Automatically"),
+                                lambda: self.set("joints", []), None))
         elif kind in ("pick", "place"):
-            choice("at", N("Seen by"), of(cellplan.standard(doc, "camera")) + [(tr("At a fixed place"), "")])
+            stops = [(cell.label(owner, f"{t.Name}#{k}"), f"{t.Name}#{k}")
+                     for t in cellplan.standard(doc, "table")
+                     for k in range(1, celltable.data(t)["many"] + 1)]
+            choice("at", N("Where") if stops else N("Seen by"), of(cellplan.standard(
+                doc, "camera")) + hand + [(tr("At a fixed place"), "")] + stops)
             if not step["at"]:
                 for n, title in enumerate((N("X"), N("Y"), N("Floor, Z"), N("Angle"))):
                     if n != 2 or kind == "place":
@@ -261,6 +279,8 @@ class StepList(QtCore.QObject):
         for key, title, *more in FIELDS[kind]:
             if key in ("dx", "dy") and step["n" + key[1]] < 2:
                 continue
+            if kind == "place" and stop_of(step["at"]) and key in ("nx", "ny", "dx", "dy"):
+                continue  # a place at a stop has no pattern
             out.append(("number", key, tr(title), more, step[key]))
         return out
 

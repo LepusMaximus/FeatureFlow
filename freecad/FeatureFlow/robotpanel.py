@@ -325,6 +325,7 @@ class Panel(QtWidgets.QDockWidget):
         self._build_camera(cards)
         self.cell = cellpanel.CellCard(self)
         cards.addWidget(self.cell.belts.card)
+        cards.addWidget(self.cell.tables.card)
         cards.addWidget(self.cell.card)
 
     def _build_jog(self, cards):
@@ -536,6 +537,7 @@ class Panel(QtWidgets.QDockWidget):
     def add_camera(self):
         owner = self.owner()
         if owner is not None and robotcamera.data(owner) is None:
+            self._leave_run()
             robotcamera.add(owner)
             self.refresh()
 
@@ -1052,9 +1054,9 @@ class Panel(QtWidgets.QDockWidget):
         self._fill_program(owner, found, plan)
         self._fill_run(owner, plan)
         self._fill_camera(owner, found)
-        alone = not self.cell.refresh(owner)  # a sequence has its own steps and cameras
+        alone = not self.cell.refresh(owner)  # a sequence has its own steps and photos
         self.program_card.setVisible(alone)
-        self.camera_card.setVisible(alone)
+        self.photos_button.setVisible(alone)
         hits = self._hits(plan)
         self.view.update(owner, plan, self._chosen, hits.any if hits else None)
         if self._moment is not None:

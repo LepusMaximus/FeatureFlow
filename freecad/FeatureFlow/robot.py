@@ -172,7 +172,7 @@ def create(kind, sizes=None, doc=None):
         return owner
 
     owner = simulation._undoable(doc, tr("New Robot"), make)
-    QtCore.QTimer.singleShot(0, lambda: fit(doc.Name, App.Rotation(
+    QtCore.QTimer.singleShot(0, lambda name=doc.Name: fit(name, App.Rotation(
         .424708, .17592, .339851, .820473) if alone else None))
     return owner
 

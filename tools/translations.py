@@ -1293,8 +1293,6 @@ DE = {
     "Run a Belt": "Band fahren",
     "The belt starts. It stops as soon as something interrupts the light barrier, or after a way. The next step begins at once; photos, picking and placing wait by themselves until the belt below stands.":
         "Das Band fährt los. Es hält, sobald etwas die Lichtschranke unterbricht, oder nach einer Strecke. Der nächste Schritt beginnt sofort. Foto, Greifen und Ablegen warten von selbst, bis das Band darunter steht.",
-    "A fixed camera takes a picture, and the image processing finds out where the thing lies. If the robot is in the picture, it moves aside first.":
-        "Eine feste Kamera macht ein Bild, und die Bildverarbeitung findet heraus, wo das Teil liegt. Steht der Roboter im Bild, fährt er erst zur Seite.",
     "The robot takes what the camera has found, or what lies at a fixed place.":
         "Der Roboter nimmt, was die Kamera gefunden hat, oder was an einer festen Stelle liegt.",
     "The robot puts its part on what the camera has found, or at a fixed place. If something lies there already, the part comes on top of it. In a pattern each part gets the next place.":
@@ -1355,8 +1353,6 @@ DE = {
         "Sobald das Band steht. Wie weit die Teile dann noch danebenliegen, ist das Spiel, das bleibt.",
     "The belt runs the other way": "Das Band läuft andersherum",
     "On the Belts": "Auf den Bändern",
-    "Belts, light barriers, cameras and things, each where it suits the rest":
-        "Bänder, Lichtschranken, Kameras und Teile, jeweils dort, wo es zum Rest passt",
     "What comes on this belt, one after the other":
         "Was auf diesem Band kommt, eins nach dem anderen",
     "Speed, direction and how far things lie off":
@@ -1414,7 +1410,8 @@ DE = {
     "Use for All Cameras": "Für alle Kameras übernehmen",
     "A photo with another place and angle, as far as things may lie off on this belt":
         "Ein Foto mit anderer Lage und anderem Winkel, so weit die Teile auf diesem Band danebenliegen dürfen",
-    "Nothing comes into the picture of this camera. Put a thing on the belt below it.": "Nichts",
+    "Nothing comes into the picture of this camera. Put a thing on the belt below it.":
+        "Ins Bild dieser Kamera kommt nichts. Lege ein Teil auf das Band darunter.",
     "The gripper finds no place to hold “{}”: no even surface is large enough, and it is too thick to fit between the fingers. At “Set Up…” of the robot, you can change the room between the fingers.":
         "Der Greifer findet an „{}“ keine Stelle zum Greifen: Keine ebene Fläche ist groß genug, und zwischen die Finger passt es nicht. Den Abstand der Finger änderst du beim Roboter unter „Einrichten…“.",
     "The image processing of this camera finds rectangles only. In its window, “Usual Steps” suits it to the part.":
@@ -1429,7 +1426,7 @@ DE = {
     "Short lines run across the outline and find the edge in the picture, finer than one pixel. The outline is moved and turned until it lies on them. Openings count, too, and tell which way the part points. The result is X, Y and the angle for the robot.":
         "Kurze Linien laufen quer über den Umriss und finden die Kante im Bild, feiner als ein Pixel. Der Umriss wird verschoben und gedreht, bis er darauf liegt. Auch Öffnungen zählen und zeigen, wohin das Teil zeigt. Das Ergebnis ist X, Y und der Winkel für den Roboter.",
     "Nothing lies on an even surface. Is the part as bright as what it lies on? Then another color, or the step “More Contrast”, helps.":
-        "Nichts",
+        "Auf einer gleichmäßigen Fläche liegt nichts. Ist das Teil so hell wie das, worauf es liegt? Dann hilft eine andere Farbe oder der Schritt „Mehr Kontrast“.",
     "No surface is as large as the part. The nearest has {} % of its area.":
         "Keine Fläche ist so groß wie das Teil. Die nächste hat {} % davon.",
     "Too few edges were found along the outline. Lower the difference an edge needs, or give the part another color.":
@@ -1447,6 +1444,152 @@ DE = {
     "X {} mm, Y {} mm, turned by {}°. {} % of the outline fits.":
         "X {} mm, Y {} mm, gedreht um {}°. {} % des Umrisses passen.",
     "Room between the fingers": "Abstand der Finger",
+    "Library":
+        "Bibliothek",
+    "{} goes on":
+        "{} taktet weiter",
+    "The robot does not know where to take the photo. Move it to where its camera sees the part, and take that place over in the step.":
+        "Der Roboter weiß nicht, wo er das Foto machen soll. Fahre ihn dorthin, wo seine Kamera das Teil sieht, und übernimm die Stelle in den Schritt.",
+    "{} cannot go on: a place is still empty, or still full, and nobody is at work there.":
+        "{} kann nicht weiter: Ein Platz ist noch leer oder noch voll, und niemand arbeitet dort.",
+    "There is no free place on {} any more. Somebody must take the parts off.":
+        "Auf {} ist kein Platz mehr frei. Jemand muss die Teile entnehmen.",
+    "Nothing comes to this stop of {}.":
+        "An diesen Stopp von {} kommt nichts.",
+    "A camera takes a picture, and the image processing finds out where the thing lies. If the robot is in the picture of a fixed camera, it moves aside first. The camera on the robot goes to where it sees the thing.":
+        "Eine Kamera macht ein Bild, und die Bildverarbeitung findet heraus, wo das Teil liegt. Steht der Roboter im Bild einer festen Kamera, fährt er vorher zur Seite. Die Kamera am Roboter fährt dorthin, wo sie das Teil sieht.",
+    "Camera on the robot":
+        "Kamera am Roboter",
+    "Choose a table.":
+        "Wähle einen Tisch.",
+    "No robot puts anything on this table yet.":
+        "Noch legt kein Roboter etwas auf diesen Tisch.",
+    "{}, stop {}":
+        "{}, Stopp {}",
+    "{} and {}":
+        "{} und {}",
+    "The table has only {} stops.":
+        "Der Tisch hat nur {} Stopps.",
+    "Take from {}, stop {}":
+        "Von {} nehmen, Stopp {}",
+    "Put on {}, stop {}":
+        "Auf {} legen, Stopp {}",
+    "With this feed, parts from stop {} never come to stop {}.":
+        "Mit diesem Vorschub kommen Teile von Stopp {} nie zu Stopp {}.",
+    "There is no camera on the robot yet. “Camera” in the command bar puts one there.":
+        "Am Roboter ist noch keine Kamera. „Kamera“ in der Befehlsleiste setzt eine an.",
+    "The library: belts, tables, light barriers, cameras and things, each where it suits the rest":
+        "Die Bibliothek: Bänder, Tische, Lichtschranken, Kameras und Teile, jedes dort, wo es zum Rest passt",
+    "step {}: {}":
+        "Schritt {}: {}",
+    "Turned Part":
+        "Drehteil",
+    "Indexing Table":
+        "Rundtakttisch",
+    "Diameter of the flange":
+        "Durchmesser des Flansches",
+    "Height of the flange":
+        "Höhe des Flansches",
+    "Diameter of the hub":
+        "Durchmesser der Nabe",
+    "Diameter of the bore":
+        "Durchmesser der Bohrung",
+    "Number of stops":
+        "Anzahl der Stopps",
+    "Feed for each step":
+        "Vorschub je Takt",
+    "Time for each step":
+        "Zeit je Takt",
+    "Height of the plate":
+        "Höhe des Tellers",
+    "Diameter of a place":
+        "Durchmesser eines Platzes",
+    "Height of the places":
+        "Höhe der Plätze",
+    "With its feed it would stop between two places.":
+        "Mit seinem Vorschub bliebe er zwischen zwei Plätzen stehen.",
+    "It is not level.":
+        "Er steht nicht waagerecht.",
+    "Take the Photo From Here":
+        "Foto von hier aus machen",
+    "Where":
+        "Wo",
+    "Find the Place Automatically":
+        "Stelle automatisch finden",
+    "Belts, indexing tables, light barriers, cameras and parts to put around a robot":
+        "Bänder, Rundtakttische, Lichtschranken, Kameras und Teile rund um einen Roboter",
+    "Conveying":
+        "Fördern",
+    "Sensors and cameras":
+        "Sensoren und Kameras",
+    "Search":
+        "Suchen",
+    "Brings parts or takes them away":
+        "Bringt Teile oder fährt sie weg",
+    "Carries parts from station to station, in steps":
+        "Bringt Teile im Takt von Station zu Station",
+    "Stops a belt as soon as something comes":
+        "Hält ein Band an, sobald etwas kommt",
+    "Looks down on a belt and finds the parts":
+        "Blickt auf ein Band und findet die Teile",
+    "A flange with a hub, as from a lathe":
+        "Ein Flansch mit Nabe, wie von der Drehmaschine",
+    "A plate or tray that carries parts":
+        "Eine Platte oder Ablage, die Teile trägt",
+    "A click puts it where it suits the robot and what is there already. Sizes and place can be changed before and afterwards.":
+        "Ein Klick setzt es dorthin, wo es zum Roboter und zu allem passt, was schon da ist. Maße und Platz lassen sich vorher und nachher ändern.",
+    "The table from above, with what happens at each stop":
+        "Der Tisch von oben, mit dem, was an jedem Stopp passiert",
+    "{} goes on every {}.":
+        "{} taktet alle {}.",
+    "Ø {} mm, {} stops, {}° with each step":
+        "Ø {} mm, {} Stopps, {}° je Takt",
+    "stop {}: {}":
+        "Stopp {}: {}",
+    "Load":
+        "Beladen",
+    "Unload":
+        "Entladen",
+    "SCARA for loading":
+        "SCARA zum Beladen",
+    "SCARA for unloading":
+        "SCARA zum Entladen",
+    "Stops":
+        "Stopps",
+    "Turns clockwise":
+        "Dreht im Uhrzeigersinn",
+    "Also a belt with parts and a tray, ready to run":
+        "Band mit Teilen und Ablage gleich mit anlegen",
+    "For robots that are made here: parts come on a belt, the camera on the robot finds them, and in the end they lie on a tray":
+        "Für Roboter, die hier neu entstehen: Teile kommen auf einem Band, die Kamera am Roboter findet sie, und am Ende liegen sie auf einer Ablage",
+    "Propose":
+        "Vorschlag",
+    "Load and unload, one robot for each":
+        "Beladen und Entladen, je ein Roboter",
+    "Tray":
+        "Ablage",
+    "Nobody puts parts on the table yet.":
+        "Noch legt niemand Teile auf den Tisch.",
+    "Nobody takes parts off the table yet.":
+        "Noch nimmt niemand Teile vom Tisch.",
+    "One part with each step.":
+        "Ein Teil je Takt.",
+    "More sizes":
+        "Weitere Maße",
+    "Click on a stop and choose what happens there.":
+        "Klicke auf einen Stopp und wähle, was dort passiert.",
+    "{} parts with each step: every robot works at {} stops.":
+        "{} Teile je Takt: Jeder Roboter arbeitet an {} Stopps.",
+    "new SCARA":
+        "neuer SCARA",
+    "Parts from stop {} never come to a stop where they are taken off.":
+        "Teile von Stopp {} kommen nie an einen Stopp, an dem sie entnommen werden.",
+    "{}: stop {}":
+        "{}: Stopp {}",
+    "{}° – one place further":
+        "{}° – einen Platz weiter",
+    "{}° – {} places further":
+        "{}° – {} Plätze weiter",
 }
 
 

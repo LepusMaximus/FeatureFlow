@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: LGPL-2.1-or-later
-"""Standard parts for robot cells: belts, light barriers, cameras, carriers, workpieces and covers.
+"""Standard parts for robot cells: belts, indexing tables, light barriers, cameras, carriers, workpieces
+and covers.
 
 Each is one object that keeps its sizes, so that they can be changed later. Its origin is on
 the floor below its middle; parts run along X. Workpieces and carriers begin at their lower side.
@@ -34,10 +35,26 @@ KINDS = {
     "part": (N("Workpiece"), [
         ("length", N("Length"), 230., 10., 3000.), ("width", N("Width"), 110., 5., 3000.),
         ("height", N("Height"), 10., 1., 500.)]),
+    "bush": (N("Turned Part"), [
+        ("flange", N("Diameter of the flange"), 40., 4., 1000.),
+        ("thick", N("Height of the flange"), 8., 1., 500.),
+        ("hub", N("Diameter of the hub"), 24., 3., 1000.),
+        ("height", N("Height"), 30., 2., 1000.),
+        ("bore", N("Diameter of the bore"), 12., 0., 900.)]),
+    "table": (N("Indexing Table"), [
+        ("diameter", N("Diameter"), 600., 100., 5000.),
+        ("stops", N("Number of stops"), 8., 2., 60.),
+        ("feed", N("Feed for each step"), 45., -360., 360.),
+        ("time", N("Time for each step"), .6, .1, 20.),
+        ("height", N("Height of the plate"), 120., 50., 3000.),
+        ("nest", N("Diameter of a place"), 50., 5., 1000.),
+        ("seat", N("Height of the places"), 40., 5., 500.)]),
     "cover": (N("Cover over a Belt"), [
         ("length", N("Length"), 300., 30., 5000.), ("width", N("Width of the belt"), 300., 30., 3000.),
         ("height", N("Height"), 135., 30., 3000.)]),
 }
+UNITS = {"angle": ("°", 1), "stops": ("", 0), "feed": ("°", 2), "time": (" s", 2)}  # others are in mm
+NUMBERED = {"belt", "light", "camera", "table"}  # several of them are told apart by a number
 
 
 def usual(kind):
@@ -101,6 +118,26 @@ def _part(s):
     return [(plate(*size, min(.5, .05 * min(size[:2]))), LIGHT)]
 
 
+def _bush(s):
+    import Part
+
+    high, thick = s["height"], min(s["thick"], s["height"])
+    hub, flange = s["hub"], max(s["flange"], s["hub"])
+    body = Part.makeCylinder(flange / 2, thick)
+    if high > thick:
+        body = body.fuse(Part.makeCylinder(hub / 2, high)) if hub < flange else (
+            Part.makeCylinder(flange / 2, high))
+    if 0 < s["bore"] < hub - 1:
+        body = body.cut(Part.makeCylinder(s["bore"] / 2, high + 2, V(0, 0, -1)))
+    return [(body.removeSplitter(), STEEL)]
+
+
+def _table(s):
+    from . import celltable
+
+    return celltable.whole(s)
+
+
 def _cover(s):
     out = [(box(0, 0, s["height"], s["length"], s["width"] + 60, 8), STEEL)]
     for side in (-1, 1):
@@ -109,7 +146,7 @@ def _cover(s):
 
 
 _MAKE = {"belt": _belt, "light": _light, "camera": _camera, "carrier": _carrier, "cover": _cover,
-         "part": _part}
+         "part": _part, "bush": _bush, "table": _table}
 
 
 def data(obj):
@@ -143,7 +180,7 @@ def add(doc, kind, sizes=None, place=(0, 0, 0), label=None, turn=0.):
     obj = doc.addObject("Part::Feature", kind.capitalize())
     if label is None:
         label, taken = tr(KINDS[kind][0]), {o.Label for o in doc.Objects}
-        if kind in ("belt", "light", "camera"):
+        if kind in NUMBERED:
             label = tr("Camera") if kind == "camera" else label
             label = next(f"{label} {n}" for n in range(1, 1000) if f"{label} {n}" not in taken)
     obj.Label = label
@@ -163,7 +200,8 @@ class Sizes(QtWidgets.QDialog):
         self.setWindowTitle(tr(title))
         form, self.fields, self.spots = QtWidgets.QFormLayout(self), {}, []
         for key, name, _value, low, high in rows:
-            self.fields[key] = self._field(form, tr(name), sizes[key], low, high, key == "angle")
+            self.fields[key] = self._field(form, tr(name), sizes[key], low, high, *UNITS.get(
+                key, (" mm", 1)))
         place = place or App.Placement()
         self.place, angle = place, place.Rotation.toEuler()[0]
         line = QtWidgets.QFrame()
@@ -171,7 +209,7 @@ class Sizes(QtWidgets.QDialog):
         form.addRow(line)
         for name, value in zip("XYZ", place.Base):
             self.spots.append(self._field(form, name, value, -1e5, 1e5))
-        self.spots.append(self._field(form, tr("Turned by"), angle, -360, 360, True))
+        self.spots.append(self._field(form, tr("Turned by"), angle, -360, 360, "°"))
         buttons = QtWidgets.QDialogButtonBox(
             QtWidgets.QDialogButtonBox.Ok | QtWidgets.QDialogButtonBox.Cancel)
         buttons.accepted.connect(self.accept)
@@ -179,11 +217,11 @@ class Sizes(QtWidgets.QDialog):
         form.addRow(buttons)
 
     @staticmethod
-    def _field(form, name, value, low, high, angle=False):
+    def _field(form, name, value, low, high, unit=" mm", digits=1):
         field = QtWidgets.QDoubleSpinBox()
-        field.setDecimals(1)
+        field.setDecimals(digits)
         field.setRange(low, high)
-        field.setSuffix("°" if angle else " mm")
+        field.setSuffix(unit)
         field.setValue(value)
         form.addRow(name, field)
         return field
@@ -204,8 +242,10 @@ class Sizes(QtWidgets.QDialog):
 
 def insert(kind):
     """Asks for the sizes and the place of a new part; both suit what is there already."""
-    from . import cellplan, controller
+    from . import cellplan, controller, tableplan
 
+    if kind == "table":  # planned as a whole: also what happens at its stops
+        return tableplan.open_()
     doc = App.ActiveDocument or App.newDocument()
     owner = next((o for o in [controller.instance().robots().owner()] if o in robot.robots()), None)
     picked = chosen()
@@ -228,15 +268,22 @@ def insert(kind):
 
 def chosen():
     found = Gui.Selection.getSelection()
-    return found[0] if len(found) == 1 and data(found[0]) else None
+    return found[0] if len(found) == 1 and (data(found[0]) or {}).get("kind") in KINDS else None
 
 
 def resize(obj):
+    """New sizes. What is not asked for stays as it is."""
+    from . import controller, tableplan
+
     kind = data(obj)["kind"]
+    if kind == "table":
+        return tableplan.open_(obj)
     dialog = Sizes(Gui.getMainWindow(), kind, sizes(obj), obj.Placement)
     if dialog.exec():
         def make():
-            _keep(obj, kind, dialog.sizes())
+            _keep(obj, kind, dict(sizes(obj), **dialog.sizes()))
             obj.Placement = dialog.placement()
 
         simulation._undoable(obj.Document, obj.Label, make)
+        controller.instance().robots().refresh()
+    return None
