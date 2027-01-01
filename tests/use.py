@@ -345,7 +345,7 @@ def main():
     spin(600)
     controller().window.isActiveWindow = lambda: True
     todo = dict(enumerate((
-        plate, holder, shaft, crank, beam, elbow, cube, stack, stack, stack), 1))
+        plate, holder, shaft, crank, beam, elbow, cube, stack, stack, stack, stack, stack), 1))
     only = os.environ.get("USE_ONLY")
     only = [int(n) for n in only.split(",")] if only else list(todo)
     for path in sorted(os.listdir(EX)):
