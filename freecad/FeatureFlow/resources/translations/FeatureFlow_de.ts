@@ -316,7 +316,7 @@
 <message><source>A fixed camera takes a picture, and the image processing finds out where the thing lies. If the robot is in the picture, it moves aside first.</source><translation>Eine feste Kamera macht ein Bild, und die Bildverarbeitung findet heraus, wo das Teil liegt. Steht der Roboter im Bild, fährt er erst zur Seite.</translation></message>
 <message><source>Pick</source><translation>Greifen</translation></message>
 <message><source>The robot takes what the camera has found, or what lies at a fixed place.</source><translation>Der Roboter nimmt, was die Kamera gefunden hat, oder was an einer festen Stelle liegt.</translation></message>
-<message><source>Place</source><translation>Ablage</translation></message>
+<message><source>Place</source><translation>Ablegen</translation></message>
 <message><source>The robot puts its part on what the camera has found, or at a fixed place. If something lies there already, the part comes on top of it. In a pattern each part gets the next place.</source><translation>Der Roboter legt sein Teil auf das, was die Kamera gefunden hat, oder an eine feste Stelle. Liegt dort schon etwas, kommt das Teil obendrauf. In einem Muster bekommt jedes Teil den nächsten Platz.</translation></message>
 <message><source>Move</source><translation>Fahren</translation></message>
 <message><source>The robot moves to where it was when this step was made.</source><translation>Der Roboter fährt dorthin, wo er stand, als dieser Schritt entstand.</translation></message>

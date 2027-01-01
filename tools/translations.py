@@ -941,7 +941,7 @@ DE = {
     "Time": "Zeit",
     "Seen": "Gesehen",
     "Pick": "Greifen",
-    "Place": "Ablage",
+    "Place": "Ablegen",
     "Correction pick": "Korrektur Greifen",
     "Correction place": "Korrektur Ablage",
     "Offset": "Abweichung",
