@@ -5102,14 +5102,138 @@ def dims_steps():
     yield 600
 
 
+def _no_photos():
+    """Without a window there are no pictures: the places come from the model."""
+    from freecad.FeatureFlow import cell
+    from freecad.FeatureFlow.solver import stacking
+
+    def photo(self, view, camera, time, number, height):
+        floor = self.cell.high[1] + self.s["carrier"][2]
+        tray = camera == 1 and height <= floor + 1e-6
+        place = stacking.spot(self.cell.carrier(number, time) if tray else self.cell.part(
+            number, time))
+        self.photos.append({"camera": camera, "time": time, "number": number, "tray": tray,
+                            "moment": (time, number, height, tray),
+                            "image": QtGui.QImage(64, 54, QtGui.QImage.Format_RGB32),
+                            "corners": None, "place": None})
+        return place
+
+    if HIDDEN:
+        cell.Run._photo = photo
+
+
+def _run_cell(panel, count):
+    """Runs the cell and looks for collisions."""
+    card = panel.cell
+    card.count.setValue(count)
+    panel.start()
+    for _i in range(600):
+        if card.run is None or card.run.record is not None or card.run.error:
+            break
+        yield 30
+    for _i in range(1500):
+        if card._clash is None:
+            break
+        yield 30
+
+
+def _check_run(run, name, offset=.1):
+    """A run is good: parts on one another, nothing hit, seen with a free view."""
+    import numpy as np
+
+    check(f"{name}: run without a fault", run is not None and run.record is not None,
+          run.error if run else None)
+    if run is None or run.record is None:
+        return False
+    check(f"{name}: parts lie on one another", max(
+        np.hypot(*r["real"][:2]) for r in run.cell.rows) < offset and max(
+            abs(math.degrees(r["real"][2])) for r in run.cell.rows) < .05,
+        [r["real"] for r in run.cell.rows])
+    check(f"{name}: nothing hits anything", run.hits == [], run.hits and [h[:3] for h in run.hits])
+    free = [run.sight.clear(p["camera"], run.cell.arm.at(p["time"])[0], run.cell.grips[
+        run.cell.held(p["time"])][2] if run.cell.held(p["time"]) is not None else None)
+        and float(run.cell.belts[p["camera"]].rate(p["time"])) == 0 for p in run.photos]
+    check(f"{name}: robot out of all pictures, belts stand", all(free), free)
+    return True
+
+
+def vision_steps():
+    """Image processing from building blocks, on pictures whose answer is known."""
+    import numpy as np
+
+    from freecad.FeatureFlow import cellvision
+    from freecad.FeatureFlow.solver import vision
+
+    yield 100
+
+    def picture(angle, holes=(), bright=200., dark=40., noise=1.5):
+        y, x = np.mgrid[0:1024, 0:1224]
+        sum_, c, s = np.zeros(x.shape), math.cos(angle), math.sin(angle)
+        for i in range(4):
+            for j in range(4):
+                a, b = x + (i + .5) / 4 - 620.3, y + (j + .5) / 4 - 505.7
+                u, v = c * a + s * b, c * b - s * a
+                body = (abs(u) < 325) & (abs(v) < 155)
+                for p, q, r in holes:
+                    body &= (u - p) ** 2 + (v - q) ** 2 > r * r
+                sum_ += body
+        gray = dark + (bright - dark) * sum_ / 16
+        return np.clip(np.round(gray + np.random.default_rng(1).normal(0, noise, x.shape)), 0, 255)
+
+    def known(gray):
+        return {"gray": gray, "scale": 2., "size": (650., 310.), "part": (325., 155.),
+                "place": lambda p: np.column_stack([p / 2, 0 * p[:, 0]])}
+
+    def off(out, angle):
+        now, _new, lost = out[-1]
+        if lost is not None:
+            return lost.args
+        x, y, turn = now["found"]
+        return (math.hypot(2 * x - 620.3, 2 * y - 505.7),
+                abs((turn - angle + math.pi / 2) % math.pi - math.pi / 2) * 325)
+
+    def good(found, most):
+        return not isinstance(found[0], str) and max(found) < most
+
+    usual, block = cellvision.usual(), cellvision.block
+    for angle in (0., .02, .785, -1.3):
+        for holes in ((), ((0, 0, 45),), ((200, -30, 55), (-150, 60, 25))):
+            found = off(cellvision.work(known(picture(angle, holes)), usual), angle)
+            # Level edges: the drawn picture itself is only good to a quarter of a pixel.
+            check(f"usual steps {angle} {len(holes)} holes", good(found, .1 if angle else .25), found)
+    gray = picture(.4, ((100, 20, 40),))
+    others = [block("crop"), block("smooth"), block("stretch"), block("part"), block("clean"),
+              block("holes"), block("choose")]
+    found = off(cellvision.work(known(gray), others + usual[3:]), .4)
+    check("all other steps lead there, too", good(found, .1), found)
+    found = off(cellvision.work(known(gray), others + [block("middle"), block("measure")]), .4)
+    check("the quick position is good to a pixel", good(found, 1.5), found)
+    weak = picture(.4, (), 50., 44., .5)
+    check("weak contrast: says so", cellvision.work(known(weak), usual)[-1][2] is not None)
+    helped = [block("stretch"), *usual]
+    found = off(cellvision.work(known(weak), helped), .4)
+    check("and more contrast helps", good(found, .5), found)
+    for steps, reason in (([], "empty"), (usual[:-1], "unfinished"), (usual[3:], "needs_body"),
+                          (usual[1:], "needs_bodies"), (usual[:3] + usual[4:], "needs_points")):
+        lost = cellvision.work(known(gray), steps)[-1][2]
+        check(f"says what is missing: {reason}", lost is not None and lost.args[0] == reason
+              and cellvision.why(lost), lost and lost.args)
+    lost = cellvision.work(dict(known(gray), part=(300., 155.)), usual)[-1][2]
+    check("another size is not the part", lost is not None and lost.args[0] == "measure")
+    for kind, (_title, _about, rows) in cellvision.BLOCKS.items():
+        check(f"block {kind} is whole", kind in vision.DO and all(
+            len(r) == 6 or len(r) == 4 and isinstance(r[3], bool) or isinstance(r[3], str)
+            for r in rows))
+
+
 def cell_steps():
-    """A cell that stacks parts: belts, light barriers, two fixed cameras, log."""
+    """The ready cell: belts, light barriers, two fixed cameras, log, video, image processing."""
     import csv
 
     import numpy as np
 
-    from freecad.FeatureFlow import cell, cellparts, controller, robot, robotcamera, robotclash
-    from freecad.FeatureFlow.solver import clash, stacking
+    from freecad.FeatureFlow import cell, cellparts, cellplan, cellvision, controller, robot, video
+    from freecad.FeatureFlow.solver import stacking
 
     belt = stacking.Belt(400.)
     signal, still = belt.run(1., 300.)
@@ -5129,62 +5253,37 @@ def cell_steps():
     yield 300
     panel = c.robots()
     panel.create_cell()
-    yield 600
+    yield 900
     owner, card = panel.owner(), panel.cell
     doc = owner.Document
-    check("cell is made", cell.data(owner) and cell.in_place(owner)
-          and not panel.program_card.isVisible() and card.card.isVisible())
+    check("cell is made and complete", cell.data(owner) and card.build.complete()
+          and not panel.program_card.isVisible() and card.card.isVisible(),
+          (card.build.wrong, card.build._error))
     shapes = [o for o in doc.Objects if hasattr(o, "Shape")]
     check("all shapes are good", all(o.Shape.isValid() for o in shapes),
           [o.Label for o in shapes if not o.Shape.isValid()])
-    found = dict(cell.data(owner)["numbers"])
-    for long, wide in ((230., 110.), (230., 40.), (60., 40.)):
-        cams, s = cell.cameras(dict(found, long=long, wide=wide)), cell.layout(
-            dict(found, long=long, wide=wide))
-        high = robotcamera.field(cams[0])[1]
-        check(f"picture is large enough {long} {wide}", high > s["size"] + 2 * s["scatter"], high)
-
     for kind in cellparts.KINDS:
         part = cellparts.add(doc, kind, place=(0, 3000, 0))
         check(f"standard part {kind}", part.Shape.isValid() and cellparts.data(part)["kind"] == kind)
         doc.removeObject(part.Name)
-
-    if HIDDEN:  # no pictures without a window: the places come from the model
-        def photo(self, view, camera, time, number, height):
-            self.photos.append({"camera": camera, "time": time, "number": number, "tray": False,
-                                "image": QtGui.QImage(64, 54, QtGui.QImage.Format_RGB32),
-                                "corners": None, "place": None})
-            at = self.cell.part(number, time)
-            if camera and height < 76:
-                at = self.cell.carrier(number, time)
-            return stacking.spot(at)
-
-        cell.Run._photo = photo
+    _no_photos()
     before = {o.Name: App.Placement(o.Placement) for o in doc.Objects if hasattr(o, "Placement")}
-    card.count.setValue(6)
+    count = len(doc.Objects)
     path_ = os.path.join(OUT, "cell.FCStd")
     doc.saveAs(path_)
-    panel.start()
-    for _i in range(400):
-        if card.run is None or card.run.record is not None or card.run.error:
-            break
-        yield 50
+    yield from _run_cell(panel, 6)
     run = card.run
-    check("run without a fault", run.record is not None, run.error)
-    if run.record is None:
+    if not _check_run(run, "ready cell"):
         return
     shot("cell_start")
-    rows, s = run.cell.rows, run.s
+    rows = run.cell.rows
     check("two parts on each carrier", [(r["carrier"], r["level"]) for r in rows] == [
         (k // 2, k % 2) for k in range(6)])
-    seen = [np.hypot(*(r["seen"][:2] - stacking.spot(run.cell.on_belt(k, r["photo"]))[:2]))
-            for k, r in enumerate(rows)]
+    lies = [stacking.spot(run.cell.on_belt(k, r["photo"])) for k, r in enumerate(rows)]
+    seen = [np.hypot(*(r["seen"][:2] - at[:2])) for r, at in zip(rows, lies)]
     check("camera 1 finds the place", max(seen) < .1, seen)
-    lies = [stacking.spot(run.cell.on_belt(k, r["photo"]))[2] for k, r in enumerate(rows)]
-    turned = [abs(math.degrees(stacking.half(r["seen"][2] - a))) for r, a in zip(rows, lies)]
-    check("and the angle", max(turned) < .05 and np.ptp(lies) > .5, turned)
-    check("parts lie on one another", max(np.hypot(*r["real"][:2]) for r in rows) < .1 and max(
-        abs(math.degrees(r["real"][2])) for r in rows) < .05, [r["real"] for r in rows])
+    turned = [abs(math.degrees(stacking.half(r["seen"][2] - a[2]))) for r, a in zip(rows, lies)]
+    check("and the angle", max(turned) < .05 and np.ptp([a[2] for a in lies]) > .5, turned)
     check("camera 2 says the same", max(np.abs(r["real"][:2] - r["off"][:2]).max()
                                         for r in rows) < .1)
     end = run.record["times"][-1]
@@ -5197,49 +5296,8 @@ def cell_steps():
         rest = [t for t, what, _n in events if what == off]
         check(f"{name}: belt stops after the signal", all(
             0 < b - a < .4 for a, b in zip(on, rest)) and len(on) == len(rest), (on, rest))
-    for p in run.photos:
-        k = run.cell.held(p["time"])
-        check(f"robot is out of picture {p['time']:.2f}", cell.Sight(owner, run.found).clear(
-            p["camera"], run.cell.arm.at(p["time"])[0],
-            run.cell.grips[k][2] if k is not None else None))
-        rate = run.cell.belts[p["camera"]].rate(p["time"])
-        check("and the belt stands", float(rate) == 0, float(rate))
     limit = robot.chain(owner).speed
     check("no axis too fast", (np.abs(run.record["rates"]) <= limit * 1.01).all())
-
-    # Nothing hits anything; CLASH_STEP=.01 looks closer and takes longer.
-    scene = robotclash.Scene(owner)
-    for _part in scene.build():
-        pass
-    numbers = {o.Name: k for k, (o, _s) in enumerate(scene.loose, scene.count)}
-    moving = {o for pool in run.pools for o in pool}
-    still, hits = [k for n, k in numbers.items() if doc.getObject(n) not in moving], set()
-    bodies = {o: robotclash._body([(("cell", o.Name), *robotclash._bare(o.Shape))]) for o in moving}
-    base = {o: robot._matrix(o.Placement) for o in moving}
-    parts = run.pools[0]
-    everything = scene.bodies + [bodies[o] for o in moving]
-    pairs = clash.Pairs(everything)
-    index = {o: len(scene.bodies) + i for i, o in enumerate(moving)}
-    one = np.eye(4)
-    for t in np.arange(0, end, float(os.environ.get("CLASH_STEP", .05))):
-        links = scene.poses(run.cell.arm.at(t))[:, 0]
-        places = {o: robot._matrix(p) @ np.linalg.inv(base[o])
-                  for o, p in run.scene(t).items() if p is not None}
-        k = run.cell.held(t)
-        carried = parts[k % len(parts)] if k is not None else None
-        watch = [(i, n, links[i], one) for i in range(1, scene.count) for n in still]
-        watch += [(i, j, links[i], links[j]) for i, j in scene.own]
-        for o, at in places.items():
-            watch += [(i, index[o], links[i], at) for i in range(1, scene.count)
-                      if o is not carried or i < scene.count - 1]
-        if carried in places:
-            watch += [(n, index[carried], one, places[carried]) for n in still]
-        for i, j, a, b in watch:
-            if clash.boxes_meet(everything[i], everything[j], a[None], b[None])[0] and pairs.meet(
-                    i, j, a, b):
-                hits.add((i, j, round(float(t), 2)))
-    check("nothing hits anything", not hits, sorted(hits, key=lambda h: h[2])[:5])
-
     folder = cell.log_folder(owner)
     names = sorted(os.listdir(folder)) if os.path.isdir(folder) else []
     check("log is beside the document", len(names) == 3, names)
@@ -5250,51 +5308,214 @@ def cell_steps():
         check(f"{name}: all rows are whole", len({len(r) for r in table}) == 1 and len(table) > 6,
               (len(table), {len(r) for r in table}))
     card._clock.stop()
-    for share in (.15, .33, .5, .72, .95):
+    for share in (.15, .5, .95):
         card.show_moment(int(share * len(run.record["times"])))
         panel.refresh()
-        yield 150
+        yield 100
         shot(f"cell_{int(share * 100)}")
+    check("a run leaves nothing in the document", len(doc.Objects) == count)
+
+    # Videos, with ffmpeg and with the writer that needs no other program.
+    if not HIDDEN:
+        card.pace.setCurrentIndex(4)
+        encoder, converter = video.encoder, video._converter
+        for name, tool in (("system", encoder), ("own", lambda: None)):
+            video.encoder, video._converter = tool, converter if name == "system" else tool
+            card.film(os.path.join(OUT, name + ".mp4"), video.SIZES[0])
+            for _i in range(3000):
+                if card._film is None:
+                    break
+                yield 20
+            check(f"video {name}", card._saved and os.path.getsize(card._saved) > 50000,
+                  (card._saved, card._told))
+        video.encoder, video._converter = encoder, converter
     card.hold()
     panel.go_home()
     yield 200
     check("afterwards all is where it was", card.run is None and all(
         doc.getObject(n).Placement.isSame(p, 1e-6) for n, p in before.items()
-        if doc.getObject(n).Name not in {x for l in robot.data(owner)["links"] for x in l}))
-    cell.change(owner, {"long": 160., "wide": 80., "stack": 3, "turn": 20., "slip": .5})
+        if n not in {x for l in robot.data(owner)["links"] for x in l}))
+
+    # The window for the image processing.
+    if not HIDDEN:
+        window = card.open_vision()
+        yield 300
+        for camera in (0, 1):
+            window.look(camera)
+            for loaded in ((False, True) if camera else (False,)):
+                window.loaded.setChecked(loaded)
+                for anyhow in (False, True):
+                    window.shoot(anyhow)
+                    last, _new, lost = window.states[-1] if window.states else ({}, {}, True)
+                    off = stacking.beside(last["found"], window._truth) if lost is None else None
+                    check(f"photo of camera {camera + 1}, {loaded}, {anyhow}", lost is None
+                          and np.hypot(*off[:2]) < .1, window._told or off)
+            for row in range(window.list.count()):
+                window.list.setCurrentRow(row)
+                check(f"step {row + 1} says what it does", window.result.text()
+                      and window.about.text())
+                if camera == 0:
+                    yield 50
+                    window.grab().save(os.path.join(OUT, f"vision_{row + 1}.png"))
+        window.look(0)
+        window.row = 0
+        window.insert("smooth")
+        window.shift(-1)
+        window._set("radius", 4)
+        check("steps can be put together", [s["kind"] for s in window.steps][:2] == [
+            "smooth", "even"] and window.states[-1][2] is None)
+        window.close()
+        yield 200
+        check("and are kept", cell.steps(owner, 0)[0] == {"kind": "smooth", "radius": 4}
+              and cell.steps(owner, 1) == cellvision.usual())
+
+    # Other sizes, and what goes wrong is said.
+    found = cellplan.roles(owner)
+    cell.change(owner, {"stack": 3, "turn": 20., "slip": .5})
+    cellparts._keep(found["part"], "part", {"length": 160., "width": 80., "height": 15.})
     panel.refresh()
-    yield 200
-    card.count.setValue(3)
-    panel.start()
-    for _i in range(400):
-        if card.run is None or card.run.record is not None or card.run.error:
-            break
-        yield 50
-    check("other numbers work, too", card.run.record is not None and [
-        r["level"] for r in card.run.cell.rows] == [0, 1, 2], card.run.error)
-    if card.run.record is not None:
+    yield 900
+    yield from _run_cell(panel, 3)
+    if _check_run(card.run, "other sizes", 1.6):
+        check("three in a stack", [r["level"] for r in card.run.cell.rows] == [0, 1, 2])
         slipped = max(np.hypot(*r["real"][:2]) for r in card.run.cell.rows)
         told = cell.summary(card.run)[0]
         check("slipping shows in the log", .1 < slipped < 1.6 and told > .1, (slipped, told))
-    panel.cell.close()
-    doc.undo()
-    yield 200
-    check("undo brings the old sizes back", cell.data(owner)["numbers"]["long"] == 230.)
+    panel._leave_run()
+    post = cellparts.add(doc, "light", {"height": 400.}, (430, 0, 0), "Post")
+    panel.refresh()
+    yield 900
+    yield from _run_cell(panel, 1)
+    hits = card.run.hits if card.run else None
+    check("a post in the way is told", hits and any("Post" in h[1:3] for h in hits)
+          and "Post" in card.hit_note.text(), hits and [h[:3] for h in hits])
+    if hits:
+        card._show_hit("0")
+        yield 100
+        shot("cell_hit")
+    panel._leave_run()
+    doc.removeObject(post.Name)
 
     doc.saveAs(path_)
     App.closeDocument(doc.Name)
     yield 300
     doc = App.openDocument(path_)
-    yield 600
+    yield 900
     panel.refresh()
-    card.count.setValue(4)
+    yield 600
     check("teaching is off for a cell", not Gui.Command.get("FeatureFlow_Robot_ptp").isActive())
-    panel.start()
-    for _i in range(400):
-        if card.run is None or card.run.record is not None or card.run.error:
-            break
-        yield 50
-    check("runs again after opening", card.run.record is not None, card.run.error)
+    yield from _run_cell(panel, 2)
+    _check_run(card.run, "after opening", 1.6)
+
+
+def owncell_steps():
+    """Cells put together by hand: several arms, belts anywhere, a workpiece of one's own."""
+    import Part
+
+    from freecad.FeatureFlow import cell, cellparts, cellplan, controller, robot
+
+    mw = Gui.getMainWindow()
+    mw.resize(1600, 1000)
+    Gui.activateWorkbench("FeatureFlowWorkbench")
+    yield 800
+    c = controller.instance()
+    c.ribbon.show_tab("robot")
+    yield 200
+    panel, V = c.robots(), App.Vector
+    card = panel.cell
+    _no_photos()
+
+    def wrong():
+        return sorted(card.build.wrong)
+
+    # A SCARA in an empty document, one thing after the other.
+    doc = App.newDocument("Own")
+    panel.build_cell()
+    yield 600
+    owner = panel.owner()
+    check("everything is missing", len(wrong()) == 8 and not card.button.isEnabled(), wrong())
+    shot("own_empty")
+    for key in ("belt_in", "part", "light_in", "camera_in", "belt_out", "carrier", "light_out",
+                "camera_out"):
+        card.build._act(key)
+        check(f"+ adds {key}", key not in card.build.wrong, card.build.wrong.get(key))
+    yield 900
+    check("now it is complete", card.build.complete() and card.button.isEnabled(),
+          (card.build.wrong, card.build._error))
+    yield from _run_cell(panel, 4)
+    _check_run(card.run, "one by one")
+    shot("own_scara")
+    panel._leave_run()
+
+    # The belts stand elsewhere: one turned with all that belongs to it, one runs the other way.
+    found = cellplan.roles(owner)
+    for keys, angle, y in ((("belt_out", "light_out", "camera_out", "carrier"), 25, -325),
+                           (("belt_in", "light_in"), 180, 325)):
+        turn = App.Placement(V(), App.Rotation(V(0, 0, 1), angle), V(340, y, 0))
+        for key in keys:
+            found[key].Placement = turn.multiply(found[key].Placement)
+    doc.recompute()
+    panel.refresh()
+    yield 900
+    yield from _run_cell(panel, 3)
+    _check_run(card.run, "moved belts")
+    shot("own_moved")
+    panel._leave_run()
+    found["camera_in"].Placement.Base = V(900, 325, 0)
+    found["light_out"].Placement.Base = V(0, 900, 0)
+    doc.recompute()
+    panel.refresh()
+    check("says what does not fit", wrong() == ["camera_in", "light_out"], card.build.wrong)
+    shot("own_wrong")
+    card.build._settle(["light_out"])
+    card.build._settle(["camera_in"])
+    yield 900
+    check("set in place helps", card.build.complete(), (card.build.wrong, card.build._error))
+    found["belt_in"].Placement.Base += V(0, 2000, 0)
+    found["light_in"].Placement.Base += V(0, 2000, 0)
+    found["camera_in"].Placement.Base += V(0, 2000, 0)
+    doc.recompute()
+    panel.refresh()
+    yield 900
+    check("out of reach is told", card.build.able is False and card.build._error
+          and not card.button.isEnabled(), card.build._error)
+    cell.end(owner)
+    panel.refresh()
+    yield 200
+    check("without a cell it is a robot again", panel.program_card.isVisible()
+          and not card.card.isVisible() and not card.build.card.isVisible())
+    App.closeDocument(doc.Name)
+    yield 300
+
+    # Arms with 5 and 6 axes, turned on a pedestal, and a workpiece with holes, drawn upright.
+    for kind in ("six", "five"):
+        doc = App.newDocument("Own" + kind)
+        panel.refresh()
+        panel.create(kind)
+        owner = panel.owner()
+        owner.Placement = App.Placement(V(500, -200, 100), App.Rotation(V(0, 0, 1), 40))
+        body = doc.addObject("Part::Feature", "Plate")
+        plate = Part.makeBox(90, 180, 20).cut(Part.makeCylinder(15, 20, V(45, 90, 0))).cut(
+            Part.makeCylinder(8, 20, V(20, 30, 0)))
+        body.Shape = plate
+        body.ViewObject.ShapeColor = (.8, .5, .2)
+        doc.recompute()
+        panel.build_cell()
+        cellplan.choose(owner, "part", body)
+        yield 300
+        card.build.supply()
+        yield 900
+        check(f"{kind}: complete with the own part", card.build.complete()
+              and cellplan.roles(owner)["part"] == body, (card.build.wrong, card.build._error))
+        yield from _run_cell(panel, 3)
+        _check_run(card.run, kind)
+        card.show_moment(len(card.run.record["times"]) // 2)
+        cell.view_all()
+        yield 200
+        shot("own_" + kind)
+        panel._leave_run()
+        App.closeDocument(doc.Name)
+        yield 300
 
 
 class NoPaint(QtCore.QObject):
@@ -5337,5 +5558,6 @@ QtCore.QTimer.singleShot(2500, lambda: drive(
      "simulation": simulation_steps, "studies": studies_steps, "motion": motion_steps, "flow": flow_steps,
              "strength": strength_steps, "fem": fem_steps, "native": native_steps,
              "sheet": sheet_steps, "robot": robot_steps, "axes": axes_steps, "cell": cell_steps,
+             "owncell": owncell_steps, "vision": vision_steps,
      "print": print_steps, "corner": corner_steps, "claude": claude_steps}.get(
         os.environ.get("FEATUREFLOW_TEST"), steps)()))

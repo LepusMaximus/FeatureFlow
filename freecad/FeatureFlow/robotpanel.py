@@ -313,6 +313,9 @@ class Panel(QtWidgets.QDockWidget):
             "A SCARA that takes parts from one belt and stacks them on carriers on another, guided "
             "by two fixed cameras"))
         card.body.addWidget(self.cell_button)
+        self.own_button = _button(tr("Build a Cell"), self.build_cell, tip=tr(
+            "A cell of your own, from standard parts and parts of your model, step by step"))
+        card.body.addWidget(self.own_button)
         self.start_note = _quiet()
         card.body.addWidget(self.start_note)
         column.addWidget(card)
@@ -328,6 +331,7 @@ class Panel(QtWidgets.QDockWidget):
         self._build_run(cards)
         self._build_camera(cards)
         self.cell = cellpanel.CellCard(self)
+        cards.addWidget(self.cell.build.card)
         cards.addWidget(self.cell.card)
 
     def _build_jog(self, cards):
@@ -655,6 +659,8 @@ class Panel(QtWidgets.QDockWidget):
             action.triggered.connect(lambda _=False, k=kind: self.create(k))
         menu.addAction(icons.icon("FeatureFlow_Robot_cell"), tr("Stacking Cell")).triggered.connect(
             self.create_cell)
+        menu.addAction(icons.icon("FeatureFlow_Robot_build"), tr("Build a Cell")).triggered.connect(
+            self.build_cell)
         if robot.assemblies():
             menu.addSeparator()
             menu.addAction(tr("Use the assembly as a robot")).triggered.connect(self.adopt)
@@ -674,6 +680,22 @@ class Panel(QtWidgets.QDockWidget):
         QtCore.QTimer.singleShot(50, cell.view_all)
         self._message = ""
         self.refresh()
+
+    def build_cell(self):
+        """The robot gets a card that says what its cell still needs."""
+        self._leave_run()
+        owner = self.owner()
+        if owner is None:
+            owner = robot.create("scara", {"arm1": 350., "arm2": 300., "height": 330., "cups": 150.})
+            QtCore.QTimer.singleShot(50, cell.view_all)
+        if cell.data(owner) is None:
+            cell.begin(owner)
+        self._owner, self._chosen, self._over, self._message = owner, None, None, ""
+        self.refresh()
+
+    def open_vision(self):
+        if cell.data(self.owner()) is not None:
+            self.cell.open_vision()
 
     def adopt(self):
         found = robot.assemblies()

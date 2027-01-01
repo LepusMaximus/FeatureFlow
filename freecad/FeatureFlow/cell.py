@@ -1,34 +1,32 @@
 # SPDX-License-Identifier: LGPL-2.1-or-later
 """A robot cell that stacks parts on carriers, with belts, light barriers and fixed cameras.
 
-Kept in the document are the numbers of the cell, at its robot, and the parts that can be seen.
-A run is worked out anew each time. The cameras look at pictures of the 3D view: the robot only
-knows where a part lies from what is found in them.
+Kept in the document, at the robot, are the numbers of the cell, which part is what, and the steps
+of the image processing. Everything else is measured on the parts as they stand (cellplan). A run
+is worked out anew each time. The cameras look at pictures of the 3D view: the robot only knows
+where a part lies from what is found in them.
 """
 import csv
-import json
 import math
 import os
 
 import FreeCAD as App
 import FreeCADGui as Gui
-from PySide import QtCore, QtGui
+from PySide import QtCore
 
-from . import cellparts, robot, robotcamera, simulation
+from . import cellparts, cellplan, cellvision, robot, robotcamera, robotclash, simulation
 from .catalog import N, tr
-from .solver import spot, stacking
+from .cellcopies import Copies
+from .cellplan import CELL, data
+from .solver import clash, stacking
 
 V = App.Vector
-CELL = "FeatureFlowCell"
 # name, title, unit, usual, lowest, highest
 NUMBERS = [
-    ("long", N("Part: length"), "mm", 230., 60., 260.),
-    ("wide", N("Part: width"), "mm", 110., 40., 200.),
-    ("high", N("Part: height"), "mm", 10., 2., 20.),
-    ("stack", N("Parts on each carrier"), "", 2, 1, 3),
-    ("speed_in", N("Speed of belt 1"), "mm/s", 400., 20., 600.),
-    ("speed_out", N("Speed of belt 2"), "mm/s", 500., 20., 600.),
-    ("scatter", N("Parts lie off the middle by up to"), "mm", 20., 0., 30.),
+    ("stack", N("Parts on each carrier"), "", 2, 1, 20),
+    ("speed_in", N("Speed of belt 1"), "mm/s", 400., 20., 1000.),
+    ("speed_out", N("Speed of belt 2"), "mm/s", 500., 20., 1000.),
+    ("scatter", N("Parts lie off the middle by up to"), "mm", 20., 0., 200.),
     ("turn", N("Parts lie turned by up to"), "°", 180., 0., 180.),
     ("play", N("Carriers stand off by up to"), "mm", .3, 0., 5.),
     ("play_turn", N("Carriers stand turned by up to"), "°", .1, 0., 3.),
@@ -39,10 +37,8 @@ NUMBERS = [
     ("noise", N("Cameras: noise"), "", 1.5, 0., 10.),
     ("seed", N("Start number for chance"), "", 1, 1, 9999),
 ]
-BELT_Z, CARRIER_Z, TRAVEL, LIFT = 60., 15., 190., 50.
-X0, Y0 = 350., 330.  # where the robot picks and, on the other side, places
-PARTS, CARRIERS = 10, 5  # so many at once are in sight
-LIGHT, TABLE = (.90, .91, .93), (.74, .76, .79)
+X0, Y0, BELT_Z = 350., 330., 60.  # the ready cell: where the robot picks and, mirrored, places
+TABLE = (.74, .76, .79)
 TEXTS = {
     "belt1_on": N("Belt 1 runs"), "belt1_off": N("Belt 1 stands"),
     "light1": N("Light barrier 1: part {}"), "photo1": N("Camera 1: photo of part {}"),
@@ -56,118 +52,28 @@ def usual():
     return {key: value for key, _title, _unit, value, _low, _high in NUMBERS}
 
 
-def data(owner):
-    """The numbers of the cell, or None for a robot without one."""
-    text = getattr(owner, CELL, "") if owner is not None else ""
-    return json.loads(text) if text else None
-
-
-# --- how the cell is laid out -------------------------------------------------------------------
-
-def layout(found):
-    """Places that follow from the numbers."""
-    size = math.hypot(found["long"], found["wide"])
-    tray = found["long"] + 60, found["wide"] + 60, CARRIER_Z
-    # So that a part comes to rest below the camera: the belts run on after the signal.
-    brake = [stacking.brake(found[k]) for k in ("speed_in", "speed_out")]
-    light_in = X0 + (size + min(found["long"], found["wide"])) / 4 - brake[0]
-    out = {"belt_z": BELT_Z, "pick": [X0, Y0], "place": [X0, -Y0], "travel": TRAVEL, "lift": LIFT,
-           "part": (found["long"], found["wide"], found["high"]), "carrier": tray,
-           "pitch_in": size + 190, "pitch_out": tray[0] + 160, "size": size,
-           "light_in": light_in, "light_out": X0 + tray[0] / 2 - brake[1] - 3,
-           "turn": math.radians(found["turn"]), "play_turn": math.radians(found["play_turn"]),
-           "belt": size + 2 * found["scatter"] + 20}
-    return dict(found, **out)
-
-
-def cameras(found):
-    """[camera 1, camera 2]: each with its place in the document, angle, size and distance."""
-    size, pixels, high = math.hypot(found["long"], found["wide"]), (2448, 2048), 850.
-    far = high - BELT_Z - found["high"]
-    wide = (size + 2 * found["scatter"] + 40) * pixels[0] / pixels[1]
-    return [{"place": [X0, y, high, 0., 0., 180.], "size": pixels, "distance": far,
-             "angle": math.degrees(2 * math.atan(wide / 2 / far))} for y in (Y0, -Y0)]
-
-
-def eye(camera):
-    return robot._placement(camera["place"])
-
-
-def on_plane(camera, pixels, height):
-    """Places in the document of points in a picture that lie at a height."""
-    import numpy as np
-
-    f, (wide, high) = robotcamera.focal(camera), camera["size"]
-    pose = robot._matrix(eye(camera))
-    ways = np.column_stack([(pixels[:, 0] - wide / 2) / f, (pixels[:, 1] - high / 2) / f,
-                            np.ones(len(pixels))]) @ pose[:3, :3].T
-    return pose[:3, 3] + ways * ((height - pose[2, 3]) / ways[:, 2])[:, None]
-
-
-def in_picture(camera, points, height):
-    """Pixels of places in the document, for drawing over a picture."""
-    import numpy as np
-
-    f, (wide, high) = robotcamera.focal(camera), camera["size"]
-    seen = np.column_stack([points, np.full(len(points), height), np.ones(len(points))]) @ (
-        np.linalg.inv(robot._matrix(eye(camera))).T)
-    return seen[:, :2] / seen[:, 2:3] * f + [wide / 2, high / 2]
-
-
-def measure(image, camera, height, size, noise=0., random=None):
-    """What a photo says: {place: (x, y, angle), corners in pixels} or None.
-
-    Only the picture, where the camera is and how high the surface lies are known here.
-    """
-    import numpy as np
-
-    image = image.convertToFormat(QtGui.QImage.Format_Grayscale8)
-    gray = np.frombuffer(image.constBits(), np.uint8).reshape(
-        image.height(), image.bytesPerLine())[:, :image.width()].astype(np.float32)
-    if noise and random is not None:
-        gray = np.clip(np.round(gray + random.normal(0, noise, gray.shape)), 0, 255)
-    corners = spot.rectangle(gray)
-    if corners is None:
-        return None
-    places = on_plane(camera, corners, height)
-    long, wide = (np.linalg.norm(places[a] - places[b]) for a, b in ((0, 1), (1, 2)))
-    if abs(long - size[0]) > 2 or abs(wide - size[1]) > 2:
-        return None  # something else, or the part is not free
-    x, y, _z = places.mean(0)
-    way = (places[1] - places[0]) + (places[2] - places[3])
-    return {"place": (x, y, stacking.half(math.atan2(way[1], way[0]))), "corners": corners}
+def numbers(owner):
+    """The numbers of the cell. Sizes that older files keep there are measured now."""
+    known = usual()
+    return dict(known, **{k: v for k, v in data(owner)["numbers"].items() if k in known})
 
 
 # --- the cell in the document --------------------------------------------------------------------
 
-def _build(owner, group, found):
-    """Adds everything that stands still. Returns where the belts begin and end."""
-    s, cams = layout(found), cameras(found)
-    wide_in, wide_out, tray = s["belt"], s["carrier"][1] + 40, s["carrier"][0]
-    ends = (X0 - 2.9 * s["pitch_in"] + 80, X0 + s["size"] / 2 + 90,
-            X0 - 2.45 * s["pitch_out"], X0 + 2.45 * s["pitch_out"])
-    low, high = min(ends) - 60, max(ends) + 60
-    _add(owner, group, tr("Base"), [
-        (cellparts.box((low + high) / 2, 0, -20, high - low, 1330, 20), TABLE)])
+def begin(owner):
+    """Makes a robot the robot of a cell that is still to be built."""
+    def make():
+        group = owner.Document.addObject("App::DocumentObjectGroup", "Cell")
+        group.Label = tr("Stacking Cell")
+        cellplan.store(owner, {"numbers": {}, "roles": {}, "group": group.Name})
 
-    def add(kind, label, sizes, x, y, turn=0.):
-        group.addObject(cellparts.add(owner.Document, kind, sizes, (x, y, 0), label, turn))
+    robot.undoable(owner, tr("Build a Cell"), make)
+    return owner
 
-    for y, begin, end, wide, label in (
-            (Y0, ends[0], ends[1], wide_in, tr("Belt 1, parts")),
-            (-Y0, ends[2], ends[3], wide_out, tr("Belt 2, carriers"))):
-        add("belt", label, {"length": end - begin, "width": wide, "height": BELT_Z},
-            (begin + end) / 2, y)
-    for y, begin, long, wide in ((Y0, ends[0], s["size"] + 50, wide_in),
-                                 (-Y0, ends[2], tray + 40, wide_out),
-                                 (-Y0, ends[3] - tray - 40, tray + 40, wide_out)):
-        add("cover", tr("Cover"), {"length": long, "width": wide, "height": BELT_Z + 75.},
-            begin + long / 2, y)
-    add("light", tr("Light barrier 1"), {"width": wide_in, "height": BELT_Z}, s["light_in"], Y0)
-    add("light", tr("Light barrier 2"), {"width": wide_out, "height": BELT_Z}, s["light_out"], -Y0)
-    for cam, label, turn in zip(cams, (tr("Camera 1"), tr("Camera 2")), (0., 180.)):
-        add("camera", label, {"width": 590., "height": cam["place"][2]}, *cam["place"][:2], turn)
-    return ends
+
+def end(owner):
+    """The robot is without a cell again. All parts stay."""
+    robot.undoable(owner, tr("Stacking Cell"), lambda: setattr(owner, CELL, ""))
 
 
 def _add(owner, group, label, bodies):
@@ -179,40 +85,68 @@ def _add(owner, group, label, bodies):
     return obj
 
 
-def _fill(owner, group, found):
-    """Makes everything around the robot. Returns the names of the things that move."""
-    doc, s = owner.Document, layout(found)
-    for obj in list(group.Group):
-        doc.removeObject(obj.Name)
-    ends = _build(owner, group, found)
-    size = dict(zip(("length", "width", "height"), s["carrier"]))
-    trays = [cellparts.add(doc, "carrier", size, label=tr("Carrier") + f" {i + 1}")
-             for i in range(CARRIERS)]
-    for obj in trays:
-        group.addObject(obj)
-    parts = [_add(owner, group, tr("Part") + f" {i + 1}", [
-        (cellparts.plate(*s["part"], .5), LIGHT)]) for i in range(PARTS)]
-    return [o.Name for o in parts], [o.Name for o in trays], ends
-
-
-def create(found=None, doc=None):
-    """A new cell in a document of its own, unless one without parts is open."""
-    found = dict(usual(), **(found or {}))
+def create(doc=None):
+    """A ready cell in a document of its own, unless one without parts is open."""
     doc = doc or App.ActiveDocument
     if doc is None or doc.Objects:
         doc = App.newDocument(tr("Stacking Cell"))
     owner = robot.create("scara", {"arm1": 350., "arm2": 300., "stroke": 200., "height": 330.,
                                    "cups": 150.}, doc)
-
-    def make():
-        group = doc.addObject("App::DocumentObjectGroup", "Cell")
-        group.Label = tr("Stacking Cell")
-        owner.addProperty("App::PropertyString", CELL, "FeatureFlow")
-        owner.setEditorMode(CELL, 2)
-        _store(owner, group, found)
-
-    simulation._undoable(doc, tr("Stacking Cell"), make)
+    simulation._undoable(doc, tr("Stacking Cell"), lambda: _build(owner))
     return owner
+
+
+def _build(owner):
+    """The same standard parts that anyone can put together."""
+    doc, found = owner.Document, usual()
+    group = doc.addObject("App::DocumentObjectGroup", "Cell")
+    group.Label = tr("Stacking Cell")
+    part, tray = (230., 110., 10.), (290., 170., 15.)
+    size = math.hypot(*part[:2])
+    wide_in, wide_out = size + 2 * found["scatter"] + 20, tray[1] + 40
+    ends = (X0 - 2.9 * (size + 190) + 80, X0 + size / 2 + 90,
+            X0 - 2.45 * (tray[0] + 160), X0 + 2.45 * (tray[0] + 160))
+    low, high = min(ends) - 60, max(ends) + 60
+    base = _add(owner, group, tr("Base"), [
+        (cellparts.box((low + high) / 2, 0, -20, high - low, 1330, 20), TABLE)])
+    cellplan.store(owner, {"numbers": found, "roles": {}, "group": group.Name, "base": [base.Name]})
+    made = {}
+
+    def add(key, kind, label, sizes, x, y, z=0., turn=0.):
+        obj = made[key] = cellparts.add(doc, kind, sizes, (x, y, z), label, turn)
+        group.addObject(obj)
+
+    for key, y, begins, ends_, wide, label in (
+            ("belt_in", Y0, ends[0], ends[1], wide_in, tr("Belt 1, parts")),
+            ("belt_out", -Y0, ends[2], ends[3], wide_out, tr("Belt 2, carriers"))):
+        add(key, "belt", label, {"length": ends_ - begins, "width": wide, "height": BELT_Z},
+            (begins + ends_) / 2, y)
+    for y, begins, long, wide in ((Y0, ends[0], size + 50, wide_in),
+                                  (-Y0, ends[2], tray[0] + 40, wide_out),
+                                  (-Y0, ends[3] - tray[0] - 40, tray[0] + 40, wide_out)):
+        add(None, "cover", tr("Cover"), {"length": long, "width": wide, "height": BELT_Z + 75.},
+            begins + long / 2, y)
+    names = ("length", "width", "height")
+    add("part", "part", tr("Workpiece"), dict(zip(names, part)), X0, Y0, BELT_Z)
+    add("carrier", "carrier", tr("Carrier"), dict(zip(names, tray)), X0, -Y0, BELT_Z)
+    del made[None]
+    info = data(owner)
+    cellplan.store(owner, dict(info, roles={k: o.Name for k, o in made.items()}))
+    s, _wrong, _found = cellplan.measure(owner, found)
+    for number, (key, label, y, wide) in enumerate((
+            ("light_in", tr("Light Barrier 1"), Y0, wide_in),
+            ("light_out", tr("Light Barrier 2"), -Y0, wide_out))):
+        add(key, "light", label, {"width": wide, "height": BELT_Z}, X0 + cellplan.rest(s, number), y)
+    angle = math.degrees(2 * math.atan((size + 2 * found["scatter"] + 40) * (
+        cellplan.PIXELS[0] / cellplan.PIXELS[1]) / 2 / 780))
+    for key, label, y, turn in (("camera_in", tr("Camera 1"), Y0, 0.),
+                                ("camera_out", tr("Camera 2"), -Y0, 180.)):
+        add(key, "camera", label, {"width": 590., "height": 850., "angle": angle}, X0, y, 0., turn)
+    cellplan.store(owner, dict(info, roles={k: o.Name for k, o in made.items()}))
+    s, _wrong, _found = cellplan.measure(owner, found)
+    home = robot.shown(owner, cellplan.ready(owner, s)["seeds"][2])
+    robot._store(owner, dict(robot.data(owner), home=home))
+    robot.put(owner, home)
 
 
 def view_all():
@@ -225,116 +159,41 @@ def view_all():
         Gui.SendMsgToActiveView("ViewFit")
 
 
-def _store(owner, group, found):
-    parts, trays, ends = _fill(owner, group, found)
-    info = {"numbers": found, "group": group.Name, "parts": parts, "carriers": trays, "ends": ends}
-    setattr(owner, CELL, json.dumps(info, sort_keys=True))
-    seeds = _seeds(owner)
-    robot._store(owner, dict(robot.data(owner), home=robot.shown(owner, seeds[2])))
-    robot.put(owner, robot.data(owner)["home"])
-    setattr(owner, CELL, json.dumps(dict(info, seeds=[q.tolist() for q in seeds]), sort_keys=True))
-    run = Run(owner, 1)
-    run.put(run.scene(0.))
-
-
-def change(owner, numbers):
-    """New numbers. Parts, belts and cameras are made anew."""
+def change(owner, new):
+    """New numbers for the sequence."""
     info = data(owner)
-    group = owner.Document.getObject(info["group"])
-    robot.undoable(owner, tr("Stacking Cell"), lambda: _store(owner, group, dict(
-        info["numbers"], **numbers)))
+    robot.undoable(owner, tr("Stacking Cell"), lambda: cellplan.store(owner, dict(
+        info, numbers=dict(numbers(owner), **new))))
 
 
-def in_place(owner):
+def steps(owner, camera):
+    """The image processing of a camera."""
+    kept = (data(owner) or {}).get("vision") or [None, None]
+    return kept[camera] or cellvision.usual()
+
+
+def set_steps(owner, camera, found):
     info = data(owner)
-    return all(owner.Document.getObject(n) for n in (
-        info["group"], *info["parts"], *info["carriers"]))
+    kept = list(info.get("vision") or [None, None])
+    kept[camera] = found
+    robot.undoable(owner, tr("Image Processing"), lambda: cellplan.store(
+        owner, dict(info, vision=kept)))
 
 
-# --- whether the robot is in a picture ---------------------------------------------------------------
-
-def _cloud(shape, gap=30.):
-    """Points all over the surface."""
-    import numpy as np
-
-    points, triangles = shape.tessellate(1.)
-    a, b, c = np.array([tuple(p) for p in points])[np.array(triangles).T]
-    size = np.linalg.norm(np.stack([b - a, c - a, c - b]), axis=2).max(0)
-    out = []
-    for n in np.unique(np.ceil(size / gap).astype(int)):
-        on = np.ceil(size / gap).astype(int) == n
-        for i in range(n + 1):
-            for j in range(n + 1 - i):
-                out.append(a[on] + (b - a)[on] * i / n + (c - a)[on] * j / n)
-    _same, first = np.unique(np.round(np.concatenate(out) / 5), axis=0, return_index=True)
-    return np.concatenate(out)[first]
+def parts_of(found):
+    """What a run hides in the document, because it shows copies of it."""
+    return [found["part"], found["carrier"]]
 
 
-class Sight:
-    """Tells whether the robot, or the part in its gripper, is in a camera's picture."""
-
-    MARGIN = 40  # pixels
-
-    def __init__(self, owner, found):
-        import numpy as np
-
-        info, doc = robot.data(owner), owner.Document
-        self.chain, self.foot = robot.chain(owner), robot._matrix(owner.getGlobalPlacement())
-        # The links in the document have moved: back to where they are at zero.
-        self.clouds = []
-        for names in info["links"]:
-            shape = doc.getObject(names[0]).Shape.copy()
-            shape.Placement = robot._placement(info["zero"][names[0]])
-            self.clouds.append(_cloud(shape))
-        a, b, c = layout(found)["part"]
-        self.part = np.array([(x, y, z) for x in np.linspace(-a / 2, a / 2, 9)
-                              for y in np.linspace(-b / 2, b / 2, 6) for z in (0, c)])
-        self.cameras = cameras(found)
-        self.back = [np.linalg.inv(robot._matrix(eye(c))) for c in self.cameras]
-
-    def clear(self, camera, axes, held=None):
-        links = self.chain.links(axes)
-        found, back = self.cameras[camera], self.back[camera] @ self.foot
-        f, (wide, high) = robotcamera.focal(found), found["size"]
-        clouds = list(zip(links, self.clouds))
-        if held is not None:
-            clouds.append((links[-1] @ self.chain.tool @ held, self.part))
-        for link, cloud in clouds[1:]:  # the foot stands still, beside the pictures
-            move = back @ link
-            p = cloud @ move[:3, :3].T + move[:3, 3]
-            p = p[p[:, 2] > 1]
-            if ((abs(p[:, 0]) * f < p[:, 2] * (wide / 2 + self.MARGIN))
-                    & (abs(p[:, 1]) * f < p[:, 2] * (high / 2 + self.MARGIN))).any():
-                return False
-        return True
+def old_parts(owner):
+    """Cells from version 0.23 keep all parts and carriers in the document."""
+    info = data(owner)
+    return [o for n in (*info.get("parts", ()), *info.get("carriers", ()))
+            for o in [owner.Document.getObject(n)] if o is not None]
 
 
-def _seeds(owner):
-    """Axes over the place to pick, over the place to put down, and beside both pictures."""
-    import numpy as np
-
-    found = data(owner)["numbers"]
-    s, arm, sight = layout(found), robot.chain(owner), Sight(owner, found)
-    back, down = np.linalg.inv(robot._matrix(owner.getGlobalPlacement())), np.diag([1., -1, -1, 1])
-    out = []
-    for place in (s["pick"], s["place"]):
-        q, miss = arm.solve(back @ stacking.flat(*place, TRAVEL, 0.) @ down, np.array(
-            [math.atan2(place[1], place[0]) - .7, 1.4, 20., 0.]))
-        if q is None or miss > 1e-4:
-            raise robot.Unfit(tr("The robot does not reach both belts."))
-        out.append(q)
-    best, held = None, robot._matrix(App.Placement(V(0, 0, s["part"][2]), App.Rotation(
-        V(1, 0, 0), 180)))
-    for one in np.radians(np.arange(-60., 61., 5.)):
-        for two in np.radians(np.arange(60., 141., 5.)):
-            q = np.array([one, two, out[0][2], -one - two])
-            far = max(np.abs(q - p)[:2].max() for p in out)
-            if (best is None or far < best[0]) and all(
-                    sight.clear(c, q, held) for c in (0, 1)):
-                best = far, q
-    if best is None:
-        raise robot.Unfit(tr("The robot finds no place outside both pictures."))
-    return [*out, best[1]]
+def copies(found, s):
+    return Copies({key: (found[key], s[key + "_frame"]) for key in ("part", "carrier")})
 
 
 # --- a run -------------------------------------------------------------------------------------------
@@ -345,55 +204,55 @@ class Run:
     def __init__(self, owner, count):
         import numpy as np
 
-        self.owner, info = owner, data(owner)
-        self.found, self.count = info["numbers"], count
-        self.s, self.cameras, self.ends = layout(self.found), cameras(self.found), info["ends"]
-        sight = Sight(owner, self.found)
-        doc = owner.Document
-        self.pools = [[doc.getObject(n) for n in info[k]] for k in ("parts", "carriers")]
-        self.home = {o: App.Placement(o.Placement) for pool in self.pools for o in pool}
-        for obj in self.home:  # after opening a file, hidden parts have no surfaces yet
-            if not obj.ViewObject.Visibility:
-                obj.ViewObject.Visibility = True
-                obj.ViewObject.Visibility = False
-        chain = robot.chain(owner)
+        self.owner, self.numbers, self.count = owner, numbers(owner), count
+        s, wrong, found = cellplan.measure(owner, self.numbers)
+        if wrong:
+            raise robot.Unfit(next(iter(wrong.values())))
+        self.s = s = cellplan.ready(owner, s)
+        self.cameras, self.found = s["cameras"], found
+        self.back = [np.linalg.inv(f) for f in s["belts"]]
+        self.sight = cellplan.Sight(owner, s)
+        self.hidden = list({*parts_of(found), *old_parts(owner)})
+        self.copies = copies(found, s)
+        self.steps = [steps(owner, c) for c in (0, 1)]
         self.cell = stacking.Cell(
-            chain, robot._matrix(owner.getGlobalPlacement()), robot.inner(
-                owner, robot.data(owner)["home"]), [np.array(q) for q in info["seeds"]], self.s,
-            count, sight.clear)
+            robot.chain(owner), robot._matrix(owner.getGlobalPlacement()), robot.inner(
+                owner, robot.data(owner)["home"]), s["seeds"], s, count, self.sight.clear)
         self.photos = []  # [{camera, time, image (small), corners (0 to 1), number, place}]
         self.record = self.error = None
-        self._random = np.random.default_rng(self.found["seed"])
+        self._random = np.random.default_rng(self.numbers["seed"])
         self._work, self._seen = self.cell.run(), None
 
     def share(self):
         return min(len(self.photos) / (2 * self.count + self.cell.carriers), 1.)
 
     def scene(self, t):
-        """{object: its place at a time, or None while it is not to be seen}."""
-        cell, s, out = self.cell, self.s, {o: None for pool in self.pools for o in pool}
-        begin_in, _end, begin_out, end_out = self.ends
-        for pool, count, where, half, begin in (
-                (self.pools[0], cell.count, cell.part, s["size"] / 2, begin_in),
-                (self.pools[1], cell.carriers + 1, cell.carrier, s["carrier"][0] / 2, begin_out)):
-            for k in range(count):
-                place = where(k, t)
-                if begin + half <= place[0, 3] <= end_out - half:
-                    out[pool[k % len(pool)]] = robot._from_matrix(place)
+        """{"part": {number: pose}, "carrier": {number: pose}} of all that is in sight."""
+        cell, s, out = self.cell, self.s, {"part": {}, "carrier": {}}
+
+        def on(number, place, half):
+            return abs((self.back[number] @ place[:, 3])[0]) <= s["spans"][number] / 2 - half
+
+        for m in range(cell.carriers + 1):
+            place = cell.carrier(m, t)
+            if on(1, place, s["tray"] / 2):
+                out["carrier"][m] = place
+        for k in range(cell.count):
+            grip = cell.grips[k] if k < len(cell.grips) else None
+            place = cell.part(k, t)
+            if (on(0, place, s["size"] / 2) if grip is None or t < grip[0]
+                    else t < grip[1] or grip[3] in out["carrier"]):
+                out["part"][k] = place
         return out
 
-    def put(self, scene):
-        """Moves the parts in the document itself: how the cell looks at rest."""
-        for obj, place in scene.items():
-            obj.ViewObject.Visibility = place is not None
-            if place is not None:
-                obj.Placement = place
-                obj.purgeTouched()
+    def show(self, view, t):
+        view.stage({}, self.hidden)
+        self.copies.show(self.owner.Document, self.scene(t))
 
-    def moved(self, scene):
-        """(how far each part has moved from its place in the document, what is hidden)."""
-        return ({o: p.multiply(self.home[o].inverse()) for o, p in scene.items() if p is not None},
-                [o for o, p in scene.items() if p is None])
+    def rest(self, view):
+        """All is as in the document again."""
+        self.copies.hide()
+        view.stage({}, [])
 
     def work(self, view):
         """One photo more. view: shows a scene for a moment. Returns True at the end."""
@@ -409,29 +268,31 @@ class Run:
         return False
 
     def _photo(self, view, camera, time, number, height):
-        import numpy as np
-
         found, owner = self.cameras[camera], self.owner
         before = robot.joints(owner)
-        view.stage(*self.moved(self.scene(time)))
+        self.show(view, time)
         robot.put(owner, robot.shown(owner, self.cell.arm.at(time)[0]))
         try:
-            image = robotcamera.look(owner.Document, eye(found), found)
+            image = robotcamera.look(owner.Document, found["eye"], found)
         finally:
             robot.put(owner, before)
-            view.stage({}, [])
+            self.rest(view)
         if image is None:
             raise RuntimeError("no picture")
-        floor = BELT_Z + CARRIER_Z
+        floor = self.cell.high[1] + self.s["carrier"][2]
         tray = camera == 1 and height <= floor + 1e-6
-        seen = measure(image, found, height, self.s["carrier" if tray else "part"],
-                       self.found["noise"], self._random)
+        gray = cellvision.gray(image, self.numbers["noise"], self._random)
+        known = cellvision.known(gray, found, height, self.s["carrier" if tray else "part"])
+        last, _new, lost = cellvision.work(known, self.steps[camera])[-1]
+        seen = None if lost else last.get("found")
         small = image.scaledToWidth(640, QtCore.Qt.SmoothTransformation)
         self.photos.append({
             "camera": camera, "time": time, "number": number, "tray": tray, "image": small,
-            "corners": None if seen is None else seen["corners"] / np.array(found["size"]),
-            "place": None if seen is None else seen["place"]})
-        return None if seen is None else seen["place"]
+            "moment": (time, number, height, tray),
+            "corners": None if seen is None else last["corners"] / found["size"], "place": seen})
+        if seen is None:
+            self.lost = camera, (time, number, height, tray), cellvision.why(lost)
+        return seen
 
     # --- what there is to show ---------------------------------------------------------------
     def photo(self, camera, time):
@@ -442,11 +303,65 @@ class Run:
     def lights(self, time):
         """Whether the two light barriers are interrupted."""
         cell, s = self.cell, self.s
-        one = any(abs(p[0, 3] - s["light_in"]) < cell.reach[k] and p[2, 3] < BELT_Z + 20 and p[1, 3]
-                  > 0 for k in range(cell.count) for p in [cell.part(k, time)])
-        two = any(abs(cell.carrier(m, time)[0, 3] - s["light_out"]) < s["carrier"][0] / 2
+        one = any(abs(p[0] - s["light_in"]) < cell.reach[k] and abs(p[1]) < s["wides"][0] / 2
+                  and p[2] < 20 for k in range(cell.count)
+                  for p in [self.back[0] @ cell.part(k, time)[:, 3]])
+        two = any(abs(cell.along(m, time) - s["light_out"]) < s["tray"] / 2
                   for m in range(cell.carriers + 1))
         return one, two
+
+    # --- collisions --------------------------------------------------------------------------
+    def clashes(self, gap=.05):
+        """A generator: yields the share that is done; at last self.hits is there:
+        [(time, one name, other name, [(body, pose)])], each pair at its first moment."""
+        import numpy as np
+
+        scene, cell = robotclash.Scene(self.owner), self.cell
+        for _part in scene.build():
+            yield 0.
+        away = {o.Name for o in self.hidden}
+        bodies, base, around, names = {}, {}, [], [*scene.names[:scene.count]]
+        for obj, shape in scene.loose:  # each solid by itself: a mast hides much empty space
+            if obj.Name in away:
+                continue
+            bare, place = robotclash._bare(shape)
+            key, solids = robotclash._key(obj, bare), bare.Solids
+            for n, solid in enumerate(solids if len(solids) < 30 else [bare]):
+                around.append(robotclash._body([((key, n), solid, place)]))
+                names.append(obj.Label)
+        for key in ("part", "carrier"):
+            obj = self.found[key]
+            bare, place = robotclash._bare(cellplan.world(obj))
+            bodies[key] = robotclash._body([(robotclash._key(obj, bare), bare, place)])
+            base[key] = np.linalg.inv(self.s[key + "_frame"])
+        everything = [*scene.bodies[:scene.count], *around, bodies["part"], bodies["carrier"]]
+        first, one, still = len(everything) - 2, np.eye(4), range(scene.count, len(everything) - 2)
+        pairs, hits = clash.Pairs(everything), {}
+        names += [self.found["part"].Label, self.found["carrier"].Label]
+        last, times = scene.count - 1, np.arange(0, cell.end, gap)
+        for number, t in enumerate(times):
+            links = scene.poses(cell.arm.at(t))[:, 0]
+            now, k = self.scene(t), cell.held(t)
+            watch = [(i, n, links[i], one) for i in range(1, scene.count) for n in still]
+            watch += [(i, j, links[i], links[j]) for i, j in scene.own]
+            for n, key in ((first, "part"), (first + 1, "carrier")):
+                for which, place in now[key].items():
+                    at, held = place @ base[key], key == "part" and which == k
+                    watch += [(i, n, links[i], at) for i in range(1, scene.count)
+                              if not held or i < last]
+                    if held:
+                        watch += [(n_, n, one, at) for n_ in still]
+                        watch += [(0, n, links[0], at)]
+            for i, j, a, b in watch:
+                if (names[i], names[j]) not in hits and clash.boxes_meet(
+                        everything[i], everything[j], a[None], b[None])[0] and pairs.meet(
+                            i, j, a, b):
+                    hits[names[i], names[j]] = float(t), names[i], names[j], [
+                        (everything[i], a), (everything[j], b)]
+            yield number / len(times)
+        self.hits = sorted(hits.values(), key=lambda h: h[0])
+
+    hits = lost = None
 
 
 def explain(fault):

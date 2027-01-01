@@ -933,9 +933,6 @@ DE = {
     "Camera 2: photo": "Kamera 2: Foto",
     "Part {} taken": "Teil {} gegriffen",
     "Part {} put down": "Teil {} abgelegt",
-    "Part: length": "Teil: Länge",
-    "Part: width": "Teil: Breite",
-    "Part: height": "Teil: Höhe",
     "Parts on each carrier": "Teile je Träger",
     "Speed of belt 1": "Geschwindigkeit Band 1",
     "Speed of belt 2": "Geschwindigkeit Band 2",
@@ -950,22 +947,17 @@ DE = {
     "Cameras: noise": "Kameras: Bildrauschen",
     "Start number for chance": "Startzahl für den Zufall",
     "Base": "Grundplatte",
-    "Light barrier 1": "Lichtschranke 1",
-    "Light barrier 2": "Lichtschranke 2",
     "Belt 1, parts": "Band 1, Teile",
     "Belt 2, carriers": "Band 2, Träger",
     "Cover": "Haube",
     "Camera 1": "Kamera 1",
     "Camera 2": "Kamera 2",
-    "The robot finds no place outside both pictures.":
-        "Der Roboter findet keinen Platz außerhalb beider Bilder.",
     "The camera does not find part {}. The cell stops.":
         "Die Kamera findet Teil {} nicht. Die Zelle hält an.",
     "The robot does not leave the camera's picture at part {}.":
         "Der Roboter verlässt das Kamerabild bei Teil {} nicht.",
     "The robot does not reach the place for part {}.":
         "Der Roboter erreicht die Stelle für Teil {} nicht.",
-    "The robot does not reach both belts.": "Der Roboter erreicht nicht beide Bänder.",
     "Log": "Protokoll",
     "Layer": "Lage",
     "Fastest axis": "Schnellste Achse",
@@ -999,12 +991,8 @@ DE = {
         "Drei Tabellen in einem Ordner neben dem gespeicherten Dokument: Teile mit Korrekturen, Geschwindigkeiten über der Zeit und Ereignisse",
     "Save Log…": "Protokoll speichern…",
     "Save Log": "Protokoll speichern",
-    "Sizes of the parts, belts, speeds and how far parts lie off":
-        "Maße der Teile, Bänder, Tempo und wie ungenau die Teile liegen",
     "Largest offset in a stack {} and {}°.": "Größte Abweichung im Stapel {} und {}°.",
     "Camera {}": "Kamera {}",
-    "A part of the cell is missing. Undo brings it back.":
-        "Ein Teil der Zelle fehlt. Rückgängig holt es zurück.",
     "There are no camera pictures on this computer.":
         "Auf diesem Computer gibt es keine Kamerabilder.",
     "The log could not be written.": "Das Protokoll konnte nicht geschrieben werden.",
@@ -1197,6 +1185,196 @@ DE = {
     "Movement along Y": "Verschiebung entlang Y", "Movement along Z": "Verschiebung entlang Z",
     "Contact Pressure": "Kontaktdruck", "Error of the Mesh": "Fehler durch das Netz",
     "Mesh Quality": "Netzqualität",
+    "Build a Cell": "Zelle aufbauen",
+    "Image Processing": "Bildverarbeitung",
+    "Workpiece": "Werkstück",
+    "Light Barrier 1": "Lichtschranke 1",
+    "Light Barrier 2": "Lichtschranke 2",
+    "Build": "Aufbau",
+    "Add What Is Missing": "Fehlendes ergänzen",
+    "Standard parts in matching sizes, where the robot reaches them":
+        "Standardteile in passenden Maßen, dort, wo der Roboter hinkommt",
+    "Hide": "Einklappen",
+    "This is what the cell needs. Choose parts of your model or add standard parts.":
+        "Das braucht die Zelle. Wähle Teile aus deinem Modell oder füge Standardteile ein.",
+    "Add one that fits": "Ein passendes einfügen",
+    "Set in place, sizes, direction": "An den Platz setzen, Maße, Richtung",
+    "Something does not fit yet.": "Etwas passt noch nicht.",
+    "All is there and in its place.": "Alles ist da und am richtigen Platz.",
+    "Set in Place": "An den Platz setzen",
+    "Show in the Model": "Im Modell zeigen",
+    "Sizes and Place…": "Maße und Position…",
+    "Let It Run the Other Way": "Andersherum laufen lassen",
+    "Save Video…": "Video speichern…",
+    "Save Video": "Video speichern",
+    "Parts on each carrier, speeds and how far parts lie off":
+        "Teile je Träger, Tempo und wie ungenau die Teile liegen",
+    "Image Processing…": "Bildverarbeitung…",
+    "The run as a video, from where you look at the cell now":
+        "Der Ablauf als Video, so wie du gerade auf die Zelle schaust",
+    "Video": "Video",
+    "The video could not be written.": "Das Video konnte nicht geschrieben werden.",
+    "Looking for collisions…": "Suche nach Kollisionen…",
+    "See step by step how the cameras find the parts, and put the steps together yourself":
+        "Schritt für Schritt sehen, wie die Kameras die Teile finden, und die Schritte selbst zusammenstellen",
+    "Video: {} %": "Video: {} %",
+    "As soon as all is in its place, the cell can run.":
+        "Sobald alles am Platz ist, kann die Zelle laufen.",
+    "Video: {}": "Video: {}",
+    "{}: “{}” hits “{}”.": "{}: „{}“ stößt an „{}“.",
+    "Turned by": "Gedreht um",
+    "Belt for the parts": "Band für die Teile",
+    "Belt for the carriers": "Band für die Träger",
+    "Turn the Belt": "Band umdrehen",
+    "Parts and carriers need a belt each.": "Teile und Träger brauchen je ein eigenes Band.",
+    "The robot finds no place to wait outside both pictures. Move a camera away, or make its angle smaller.":
+        "Der Roboter findet keinen Warteplatz außerhalb beider Bilder. Rücke eine Kamera weg oder verkleinere ihren Bildwinkel.",
+    "It does not lie flat.": "Es liegt nicht flach.",
+    "It does not stand across its belt.": "Sie steht nicht quer über ihrem Band.",
+    "It hangs too low.": "Sie hängt zu tief.",
+    "It does not see all of the place where things stop. “Set in place” moves it there.":
+        "Sie sieht die Stelle, an der angehalten wird, nicht ganz. „An den Platz setzen“ rückt sie dorthin.",
+    "The robot cannot lift the parts high enough to carry them across.":
+        "Der Roboter kann die Teile nicht hoch genug heben, um sie hinüberzutragen.",
+    "First the belt.": "Zuerst das Band.",
+    "Still missing. “+” puts one where it belongs.":
+        "Fehlt noch. „+“ setzt eines an die richtige Stelle.",
+    "The belt is not level.": "Das Band liegt nicht waagrecht.",
+    "It is as long as it is wide. The camera cannot tell which way it points.":
+        "Es ist so lang wie breit. Die Kamera kann nicht erkennen, wie herum es liegt.",
+    "The robot does not reach the place where the parts stop on belt 1, or not deep enough.":
+        "Der Roboter erreicht die Stelle nicht, an der die Teile auf Band 1 anhalten, oder kommt nicht tief genug.",
+    "The robot does not reach the place where the carriers stop on belt 2, or not deep enough.":
+        "Der Roboter erreicht die Stelle nicht, an der die Träger auf Band 2 anhalten, oder kommt nicht tief genug.",
+    "Too narrow: parts that lie anyhow need {} mm.":
+        "Zu schmal: Beliebig liegende Teile brauchen {} mm.",
+    "Its light does not pass just above the belt: {} mm.":
+        "Ihr Licht geht nicht knapp über das Band: {} mm.",
+    "Things stop too close to the end of the belt. Move it by {} mm.":
+        "Angehalten wird zu nah am Bandende. Verschiebe sie um {} mm.",
+    "Part of the Picture": "Bildausschnitt",
+    "Only this part of the picture counts from here on. Good when something else is at the edge.":
+        "Ab hier zählt nur dieser Teil des Bildes. Gut, wenn am Rand etwas anderes zu sehen ist.",
+    "Smooth": "Glätten",
+    "Each pixel becomes the mean of its neighbors. That removes noise and small scratches, but makes edges softer.":
+        "Jeder Bildpunkt wird zum Mittel seiner Nachbarn. Das entfernt Rauschen und kleine Kratzer, macht aber Kanten weicher.",
+    "More Contrast": "Mehr Kontrast",
+    "The darkest becomes black and the brightest white. Helps when the part and the belt look almost the same.":
+        "Das Dunkelste wird schwarz, das Hellste weiß. Hilft, wenn Teil und Band fast gleich aussehen.",
+    "Find Even Surfaces": "Gleichmäßige Flächen finden",
+    "Neighboring places that are about equally bright become one surface. It begins in the middle of the picture, then always goes on with the brightest that is left.":
+        "Benachbarte Stellen, die etwa gleich hell sind, werden eine Fläche. Es beginnt in der Bildmitte und geht dann immer mit dem Hellsten weiter, das noch übrig ist.",
+    "Separate Bright and Dark": "Hell und Dunkel trennen",
+    "Everything brighter, or darker, than a limit becomes a surface. Simple and good when the part stands out clearly from the belt.":
+        "Alles, was heller oder dunkler als eine Grenze ist, wird eine Fläche. Einfach und gut, wenn sich das Teil klar vom Band abhebt.",
+    "Fill Holes": "Löcher füllen",
+    "Holes in a surface count as part of it. Without this, bores pull its middle aside.":
+        "Löcher in einer Fläche zählen mit. Ohne diesen Schritt ziehen Bohrungen die Mitte zur Seite.",
+    "Remove Small Spots": "Kleine Flecken entfernen",
+    "Surfaces that are too small are dropped, and if you like those that touch the edge of the picture.":
+        "Zu kleine Flächen fallen weg, auf Wunsch auch alle, die den Bildrand berühren.",
+    "Choose the Surface": "Fläche auswählen",
+    "Of all surfaces, one is the part. The safest way is by its size, which is known from the model.":
+        "Von allen Flächen ist eine das Teil. Am sichersten geht das über die Größe, die aus dem Modell bekannt ist.",
+    "Feel the Edges": "Kanten abtasten",
+    "Short lines run across each of the four sides. On each of them, the edge is where the brightness is halfway between inside and outside. That is finer than one pixel.":
+        "Kurze Linien laufen quer über jede der vier Seiten. Auf jeder liegt die Kante dort, wo die Helligkeit genau zwischen innen und außen ist. Das ist feiner als ein Bildpunkt.",
+    "Straight Lines and Corners": "Geraden und Ecken",
+    "A straight line goes through the points of each side. Points that are off, such as at a notch or some dirt, are left out. The four corners are where the lines cross.":
+        "Durch die Punkte jeder Seite geht eine Gerade. Ausreißer, etwa an einer Kerbe oder an Schmutz, fallen weg. Wo sich die Geraden schneiden, sind die vier Ecken.",
+    "Quick Position": "Schnelle Lage",
+    "Takes middle and direction straight from the surface, without feeling the edges. Fast, but only to about one pixel. It replaces the two steps for edges and lines.":
+        "Nimmt Mitte und Richtung direkt aus der Fläche, ohne die Kanten abzutasten. Schnell, aber nur auf etwa einen Bildpunkt genau. Ersetzt die beiden Schritte für Kanten und Geraden.",
+    "Pixels to Millimeters": "Bildpunkte in Millimeter",
+    "From the place of the camera and the height of the part, each pixel gets its place in the model. The result is X, Y and the angle for the robot. If the size does not fit, it is not the part.":
+        "Aus dem Platz der Kamera und der Höhe des Teils bekommt jeder Bildpunkt seine Stelle im Modell. Heraus kommen X, Y und der Winkel für den Roboter. Passt die Größe nicht, ist es nicht das Teil.",
+    "Improve the picture": "Bild verbessern",
+    "Find the part": "Teil finden",
+    "The picture is smoother now.": "Das Bild ist jetzt glatter.",
+    "Middle and direction from the surface.": "Mitte und Richtung aus der Fläche.",
+    "Too little is left of the picture.": "Vom Bild bleibt zu wenig übrig.",
+    "The whole picture is equally bright.": "Das ganze Bild ist gleich hell.",
+    "No surface is left. Change the limits of this step or of the ones before.":
+        "Es bleibt keine Fläche übrig. Ändere die Grenzen in diesem Schritt oder in denen davor.",
+    "No surface lies completely in the picture. Is the part as bright as what it lies on? Then another color, or the step “More Contrast”, helps.":
+        "Keine Fläche liegt ganz im Bild. Ist das Teil so hell wie das, worauf es liegt? Dann hilft eine andere Farbe oder der Schritt „Mehr Kontrast“.",
+    "No surface is as large as the part. The nearest is {} × {} mm.":
+        "Keine Fläche ist so groß wie das Teil. Am nächsten kommt {} × {} mm.",
+    "At one side, the edge is too weak: the brightness differs by only {}. Lower the difference it needs, or give the part another color.":
+        "An einer Seite ist die Kante zu schwach: Die Helligkeit unterscheidet sich nur um {}. Verlange weniger Unterschied oder gib dem Teil eine andere Farbe.",
+    "{} × {} mm were measured, but the part has {} × {} mm.":
+        "Gemessen wurden {} × {} mm, das Teil hat aber {} × {} mm.",
+    "With these points, no rectangle can be made.":
+        "Aus diesen Punkten lässt sich kein Rechteck machen.",
+    "There are no steps yet. Add some with “+”.":
+        "Es gibt noch keine Schritte. Füge mit „+“ welche ein.",
+    "The steps do not lead to a place yet. “Pixels to Millimeters” must be the last one.":
+        "Die Schritte führen noch nicht zu einer Lage. „Bildpunkte in Millimeter“ muss der letzte sein.",
+    "There were no holes.": "Es gab keine Löcher.",
+    "X {} mm, Y {} mm, turned by {}°. Measured size: {} × {} mm.":
+        "X {} mm, Y {} mm, gedreht um {}°. Gemessene Größe: {} × {} mm.",
+    "Remove this step": "Diesen Schritt entfernen",
+    "A part is on the carrier": "Auf dem Träger liegt ein Teil",
+    "Cut off on the left": "Links abschneiden",
+    "Cut off on the right": "Rechts abschneiden",
+    "Cut off at the top": "Oben abschneiden",
+    "Cut off at the bottom": "Unten abschneiden",
+    "Becomes black": "Wird schwarz",
+    "Becomes white": "Wird weiß",
+    "Brightness may differ by": "Helligkeit darf abweichen um",
+    "Find the limit automatically": "Grenze automatisch finden",
+    "Limit, 0 is black and 255 white": "Grenze, 0 ist schwarz und 255 weiß",
+    "The bright side is the part": "Das Helle ist das Teil",
+    "Smallest surface": "Kleinste Fläche",
+    "Also what touches the edge": "Auch, was den Rand berührt",
+    "Take the one": "Nimm die",
+    "Size may differ by": "Größe darf abweichen um",
+    "Lines on each side": "Linien je Seite",
+    "Look this far to both sides": "So weit nach beiden Seiten suchen",
+    "An edge needs a difference of": "Eine Kante braucht Unterschied",
+    "Leave out beyond": "Weglassen ab",
+    "× usual": "× üblich",
+    "Before this step, another one is missing, such as “{}”.":
+        "Vor diesem Schritt fehlt ein anderer, zum Beispiel „{}“.",
+    "{} × {} pixels are left.": "{} × {} Bildpunkte bleiben übrig.",
+    "The brightness went from {} to {}, now from 0 to 255.":
+        "Die Helligkeit ging von {} bis {}, jetzt von 0 bis 255.",
+    "{} surfaces found, each in its own color.": "{} Flächen gefunden, jede in eigener Farbe.",
+    "Limit at {}: {} surfaces.": "Grenze bei {}: {} Flächen.",
+    "{} surfaces dropped, {} left.": "{} Flächen weggefallen, {} übrig.",
+    "This is the part: about {} × {} mm.": "Das ist das Teil: etwa {} × {} mm.",
+    "{} points on the edges. The brightness changes there by {}.":
+        "{} Punkte auf den Kanten. Die Helligkeit springt dort um {}.",
+    "Four lines and four corners. {} points were off and left out.":
+        "Vier Geraden und vier Ecken. {} Ausreißer wurden weggelassen.",
+    "The steps run from top to bottom. Click on one to see in the picture what it does. Pull it to move it.":
+        "Die Schritte laufen von oben nach unten. Klicke einen an und sieh im Bild, was er macht. Zieh ihn, um ihn zu verschieben.",
+    "Add Step": "Schritt einfügen",
+    "Up": "Nach oben",
+    "Down": "Nach unten",
+    "Usual Steps": "Übliche Schritte",
+    "Back to the steps that a new cell has": "Zurück zu den Schritten einer neuen Zelle",
+    "Copy to the Other Camera": "Für andere Kamera übernehmen",
+    "Photo of the Model": "Foto vom Modell",
+    "Lay It Down Differently": "Anders hinlegen",
+    "{} pixels filled.": "{} Bildpunkte gefüllt.",
+    "The parts lie as they do in the document":
+        "Die Teile liegen so, wie sie im Dokument liegen",
+    "A photo with another place and angle, as far as parts may lie off in this cell":
+        "Ein Foto mit anderer Stelle und anderem Winkel, so weit Teile in dieser Zelle abweichen dürfen",
+    "that is as large as the part": "so groß wie das Teil",
+    "that is the largest": "größte",
+    "nearest to the middle": "nächste an der Mitte",
+    "It does not get this far: step {} finds nothing.":
+        "So weit kommt es nicht: Schritt {} findet nichts.",
+    "The cell is not complete yet.": "Die Zelle ist noch nicht vollständig.",
+    "In the model it really lies at X {}, Y {}, {}°. That is {} mm and {}° off.":
+        "Im Modell liegt es wirklich bei X {}, Y {}, {}°. Das sind {} mm und {}° Abweichung.",
+    "A cell of your own: choose belts, sensors, cameras and parts, and see what is missing":
+        "Eine eigene Zelle: Bänder, Sensoren, Kameras und Teile wählen und sehen, was noch fehlt",
+    "A flat part that the robot is to carry": "Ein flaches Teil, das der Roboter tragen soll",
+    "A cell of your own, from standard parts and parts of your model, step by step":
+        "Eine eigene Zelle aus Standardteilen und Teilen deines Modells, Schritt für Schritt",
 }
 
 

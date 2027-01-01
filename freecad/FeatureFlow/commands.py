@@ -124,6 +124,10 @@ def _can_teach():
     return any(cell.data(o) is None for o in robot.robots())
 
 
+def _has_cell():
+    return any(cell.data(o) is not None for o in robot.robots())
+
+
 def _has_program():
     return any(robot.steps(o) or cell.data(o) for o in robot.robots())
 
@@ -417,6 +421,14 @@ for _key, _label, _tip, _run, _active in (
     ("cell", N("Stacking Cell"),
      N("A SCARA that takes parts from one belt and stacks them on carriers on another, guided "
        "by two fixed cameras"), _robot("create_cell"), None),
+    ("build", N("Build a Cell"),
+     N("A cell of your own: choose belts, sensors, cameras and parts, and see what is missing"),
+     _robot("build_cell"), None),
+    ("vision", N("Image Processing"),
+     N("See step by step how the cameras find the parts, and put the steps together yourself"),
+     _robot("open_vision"), _has_cell),
+    ("piece", N("Workpiece"), N("A flat part that the robot is to carry"),
+     lambda: cellparts.insert("part"), None),
     ("belt", N("Conveyor Belt"), N("A belt in your sizes"), lambda: cellparts.insert("belt"), None),
     ("light", N("Light Barrier"), N("A sensor across a belt"), lambda: cellparts.insert("light"),
      None),

@@ -604,6 +604,9 @@ TABS = [
             [ROBOT_RUN, ("FeatureFlow_Robot_home", N("Home Position"))],
             [
                 ("FeatureFlow_Robot_cell", N("Stacking Cell")),
+                ("FeatureFlow_Robot_build", N("Build a Cell")),
+                ("FeatureFlow_Robot_vision", N("Image Processing")),
+                ("FeatureFlow_Robot_piece", N("Workpiece")),
                 ("FeatureFlow_Robot_belt", N("Conveyor Belt")),
                 ("FeatureFlow_Robot_light", N("Light Barrier")),
                 ("FeatureFlow_Robot_stand", N("Camera on a Stand")),

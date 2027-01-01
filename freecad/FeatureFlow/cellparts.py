@@ -1,8 +1,8 @@
 # SPDX-License-Identifier: LGPL-2.1-or-later
-"""Standard parts for robot cells: belts, light barriers, cameras, carriers and covers.
+"""Standard parts for robot cells: belts, light barriers, cameras, carriers, workpieces and covers.
 
 Each is one object that keeps its sizes, so that they can be changed later. Its origin is on
-the floor below its middle; parts run along X.
+the floor below its middle; parts run along X. Workpieces and carriers begin at their lower side.
 """
 import json
 
@@ -16,8 +16,8 @@ from .catalog import N, tr
 V = App.Vector
 PART = "FeatureFlowStandard"
 DARK, STEEL, FRAME = (.10, .11, .13), (.62, .65, .70), (.34, .37, .42)
-TRAY, YELLOW = (.30, .42, .62), (.95, .72, .12)
-# kind: (title, [(name, title, usual, lowest, highest)]), all in mm
+TRAY, YELLOW, LIGHT = (.30, .42, .62), (.95, .72, .12), (.90, .91, .93)
+# kind: (title, [(name, title, usual, lowest, highest)]), in mm; angles in degrees
 KINDS = {
     "belt": (N("Conveyor Belt"), [
         ("length", N("Length"), 1000., 150., 20000.), ("width", N("Width"), 300., 30., 3000.),
@@ -26,10 +26,14 @@ KINDS = {
         ("width", N("Width of the belt"), 300., 30., 3000.),
         ("height", N("Height of the belt"), 60., 20., 3000.)]),
     "camera": (N("Camera on a Stand"), [
-        ("width", N("Width"), 600., 150., 5000.), ("height", N("Height of the lens"), 850., 100., 5000.)]),
+        ("width", N("Width"), 600., 150., 5000.), ("height", N("Height of the lens"), 850., 100., 5000.),
+        ("angle", N("Angle of view"), 29., 3., 120.)]),
     "carrier": (N("Carrier"), [
         ("length", N("Length"), 290., 20., 3000.), ("width", N("Width"), 170., 20., 3000.),
         ("height", N("Height"), 15., 2., 500.)]),
+    "part": (N("Workpiece"), [
+        ("length", N("Length"), 230., 10., 3000.), ("width", N("Width"), 110., 5., 3000.),
+        ("height", N("Height"), 10., 1., 500.)]),
     "cover": (N("Cover over a Belt"), [
         ("length", N("Length"), 300., 30., 5000.), ("width", N("Width of the belt"), 300., 30., 3000.),
         ("height", N("Height"), 135., 30., 3000.)]),
@@ -92,6 +96,11 @@ def _carrier(s):
     return [(plate(*size, min(12., .2 * min(size[:2]))), TRAY)]
 
 
+def _part(s):
+    size = s["length"], s["width"], s["height"]
+    return [(plate(*size, min(.5, .05 * min(size[:2]))), LIGHT)]
+
+
 def _cover(s):
     out = [(box(0, 0, s["height"], s["length"], s["width"] + 60, 8), STEEL)]
     for side in (-1, 1):
@@ -99,13 +108,25 @@ def _cover(s):
     return out
 
 
-_MAKE = {"belt": _belt, "light": _light, "camera": _camera, "carrier": _carrier, "cover": _cover}
+_MAKE = {"belt": _belt, "light": _light, "camera": _camera, "carrier": _carrier, "cover": _cover,
+         "part": _part}
 
 
 def data(obj):
     """{kind, sizes} of a standard part, or None for anything else."""
     text = getattr(obj, PART, "")
     return json.loads(text) if text else None
+
+
+def sizes(obj):
+    """All sizes of a standard part, also those that it did not have when it was made."""
+    info = data(obj)
+    return dict(usual(info["kind"]), **info["sizes"])
+
+
+def beam(obj):
+    """How high above its foot the light of a light barrier is."""
+    return sizes(obj)["height"] + 7
 
 
 def _keep(obj, kind, sizes):
@@ -129,35 +150,66 @@ def add(doc, kind, sizes=None, place=(0, 0, 0), label=None, turn=0.):
 
 
 class Sizes(QtWidgets.QDialog):
-    def __init__(self, parent, kind, sizes):
+    """Sizes of a standard part and where it stands."""
+
+    def __init__(self, parent, kind, sizes, place=None):
         super().__init__(parent)
         title, rows = KINDS[kind]
         self.setWindowTitle(tr(title))
-        form, self.fields = QtWidgets.QFormLayout(self), {}
+        form, self.fields, self.spots = QtWidgets.QFormLayout(self), {}, []
         for key, name, _value, low, high in rows:
-            self.fields[key] = field = QtWidgets.QDoubleSpinBox()
-            field.setDecimals(1)
-            field.setRange(low, high)
-            field.setSuffix(" mm")
-            field.setValue(sizes[key])
-            form.addRow(tr(name), field)
+            self.fields[key] = self._field(form, tr(name), sizes[key], low, high, key == "angle")
+        place = place or App.Placement()
+        self.place, angle = place, place.Rotation.toEuler()[0]
+        line = QtWidgets.QFrame()
+        line.setFrameShape(QtWidgets.QFrame.HLine)
+        form.addRow(line)
+        for name, value in zip("XYZ", place.Base):
+            self.spots.append(self._field(form, name, value, -1e5, 1e5))
+        self.spots.append(self._field(form, tr("Turned by"), angle, -360, 360, True))
         buttons = QtWidgets.QDialogButtonBox(
             QtWidgets.QDialogButtonBox.Ok | QtWidgets.QDialogButtonBox.Cancel)
         buttons.accepted.connect(self.accept)
         buttons.rejected.connect(self.reject)
         form.addRow(buttons)
 
+    @staticmethod
+    def _field(form, name, value, low, high, angle=False):
+        field = QtWidgets.QDoubleSpinBox()
+        field.setDecimals(1)
+        field.setRange(low, high)
+        field.setSuffix("°" if angle else " mm")
+        field.setValue(value)
+        form.addRow(name, field)
+        return field
+
     def sizes(self):
         return {key: field.value() for key, field in self.fields.items()}
 
+    def placement(self):
+        """Only what was changed, so that nothing is rounded."""
+        out, euler = App.Placement(self.place), self.place.Rotation.toEuler()
+        now = [f.value() for f in self.spots]
+        out.Base = V(*(new if abs(new - old) > .06 else old
+                       for new, old in zip(now, self.place.Base)))
+        if abs(now[3] - euler[0]) > .06:
+            out.Rotation = App.Rotation(now[3], *euler[1:])
+        return out
+
 
 def insert(kind):
-    """Asks for the sizes and puts a new part at the origin."""
+    """Asks for the sizes and the place of a new part."""
     dialog = Sizes(Gui.getMainWindow(), kind, usual(kind))
     if not dialog.exec():
         return None
     doc = App.ActiveDocument or App.newDocument()
-    obj = simulation._undoable(doc, tr(KINDS[kind][0]), lambda: add(doc, kind, dialog.sizes()))
+
+    def make():
+        obj = add(doc, kind, dialog.sizes())
+        obj.Placement = dialog.placement()
+        return obj
+
+    obj = simulation._undoable(doc, tr(KINDS[kind][0]), make)
     Gui.Selection.clearSelection()
     Gui.Selection.addSelection(obj)
     return obj
@@ -169,8 +221,11 @@ def chosen():
 
 
 def resize(obj):
-    info = data(obj)
-    dialog = Sizes(Gui.getMainWindow(), info["kind"], info["sizes"])
+    kind = data(obj)["kind"]
+    dialog = Sizes(Gui.getMainWindow(), kind, sizes(obj), obj.Placement)
     if dialog.exec():
-        simulation._undoable(obj.Document, obj.Label, lambda: _keep(
-            obj, info["kind"], dialog.sizes()))
+        def make():
+            _keep(obj, kind, dialog.sizes())
+            obj.Placement = dialog.placement()
+
+        simulation._undoable(obj.Document, obj.Label, make)

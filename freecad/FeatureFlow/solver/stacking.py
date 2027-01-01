@@ -4,7 +4,7 @@
 Nothing here knows the future: a belt stops because a part interrupts the light, the robot goes
 where a photo says, and a photo is only taken when the robot is out of the picture.
 Units: mm, rad and s. Poses are 4 x 4 matrices; parts lie flat, their origin is the middle of
-their lower side.
+their lower side. Each belt has a frame: the middle of its surface, X the way it runs, Z up.
 """
 import math
 
@@ -18,6 +18,7 @@ SCAN, DELAY = .004, .008  # s, how often a light barrier is read, and until the 
 SETTLE = .1  # s between standstill and photo
 LOOK = .15  # s until a photo is evaluated
 CLAMP = .25  # s for the pin that pulls a carrier into its place
+TILT = 1e-4  # rad by which an arm may miss a direction
 Z = np.array([0., 0., 1.])
 
 
@@ -49,6 +50,29 @@ def beside(one, two):
 def brake(speed):
     """How far a belt runs on after the signal, on average."""
     return speed * (SCAN / 2 + DELAY) + speed * speed / 2 / PUSH
+
+
+def spun(chain, goal, start):
+    """Ways to reach a pose that differ in full turns of the last axis."""
+    start = np.array(start, float)
+    if chain.turn[-1]:  # the last axis is turned first, as well as it can
+        def off(angle):
+            tip = chain.tip(np.append(start[:-1], angle))
+            return np.linalg.norm(kinematics.twist(goal[:3, :3] @ tip[:3, :3].T))
+
+        low, high = np.maximum(chain.low[-1], -math.pi), np.minimum(chain.high[-1], math.pi)
+        start[-1] = min(np.linspace(low, high, 25), key=off)
+    q, miss = chain.solve(goal, start)
+    if q is None or miss > TILT:
+        return []
+    if not chain.turn[-1]:
+        return [q]
+    out = []
+    for n in range(-3, 4):
+        angle = q[-1] + 2 * math.pi * n
+        if .97 * chain.low[-1] <= angle <= .97 * chain.high[-1]:
+            out.append(np.append(q[:-1], angle))
+    return out
 
 
 class Belt:
@@ -122,10 +146,11 @@ class Arm:
 
 
 class Cell:
-    """layout: belt_z, pick (x, y), place (x, y), travel (height of the tool on its way),
-    lift, part (length, width, height), carrier (length, width, height), stack, pitch_in,
-    pitch_out, speed_in, speed_out, light_in, light_out, ahead (free belt before the first
-    carrier's place), scatter, turn, play, play_turn, slip, repeat, ptp, lin, seed.
+    """layout: belts (two frames), pick and place (where things come to rest, along each belt),
+    light_in, light_out (along each belt), travel (height of the tool on its way), lift, part
+    and carrier (length, width, height each), across (carriers lie across the belt), stack,
+    pitch_in, pitch_out, speed_in, speed_out, scatter, turn, play, play_turn, slip, repeat, ptp,
+    lin, seed.
 
     clear(camera, axes, held): whether a camera sees nothing of the robot.
     """
@@ -133,17 +158,19 @@ class Cell:
     def __init__(self, chain, foot, home, seeds, layout, count, clear):
         self.chain, self.foot, self.layout, self.count = chain, foot, layout, count
         self.back = np.linalg.inv(foot)
+        self.frames = layout["belts"]
+        self.high = [float(f[2, 3]) for f in self.frames]  # of the belts' surfaces
         self.seeds, self.clear = seeds, clear  # seeds: axes near pick, place and wait
         self.arm = Arm(chain, home)
         self.belts = Belt(layout["speed_in"]), Belt(layout["speed_out"])
         self.carriers = math.ceil(count / layout["stack"])
         random, s = np.random.default_rng(layout["seed"]), layout
         long, wide, _high = s["part"]
-        self.parts, x = [], s["pick"][0]  # where each part lies on the belt at the beginning
+        self.parts, x = [], s["pick"]  # where each part lies on the belt at the beginning
         for _k in range(count):
             x -= s["pitch_in"] * (1 + random.uniform(-.06, .06))
             angle = random.uniform(-s["turn"], s["turn"])
-            self.parts.append((x, s["pick"][1] + random.uniform(-s["scatter"], s["scatter"]), angle))
+            self.parts.append((x, random.uniform(-s["scatter"], s["scatter"]), angle))
         self.reach = [abs(long / 2 * math.cos(p[2])) + abs(wide / 2 * math.sin(p[2]))
                       for p in self.parts]
         # One empty carrier more, which comes in when the last full one leaves.
@@ -160,17 +187,20 @@ class Cell:
     # --- where things are -------------------------------------------------------------------
     def on_belt(self, k, t):
         x, y, angle = self.parts[k]
-        return flat(x + float(self.belts[0].travel(t)), y, self.layout["belt_z"], angle)
+        return self.frames[0] @ flat(x + float(self.belts[0].travel(t)), y, 0, angle)
+
+    def along(self, m, t):
+        """How far carrier m has come on its belt."""
+        return self.layout["place"] - (m + 1) * self.layout["pitch_out"] + float(
+            self.belts[1].travel(t))
 
     def carrier(self, m, t):
-        s = self.layout
-        x = s["place"][0] - (m + 1) * s["pitch_out"] + float(self.belts[1].travel(t))
-        y = s["place"][1]
+        x, y, angle = self.along(m, t), 0., math.pi / 2 if self.layout["across"] else 0.
         if m in self.fixed:
             since, way = self.fixed[m]
             share = min(max((t - since) / CLAMP, 0.), 1.)
-            return flat(x + share * way[0], y + share * way[1], s["belt_z"], share * way[2])
-        return flat(x, y, s["belt_z"], 0.)
+            x, y, angle = x + share * way[0], share * way[1], angle + share * way[2]
+        return self.frames[1] @ flat(x, y, 0, angle)
 
     def part(self, k, t):
         if k >= len(self.grips) or t < self.grips[k][0]:
@@ -195,8 +225,8 @@ class Cell:
         """Belt 1 brings part k. Returns when it stands."""
         if k >= self.count:
             return math.inf
-        ahead = self.layout["light_in"] - (
-            self.on_belt(k, start)[0, 3] + self.reach[k])
+        ahead = self.layout["light_in"] - self.reach[k] - (
+            self.parts[k][0] + float(self.belts[0].travel(start)))
         self.note(start, "belt1_on")
         signal, still = self.belts[0].run(start, ahead)
         self.note(signal, "light1", k)
@@ -206,14 +236,13 @@ class Cell:
     def change(self, m, start):
         """Belt 2 brings carrier m, and a pin pulls it into its place. Returns when it is there."""
         s = self.layout
-        ahead = s["light_out"] - (self.carrier(m, start)[0, 3] + s["carrier"][0] / 2)
+        ahead = s["light_out"] - s["carrier"][1 if s["across"] else 0] / 2 - self.along(m, start)
         self.note(start, "belt2_on")
         signal, still = self.belts[1].run(start, ahead)
         self.note(signal, "light2", m)
         self.note(still, "belt2_off")
         dx, dy, angle = self.play[m]
-        now = self.carrier(m, still)
-        self.fixed[m] = still, (s["place"][0] + dx - now[0, 3], dy, angle)
+        self.fixed[m] = still, (s["place"] + dx - self.along(m, still), dy, angle)
         self.note(still + CLAMP, "pinned", m)
         return still + CLAMP
 
@@ -240,32 +269,43 @@ class Cell:
         self.note(t, "photo%d" % (camera + 1), number)
         return np.array(seen, float), t + LOOK
 
+    def goal(self, place, height, angle):
+        return self.back @ flat(place[0], place[1], height, angle) @ np.diag([1., -1., -1., 1.])
+
     def axes(self, seed, place, height, angle):
         """Axes that bring the tool there; of both ways to hold a bar the nearer one."""
-        goal = self.back @ flat(place[0], place[1], height, angle) @ np.diag([1., -1., -1., 1.])
-        q, miss = self.chain.solve(goal, seed)
-        if q is None or miss > 1e-4:
+        now, best = self.arm.q[-1], None
+        for goal in (self.goal(place, height, angle), self.goal(place, height, angle + math.pi)):
+            for q in spun(self.chain, goal, seed):
+                if best is None or abs(q[-1] - now) < abs(best[-1] - now):
+                    best = q
+        if best is None:
             raise Fault("reach", None)
-        most = self.chain.high[3]
-        turns = [q[3] + n * math.pi for n in range(-4, 5) if abs(q[3] + n * math.pi) < .95 * most]
-        q[3] = min(turns, key=lambda a: abs(a - self.arm.q[3]))
-        return q
+        return best
 
-    def moves(self, seed, place, height, angle, grip):
+    def moves(self, seed, place, height, angle, grip, part):
         s = self.layout
-        above = self.axes(seed, place, s["travel"], angle)
-        near, there = above.copy(), above.copy()
-        near[2], there[2] = above[2] + s["travel"] - height - s["lift"], (
-            above[2] + s["travel"] - height)
-        return [{"kind": "ptp", "joints": near, "speed": s["ptp"], "blend": .4 * s["lift"]},
-                {"kind": "lin", "joints": there, "speed": s["lin"], "blend": 0.},
+        try:
+            above = self.axes(seed, place, s["travel"], angle)
+        except Fault:
+            raise Fault("reach", part) from None
+        ways, goal = [], self.chain.tip(above)
+        for z in (height + s["lift"], height):
+            goal = goal.copy()
+            goal[:3, 3] = self.goal(place, z, angle)[:3, 3]
+            q, miss = self.chain.solve(goal, ways[-1] if ways else above)
+            if q is None or miss > TILT:
+                raise Fault("reach", part)
+            ways.append(q)
+        return [{"kind": "ptp", "joints": ways[0], "speed": s["ptp"], "blend": .4 * s["lift"]},
+                {"kind": "lin", "joints": ways[1], "speed": s["lin"], "blend": 0.},
                 {"kind": grip},
                 {"kind": "lin", "joints": above, "speed": 2 * s["lin"], "blend": 0.}]
 
     def wait(self, part):
         """Out of the pictures of both cameras."""
         goal = self.seeds[2].copy()
-        goal[3] = self.arm.q[3]
+        goal[-1] = self.arm.q[-1]
         self.arm.go([{"kind": "ptp", "joints": goal, "speed": self.layout["ptp"], "blend": 0.}],
                     part)
 
@@ -273,9 +313,12 @@ class Cell:
         """A generator: yields (camera, time, number, height of the surface to look at) for each
         photo and wants (x, y, angle) in the document, or None, sent back."""
         s, arm = self.layout, self.arm
-        high, top = s["part"][2], s["belt_z"] + s["part"][2]
-        floor = s["belt_z"] + s["carrier"][2]
-        taught = np.array([*s["pick"], 0.]), np.array([*s["place"], 0.])
+        high, top = s["part"][2], self.high[0] + s["part"][2]
+        floor = self.high[1] + s["carrier"][2]
+        taught = spot(self.frames[0] @ flat(s["pick"], 0, 0, 0)), spot(
+            self.frames[1] @ flat(s["place"], 0, 0, math.pi / 2 if s["across"] else 0))
+        if not all(self.clear(c, arm.q, None) for c in (0, 1)):  # it starts in a picture
+            self.wait(0)
         here, there = self.feed(0, 0.), self.change(0, 0.)
         under = last = None  # what camera 2 saw last; when the part before was put down
         since = 0.
@@ -286,7 +329,7 @@ class Cell:
                 self.wait(k)
             arm.hold(known)
             begin = arm.time
-            spans = arm.go(self.moves(self.seeds[0], seen, top, seen[2], "close"), k)
+            spans = arm.go(self.moves(self.seeds[0], seen, top, seen[2], "close", k), k)
             closed = spans[2][1]
             real = self.on_belt(k, closed)
             real[:2, 3] += self.hidden[k][:2]
@@ -310,7 +353,7 @@ class Cell:
                 under, ready = yield from self.shoot(1, there, m, floor)
             arm.hold(ready)
             height = floor + high * (level + 1)
-            way = arm.go(self.moves(self.seeds[1], under, height, under[2], "open"), k)
+            way = arm.go(self.moves(self.seeds[1], under, height, under[2], "open", k), k)
             opened = way[2][1]
             lying = self.tip(opened) @ grip
             lying[:2, 3] += self.hidden[k][2:]
