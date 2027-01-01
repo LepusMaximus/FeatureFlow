@@ -1545,6 +1545,24 @@ def layout_steps():
     check("workbenches", "PartDesignWorkbench" in names and "TestWorkbench" not in names
           and [a.objectName() for a in menu.actions() if a.isChecked()] == ["FeatureFlowWorkbench"],
           names)
+    named = ribbon.bench.toolButtonStyle() == Qt.ToolButtonTextBesideIcon
+    mw.resize(950, 900)
+    yield 300
+    check("its name makes room in a narrow window", named
+          and ribbon.bench.toolButtonStyle() == Qt.ToolButtonIconOnly, mw.width())
+    mw.resize(1500, 900)
+    yield 300
+    check("and returns", ribbon.bench.toolButtonStyle() == Qt.ToolButtonTextBesideIcon)
+    next(a for a in menu.actions() if a.objectName() == "FemWorkbench").trigger()
+    yield 1500
+    there = bars()
+    check("to FEM with all its toolbars", Gui.activeWorkbench().name() == "FemWorkbench"
+          and not ribbon.isVisible() and {"Workbench", "File", "Solve"} <= set(there), there)
+    box = mw.findChild(QtWidgets.QToolBar, "Workbench").findChild(QtWidgets.QComboBox)
+    box.activated.emit(box.findText("FeatureFlow"))
+    yield 1000
+    check("and back", Gui.activeWorkbench().name() == "FeatureFlowWorkbench"
+          and ribbon.isVisible() and not bars(), bars())
     check("commands have their icons", not [n for n in Gui.listCommands() if n.startswith(
         "FeatureFlow_") and n.startswith(("FeatureFlow_Sim", "FeatureFlow_Export"))
         and not os.path.exists(Gui.Command.get(n).getInfo()["pixmap"])

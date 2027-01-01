@@ -320,6 +320,8 @@ DE = {
     "New": "Neu", "Open": "Öffnen", "Save": "Speichern", "Undo": "Rückgängig", "Redo": "Wiederholen",
     "Examples": "Beispiele", "Recent files": "Zuletzt verwendet",
     "Change the workbench": "Arbeitsbereich wechseln",
+    "FreeCAD's other workbenches, such as FEM or Part. Back from there the same way":
+        "FreeCADs andere Arbeitsbereiche, etwa FEM oder Part. Zurück geht es dort genauso",
     "Add Relation": "Beziehung hinzufügen", "Coincident": "Deckungsgleich",
     "Horizontal": "Horizontal", "Vertical": "Vertikal", "Tangent": "Tangential",
     "Equal": "Gleich", "Symmetric": "Symmetrisch", "Fix": "Fixieren",

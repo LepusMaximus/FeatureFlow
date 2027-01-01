@@ -446,6 +446,7 @@ Gleich öffnet sich die Claude-App und fragt, ob sie die FeatureFlow-Erweiterung
 <message><source>Examples</source><translation>Beispiele</translation></message>
 <message><source>Recent files</source><translation>Zuletzt verwendet</translation></message>
 <message><source>View Orientation (Space)</source><translation>Ansichtsausrichtung (Leertaste)</translation></message>
+<message><source>FreeCAD's other workbenches, such as FEM or Part. Back from there the same way</source><translation>FreeCADs andere Arbeitsbereiche, etwa FEM oder Part. Zurück geht es dort genauso</translation></message>
 <message><source>Change the workbench</source><translation>Arbeitsbereich wechseln</translation></message>
 <message><source>Claude connected</source><translation>Claude verbunden</translation></message>
 <message><source>Claude can see and change your open models. Click to disconnect.</source><translation>Claude kann deine offenen Modelle sehen und ändern. Zum Trennen klicken.</translation></message>

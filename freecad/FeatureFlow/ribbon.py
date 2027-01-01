@@ -280,6 +280,7 @@ class Ribbon(QtWidgets.QDockWidget):
         options.setIconSize(QtCore.QSize(18, 18))
         head.addWidget(options)
         layout.addLayout(head)
+        self._head = head
 
         self.stack = QtWidgets.QStackedWidget()
         layout.addWidget(self.stack)
@@ -287,13 +288,24 @@ class Ribbon(QtWidgets.QDockWidget):
         self.tabs.currentChanged.connect(self._show_page)
         self._show_page(0)
 
+    def resizeEvent(self, event):
+        super().resizeEvent(event)
+        if settings.get("Toolbars"):  # a narrow window needs the room for the tabs
+            self.bench.setToolButtonStyle(Qt.ToolButtonTextBesideIcon)
+            self.bench.setMinimumWidth(self.bench.sizeHint().width() + 14)
+            if self._head.sizeHint().width() + 8 > self.width():
+                self.bench.setToolButtonStyle(Qt.ToolButtonIconOnly)
+                self.bench.setMinimumWidth(self.bench.sizeHint().width() + 14)
+
     def _quick(self, head):
         """Workbench, file and undo, so that no toolbar of FreeCAD is needed above."""
         bench = _small(QtWidgets.QToolButton())
         bench.setIcon(QtGui.QIcon(
             os.path.join(os.path.dirname(__file__), "resources", "icons", "FeatureFlow.svg")))
-        bench.setToolTip(tr("Change the workbench"))
+        bench.setToolTip(tr("FreeCAD's other workbenches, such as FEM or Part. Back from there the same way"))
         bench.setAccessibleName(tr("Change the workbench"))
+        bench.setText("FeatureFlow")  # named, or nobody finds the way to the others
+        bench.setToolButtonStyle(Qt.ToolButtonTextBesideIcon)
         self.bench = _with_menu(bench, _fill_workbenches, QtWidgets.QToolButton.InstantPopup)
         head.addWidget(bench)
         self.quick = {}
