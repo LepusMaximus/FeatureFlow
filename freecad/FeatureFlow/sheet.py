@@ -345,7 +345,7 @@ def sheet():
     if doc is None:
         return None
     obj = workflow._selection()[0]
-    if obj is not None and not workflow.is_sketch(obj) and hasattr(obj, "Shape"):
+    if obj is not None and not workflow.is_sketch(obj) and workflow.shape(obj) is not None:
         return _owner(obj)
     view = Gui.ActiveDocument.ActiveView if Gui.ActiveDocument else None
     body = view.getActiveObject("pdbody") if hasattr(view, "getActiveObject") else None

@@ -18,7 +18,7 @@ import FreeCAD as App
 import FreeCADGui as Gui
 from PySide import QtCore, QtWidgets
 
-from . import drawing
+from . import drawing, workflow
 from .catalog import N, tr
 
 V = App.Vector
@@ -217,8 +217,8 @@ def result_kind(target):
 
 
 def _solid(obj):
-    shape = getattr(obj, "Shape", None)
-    return shape is not None and not shape.isNull() and len(shape.Solids) == 1
+    shape = workflow.shape(obj)
+    return shape is not None and len(shape.Solids) == 1
 
 
 def is_assembly(obj):

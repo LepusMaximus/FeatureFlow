@@ -149,8 +149,8 @@ def inspect_object(name, elements=True):
     if workflow.is_sketch(obj):
         result["sketch"] = _describe_sketch(obj)
         return result
-    shape = getattr(obj, "Shape", None)
-    if shape is not None and not shape.isNull():
+    shape = workflow.shape(obj)
+    if shape is not None:
         box = shape.BoundBox
         result["size"] = {"min": _numbers((box.XMin, box.YMin, box.ZMin)),
                           "max": _numbers((box.XMax, box.YMax, box.ZMax)),

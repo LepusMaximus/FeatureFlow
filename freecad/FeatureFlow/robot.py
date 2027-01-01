@@ -11,7 +11,7 @@ import FreeCAD as App
 import FreeCADGui as Gui
 from PySide import QtCore
 
-from . import mates, robotshapes, simulation
+from . import mates, robotshapes, simulation, workflow
 from .catalog import N, tr
 from .solver import kinematics
 
@@ -564,10 +564,8 @@ def loose_parts(owner):
                 p.isDerivedFrom("PartDesign::Body") or p.isDerivedFrom("App::Part")
                 or simulation.is_assembly(p)) for p in obj.InList):
             continue
-        shape = getattr(obj, "Shape", None)
-        if shape is None:
-            shape = Part.getShape(obj)
-        if shape.isNull() or not shape.Solids:
+        shape = workflow.shape(obj) if hasattr(obj, "Shape") else Part.getShape(obj)
+        if shape is None or shape.isNull() or not shape.Solids:
             continue
         outer = obj.getGlobalPlacement().multiply(obj.Placement.inverse())
         if not outer.isIdentity():

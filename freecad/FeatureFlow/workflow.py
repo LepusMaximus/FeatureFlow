@@ -19,6 +19,13 @@ def is_sketch(obj):
     return obj is not None and obj.isDerivedFrom("Sketcher::SketchObject")
 
 
+def shape(obj):
+    """The object's own shape, or None. Not everything called Shape is one: a mesh of the FEM
+    workbench links to its part there."""
+    found = getattr(obj, "Shape", None)
+    return found if hasattr(found, "isNull") and not found.isNull() else None
+
+
 def edited_sketch():
     gui_doc = Gui.ActiveDocument
     vobj = gui_doc.getInEdit() if gui_doc else None

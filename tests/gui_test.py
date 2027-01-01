@@ -3570,6 +3570,33 @@ def native_steps():
     Gui.activateWorkbench("FeatureFlowWorkbench")
     yield 300
 
+    # A mesh of FreeCAD's own calls its part "Shape". It is no part itself.
+    import ObjectsFem
+    from freecad.FeatureFlow import claude_tools, printing, robot, sheet
+    doc = App.newDocument("Plate")
+    plate = doc.addObject("Part::Box", "Plate")
+    holder = doc.addObject("Part::Box", "Holder")
+    mesh = ObjectsFem.makeMeshGmsh(doc)
+    mesh.Shape = plate
+    holder.Visibility = False
+    doc.recompute()
+    Gui.Selection.clearSelection()
+    check("the mesh links to its part", mesh.Shape == plate, mesh.Shape)
+    check("only the part can be calculated", simulation.candidates() == [plate],
+          [o.Name for o in simulation.candidates()])
+    check("only the part can be printed", [p.obj for p in printing.pieces()] == [plate])
+    Gui.Selection.addSelection(mesh)
+    check("a selected mesh is no part", simulation.candidates() == [plate] and sheet.sheet() is None)
+    kept, robot.data = robot.data, lambda _obj: {"links": []}
+    check("the robot sees only the part", [o for o, _s in robot.loose_parts(holder)] == [plate])
+    robot.data = kept
+    check("Claude can look at the mesh", "size" not in claude_tools.inspect_object(mesh.Name))
+    for tab in ("simulation", "fem", "print", "robot", "simulation"):
+        c.ribbon.show_tab(tab)
+        yield 300
+    check("the panel offers the part", panel.isVisible() and "Plate" in panel.start_text.text(),
+          panel.start_text.text())
+
 
 def sheet_steps():
     """Sheet metal with the addon SheetMetal: tools, flat pattern against the formula, DXF."""
