@@ -74,13 +74,13 @@ class CommandButton(QtWidgets.QToolButton):
 
     def _refresh_menu(self):
         for action, name in self._children:
-            action.setEnabled(catalog.command(name).isActive())
+            action.setEnabled(catalog.active(name))
 
     def refresh(self):
-        active = catalog.command(self.command).isActive()
+        active = catalog.active(self.command)
         # Keep the arrow reachable when only an alternative is available.
         if not active and self._children:
-            active = any(catalog.command(n).isActive() for _a, n in self._children)
+            active = any(catalog.active(n) for _a, n in self._children)
         if active != self.isEnabled():
             self.setEnabled(active)
 

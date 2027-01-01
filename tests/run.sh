@@ -15,12 +15,24 @@ ln -s "$here" "$profile/Mod/FeatureFlow"
 [ -n "$NETWORKX" ] && mkdir -p "$profile/AdditionalPythonPackages" &&
   for v in 10 11 12 13 14; do ln -s "$NETWORKX" "$profile/AdditionalPythonPackages/py3$v"; done
 [ -n "$PROFILE_CFG" ] && cp "$PROFILE_CFG" "$profile/user.cfg"
+# UNSEEN=1 with VISIBLE=1, on a Mac: real windows that draw, but are clear and never take the focus.
+if [ -n "$UNSEEN" ]; then
+  mkdir -p "$profile/Mod/Unseen"
+  cp "$here/tests/unseen.py" "$profile/Mod/Unseen/"
+  echo "import unseen" >"$profile/Mod/Unseen/InitGui.py"
+  [ -f "$profile/user.cfg" ] || cat >"$profile/user.cfg" <<'CFG'
+<?xml version="1.0" encoding="UTF-8" standalone="no" ?>
+<FCParameters><FCParamGroup Name="Root"><FCParamGroup Name="BaseApp"><FCParamGroup Name="Preferences">
+<FCParamGroup Name="General"><FCBool Name="ShowSplasher" Value="0"/></FCParamGroup>
+</FCParamGroup></FCParamGroup></FCParamGroup></FCParameters>
+CFG
+fi
 if [ -z "$VISIBLE" ]; then
   # FreeCAD hangs when Qt's warnings about missing windows reach its notification area.
   export QT_QPA_PLATFORM=offscreen QT_LOGGING_RULES="default.warning=false"
 fi
-FEATUREFLOW_TEST_OUT=$out FREECAD_USER_HOME=$profile PYTHONDONTWRITEBYTECODE=1 \
-  "$freecad" "$here/tests/gui_test.py" >"$out/freecad.log" 2>&1 &
+TESTS=$here/tests FEATUREFLOW_TEST_OUT=$out FREECAD_USER_HOME=$profile PYTHONDONTWRITEBYTECODE=1 \
+  "$freecad" "$here/tests/${SCRIPT:-gui_test.py}" >"$out/freecad.log" 2>&1 &
 pid=$!
 (
   i=0

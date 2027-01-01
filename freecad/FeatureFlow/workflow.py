@@ -9,6 +9,7 @@ import FreeCAD as App
 import FreeCADGui as Gui
 from PySide import QtCore
 
+from . import settings
 from .catalog import command, tr
 
 PLANES = ("App::Plane", "PartDesign::Plane", "Part::DatumPlane")
@@ -181,6 +182,41 @@ def sketch_left(sketch):
 
     # Let FreeCAD finish leaving edit mode first.
     QtCore.QTimer.singleShot(0, proceed)
+
+
+class NewDocuments:
+    """Lets new documents keep references to edges and faces when a dimension changes.
+
+    FreeCAD 1.1 shortens the names of edges by default, and the short ones are not the same after
+    a change: a fillet at a corner of a plate fails as soon as the plate gets another length.
+    Files that are opened keep their own setting, see keep_references().
+    """
+
+    def slotCreatedDocument(self, doc):
+        if settings.get("KeepNames") and hasattr(doc, "UseHasher"):
+            doc.UseHasher = False
+
+
+def can_keep_references():
+    return bool(App.ActiveDocument and getattr(App.ActiveDocument, "UseHasher", False))
+
+
+def keep_references():
+    """The same for a file made before, or without FeatureFlow."""
+    doc = App.ActiveDocument
+    broken = [o.Label for o in doc.Objects if not o.isValid()]
+    if Gui.Control.activeDialog() or Gui.ActiveDocument.getInEdit():
+        text = tr("Close the open sketch or dialog first.")
+    elif broken:
+        text = tr("Repair these first: {}. Then choose this again.").format(", ".join(broken))
+    else:
+        doc.UseHasher = False
+        for obj in doc.Objects:
+            obj.touch()
+        doc.recompute(None, True)
+        text = tr("Fillets and other features now keep their edges when a dimension changes. "
+                  "Save the file to keep it that way.")
+    Gui.getMainWindow().statusBar().showMessage(text, 10000)
 
 
 def cancel_pending():

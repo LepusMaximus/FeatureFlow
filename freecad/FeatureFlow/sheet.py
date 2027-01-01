@@ -114,6 +114,22 @@ def _fits(name):
         return False
 
 
+NEEDS = {"convert": "flat", "extend": "flat", "corner": "Edge", "rip": "Edge", "round": "Edge",
+         "relief": "Vertex"}
+
+
+def _ready(key):
+    """_fits, and the right sort of element; the addon fails on others that it lets through."""
+    wanted = NEEDS.get(key)
+    if wanted:
+        picked = [(s.Object, n) for s in Gui.Selection.getSelectionEx("", 1)
+                  for n in s.SubElementNames]
+        if not picked or not all(_flat_face(o, n) if wanted == "flat" else n.startswith(wanted)
+                                 for o, n in picked):
+            return False
+    return _fits(TOOLS[key][2])
+
+
 # --- asking for a selection ---------------------------------------------------------------
 
 class Hint(QtWidgets.QLabel):
@@ -159,9 +175,15 @@ class Asker(QtCore.QObject):
     def ask(self, text, fits, then):
         self.stop()
         self._fits, self._then = fits, then
+        self._document = App.ActiveDocument
         self.hint.tell(text)
         Gui.Selection.addObserver(self)
         QtWidgets.QApplication.instance().installEventFilter(self)
+
+    def check(self):
+        """The question is over when its document is closed or left."""
+        if self._then is not None and App.ActiveDocument != self._document:
+            self.stop()
 
     def stop(self):
         if self._then is not None:
@@ -198,6 +220,11 @@ def asker():
     return _asker
 
 
+def check():
+    if _asker is not None:
+        _asker.check()
+
+
 def stop():
     if _asker is not None:
         _asker.stop()
@@ -218,9 +245,9 @@ def run(key):
         return workflow.sketch_feature(command)
     if uses == "drawn":
         return _draw(key)
-    if not uses or _fits(command):
+    if not uses or _ready(key):
         return Gui.runCommand(command)
-    asker().ask(tr(question), lambda: _fits(command), lambda: Gui.runCommand(command))
+    asker().ask(tr(question), lambda: _ready(key), lambda: Gui.runCommand(command))
 
 
 def _draw(key):

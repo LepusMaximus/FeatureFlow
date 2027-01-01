@@ -120,6 +120,9 @@ For the matching look, choose *FeatureFlow Dark* or *FeatureFlow Light* under
 - **Modern icons:** drawn anew for the tools above, always used in FeatureFlow's own bars.
   With a FeatureFlow theme, all of FreeCAD uses them after a restart, and its remaining
   icons get matching flat colors. Can be turned off in the options.
+- **Fillets keep their edges:** in files made with FeatureFlow, a fillet or chamfer stays on its
+  edge when a dimension of the sketch changes. Plain FreeCAD 1.1 often loses it with *Invalid edge
+  link*. For older files: *FeatureFlow > Keep References*. Can be turned off in the options.
 - **One tidy window:** FreeCAD's toolbars that the command bar replaces are out of the way,
   also while editing. Tasks open on the left at full height, beside the model tree. Both can
   be turned off in the options, and everything returns to its place when you leave FeatureFlow.
@@ -519,7 +522,7 @@ Remove private details, such as file paths, before you post.
 ## Development
 
 `tests/run.sh` (also with `FEATUREFLOW_TEST=relations`, `mates`, `mates2`, `drawing`, `dims`,
-`dimension`, `layout`, `simulation`, `studies`, `motion`, `flow`, `strength`, `fem`, `native`, `examples`, `robot`, `axes`, `cell`, `print`, `sheet`, `theme`, `corner` or `claude`) drives a real FreeCAD with a throwaway profile
+`dimension`, `layout`, `simulation`, `studies`, `motion`, `flow`, `strength`, `fem`, `native`, `examples`, `robot`, `axes`, `cell`, `print`, `sheet`, `names`, `theme`, `corner` or `claude`) drives a real FreeCAD with a throwaway profile
 (macOS paths by default, set `FREECAD` for others). No window opens, but the plain run,
 `dimension`, `theme` and `claude` need one: `VISIBLE=1 tests/run.sh`.
 FreeCAD's Python runs `tests/solver_test.py`, which checks the calculation alone. `python3 tools/translations.py <lrelease>`

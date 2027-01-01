@@ -71,7 +71,8 @@ class RelationBar(QtWidgets.QFrame):
         view = Gui.ActiveDocument.ActiveView
         if not hasattr(view, "graphicsView"):
             return False
-        return view.graphicsView().viewport().cursor().shape() == Qt.BitmapCursor
+        area = view.graphicsView()  # kept: without it Python gives up its viewport, too
+        return area.viewport().cursor().shape() == Qt.BitmapCursor
 
     @staticmethod
     def _source():

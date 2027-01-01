@@ -703,6 +703,22 @@ def load(prefix):
             femfix.apply()
 
 
+def _has_shape():
+    return any(o.isDerivedFrom("Part::Feature") for o in App.ActiveDocument.Objects)
+
+
+# These FreeCAD commands are always on and fail when there is nothing to work on.
+_NEEDS = {"Assembly_CreateBom": lambda: True, "Part_SectionCut": _has_shape}
+
+
+def active(name):
+    """Whether a command can be used now."""
+    needs = _NEEDS.get(name)
+    if needs and (App.ActiveDocument is None or not needs()):
+        return False
+    return command(name).isActive()
+
+
 def command(name):
     """Return the FreeCAD command, loading its module first; None if missing."""
     load(name.split("_")[0])

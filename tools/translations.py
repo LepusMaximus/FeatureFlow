@@ -14,6 +14,15 @@ SOURCE = ROOT / "freecad" / "FeatureFlow"
 TARGET = SOURCE / "resources" / "translations"
 
 DE = {
+    "Close the open sketch or dialog first.": "Bitte zuerst die offene Skizze oder den Dialog schließen.",
+    "Repair these first: {}. Then choose this again.": "Bitte zuerst reparieren: {}. Danach noch einmal wählen.",
+    "Fillets and other features now keep their edges when a dimension changes. Save the file to keep it that way.":
+        "Verrundungen und andere Features behalten jetzt ihre Kanten, wenn sich ein Maß ändert. Speichere die Datei, damit es so bleibt.",
+    "New files: fillets keep their edges when a dimension changes":
+        "Neue Dateien: Verrundungen behalten ihre Kanten, wenn sich ein Maß ändert",
+    "Keep References": "Bezüge festhalten",
+    "For files made before: fillets and other features keep their edges and faces when a dimension changes. New files have this from the start":
+        "Für ältere Dateien: Verrundungen und andere Features behalten ihre Kanten und Flächen, wenn sich ein Maß ändert. Neue Dateien können das von Anfang an",
     "Calculate": "Berechnen", "Force": "Kraft", "Pressure": "Druck", "Simulation": "Simulation",
     "Optimize Shape": "Form optimieren", "New Study": "Neue Studie", "Stress": "Spannung",
     "Deflection": "Verformung", "Safety Factor": "Sicherheitsfaktor",

@@ -259,6 +259,11 @@ COMMANDS = {
     "FeatureFlow_NormalTo": _Command(
         N("Normal To"), N("Look straight at the open sketch or the selected face"),
         "Sketcher_ViewSketch", workflow.normal_to, _has_view),
+    "FeatureFlow_KeepReferences": _Command(
+        N("Keep References"),
+        N("For files made before: fillets and other features keep their edges and faces when a "
+          "dimension changes. New files have this from the start"),
+        "PartDesign_Fillet", workflow.keep_references, workflow.can_keep_references),
     "FeatureFlow_Options": _Command(
         N("FeatureFlow Options"), N("Mouse, keys and command bar settings"),
         "preferences-system", _show_options),
@@ -504,4 +509,5 @@ def setup(workbench):
     workbench.appendMenu(  # FreeCAD has these only in a toolbar that FeatureFlow hides
         ["FeatureFlow", tr("Structure")],
         ["Std_Part", "Std_Group", "Std_LinkActions", "Std_VarSet"])
-    workbench.appendMenu("FeatureFlow", ["Separator", "FeatureFlow_NormalTo", "FeatureFlow_Options"])
+    workbench.appendMenu("FeatureFlow", ["Separator", "FeatureFlow_NormalTo", "FeatureFlow_KeepReferences",
+                                        "FeatureFlow_Options"])

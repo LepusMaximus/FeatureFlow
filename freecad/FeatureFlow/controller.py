@@ -51,6 +51,7 @@ class Controller:
         self._printing = None  # and that of the print check
         self._page = None
         self._observer = _EditObserver(self)
+        self._documents = workflow.NewDocuments()
         ctrl, none = Qt.ControlModifier, Qt.NoModifier
         run = lambda name: lambda: Gui.runCommand(name)
         self.actions = {
@@ -78,6 +79,7 @@ class Controller:
         if not self.running:
             self.running = True
             Gui.addDocumentObserver(self._observer)
+            App.addDocumentObserver(self._documents)
             self.keeper.start()
             Gui.Selection.addObserver(self.relation_bar)
             self.timer.start()
@@ -114,6 +116,7 @@ class Controller:
         self.running = False
         workflow.cancel_pending()
         Gui.removeDocumentObserver(self._observer)
+        App.removeDocumentObserver(self._documents)
         self.keeper.stop()
         self.tool.stop()
         self.right_click.leave(drawing.page_widget())
@@ -245,6 +248,7 @@ class Controller:
         if not self.running:
             return
         self.layout.refresh()
+        sheet.check()
         if not self.window.isActiveWindow():
             return
         if not Gui.Control.activeDialog() and not workflow.edited_sketch():
@@ -325,6 +329,7 @@ class Controller:
             ("Toolbars", tr("Hide FreeCAD's toolbars that the command bar replaces")),
             ("Tasks", tr("Show the task panel on the left at full height")),
             ("Labels", tr("Show text below icons")),
+            ("KeepNames", tr("New files: fillets keep their edges when a dimension changes")),
             ("Icons", tr("Modern icons (with a FeatureFlow theme in all of FreeCAD, after a restart)")),
         ):
             boxes[name] = QtWidgets.QCheckBox(text)

@@ -795,7 +795,8 @@ def dimension_steps():
 
     def mouse(kind, p, mods=Qt.NoModifier):
         view = Gui.ActiveDocument.ActiveView
-        port = view.graphicsView().viewport()
+        area = view.graphicsView()
+        port = area.viewport()
         ratio = port.devicePixelRatio()
         x, y = view.getPointOnViewport(V(p[0], p[1], 0))
         pos = QtCore.QPointF(x / ratio, port.height() - y / ratio)
@@ -3736,11 +3737,14 @@ def sheet_steps():
                 break
             yield 100
         shown = bool(Gui.Control.activeDialog())
-        for box in mw.findChildren(QtWidgets.QDialogButtonBox):
-            button = box.button(QtWidgets.QDialogButtonBox.Ok)
-            if button and button.isVisible():
+        for _i in range(30):  # the button can come a little after the panel
+            button = next((b for b in (box.button(QtWidgets.QDialogButtonBox.Ok) for box
+                                       in mw.findChildren(QtWidgets.QDialogButtonBox))
+                           if b and b.isVisible()), None)
+            if button:
                 button.click()
                 break
+            yield 100
         for _i in range(30):
             yield 100
             if not Gui.Control.activeDialog():
@@ -5893,6 +5897,50 @@ def owncell_steps():
     check("a document can be closed right away", True)
 
 
+def names_steps():
+    """A corner fillet outlives another length of the plate."""
+    from freecad.FeatureFlow import workflow
+
+    def plate(name):
+        doc = App.newDocument(name)
+        body = doc.addObject("PartDesign::Body", "Body")
+        sketch = body.newObject("Sketcher::SketchObject", "Sketch")
+        rectangle(sketch, 0, 0, 80, 50)
+        for i in range(4):
+            sketch.addConstraint(Sketcher.Constraint("Vertical" if i % 2 else "Horizontal", i))
+        sketch.addConstraint(Sketcher.Constraint("DistanceX", 0, 1, 0, 2, 80))
+        pad = body.newObject("PartDesign::Pad", "Pad")
+        pad.Profile, pad.Length = sketch, 10
+        doc.recompute()
+        fillet = body.newObject("PartDesign::Fillet", "Fillet")
+        fillet.Base = (pad, [f"Edge{i}" for i, e in enumerate(pad.Shape.Edges, 1)
+                             if e.BoundBox.ZLength > 1])
+        fillet.Radius = 5
+        doc.recompute()
+        return doc
+
+    def longer(doc, length):
+        doc.Sketch.setDatum(doc.Sketch.ConstraintCount - 1, length)
+        doc.recompute()
+        return doc.Fillet.isValid() and abs(doc.Body.Shape.BoundBox.XLength - length) < 1e-6
+
+    old = plate("Old")
+    check("files from elsewhere stay as they are", old.UseHasher)
+    Gui.activateWorkbench("FeatureFlowWorkbench")
+    yield 800
+    new = plate("New")
+    check("new files keep their references", not new.UseHasher)
+    check("fillet outlives other lengths", longer(new, 90.) and longer(new, 60.))
+    check("nothing to do there", not workflow.can_keep_references())
+    App.setActiveDocument("Old")
+    yield 200
+    check("can be had for older files", workflow.can_keep_references())
+    Gui.runCommand("FeatureFlow_KeepReferences")
+    yield 200
+    check("fillet of an older file outlives other lengths", not old.UseHasher
+          and longer(old, 90.) and longer(old, 60.), old.Fillet.getStatusString())
+
+
 class NoPaint(QtCore.QObject):
     """Without a window there is no OpenGL, and the 3D view crashes when it paints."""
 
@@ -5933,7 +5981,7 @@ QtCore.QTimer.singleShot(2500, lambda: drive(
      "simulation": simulation_steps, "studies": studies_steps, "motion": motion_steps, "flow": flow_steps,
              "strength": strength_steps, "fem": fem_steps, "native": native_steps,
              "examples": example_steps,
-             "sheet": sheet_steps, "robot": robot_steps, "axes": axes_steps, "cell": cell_steps,
+             "sheet": sheet_steps, "robot": robot_steps, "axes": axes_steps, "cell": cell_steps, "names": names_steps,
              "owncell": owncell_steps, "form": form_steps, "vision": vision_steps,
      "print": print_steps, "corner": corner_steps, "claude": claude_steps}.get(
         os.environ.get("FEATUREFLOW_TEST"), steps)()))

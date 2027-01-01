@@ -230,7 +230,7 @@ class Panel(QtWidgets.QDockWidget):
     def _pick_way(self, index):
         way = self.way_box.itemData(index)
         if way and self.piece() is not None:
-            self._lay(self.piece().shape().Placement.Rotation.multVec(printing.WAYS[way]))
+            self._lay(self.piece().placement().Rotation.multVec(printing.WAYS[way]))
         else:
             self._again()
 
@@ -411,7 +411,7 @@ class Panel(QtWidgets.QDockWidget):
     def save(self):
         piece = self.piece()
         if piece is None:
-            return
+            return self._say(tr("There is no part to check yet."))
         start = os.path.join(
             os.path.dirname(piece.obj.Document.FileName) or os.path.expanduser("~"),
             piece.obj.Label + ".3mf")

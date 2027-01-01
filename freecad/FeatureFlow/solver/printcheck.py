@@ -54,7 +54,7 @@ class Limits:
         return self.bridge / 2  # a ceiling that is round has no straight lines to hang on
 
 
-@dataclass
+@dataclass(eq=False)  # each is itself; comparing its arrays would fail
 class Finding:
     kind: str  # overhang, bridge, wall, floor, gap, hole, pin, fit, tips, foot
     bad: bool  # the print will fail there; else it may turn out poorly

@@ -584,6 +584,8 @@ Gleich öffnet sich die Claude-App und fragt, ob sie die FeatureFlow-Erweiterung
 <message><source>Remove material by extruding a sketch. Starts a sketch if there is none</source><translation>Material durch Extrudieren einer Skizze entfernen. Beginnt eine Skizze, wenn keine da ist</translation></message>
 <message><source>Remove material by revolving a sketch. Starts a sketch if there is none</source><translation>Material durch Rotieren einer Skizze entfernen. Beginnt eine Skizze, wenn keine da ist</translation></message>
 <message><source>Look straight at the open sketch or the selected face</source><translation>Senkrecht auf die offene Skizze oder die gewählte Fläche blicken</translation></message>
+<message><source>Keep References</source><translation>Bezüge festhalten</translation></message>
+<message><source>For files made before: fillets and other features keep their edges and faces when a dimension changes. New files have this from the start</source><translation>Für ältere Dateien: Verrundungen und andere Features behalten ihre Kanten und Flächen, wenn sich ein Maß ändert. Neue Dateien können das von Anfang an</translation></message>
 <message><source>FeatureFlow Options</source><translation>FeatureFlow-Optionen</translation></message>
 <message><source>Mouse, keys and command bar settings</source><translation>Einstellungen für Maus, Tasten und Befehlsleiste</translation></message>
 <message><source>Show the relations that fit the selected sketch entities, and the existing ones</source><translation>Zur Auswahl passende und vorhandene Beziehungen anzeigen</translation></message>
@@ -674,6 +676,7 @@ Gleich öffnet sich die Claude-App und fragt, ob sie die FeatureFlow-Erweiterung
 <message><source>Hide FreeCAD's toolbars that the command bar replaces</source><translation>FreeCAD-Leisten ausblenden, die die Befehlsleiste ersetzt</translation></message>
 <message><source>Show the task panel on the left at full height</source><translation>Aufgaben links in voller Höhe anzeigen</translation></message>
 <message><source>Show text below icons</source><translation>Text unter Symbolen anzeigen</translation></message>
+<message><source>New files: fillets keep their edges when a dimension changes</source><translation>Neue Dateien: Verrundungen behalten ihre Kanten, wenn sich ein Maß ändert</translation></message>
 <message><source>Modern icons (with a FeatureFlow theme in all of FreeCAD, after a restart)</source><translation>Moderne Symbole (mit einem FeatureFlow-Theme in ganz FreeCAD, nach einem Neustart)</translation></message>
 <message><source>Discard sketch changes</source><translation>Skizzenänderungen verwerfen</translation></message>
 <message><source>Leave the sketch and discard all changes made since it was opened?</source><translation>Skizze verlassen und alle Änderungen seit dem Öffnen verwerfen?</translation></message>
@@ -1242,6 +1245,9 @@ Gleich öffnet sich die Claude-App und fragt, ob sie die FeatureFlow-Erweiterung
 <message><source>Mesh Quality</source><translation>Netzqualität</translation></message>
 <message><source>Shape not deformed</source><translation>Unverformt gezeigt</translation></message>
 <message><source>Deformation × {}</source><translation>Verformung × {}</translation></message>
+<message><source>Close the open sketch or dialog first.</source><translation>Bitte zuerst die offene Skizze oder den Dialog schließen.</translation></message>
+<message><source>Fillets and other features now keep their edges when a dimension changes. Save the file to keep it that way.</source><translation>Verrundungen und andere Features behalten jetzt ihre Kanten, wenn sich ein Maß ändert. Speichere die Datei, damit es so bleibt.</translation></message>
+<message><source>Repair these first: {}. Then choose this again.</source><translation>Bitte zuerst reparieren: {}. Danach noch einmal wählen.</translation></message>
 <message><source>Several bodies exist. Double-click the one to work on.</source><translation>Es gibt mehrere Körper. Bitte den gewünschten doppelklicken.</translation></message>
 </context>
 </TS>

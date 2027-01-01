@@ -7,7 +7,7 @@ DEFAULTS = {"Keys": True, "Mouse": False, "AutoTab": True, "Labels": True,
             "Relations": True, "Corner": True, "Dimension": True, "Icons": True,
             "Toolbars": True, "Tasks": True,
             "Clashes": True, "AxisDrag": True, "CellLog": True,
-            "ClaudeReady": False}
+            "KeepNames": True, "ClaudeReady": False}
 
 
 def get(name):

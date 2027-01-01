@@ -85,26 +85,33 @@ class Piece:
         except Exception:  # deleted
             return False
 
-    def shape(self):
-        """Where it is in the 3D view."""
+    def _source(self):
+        """Its own shape, not to be changed, and where that is in the 3D view."""
         if self.assembly is None:
-            shape = self.obj.Shape.copy(False)
-            shape.Placement = self.obj.getGlobalPlacement()
-            return shape
+            return self.obj.Shape, self.obj.getGlobalPlacement()
         import Part
 
-        shape = Part.getShape(self.assembly, self.obj.Name + ".", transform=False).copy(False)
-        shape.Placement = self.assembly.getGlobalPlacement().multiply(shape.Placement)
+        shape = Part.getShape(self.assembly, self.obj.Name + ".", transform=False)
+        return shape, self.assembly.getGlobalPlacement().multiply(shape.Placement)
+
+    def placement(self):
+        return self._source()[1]
+
+    def shape(self):
+        """Where it is in the 3D view."""
+        shape, place = self._source()
+        shape = shape.copy(False)
+        shape.Placement = place
         return shape
 
     def up(self):
         """The direction in which the layers grow, as seen in the 3D view."""
         way = getattr(self.obj, UP, None)
-        return self.shape().Placement.Rotation.multVec(V(way) if way else V(0, 0, 1))
+        return self.placement().Rotation.multVec(V(way) if way else V(0, 0, 1))
 
     def lay(self, up):
         """Print it with this direction of the 3D view upwards."""
-        own = self.shape().Placement.Rotation.inverted().multVec(V(*up))
+        own = self.placement().Rotation.inverted().multVec(V(*up))
         own.normalize()
         own = V(*(round(x, 9) + 0. for x in own))
         self._undoable(tr("Print Position"), lambda: simulation._add(
@@ -115,9 +122,11 @@ class Piece:
 
     # Spots that are fine as they are.
     def _local(self, point):
-        return self.shape().Placement.inverse().multVec(V(*map(float, point)))
+        return self.placement().inverse().multVec(V(*map(float, point)))
 
     def accepted(self, found):
+        if not getattr(self.obj, FINE, ()):
+            return None
         at = self._local(found.center)
         for line in getattr(self.obj, FINE, ()):
             kind, x, y, z, value = line.split()
@@ -137,11 +146,14 @@ class Piece:
             self.obj, "StringList", FINE, lines))
 
     def signature(self):
-        facts = [simulation._shape_facts(p.shape()) for p in pieces(self.obj.Document)
-                 if p.obj != self.obj]
-        shape = self.shape()
-        return simulation._hash([self.key, simulation._shape_facts(shape), str(shape.Placement),
-                                 [round(x, 6) for x in self.up()], facts, limits()])
+        # asked for all the time, so without a copy of each shape
+        def facts_of(piece):
+            shape, place = piece._source()
+            return [simulation._shape_facts(shape), str(place)]
+
+        facts = [facts_of(p) for p in pieces(self.obj.Document) if p.obj != self.obj]
+        return simulation._hash([self.key, facts_of(self), [round(x, 6) for x in self.up()],
+                                 facts, limits()])
 
 
 def pieces(doc=None):

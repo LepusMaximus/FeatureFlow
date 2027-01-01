@@ -17,7 +17,7 @@ V = App.Vector
 SCALES = (10, 5, 2, 1, .5, .2, .1, .05, .02, .01, .005, .002, .001)
 GAP = 32  # between views in mm, room for a few rows of dimensions
 FRAME = (25, 15)  # distance of the usable area from the left and the other sheet edges
-TITLE = (190, 62)  # sheet area of the title block, bottom right
+TITLE = (190, 68)  # sheet area of the title block and the symbol on top of it, bottom right
 ROW, PIXEL = 7.94, 25.4 / 96  # height of a parts list row, size of a spreadsheet pixel
 ISO, ISO_X = V(1, -1, 1), V(1, 1, 0)
 COLUMNS = (("A", N("Item"), 60), ("B", N("Part"), 330), ("C", N("Quantity"), 90))
@@ -107,6 +107,15 @@ def _owner(obj):
     return obj
 
 
+def _stands_alone(obj):
+    """Not a part or a step of something else. A study, a robot or a drawing of it does not count,
+    so this is not FreeCAD's RootObjects."""
+    if obj.isDerivedFrom("App::Plane") or obj.getParentGeoFeatureGroup() is not None:
+        return False
+    return not any(p.isDerivedFrom("Part::Feature") or p.isDerivedFrom("App::Link")
+                   for p in obj.InList)
+
+
 def _sources():
     """The selected parts, else the only part or assembly there is."""
     doc = App.ActiveDocument
@@ -119,7 +128,7 @@ def _sources():
             chosen.append(obj)
     if chosen:
         return chosen
-    roots = [o for o in doc.RootObjects if not o.isDerivedFrom("App::Plane")]
+    roots = [o for o in doc.Objects if _stands_alone(o)]
     assemblies = [o for o in roots if is_assembly(o)]
     if len(assemblies) == 1:
         return assemblies

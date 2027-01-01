@@ -261,8 +261,12 @@ class RobotView:
     def carry(self, moved):
         """moved: {object: Placement} it has moved from its place in the model."""
         for obj in [o for o in self._carried if o not in moved]:
-            self._show(obj, obj.Placement)
             del self._carried[obj]
+            try:
+                place = obj.Placement
+            except ReferenceError:  # deleted, or its document is closed
+                continue
+            self._show(obj, place)
         for obj, move in moved.items():
             if self._carried.get(obj) != move:
                 self._carried[obj] = move

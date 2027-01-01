@@ -996,7 +996,8 @@ def _shape_facts(shape):
     if key not in _facts:
         if len(_facts) > 500:
             _facts.clear()
-        box = shape.BoundBox
+        # the box of a shape changes a little once it has been drawn; that of a copy does not
+        box = shape.copy(False, False).BoundBox
         _facts[key] = [len(shape.Faces), len(shape.Edges), round(shape.Volume, 4),
                        round(shape.Area, 4), *(round(x, 4) for x in (
                            box.XMin, box.YMin, box.ZMin, box.XMax, box.YMax, box.ZMax))]
