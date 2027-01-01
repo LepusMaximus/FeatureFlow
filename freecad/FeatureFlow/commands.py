@@ -358,6 +358,9 @@ for _key, _label, _tip, _run, _active in (
      _robot("teach", "open"), _has_robot),
     ("run", N("Run Program"), N("Run the robot's program or pause it"), _robot("play"),
      _has_program),
+    ("drag", N("Axes by Mouse"),
+     N("Take a link of the robot in the 3D view and pull: its axis turns or slides"),
+     _robot("drag_axes"), _has_robot),
     ("home", N("Home Position"), N("Back to the home position"), _robot("go_home"), _has_robot),
 ):
     COMMANDS["FeatureFlow_Robot_" + _key] = _Command(

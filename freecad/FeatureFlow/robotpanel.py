@@ -6,7 +6,8 @@ import time
 import FreeCADGui as Gui
 from PySide import QtCore, QtGui, QtWidgets
 
-from . import icons, robot, robotcamera, robotclash, robotshapes, robotview, settings, simulation
+from . import (icons, robot, robotcamera, robotclash, robotdrag, robotshapes, robotview, settings,
+               simulation)
 from .catalog import N, tr
 from .simpanel import AMBER, RED, WIDTH, Card, Timeline, _button, _quiet, _tool
 
@@ -42,13 +43,14 @@ def _fill(field, value):
 
 def _on_entry(field, action):
     def entered():
-        if field.isModified_():
+        if field.property("typed"):
+            field.setProperty("typed", False)
             field.setProperty("sent", True)
             action(field.value())
 
-    line = field.lineEdit()
-    field.isModified_ = lambda: line.isModified()
-    field.editingFinished.connect(lambda: (entered(), line.setModified(False)))
+    # The line itself forgets that it was changed when Qt adds the unit again.
+    field.lineEdit().textEdited.connect(lambda _text: field.setProperty("typed", True))
+    field.editingFinished.connect(entered)
 
 
 class Setup(QtWidgets.QDialog):
@@ -272,6 +274,7 @@ class Panel(QtWidgets.QDockWidget):
         self._scroll = scroll
         self._build(column)
         page.installEventFilter(self)
+        self.drag = robotdrag.Drag(self, window)
         self.setMinimumWidth(WIDTH)
         window.addDockWidget(Qt.RightDockWidgetArea, self)
         self.hide()
@@ -375,6 +378,10 @@ class Panel(QtWidgets.QDockWidget):
         row.addWidget(_tool(tr("Set as Home"), self.set_home, tr(
             "The position now becomes the home position")))
         row.addStretch(1)
+        self.drag_button = _tool(tr("By Mouse"), self.toggle_drag, tr(
+            "Take a link of the robot in the 3D view and pull: its axis turns or slides. "
+            "Shift goes in fine steps, Esc puts it back"), True)
+        row.addWidget(self.drag_button)
         card.body.addLayout(row)
         self.jog_note = QtWidgets.QLabel()
         self.jog_note.setWordWrap(True)
@@ -693,6 +700,7 @@ class Panel(QtWidgets.QDockWidget):
         self._message = action(owner) or ""
         self._fill_jog(owner)
         self.view.move()
+        self.drag.update(owner)
         self._see()
         if not self._look_timer.isActive():
             self._look_timer.start()
@@ -712,6 +720,29 @@ class Panel(QtWidgets.QDockWidget):
             self._by_hand(lambda o: robot.set_axis(o, number, value))
         else:
             self._by_hand(lambda o: robot.type_pose(o, number, value, self._frame))
+
+    def turn_axis(self, number, value):
+        """One axis by mouse in the 3D view, whatever the buttons move."""
+        self._by_hand(lambda o: robot.set_axis(o, number, value))
+
+    def hold(self):
+        """The robot is taken by hand, so the program does not go on."""
+        self._hold_run()
+
+    def toggle_drag(self):
+        self.drag.switch(self.drag_button.isChecked())
+
+    def drag_axes(self):
+        """From the command bar: the bar for the axes appears, or the mode ends."""
+        self.drag.switch(not self.drag.on() or self.drag.axis is None)
+        self.refresh()
+
+    def chosen_point(self):
+        """The name of the chosen point of the program, or None."""
+        owner = self.owner()
+        found = robot.steps(owner) if owner is not None and self._chosen is not None else []
+        step = found[self._chosen] if self._chosen is not None and self._chosen < len(found) else {}
+        return step["name"] if step.get("kind") in robot.MOVES else None
 
     def go_home(self):
         self._by_hand(lambda o: robot.put(o, robot.data(o)["home"]))
@@ -833,6 +864,7 @@ class Panel(QtWidgets.QDockWidget):
         robot.put(owner, robot.shown(owner, found["axes"][moment]))
         self.view.carry(robot.carried_at(owner, found, self._takes, moment))
         self.view.move()
+        self.drag.update(owner)
         self._fill_jog(owner)
         self._fill_timeline(found)
         self._strike(moment)
@@ -943,6 +975,7 @@ class Panel(QtWidgets.QDockWidget):
         self._clash.forget()
         self._looked = None
         self.view.hide()
+        self.drag.stop()
         self.picture.hide()
         robotcamera.forget()
         self.hide()
@@ -972,6 +1005,7 @@ class Panel(QtWidgets.QDockWidget):
             self._watch(owner, robot.plan(owner))
         state = self._snapshot(owner)
         if state == self._state and self.view.shown() == (owner is not None):
+            self.drag.update(owner)
             return self._see(False)  # a part may have changed its place or color
         self._state = state
         self.start_card.setVisible(owner is None)
@@ -982,6 +1016,7 @@ class Panel(QtWidgets.QDockWidget):
             self.adopt_button.setVisible(bool(robot.assemblies()))
             self.start_note.setText(self._message or tr(
                 "Sizes, limits and the tool can be changed afterwards."))
+            self.drag.stop()
             return self.view.hide()
         found = robot.steps(owner)
         if self._chosen is not None and self._chosen >= len(found):
@@ -999,6 +1034,7 @@ class Panel(QtWidgets.QDockWidget):
             self._strike(self._moment)
         elif self.watching() and self._touch:
             self._look()  # the view may be a new one
+        self.drag.update(owner)
         self._drawn = 0.
         self._see()
 
@@ -1013,6 +1049,7 @@ class Panel(QtWidgets.QDockWidget):
         self.robot_box.setCurrentIndex(many.index(owner))
         for mode, button in self.mode_buttons.items():
             button.setChecked(mode == self._mode)
+        self.drag_button.setChecked(self.drag.on())
         by_axis = self._mode == "axes"
         self.frame_box.setVisible(not by_axis)
         if by_axis:

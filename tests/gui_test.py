@@ -3669,6 +3669,226 @@ def motion_steps():
           panel.verdict.text(), (panel.verdict.text(), panel._message))
 
 
+def axes_steps():
+    """Axes of robots by mouse: each link follows the pointer, and the place becomes a point."""
+    import numpy as np
+
+    from freecad.FeatureFlow import controller, robot, robotdrag, settings
+
+    mw = Gui.getMainWindow()
+    mw.resize(1500, 950)
+    Gui.activateWorkbench("FeatureFlowWorkbench")
+    yield 800
+    c = controller.instance()
+    c.ribbon.show_tab("robot")
+    yield 300
+    panel, tap = c.robots(), QtTest.QTest
+    drag, event = panel.drag, QtCore.QEvent
+
+    def send(kind, at, button=Qt.NoButton, held=Qt.NoButton, mods=Qt.NoModifier):
+        """at: real pixels from the lower left, as in the code."""
+        port = drag._port
+        scale = port.devicePixelRatioF()
+        place = QtCore.QPointF(at[0] / scale, (port.height() * scale - 1 - at[1]) / scale)
+        QtWidgets.QApplication.sendEvent(port, QtGui.QMouseEvent(
+            kind, place, port.mapToGlobal(place), button, held, mods))
+
+    def pull(start, ends, mods=Qt.ShiftModifier, release=True):
+        send(event.MouseMove, start)
+        send(event.MouseButtonPress, start, Qt.LeftButton, Qt.LeftButton)
+        for end in ends:
+            send(event.MouseMove, end, Qt.NoButton, Qt.LeftButton, mods)
+        if release:
+            send(event.MouseButtonRelease, ends[-1], Qt.LeftButton)
+
+    def visible(owner):
+        """{number of the link: pixels where it is in front}"""
+        view, out = Gui.ActiveDocument.ActiveView, {}
+        wide, high = view.getSize()
+        for x in range(0, wide, 9):
+            for y in range(0, high, 9):
+                found = view.getObjectInfo((x, y))
+                number = robotdrag.link_of(owner, found) if found else None
+                if number is not None:
+                    out.setdefault(number, []).append(((x, y), V(found["x"], found["y"], found["z"])))
+        return out
+
+    for kind, count in (("scara", 4), ("five", 5), ("six", 6)):
+        App.newDocument("Axes_" + kind)
+        yield 200
+        panel.refresh()
+        panel.kind_buttons[kind].click()
+        yield 300
+        owner, view, before = panel.owner(), Gui.ActiveDocument.ActiveView, None
+        while view.getCamera() != before:  # it still turns to the robot
+            before = view.getCamera()
+            yield 400
+        drag.choose(None)
+        seen = visible(owner)
+        check(f"{kind}: all links can be taken", set(seen) >= set(range(1, count + 1)), {
+            k: len(s) for k, s in seen.items()})
+        for number in range(1, count + 1):
+            drag.choose(None)
+            home = robot.joints(owner)
+            spots = seen.get(number) or []
+            if not spots:
+                continue
+            axis = robotdrag.Axis(owner, number - 1)
+            way, center = V(*axis.way), V(*axis.center)
+
+            def near(s):  # how far 12 degrees go in the picture
+                there = center + App.Rotation(way, 12).multVec(s[1] - center)
+                return math.dist(robotdrag.spot(view, there), s[0])
+
+            at, place = max(spots, key=near) if number % 2 else spots[len(spots) // 2]
+            at = robotdrag.spot(view, place)  # an edge is found from some pixels away, too
+            by = (12 if home[number - 1] + 12 < axis.info["high"] else -12) if axis.turn else 40
+            link = App.ActiveDocument.getObject(robot.data(owner)["links"][number][0])
+            own = link.getGlobalPlacement().inverse().multVec(place)
+            # Where the place will be in the picture once the axis has moved by that much.
+            goal = V(*axis.center) + App.Rotation(way, by).multVec(place - V(*axis.center)) if (
+                axis.turn) else place + way * by
+            end = robotdrag.spot(view, goal)
+            pull_ = robotdrag.Pull(axis, view, np.array(place), at)
+            follows = not axis.turn or pull_._round
+            if not follows:  # taken right at the axis, which turns as the side in front moves
+                end = np.array(at) + pull_._way / np.linalg.norm(pull_._way) * 50
+            pull(at, [np.array(at) + (end - at) * s for s in (.25, .5, .75, 1)])
+            now = robot.joints(owner)
+            others = [i for i in range(count) if i != number - 1]
+            check(f"{kind}: only A{number} moves", abs(now[number - 1] - home[number - 1]) > .05
+                  and np.allclose(np.array(now)[others], np.array(home)[others])
+                  and drag.axis == number - 1, (home, now))
+            if follows:
+                there = robotdrag.spot(view, link.getGlobalPlacement().multVec(own))
+                check(f"{kind}: A{number} follows the pointer", math.dist(there, end) < 4
+                      and abs(now[number - 1] - home[number - 1] - by) < 4,
+                      (there, end, now[number - 1] - home[number - 1], by))
+            else:
+                check(f"{kind}: A{number} turns with the pointer",
+                      3 < now[number - 1] - home[number - 1] < 90, now[number - 1] - home[number - 1])
+            panel.go_home()
+
+    wide, high = view.getSize()
+    check("the navigation cube stays free", drag._on_cube((wide - 60, high - 60))
+          and not drag._on_cube((wide / 2, high / 2)) and not drag._on_cube((60, 60)))
+
+    # the ring itself, limits, steps, Escape
+    panel.go_home()
+    yield 100
+    home = robot.joints(owner)
+    for number in range(6):
+        drag.choose(number)
+        axis = robotdrag.Axis(owner, number)
+        step = 15 if axis.value < 100 else -15
+        pull(robotdrag.spot(view, axis.at(axis.value)),
+             [robotdrag.spot(view, axis.at(axis.value + step * s)) for s in (.5, 1)])
+        got = robot.joints(owner)[number] - home[number]
+        flat = abs(robotdrag.ray(view, robotdrag.spot(view, axis.center))[1] @ axis.way) < (
+            robotdrag.FLAT)
+        check(f"ring of A{number + 1}", got * step > 0 and (flat or abs(got - step) < 1.5), (got, step))
+        panel.go_home()
+    drag.choose(0)
+    axis = robotdrag.Axis(owner, 0)
+    start = robotdrag.spot(view, axis.at(0))
+    far = [robotdrag.spot(view, axis.at(x)) for x in range(20, 241, 20)]
+    pull(start, far, Qt.NoModifier, False)
+    check("stops at the limit", robot.joints(owner)[0] == axis.info["high"] and drag._stopped)
+    shot("axes_limit")
+    send(event.MouseMove, robotdrag.spot(view, axis.at(100.3)), Qt.NoButton, Qt.LeftButton)
+    check("whole degrees, and back from the limit", robot.joints(owner)[0] in (99., 100., 101.)
+          and not drag._stopped, robot.joints(owner))
+    tap.keyClick(drag._area, Qt.Key_Escape)
+    check("Escape puts it back", np.allclose(robot.joints(owner), home) and drag._pull is None,
+          robot.joints(owner))
+    send(event.MouseButtonPress, start, Qt.LeftButton, Qt.LeftButton)
+    send(event.MouseButtonRelease, start, Qt.LeftButton)
+    check("a click only chooses", np.allclose(robot.joints(owner), home) and drag.bar.isVisible())
+
+    # keeping the place as a point
+    for kind in ("ptp", "lin"):
+        drag.choose(0)
+        now = robotdrag.Axis(owner, 0)
+        pull(robotdrag.spot(view, now.at(now.value)), [robotdrag.spot(view, now.at(now.value + 20))])
+        drag.teach_buttons[kind].click()
+        step = robot.steps(owner)[-1]
+        check(f"kept with {kind}", step["kind"] == kind and np.allclose(
+            step["joints"], robot.joints(owner)), step)
+    drag.choose(1)
+    panel.jog_rows[2][4].lineEdit().selectAll()
+    tap.keyClicks(panel.jog_rows[2][4], "5")
+    tap.keyClick(panel.jog_rows[2][4], Qt.Key_Return)
+    check("typed in the panel", robot.joints(owner)[2] == 5, robot.joints(owner))
+    drag.field.lineEdit().selectAll()
+    tap.keyClicks(drag.field, "-10")
+    tap.keyClick(drag.field, Qt.Key_Return)
+    check("typed value", robot.joints(owner)[1] == -10, robot.joints(owner))
+    drag.over_button.click()
+    check("the point moves here", len(robot.steps(owner)) == 2
+          and robot.steps(owner)[1]["joints"][1] == -10, drag.over_button.text())
+    drag.teach_buttons["circ"].click()
+    check("arc waits for its end", drag.teach_buttons["circ"].text() == "+ CIRC 2/2"
+          and len(robot.steps(owner)) == 2)
+    now = robotdrag.Axis(owner, 0)
+    drag.choose(0)
+    pull(robotdrag.spot(view, now.at(now.value)), [robotdrag.spot(view, now.at(now.value + 20))])
+    drag.teach_buttons["circ"].click()
+    check("kept with circ", robot.steps(owner)[-1]["kind"] == "circ")
+    yield 600
+    shot("axes_six")
+    view.saveImage(os.path.join(OUT, "axes_view.png"), 1200, 800)
+
+    # everything else goes on to FreeCAD
+    cube = App.ActiveDocument.addObject("Part::Box", "Cube")
+    cube.Placement.Base = V(300, -500, 0)
+    cube.Length = cube.Width = cube.Height = 120
+    App.ActiveDocument.recompute()
+    yield 200
+    home, at = robot.joints(owner), robotdrag.spot(view, V(360, -500, 60))
+    Gui.Selection.clearSelection()
+    pull(at, [at + 1], Qt.NoModifier)
+    yield 100
+    check("other parts can still be chosen", [o.Name for o in Gui.Selection.getSelection()] == ["Cube"]
+          and robot.joints(owner) == home, Gui.Selection.getSelection())
+    Gui.Selection.clearSelection()
+    panel.play()
+    yield 300
+    check("out of the way while the program runs", not drag.bar.isVisible()
+          and drag.ring._root is None)
+    panel.play()
+    owner.Placement = App.Placement(V(100, 50, 0), App.Rotation(V(0, 0, 1), 40))
+    panel.go_home()
+    yield 200
+    drag.choose(0)
+    now = robotdrag.Axis(owner, 0)
+    pull(robotdrag.spot(view, now.at(0)), [robotdrag.spot(view, now.at(x)) for x in (10, 25)])
+    check("a robot elsewhere, too", abs(robot.joints(owner)[0] - 25) < 1.5, robot.joints(owner))
+    drag.choose(0)
+    other = App.newDocument("Axes_other")  # the view behind it goes away with the mode on
+    yield 600
+    check("not in another document", not drag.bar.isVisible())
+    App.closeDocument(other.Name)
+    yield 600
+    drag.choose(0)
+    App.closeDocument(App.ActiveDocument.Name)
+    yield 900
+    owner = panel.owner()
+    check("view closed meanwhile", owner is not None and owner.Document == App.ActiveDocument)
+    drag.choose(0)
+    yield 100
+    check("the bar is for the robot in front", drag.bar.isVisible() and len(drag.buttons) == len(
+        robot.joints(owner)), owner.Label)
+    panel.drag_button.click()
+    yield 100
+    check("switched off", not settings.get("AxisDrag") and drag._port is None
+          and not drag.bar.isVisible() and drag.ring._root is None)
+    Gui.runCommand("FeatureFlow_Robot_drag")
+    check("and on again", drag.bar.isVisible() and panel.drag_button.isChecked())
+    c.ribbon.show_tab("features")
+    yield 200
+    check("gone with the tab", not drag.bar.isVisible() and drag._port is None)
+
+
 def robot_steps():
     """Robots with 4, 5 and 6 axes: by hand, taught points, a program that carries a part."""
     import numpy as np
@@ -4528,6 +4748,6 @@ QtCore.QTimer.singleShot(2500, lambda: drive(
      "dimension": dimension_steps, "layout": layout_steps, "theme": theme_steps,
      "theme_restart": theme_restart_steps, "drawing": drawing_steps, "dims": dims_steps,
      "simulation": simulation_steps, "studies": studies_steps, "motion": motion_steps, "flow": flow_steps,
-             "strength": strength_steps, "sheet": sheet_steps, "robot": robot_steps,
+             "strength": strength_steps, "sheet": sheet_steps, "robot": robot_steps, "axes": axes_steps,
      "print": print_steps, "corner": corner_steps, "claude": claude_steps}.get(
         os.environ.get("FEATUREFLOW_TEST"), steps)()))

@@ -444,6 +444,7 @@ TABS = [
         [
             [("FeatureFlow_Robot_new", N("New Robot")), ("FeatureFlow_Robot_setup", N("Set Up")),
              ("FeatureFlow_Robot_camera", N("Camera"))],
+            [("FeatureFlow_Robot_drag", N("Axes by Mouse"))],
             ROBOT_MOVES,
             [
                 ("FeatureFlow_Robot_photo", N("Photo")),

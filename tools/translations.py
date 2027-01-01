@@ -712,6 +712,15 @@ DE = {
         "Fahre den Roboter an eine Stelle und speichere sie mit PTP. Die nächsten mit PTP oder LIN.",
     "Pause": "Pause",
     "Cycle time about {}": "Taktzeit etwa {}",
+    "By Mouse": "Mit der Maus",
+    "Axes by Mouse": "Achsen mit der Maus",
+    "Take a link of the robot in the 3D view and pull: its axis turns or slides":
+        "Fasse ein Glied des Roboters in der 3D-Ansicht an und zieh daran: Seine Achse dreht oder schiebt sich",
+    "Take a link of the robot in the 3D view and pull: its axis turns or slides. Shift goes in fine steps, Esc puts it back":
+        "Fasse ein Glied des Roboters in der 3D-Ansicht an und zieh daran: Seine Achse dreht oder schiebt sich. Mit Umschalt geht es fein, Esc stellt sie zurück",
+    "Turn this axis with the ring in the view": "Diese Achse am Ring in der Ansicht bewegen",
+    "Move {} Here": "{} hierher",
+    "Limit": "Grenze", "Close": "Schließen",
     "Collisions": "Kollisionen",
     "Camera": "Kamera",
     "Photo": "Foto",

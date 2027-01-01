@@ -187,6 +187,7 @@
 <message><source>New Robot</source><translation>Neuer Roboter</translation></message>
 <message><source>Set Up</source><translation>Einrichten</translation></message>
 <message><source>Camera</source><translation>Kamera</translation></message>
+<message><source>Axes by Mouse</source><translation>Achsen mit der Maus</translation></message>
 <message><source>Photo</source><translation>Foto</translation></message>
 <message><source>Wait</source><translation>Warten</translation></message>
 <message><source>Close Gripper</source><translation>Greifer schließen</translation></message>
@@ -259,6 +260,7 @@ Gleich öffnet sich die Claude-App und fragt, ob sie die FeatureFlow-Erweiterung
 <message><source>The gripper takes the part at the tool and carries it</source><translation>Der Greifer nimmt das Teil am Werkzeug und trägt es mit</translation></message>
 <message><source>The gripper lets go of its part</source><translation>Der Greifer lässt sein Teil los</translation></message>
 <message><source>Run the robot's program or pause it</source><translation>Das Programm des Roboters abspielen oder anhalten</translation></message>
+<message><source>Take a link of the robot in the 3D view and pull: its axis turns or slides</source><translation>Fasse ein Glied des Roboters in der 3D-Ansicht an und zieh daran: Seine Achse dreht oder schiebt sich</translation></message>
 <message><source>Back to the home position</source><translation>Zurück in die Grundstellung</translation></message>
 <message><source>Finds what a filament printer cannot make well, and leads you from spot to spot</source><translation>Findet, was ein Filamentdrucker nicht gut kann, und führt dich von Stelle zu Stelle</translation></message>
 <message><source>Back to the spot before</source><translation>Zurück zur Stelle davor</translation></message>
@@ -475,6 +477,11 @@ Gleich öffnet sich die Claude-App und fragt, ob sie die FeatureFlow-Erweiterung
 <message><source>“{}” and “{}” need a mate that leaves one movement: Concentric with Coincident, Hinge or Slider.</source><translation>„{}“ und „{}“ brauchen eine Verknüpfung, die genau eine Bewegung lässt: Konzentrisch mit Deckungsgleich, Scharnier oder Schieber.</translation></message>
 <message><source>“{}” hits “{}”.</source><translation>„{}“ stößt an „{}“.</translation></message>
 <message><source>{}, {}: “{}” hits “{}”.</source><translation>{}, {}: „{}“ stößt an „{}“.</translation></message>
+<message><source>The point moves to where the robot is now</source><translation>Der Punkt kommt dorthin, wo der Roboter jetzt steht</translation></message>
+<message><source>Close</source><translation>Schließen</translation></message>
+<message><source>Limit</source><translation>Grenze</translation></message>
+<message><source>Turn this axis with the ring in the view</source><translation>Diese Achse am Ring in der Ansicht bewegen</translation></message>
+<message><source>Move {} Here</source><translation>{} hierher</translation></message>
 <message><source>Set Up the Robot</source><translation>Roboter einrichten</translation></message>
 <message><source>Axes</source><translation>Achsen</translation></message>
 <message><source>Tool (TCP), seen from the flange</source><translation>Werkzeug (TCP), vom Flansch aus</translation></message>
@@ -493,6 +500,8 @@ Gleich öffnet sich die Claude-App und fragt, ob sie die FeatureFlow-Erweiterung
 <message><source>Whose X, Y and Z the tool follows</source><translation>Wessen X, Y und Z das Werkzeug folgt</translation></message>
 <message><source>How far one click goes. Hold the button to keep moving</source><translation>Wie weit ein Klick geht. Halte die Taste, um weiterzufahren</translation></message>
 <message><source>Home</source><translation>Grundstellung</translation></message>
+<message><source>By Mouse</source><translation>Mit der Maus</translation></message>
+<message><source>Take a link of the robot in the 3D view and pull: its axis turns or slides. Shift goes in fine steps, Esc puts it back</source><translation>Fasse ein Glied des Roboters in der 3D-Ansicht an und zieh daran: Seine Achse dreht oder schiebt sich. Mit Umschalt geht es fein, Esc stellt sie zurück</translation></message>
 <message><source>Program</source><translation>Programm</translation></message>
 <message><source>Take a photo, wait, or open and close the gripper</source><translation>Foto aufnehmen, warten oder den Greifer öffnen und schließen</translation></message>
 <message><source>Speed</source><translation>Tempo</translation></message>
@@ -501,7 +510,6 @@ Gleich öffnet sich die Claude-App und fragt, ob sie die FeatureFlow-Erweiterung
 <message><source>Go There</source><translation>Hinfahren</translation></message>
 <message><source>The robot goes to this point</source><translation>Der Roboter fährt zu diesem Punkt</translation></message>
 <message><source>Teach Again</source><translation>Neu teachen</translation></message>
-<message><source>The point moves to where the robot is now</source><translation>Der Punkt kommt dorthin, wo der Roboter jetzt steht</translation></message>
 <message><source>Run</source><translation>Abspielen</translation></message>
 <message><source>Collisions</source><translation>Kollisionen</translation></message>
 <message><source>Tell where the robot, or the part in its gripper, hits something</source><translation>Zeigt, wo der Roboter oder das Teil im Greifer anstößt</translation></message>

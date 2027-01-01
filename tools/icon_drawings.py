@@ -395,6 +395,7 @@ icon("FeatureFlow_Robot_photo", p("M8 20h12l5-8h14l5 8h12v32H8z", "N", 5), c(32,
 icon("FeatureFlow_Robot_wait", c(32, 34, 22, "N", 5), p("M32 20v14l9 6", "B", 5), p("M25 6h14", "N", 5))
 icon("FeatureFlow_Robot_close", p("M32 6v12M18 18h28", "N", 6), p("M18 18v14l6 6v12M46 18v14l-6 6v12", "N", 5), rect(27, 40, 10, 12, "B", 3, "B1", 2))
 icon("FeatureFlow_Robot_open", p("M32 6v12M10 18h44", "N", 6), p("M10 18v16l5 6v12M54 18v16l-5 6v12", "N", 5), rect(26, 46, 12, 12, "B", 3, "B1", 2))
+icon("FeatureFlow_Robot_drag", p("M10 57h20", "N", 6), p("M20 54V34L44 18", "N", 8), c(20, 34, 6, "B", 4, "B1"), p("M36 50A26 26 0 0 0 46 34M34 42v9h9", "Y", 5))
 icon("FeatureFlow_Robot_run", fill("M16 8L54 32L16 56z", "G2"))
 icon("FeatureFlow_Robot_home", p("M8 32L32 10L56 32", "B", 6), p("M16 30v24h32V30", "N", 5), rect(27, 38, 10, 16, "N", 4))
 

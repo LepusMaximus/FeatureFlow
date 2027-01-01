@@ -347,11 +347,15 @@ The *Robot* tab works like a teach pendant.
    speeds of its axes and the tool (TCP).
 2. Move it by hand: each axis by itself, or the tool along X, Y and Z and about A, B and C, as seen
    by the robot, the world or the tool. One click is one step; hold the button to keep moving, or
-   type a number.
+   type a number. Or take a link of the arm in the 3D view and pull: its axis turns or slides, and
+   the others stay. A ring shows how far it can go; the bar above keeps the place as PTP, LIN or
+   CIRC. Shift goes in fine steps, Esc puts the axis back. *By Mouse* turns this off.
 3. Keep where it stands with **PTP**, **LIN** or **CIRC**. For an arc, click once on the way and again
    at the end. Set speed and rounding of each point, and add waiting and the gripper.
 4. **Run** the program. A curve shows the speed of the tool; click it to see that moment. Points
    that cannot be reached that way are red, and the panel says why.
+
+![An axis taken with the mouse, its ring and the bar that keeps the place](docs/robot-axes.png)
 
 ![The gripper and a post, both red where they hit each other](docs/robot-collision.png)
 
@@ -426,7 +430,7 @@ Remove private details, such as file paths, before you post.
 ## Development
 
 `tests/run.sh` (also with `FEATUREFLOW_TEST=relations`, `mates`, `mates2`, `drawing`, `dims`,
-`dimension`, `layout`, `simulation`, `studies`, `motion`, `flow`, `strength`, `robot`, `print`, `sheet`, `theme`, `corner` or `claude`) drives a real FreeCAD with a throwaway profile
+`dimension`, `layout`, `simulation`, `studies`, `motion`, `flow`, `strength`, `robot`, `axes`, `print`, `sheet`, `theme`, `corner` or `claude`) drives a real FreeCAD with a throwaway profile
 (macOS paths by default, set `FREECAD` for others). No window opens, but the plain run,
 `dimension`, `theme` and `claude` need one: `VISIBLE=1 tests/run.sh`. `python3 tools/translations.py <lrelease>`
 rebuilds the German texts,
