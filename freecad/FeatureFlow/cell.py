@@ -156,7 +156,7 @@ def view_all():
         back = V(1., -.38, .85).normalize()
         right = V(0, 0, 1).cross(back)
         view.setCameraOrientation(App.Rotation(right, back.cross(right), back, "ZXY"))
-        Gui.SendMsgToActiveView("ViewFit")
+        robot.fit(App.ActiveDocument.Name)
 
 
 def change(owner, new):

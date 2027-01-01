@@ -398,6 +398,7 @@
 <message><source>Looking for collisions…</source><translation>Suche nach Kollisionen…</translation></message>
 <message><source>Largest offset in a stack {} and {}°.</source><translation>Größte Abweichung im Stapel {} und {}°.</translation></message>
 <message><source>See step by step how the cameras find the parts, and put the steps together yourself</source><translation>Schritt für Schritt sehen, wie die Kameras die Teile finden, und die Schritte selbst zusammenstellen</translation></message>
+<message><source>part</source><translation>Teil</translation></message>
 <message><source>There are no camera pictures on this computer.</source><translation>Auf diesem Computer gibt es keine Kamerabilder.</translation></message>
 <message><source>Video: {} %</source><translation>Video: {} %</translation></message>
 <message><source>The log could not be written.</source><translation>Das Protokoll konnte nicht geschrieben werden.</translation></message>

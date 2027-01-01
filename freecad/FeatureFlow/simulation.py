@@ -924,6 +924,22 @@ def text(number, unit):
     return f"{shown} {unit}"
 
 
+def fixed(number, digits):
+    """With so many places behind the decimal sign of this computer."""
+    return QtCore.QLocale().toString(float(number), "f", digits)
+
+
+def no_arrows(field):
+    """A number field without the small arrows. With a style sheet, as FreeCAD has one, Qt 6.12
+    leaves no room for the number itself then, so there they are only made invisible."""
+    if QtWidgets.QApplication.instance().styleSheet():
+        field.setStyleSheet(", ".join(f"QAbstractSpinBox::{part}" for part in (
+            "up-button", "down-button", "up-arrow", "down-arrow"))
+            + " { width: 0px; height: 0px; border: none; image: none; }")
+    else:
+        field.setButtonSymbols(QtWidgets.QAbstractSpinBox.NoButtons)
+
+
 def _ask(kind, start):
     unit = UNITS[kind]
     number, ok = QtWidgets.QInputDialog.getDouble(

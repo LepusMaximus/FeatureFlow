@@ -161,11 +161,14 @@ class BuildCard(QtCore.QObject):
                               or found[cellplan.BELTS[cellplan.ON[key]]] is not None)
             hint.setText(text if found[key] is not None else "")
             hint.setVisible(bool(hint.text()))
+            hint.setMinimumHeight(hint.heightForWidth(max(self.card.width() - 50, 150))
+                                  if hint.text() else 0)
         lacks = cellplan.missing(owner)
         whole = self.complete()
         show = self._open if self._open is not None else bool(self.wrong) or self.able is False
         self.box.setVisible(show)
         self.fold.setText(tr("Hide") if show else tr("Show"))
+        self.fold.setMinimumWidth(self.fold.sizeHint().width())
         self.all_button.setVisible(bool(lacks))
         self.note.setText(
             tr("This is what the cell needs. Choose parts of your model or add standard parts.")

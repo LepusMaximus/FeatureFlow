@@ -26,7 +26,7 @@ def _field(unit="", digits=1, low=-1e5, high=1e5):
     field.setDecimals(digits)
     field.setRange(low, high)
     field.setSuffix(unit)
-    field.setButtonSymbols(QtWidgets.QAbstractSpinBox.NoButtons)
+    simulation.no_arrows(field)
     field.setKeyboardTracking(False)
     field.setAlignment(Qt.AlignRight | Qt.AlignVCenter)
     return field

@@ -5466,6 +5466,10 @@ def owncell_steps():
     doc.recompute()
     panel.refresh()
     check("says what does not fit", wrong() == ["camera_in", "light_out"], card.build.wrong)
+    check("numbers of the axes can be read", all(
+        row[-1].lineEdit().width() > 40 for row in panel.jog_rows if row[-1].isVisible()),
+        [row[-1].lineEdit().width() for row in panel.jog_rows])
+    yield 200
     shot("own_wrong")
     card.build._settle(["light_out"])
     card.build._settle(["camera_in"])
@@ -5516,6 +5520,15 @@ def owncell_steps():
         panel._leave_run()
         App.closeDocument(doc.Name)
         yield 300
+
+    # Closing a document right after the robot is made.
+    for _i in range(3):
+        doc = App.newDocument("Short")
+        robot.create("scara")
+        yield 30
+        App.closeDocument(doc.Name)
+        yield 300
+    check("a document can be closed right away", True)
 
 
 class NoPaint(QtCore.QObject):

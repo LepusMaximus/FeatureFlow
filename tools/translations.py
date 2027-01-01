@@ -965,6 +965,7 @@ DE = {
     "Events": "Ereignisse",
     "angle": "Winkel",
     "Parts": "Teile",
+    "part": "Teil",
     "parts": "Teile",
     "Cycle": "Takt",
     "Tool, highest": "Werkzeug, höchstens",

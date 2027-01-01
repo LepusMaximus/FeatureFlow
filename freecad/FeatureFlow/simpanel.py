@@ -914,7 +914,7 @@ class Panel(QtWidgets.QDockWidget):
             field.setPrefix(sign)
             field.setSuffix(unit)
             field.setValue(how[key])
-            field.setButtonSymbols(QtWidgets.QAbstractSpinBox.NoButtons)
+            simulation.no_arrows(field)
             field.setKeyboardTracking(False)
             field.setToolTip(tip)
             field.editingFinished.connect(lambda k=key, f=field: abs(f.value() - how[k]) > 1e-9
@@ -976,7 +976,7 @@ class Panel(QtWidgets.QDockWidget):
         field.setRange(.001, 1e5)
         field.setValue(size)
         field.setSuffix(" mm")
-        field.setButtonSymbols(QtWidgets.QAbstractSpinBox.NoButtons)
+        simulation.no_arrows(field)
         field.setKeyboardTracking(False)
         field.setToolTip(tr("Edge length"))
         field.editingFinished.connect(lambda: abs(field.value() - size) > 1e-9 and self._later(
@@ -1110,7 +1110,7 @@ class Panel(QtWidgets.QDockWidget):
         field.setDecimals(digits)
         field.setRange(low, top)
         field.setSuffix(unit)
-        field.setButtonSymbols(QtWidgets.QAbstractSpinBox.NoButtons)
+        simulation.no_arrows(field)
         field.setKeyboardTracking(False)
         field.factor = factor
         field.editingFinished.connect(lambda: self._typed(name, field))
@@ -1629,7 +1629,7 @@ class Panel(QtWidgets.QDockWidget):
                             "radiation": 0}.get(kind, -1e9), 1 if kind == "radiation" else 1e9)
             field.setValue(simulation.value(obj))
             field.setSuffix(" " + simulation.UNITS[kind])
-            field.setButtonSymbols(QtWidgets.QAbstractSpinBox.NoButtons)
+            simulation.no_arrows(field)
             field.setKeyboardTracking(False)
             field.setMinimumWidth(84)
             field.editingFinished.connect(
@@ -1641,7 +1641,7 @@ class Panel(QtWidgets.QDockWidget):
             around.setRange(-273.1, 1e5)
             around.setValue(simulation.ambient(obj))
             around.setSuffix(" °C")
-            around.setButtonSymbols(QtWidgets.QAbstractSpinBox.NoButtons)
+            simulation.no_arrows(around)
             around.setKeyboardTracking(False)
             around.setToolTip(tr("Temperature of the air or liquid"))
             around.editingFinished.connect(lambda: self._later(
@@ -1703,7 +1703,7 @@ class Panel(QtWidgets.QDockWidget):
             field = ShortNumber()
             field.setDecimals(4)
             field.setRange(-1e9 if low is None else low, 1e9)
-            field.setButtonSymbols(QtWidgets.QAbstractSpinBox.NoButtons)
+            simulation.no_arrows(field)
             field.setKeyboardTracking(False)
             field.setSuffix(f" {unit}")
             field.setMinimumWidth(56)
@@ -1741,7 +1741,7 @@ class Panel(QtWidgets.QDockWidget):
         field.setDecimals(3)
         field.setRange(-1e9 if kind in ("speed", "force") else 0, 1e9)
         field.setValue(drive["value"])
-        field.setButtonSymbols(QtWidgets.QAbstractSpinBox.NoButtons)
+        simulation.no_arrows(field)
         field.setKeyboardTracking(False)
         field.setMinimumWidth(70)
         field.setToolTip(tr(motion.KINDS[kind][0]))

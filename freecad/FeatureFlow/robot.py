@@ -173,11 +173,23 @@ def create(kind, sizes=None, doc=None):
 
     owner = simulation._undoable(doc, tr("New Robot"), make)
     view = Gui.ActiveDocument.ActiveView if Gui.ActiveDocument else None
-    if hasattr(view, "viewIsometric"):
+    if hasattr(view, "setCameraOrientation"):
         if alone:
-            view.viewIsometric()
-        QtCore.QTimer.singleShot(0, lambda: Gui.SendMsgToActiveView("ViewFit"))
+            view.setCameraOrientation(App.Rotation(.424708, .17592, .339851, .820473))
+        QtCore.QTimer.singleShot(0, lambda: fit(doc.Name))
     return owner
+
+
+def fit(name):
+    """All of a document in its view, if it is still open. At once: while a view turns or zooms
+    slowly, FreeCAD goes on with everything else, and crashes if the document is closed then."""
+    document = Gui.getDocument(name) if name in App.listDocuments() else None
+    view = document.ActiveView if document else None
+    if hasattr(view, "fitAll"):
+        slowly = view.isAnimationEnabled()
+        view.setAnimationEnabled(False)
+        view.fitAll()
+        view.setAnimationEnabled(slowly)
 
 
 def change(owner, sizes=None, axes=None, tool=None):

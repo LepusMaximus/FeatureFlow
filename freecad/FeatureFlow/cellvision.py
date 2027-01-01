@@ -8,6 +8,7 @@ from PySide import QtCore, QtGui, QtWidgets
 from . import cellplan, robot, robotcamera
 from .catalog import N, tr
 from .simpanel import RED, _button, _quiet, _tool
+from .simulation import fixed
 from .solver import stacking, vision
 
 Qt = QtCore.Qt
@@ -140,7 +141,7 @@ def why(lost):
         "empty": tr("There are no steps yet. Add some with “+”."),
         "unfinished": tr("The steps do not lead to a place yet. “Pixels to Millimeters” must be the "
                          "last one.")}[reason]
-    return text.format(*(f"{x:.1f}" for x in numbers))
+    return text.format(*(fixed(x, 1) for x in numbers))
 
 
 def told(kind, now, new):
@@ -178,7 +179,7 @@ def told(kind, now, new):
         return tr("Middle and direction from the surface.")
     x, y, angle = new["found"]
     return tr("X {} mm, Y {} mm, turned by {}°. Measured size: {} × {} mm.").format(
-        f"{x:.2f}", f"{y:.2f}", f"{math.degrees(angle):.2f}", *(f"{v:.2f}" for v in new["sizes"]))
+        fixed(x, 2), fixed(y, 2), fixed(math.degrees(angle), 2), *(fixed(v, 2) for v in new["sizes"]))
 
 
 # --- the picture with what was found --------------------------------------------------------------------
@@ -300,8 +301,8 @@ class Picture(QtWidgets.QGraphicsView):
         self._path(path, "#2f7fe0", 2)
         text = self.scene().addText("")
         text.setHtml('<div style="background: #28303a; color: white;">&nbsp;'
-                     f"X {found[0]:.2f} &nbsp; Y {found[1]:.2f} &nbsp; "
-                     f"{math.degrees(found[2]):.2f}°&nbsp;</div>")
+                     f"X {fixed(found[0], 2)} &nbsp; Y {fixed(found[1], 2)} &nbsp; "
+                     f"{fixed(math.degrees(found[2]), 2)}°&nbsp;</div>")
         font = text.font()
         font.setBold(True)
         text.setFont(font)
@@ -521,9 +522,9 @@ class Window(QtWidgets.QDialog):
                 off = stacking.beside(new["found"], self._truth)
                 self.check.setText(tr("In the model it really lies at X {}, Y {}, {}°. That is {} mm "
                                       "and {}° off.").format(
-                    f"{self._truth[0]:.2f}", f"{self._truth[1]:.2f}",
-                    f"{math.degrees(stacking.half(self._truth[2])):.2f}",
-                    f"{math.hypot(*off[:2]):.3f}", f"{abs(math.degrees(off[2])):.3f}"))
+                    fixed(self._truth[0], 2), fixed(self._truth[1], 2),
+                    fixed(math.degrees(stacking.half(self._truth[2])), 2),
+                    fixed(math.hypot(*off[:2]), 3), fixed(abs(math.degrees(off[2])), 3)))
         else:
             now, _new, _lost = self.states[-1]
             self.picture.put(now, "", {})

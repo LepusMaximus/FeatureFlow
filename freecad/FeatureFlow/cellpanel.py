@@ -89,7 +89,8 @@ def draw_photos(painter, area, photos):
             painter.drawImage(frame, photo["image"])
             if photo["place"] is not None and photo["corners"] is not None:
                 x, y, angle = photo["place"]
-                text += f":  {x:.2f} / {y:.2f} / {math.degrees(angle):.2f}°"
+                text += ":  {} / {} / {}°".format(*(simulation.fixed(v, 2) for v in (
+                    x, y, math.degrees(angle))))
                 painter.setPen(QtGui.QPen(QtGui.QColor("#35d07f"), 2))
                 ends = [QtCore.QPointF(frame.left() + u * frame.width(),
                                        frame.top() + v * frame.height())
@@ -97,8 +98,15 @@ def draw_photos(painter, area, photos):
                 painter.drawPolygon(QtGui.QPolygonF(ends))
                 painter.drawLine((ends[0] + ends[3]) / 2, (ends[1] + ends[2]) / 2)
                 painter.drawLine((ends[0] + ends[1]) / 2, (ends[2] + ends[3]) / 2)
+        painter.save()
         painter.setPen(QtGui.QColor("white"))
+        font, need = painter.font(), painter.fontMetrics().horizontalAdvance(text)
+        if need > wide - 12:
+            font.setPointSizeF(font.pointSizeF() * (wide - 12) / need) if font.pointSizeF() > 0 else (
+                font.setPixelSize(max(int(font.pixelSize() * (wide - 12) / need), 6)))
+            painter.setFont(font)
         painter.drawText(QtCore.QRectF(left + 6, area.top(), wide - 6, head), Qt.AlignVCenter, text)
+        painter.restore()
 
 
 class Marks:
@@ -216,7 +224,7 @@ class CellCard(QtCore.QObject):
         self.count.setRange(1, 200)
         self.count.setValue(8)
         self.count.setSuffix(" " + tr("parts"))
-        self.count.valueChanged.connect(lambda _n: self.leave() or self.panel.refresh())
+        self.count.valueChanged.connect(self._count)
         row.addWidget(self.count)
         self.pace = QtWidgets.QComboBox()
         self.pace.setToolTip(tr("Pace of the playback"))
@@ -268,6 +276,11 @@ class CellCard(QtCore.QObject):
         card.hide()
 
     # --- state ----------------------------------------------------------------------------
+    def _count(self, number):
+        self.count.setSuffix(" " + (tr("part") if number == 1 else tr("parts")))
+        self.leave()
+        self.panel.refresh()
+
     def playing(self):
         return self._clock.isActive() or self._work.isActive()
 
@@ -543,7 +556,7 @@ class CellCard(QtCore.QObject):
             widget.setVisible(record is not None)
         self.save_button.setEnabled(record is not None)
         self._fill_hits(run)
-        self.card.set_done(record is not None)
+        self.card.set_done(record is not None and not run.hits)
         self.note.setStyleSheet(f"color: {RED};" if self._told else "")
         if self._told:
             self.note.setText(self._told)
@@ -602,20 +615,20 @@ class CellCard(QtCore.QObject):
         self.table.clear()
 
         def three(found, digits):
-            return "/".join(f"{x:.{digits}f}" for x in (*found[:2], math.degrees(found[2])))
+            return "/".join(simulation.fixed(x, digits) for x in (*found[:2], math.degrees(found[2])))
 
         for r in self.run.cell.rows:
             self.table.addTopLevelItem(QtWidgets.QTreeWidgetItem([
                 str(r["part"] + 1), three(r["grip"], 1), three(r["place"], 2),
-                f'{math.hypot(*r["off"][:2]):.3f}',
-                f'{r["cycle"]:.1f} s' if r["cycle"] else ""]))
+                simulation.fixed(math.hypot(*r["off"][:2]), 3),
+                simulation.fixed(r["cycle"], 1) + " s" if r["cycle"] else ""]))
         for column in range(5):
             self.table.resizeColumnToContents(column)
         lines = min(len(self.run.cell.rows), 8) + 1
         self.table.setFixedHeight(lines * max(self.table.sizeHintForRow(0), 18) + 30)
         off, turned, cycle = cell.summary(self.run)
         text = tr("Largest offset in a stack {} and {}°.").format(
-            simulation.text(round(off, 3), "mm"), f"{turned:.3f}")
+            simulation.text(round(off, 3), "mm"), simulation.fixed(turned, 3))
         if cycle:
             text += " " + tr("{} for each part.").format(simulation.text(round(cycle, 2), "s"))
         if self._log:
